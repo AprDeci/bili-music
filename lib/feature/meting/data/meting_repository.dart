@@ -96,7 +96,7 @@ class MetingRepository {
 
     try {
       final Meting meting = Meting(server: server.apiValue)..format(true);
-      return meting.playlist(trimmedPlaylistId);
+      return await meting.playlist(trimmedPlaylistId);
     } on MetingException {
       rethrow;
     } on Object catch (error) {

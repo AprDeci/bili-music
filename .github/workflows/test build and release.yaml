@@ -37,6 +37,9 @@ on:
 permissions:
   contents: read
 
+env:
+  FLUTTER_VERSION: '3.47.9'
+
 jobs:
   # ==================== Android Job (Linux) ====================
   build-android:
@@ -58,7 +61,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: "stable"
-          flutter-version: "3.44.0"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           architecture: "x64"
           cache: true
 
@@ -102,7 +105,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: "stable"
-          flutter-version: "3.44.0"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
       - name: Flutter Pub Get
@@ -141,7 +144,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: "stable"
-          flutter-version: "3.44.0"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
       - name: Setup Node.js
@@ -197,7 +200,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: "stable"
-          flutter-version: "3.44.0"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
       - name: Flutter Pub Get
@@ -232,12 +235,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: "master"
-          flutter-version: "3.44.0"
-          cache: true
+      - name: Setup Flutter (Windows ARM64)
+        shell: pwsh
+        run: |
+          $flutter = Join-Path $env:RUNNER_TEMP "flutter-sdk"
+          git clone --depth 1 --branch $env:FLUTTER_VERSION https://github.com/flutter/flutter.git $flutter
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Join-Path $flutter "bin" >> $env:GITHUB_PATH
 
       - name: Flutter Pub Get
         run: flutter pub get
@@ -290,7 +294,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: "stable"
-          flutter-version: "3.44.0"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
       - name: Install Linux build dependencies
