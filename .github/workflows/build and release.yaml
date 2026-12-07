@@ -151,6 +151,9 @@ jobs:
       - name: Flutter Pub Get
         run: flutter pub get
 
+      - name: Install Android SDK 37
+        run: sdkmanager "platforms;android-37.0"
+
       - name: Setup keystore
         run: |
           echo '${{ secrets.KEYSTORE }}' | base64 --decode > android/app/apr-release-key.jks
