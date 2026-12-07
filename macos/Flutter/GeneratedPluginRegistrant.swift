@@ -9,7 +9,7 @@ import audio_service
 import audio_session
 import connectivity_plus
 import desktop_lyrics
-import file_picker
+import file_picker_darwin
 import flutter_local_notifications
 import hotkey_manager_macos
 import media_kit_libs_macos_audio
