@@ -2,7 +2,7 @@ import 'package:bilimusic/common/logger.dart';
 import 'package:bilimusic/common/util/platform_util.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
 import 'package:bilimusic/feature/updater/data/update_notification.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:window_manager/legacy.dart';
 
 /// 下载进度的展示通道。
 ///

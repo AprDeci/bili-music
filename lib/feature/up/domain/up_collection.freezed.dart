@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'up_collection.dart';
@@ -9,6 +9,7 @@ part of 'up_collection.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $UpCollectionCopyWith<UpCollection> get copyWith => _$UpCollectionCopyWithImpl<U
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpCollection&&(identical(other.seasonId, seasonId) || other.seasonId == seasonId)&&(identical(other.mid, mid) || other.mid == mid)&&(identical(other.title, title) || other.title == title)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.total, total) || other.total == total)&&(identical(other.description, description) || other.description == description)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+  final _this = this as UpCollection;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpCollection&&(identical(other.seasonId, _this.seasonId) || other.seasonId == _this.seasonId)&&(identical(other.mid, _this.mid) || other.mid == _this.mid)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.coverUrl, _this.coverUrl) || other.coverUrl == _this.coverUrl)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,seasonId,mid,title,coverUrl,total,description,updatedAt);
+int get hashCode {
+  final _this = this as UpCollection;
+  return Object.hash(runtimeType,_this.seasonId,_this.mid,_this.title,_this.coverUrl,_this.total,_this.description,_this.updatedAt);
+}
 
 @override
 String toString() {
-  return 'UpCollection(seasonId: $seasonId, mid: $mid, title: $title, coverUrl: $coverUrl, total: $total, description: $description, updatedAt: $updatedAt)';
+  final _this = this as UpCollection;
+  return 'UpCollection(seasonId: ${_this.seasonId}, mid: ${_this.mid}, title: ${_this.title}, coverUrl: ${_this.coverUrl}, total: ${_this.total}, description: ${_this.description}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -63,7 +69,7 @@ class _$UpCollectionCopyWithImpl<$Res>
 /// Create a copy of UpCollection
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? seasonId = null,Object? mid = null,Object? title = null,Object? coverUrl = null,Object? total = null,Object? description = freezed,Object? updatedAt = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(UpCollection(
 seasonId: null == seasonId ? _self.seasonId : seasonId // ignore: cast_nullable_to_non_nullable
 as int,mid: null == mid ? _self.mid : mid // ignore: cast_nullable_to_non_nullable
 as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -233,16 +239,18 @@ _$UpCollectionCopyWith<_UpCollection> get copyWith => __$UpCollectionCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpCollection&&(identical(other.seasonId, seasonId) || other.seasonId == seasonId)&&(identical(other.mid, mid) || other.mid == mid)&&(identical(other.title, title) || other.title == title)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.total, total) || other.total == total)&&(identical(other.description, description) || other.description == description)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpCollection&&(identical(other.seasonId, seasonId) || other.seasonId == seasonId)&&(identical(other.mid, mid) || other.mid == mid)&&(identical(other.title, title) || other.title == title)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.total, total) || other.total == total)&&(identical(other.description, description) || other.description == description)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,seasonId,mid,title,coverUrl,total,description,updatedAt);
+int get hashCode {
+    return Object.hash(runtimeType,seasonId,mid,title,coverUrl,total,description,updatedAt);
+}
 
 @override
 String toString() {
-  return 'UpCollection(seasonId: $seasonId, mid: $mid, title: $title, coverUrl: $coverUrl, total: $total, description: $description, updatedAt: $updatedAt)';
+    return 'UpCollection(seasonId: $seasonId, mid: $mid, title: $title, coverUrl: $coverUrl, total: $total, description: $description, updatedAt: $updatedAt)';
 }
 
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'hotkey_binding.dart';
@@ -9,6 +9,7 @@ part of 'hotkey_binding.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $HotkeyBindingCopyWith<HotkeyBinding> get copyWith => _$HotkeyBindingCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HotkeyBinding&&(identical(other.action, action) || other.action == action)&&(identical(other.keyCode, keyCode) || other.keyCode == keyCode)&&const DeepCollectionEquality().equals(other.modifiers, modifiers)&&(identical(other.enabled, enabled) || other.enabled == enabled)&&(identical(other.scope, scope) || other.scope == scope));
+  final _this = this as HotkeyBinding;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HotkeyBinding&&(identical(other.action, _this.action) || other.action == _this.action)&&(identical(other.keyCode, _this.keyCode) || other.keyCode == _this.keyCode)&&const DeepCollectionEquality().equals(other.modifiers, _this.modifiers)&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled)&&(identical(other.scope, _this.scope) || other.scope == _this.scope));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,action,keyCode,const DeepCollectionEquality().hash(modifiers),enabled,scope);
+int get hashCode {
+  final _this = this as HotkeyBinding;
+  return Object.hash(runtimeType,_this.action,_this.keyCode,const DeepCollectionEquality().hash(_this.modifiers),_this.enabled,_this.scope);
+}
 
 @override
 String toString() {
-  return 'HotkeyBinding(action: $action, keyCode: $keyCode, modifiers: $modifiers, enabled: $enabled, scope: $scope)';
+  final _this = this as HotkeyBinding;
+  return 'HotkeyBinding(action: ${_this.action}, keyCode: ${_this.keyCode}, modifiers: ${_this.modifiers}, enabled: ${_this.enabled}, scope: ${_this.scope})';
 }
 
 
@@ -66,7 +72,7 @@ class _$HotkeyBindingCopyWithImpl<$Res>
 /// Create a copy of HotkeyBinding
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? action = null,Object? keyCode = null,Object? modifiers = null,Object? enabled = null,Object? scope = null,}) {
-  return _then(_self.copyWith(
+  return _then(HotkeyBinding(
 action: null == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
 as HotkeyAction,keyCode: null == keyCode ? _self.keyCode : keyCode // ignore: cast_nullable_to_non_nullable
 as int,modifiers: null == modifiers ? _self.modifiers : modifiers // ignore: cast_nullable_to_non_nullable
@@ -213,7 +219,7 @@ return $default(_that.action,_that.keyCode,_that.modifiers,_that.enabled,_that.s
 @JsonSerializable()
 
 class _HotkeyBinding extends HotkeyBinding {
-  const _HotkeyBinding({required this.action, required this.keyCode, required final  List<String> modifiers, this.enabled = true, this.scope = HotKeyScope.system}): _modifiers = modifiers,super._();
+  const _HotkeyBinding({required this.action, required this.keyCode, required  List<String> modifiers, this.enabled = true, this.scope = HotKeyScope.system}): _modifiers = modifiers,super._();
   factory _HotkeyBinding.fromJson(Map<String, dynamic> json) => _$HotkeyBindingFromJson(json);
 
 @override final  HotkeyAction action;
@@ -241,16 +247,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HotkeyBinding&&(identical(other.action, action) || other.action == action)&&(identical(other.keyCode, keyCode) || other.keyCode == keyCode)&&const DeepCollectionEquality().equals(other._modifiers, _modifiers)&&(identical(other.enabled, enabled) || other.enabled == enabled)&&(identical(other.scope, scope) || other.scope == scope));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HotkeyBinding&&(identical(other.action, action) || other.action == action)&&(identical(other.keyCode, keyCode) || other.keyCode == keyCode)&&const DeepCollectionEquality().equals(other.modifiers, _modifiers)&&(identical(other.enabled, enabled) || other.enabled == enabled)&&(identical(other.scope, scope) || other.scope == scope));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,action,keyCode,const DeepCollectionEquality().hash(_modifiers),enabled,scope);
+int get hashCode {
+    return Object.hash(runtimeType,action,keyCode,const DeepCollectionEquality().hash(_modifiers),enabled,scope);
+}
 
 @override
 String toString() {
-  return 'HotkeyBinding(action: $action, keyCode: $keyCode, modifiers: $modifiers, enabled: $enabled, scope: $scope)';
+    return 'HotkeyBinding(action: $action, keyCode: $keyCode, modifiers: $modifiers, enabled: $enabled, scope: $scope)';
 }
 
 

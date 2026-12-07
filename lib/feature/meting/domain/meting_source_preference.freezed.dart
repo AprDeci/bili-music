@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'meting_source_preference.dart';
@@ -9,6 +9,7 @@ part of 'meting_source_preference.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $MetingSourcePreferenceCopyWith<MetingSourcePreference> get copyWith => _$Meting
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MetingSourcePreference&&(identical(other.defaultServer, defaultServer) || other.defaultServer == defaultServer)&&const DeepCollectionEquality().equals(other.rules, rules));
+  final _this = this as MetingSourcePreference;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MetingSourcePreference&&(identical(other.defaultServer, _this.defaultServer) || other.defaultServer == _this.defaultServer)&&const DeepCollectionEquality().equals(other.rules, _this.rules));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,defaultServer,const DeepCollectionEquality().hash(rules));
+int get hashCode {
+  final _this = this as MetingSourcePreference;
+  return Object.hash(runtimeType,_this.defaultServer,const DeepCollectionEquality().hash(_this.rules));
+}
 
 @override
 String toString() {
-  return 'MetingSourcePreference(defaultServer: $defaultServer, rules: $rules)';
+  final _this = this as MetingSourcePreference;
+  return 'MetingSourcePreference(defaultServer: ${_this.defaultServer}, rules: ${_this.rules})';
 }
 
 
@@ -63,7 +69,7 @@ class _$MetingSourcePreferenceCopyWithImpl<$Res>
 /// Create a copy of MetingSourcePreference
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? defaultServer = null,Object? rules = null,}) {
-  return _then(_self.copyWith(
+  return _then(MetingSourcePreference(
 defaultServer: null == defaultServer ? _self.defaultServer : defaultServer // ignore: cast_nullable_to_non_nullable
 as MetingServer,rules: null == rules ? _self.rules : rules // ignore: cast_nullable_to_non_nullable
 as List<MetingSourceRule>,
@@ -207,7 +213,7 @@ return $default(_that.defaultServer,_that.rules);case _:
 
 
 class _MetingSourcePreference extends MetingSourcePreference {
-  const _MetingSourcePreference({this.defaultServer = MetingServer.netease, final  List<MetingSourceRule> rules = const <MetingSourceRule>[]}): _rules = rules,super._();
+  const _MetingSourcePreference({this.defaultServer = MetingServer.netease,  List<MetingSourceRule> rules = const <MetingSourceRule>[]}): _rules = rules,super._();
   
 
 @override@JsonKey() final  MetingServer defaultServer;
@@ -229,16 +235,18 @@ _$MetingSourcePreferenceCopyWith<_MetingSourcePreference> get copyWith => __$Met
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MetingSourcePreference&&(identical(other.defaultServer, defaultServer) || other.defaultServer == defaultServer)&&const DeepCollectionEquality().equals(other._rules, _rules));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MetingSourcePreference&&(identical(other.defaultServer, defaultServer) || other.defaultServer == defaultServer)&&const DeepCollectionEquality().equals(other.rules, _rules));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,defaultServer,const DeepCollectionEquality().hash(_rules));
+int get hashCode {
+    return Object.hash(runtimeType,defaultServer,const DeepCollectionEquality().hash(_rules));
+}
 
 @override
 String toString() {
-  return 'MetingSourcePreference(defaultServer: $defaultServer, rules: $rules)';
+    return 'MetingSourcePreference(defaultServer: $defaultServer, rules: $rules)';
 }
 
 

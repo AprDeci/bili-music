@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'up_page_state.dart';
@@ -9,6 +9,7 @@ part of 'up_page_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $UpPageStateCopyWith<UpPageState> get copyWith => _$UpPageStateCopyWithImpl<UpPa
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpPageState&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.videoFeed, videoFeed) || other.videoFeed == videoFeed)&&(identical(other.collectionFeed, collectionFeed) || other.collectionFeed == collectionFeed)&&(identical(other.selectedTab, selectedTab) || other.selectedTab == selectedTab)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.profileError, profileError) || other.profileError == profileError)&&(identical(other.videoError, videoError) || other.videoError == videoError)&&(identical(other.collectionError, collectionError) || other.collectionError == collectionError)&&(identical(other.videoLoadMoreError, videoLoadMoreError) || other.videoLoadMoreError == videoLoadMoreError)&&(identical(other.collectionLoadMoreError, collectionLoadMoreError) || other.collectionLoadMoreError == collectionLoadMoreError));
+  final _this = this as UpPageState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpPageState&&(identical(other.profile, _this.profile) || other.profile == _this.profile)&&(identical(other.videoFeed, _this.videoFeed) || other.videoFeed == _this.videoFeed)&&(identical(other.collectionFeed, _this.collectionFeed) || other.collectionFeed == _this.collectionFeed)&&(identical(other.selectedTab, _this.selectedTab) || other.selectedTab == _this.selectedTab)&&(identical(other.isRefreshing, _this.isRefreshing) || other.isRefreshing == _this.isRefreshing)&&(identical(other.profileError, _this.profileError) || other.profileError == _this.profileError)&&(identical(other.videoError, _this.videoError) || other.videoError == _this.videoError)&&(identical(other.collectionError, _this.collectionError) || other.collectionError == _this.collectionError)&&(identical(other.videoLoadMoreError, _this.videoLoadMoreError) || other.videoLoadMoreError == _this.videoLoadMoreError)&&(identical(other.collectionLoadMoreError, _this.collectionLoadMoreError) || other.collectionLoadMoreError == _this.collectionLoadMoreError));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,profile,videoFeed,collectionFeed,selectedTab,isRefreshing,profileError,videoError,collectionError,videoLoadMoreError,collectionLoadMoreError);
+int get hashCode {
+  final _this = this as UpPageState;
+  return Object.hash(runtimeType,_this.profile,_this.videoFeed,_this.collectionFeed,_this.selectedTab,_this.isRefreshing,_this.profileError,_this.videoError,_this.collectionError,_this.videoLoadMoreError,_this.collectionLoadMoreError);
+}
 
 @override
 String toString() {
-  return 'UpPageState(profile: $profile, videoFeed: $videoFeed, collectionFeed: $collectionFeed, selectedTab: $selectedTab, isRefreshing: $isRefreshing, profileError: $profileError, videoError: $videoError, collectionError: $collectionError, videoLoadMoreError: $videoLoadMoreError, collectionLoadMoreError: $collectionLoadMoreError)';
+  final _this = this as UpPageState;
+  return 'UpPageState(profile: ${_this.profile}, videoFeed: ${_this.videoFeed}, collectionFeed: ${_this.collectionFeed}, selectedTab: ${_this.selectedTab}, isRefreshing: ${_this.isRefreshing}, profileError: ${_this.profileError}, videoError: ${_this.videoError}, collectionError: ${_this.collectionError}, videoLoadMoreError: ${_this.videoLoadMoreError}, collectionLoadMoreError: ${_this.collectionLoadMoreError})';
 }
 
 
@@ -63,7 +69,7 @@ class _$UpPageStateCopyWithImpl<$Res>
 /// Create a copy of UpPageState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? profile = freezed,Object? videoFeed = null,Object? collectionFeed = null,Object? selectedTab = null,Object? isRefreshing = null,Object? profileError = freezed,Object? videoError = freezed,Object? collectionError = freezed,Object? videoLoadMoreError = freezed,Object? collectionLoadMoreError = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(UpPageState(
 profile: freezed == profile ? _self.profile : profile // ignore: cast_nullable_to_non_nullable
 as UpProfile?,videoFeed: null == videoFeed ? _self.videoFeed : videoFeed // ignore: cast_nullable_to_non_nullable
 as PagedState<UpVideoItem>,collectionFeed: null == collectionFeed ? _self.collectionFeed : collectionFeed // ignore: cast_nullable_to_non_nullable
@@ -251,16 +257,18 @@ _$UpPageStateCopyWith<_UpPageState> get copyWith => __$UpPageStateCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpPageState&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.videoFeed, videoFeed) || other.videoFeed == videoFeed)&&(identical(other.collectionFeed, collectionFeed) || other.collectionFeed == collectionFeed)&&(identical(other.selectedTab, selectedTab) || other.selectedTab == selectedTab)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.profileError, profileError) || other.profileError == profileError)&&(identical(other.videoError, videoError) || other.videoError == videoError)&&(identical(other.collectionError, collectionError) || other.collectionError == collectionError)&&(identical(other.videoLoadMoreError, videoLoadMoreError) || other.videoLoadMoreError == videoLoadMoreError)&&(identical(other.collectionLoadMoreError, collectionLoadMoreError) || other.collectionLoadMoreError == collectionLoadMoreError));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpPageState&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.videoFeed, videoFeed) || other.videoFeed == videoFeed)&&(identical(other.collectionFeed, collectionFeed) || other.collectionFeed == collectionFeed)&&(identical(other.selectedTab, selectedTab) || other.selectedTab == selectedTab)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.profileError, profileError) || other.profileError == profileError)&&(identical(other.videoError, videoError) || other.videoError == videoError)&&(identical(other.collectionError, collectionError) || other.collectionError == collectionError)&&(identical(other.videoLoadMoreError, videoLoadMoreError) || other.videoLoadMoreError == videoLoadMoreError)&&(identical(other.collectionLoadMoreError, collectionLoadMoreError) || other.collectionLoadMoreError == collectionLoadMoreError));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,profile,videoFeed,collectionFeed,selectedTab,isRefreshing,profileError,videoError,collectionError,videoLoadMoreError,collectionLoadMoreError);
+int get hashCode {
+    return Object.hash(runtimeType,profile,videoFeed,collectionFeed,selectedTab,isRefreshing,profileError,videoError,collectionError,videoLoadMoreError,collectionLoadMoreError);
+}
 
 @override
 String toString() {
-  return 'UpPageState(profile: $profile, videoFeed: $videoFeed, collectionFeed: $collectionFeed, selectedTab: $selectedTab, isRefreshing: $isRefreshing, profileError: $profileError, videoError: $videoError, collectionError: $collectionError, videoLoadMoreError: $videoLoadMoreError, collectionLoadMoreError: $collectionLoadMoreError)';
+    return 'UpPageState(profile: $profile, videoFeed: $videoFeed, collectionFeed: $collectionFeed, selectedTab: $selectedTab, isRefreshing: $isRefreshing, profileError: $profileError, videoError: $videoError, collectionError: $collectionError, videoLoadMoreError: $videoLoadMoreError, collectionLoadMoreError: $collectionLoadMoreError)';
 }
 
 

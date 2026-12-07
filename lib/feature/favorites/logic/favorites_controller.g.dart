@@ -48,7 +48,7 @@ abstract class _$FavoritesController extends $Notifier<FavoritesState> {
   FavoritesState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<FavoritesState, FavoritesState>;
     final element =
         ref.element
@@ -58,6 +58,6 @@ abstract class _$FavoritesController extends $Notifier<FavoritesState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

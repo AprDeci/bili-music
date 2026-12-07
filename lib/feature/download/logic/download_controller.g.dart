@@ -48,7 +48,7 @@ abstract class _$DownloadController extends $Notifier<DownloadState> {
   DownloadState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<DownloadState, DownloadState>;
     final element =
         ref.element
@@ -58,6 +58,6 @@ abstract class _$DownloadController extends $Notifier<DownloadState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'bili_subtitle.dart';
@@ -9,6 +9,7 @@ part of 'bili_subtitle.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $BiliSubtitleTrackCopyWith<BiliSubtitleTrack> get copyWith => _$BiliSubtitleTrac
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BiliSubtitleTrack&&(identical(other.id, id) || other.id == id)&&(identical(other.language, language) || other.language == language)&&(identical(other.label, label) || other.label == label)&&(identical(other.url, url) || other.url == url)&&(identical(other.isTranslated, isTranslated) || other.isTranslated == isTranslated));
+  final _this = this as BiliSubtitleTrack;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BiliSubtitleTrack&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.isTranslated, _this.isTranslated) || other.isTranslated == _this.isTranslated));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,language,label,url,isTranslated);
+int get hashCode {
+  final _this = this as BiliSubtitleTrack;
+  return Object.hash(runtimeType,_this.id,_this.language,_this.label,_this.url,_this.isTranslated);
+}
 
 @override
 String toString() {
-  return 'BiliSubtitleTrack(id: $id, language: $language, label: $label, url: $url, isTranslated: $isTranslated)';
+  final _this = this as BiliSubtitleTrack;
+  return 'BiliSubtitleTrack(id: ${_this.id}, language: ${_this.language}, label: ${_this.label}, url: ${_this.url}, isTranslated: ${_this.isTranslated})';
 }
 
 
@@ -63,7 +69,7 @@ class _$BiliSubtitleTrackCopyWithImpl<$Res>
 /// Create a copy of BiliSubtitleTrack
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? language = null,Object? label = null,Object? url = null,Object? isTranslated = null,}) {
-  return _then(_self.copyWith(
+  return _then(BiliSubtitleTrack(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as String,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
@@ -229,16 +235,18 @@ _$BiliSubtitleTrackCopyWith<_BiliSubtitleTrack> get copyWith => __$BiliSubtitleT
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _BiliSubtitleTrack&&(identical(other.id, id) || other.id == id)&&(identical(other.language, language) || other.language == language)&&(identical(other.label, label) || other.label == label)&&(identical(other.url, url) || other.url == url)&&(identical(other.isTranslated, isTranslated) || other.isTranslated == isTranslated));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BiliSubtitleTrack&&(identical(other.id, id) || other.id == id)&&(identical(other.language, language) || other.language == language)&&(identical(other.label, label) || other.label == label)&&(identical(other.url, url) || other.url == url)&&(identical(other.isTranslated, isTranslated) || other.isTranslated == isTranslated));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,language,label,url,isTranslated);
+int get hashCode {
+    return Object.hash(runtimeType,id,language,label,url,isTranslated);
+}
 
 @override
 String toString() {
-  return 'BiliSubtitleTrack(id: $id, language: $language, label: $label, url: $url, isTranslated: $isTranslated)';
+    return 'BiliSubtitleTrack(id: $id, language: $language, label: $label, url: $url, isTranslated: $isTranslated)';
 }
 
 
@@ -294,16 +302,21 @@ $BiliSubtitleLineCopyWith<BiliSubtitleLine> get copyWith => _$BiliSubtitleLineCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BiliSubtitleLine&&(identical(other.startMs, startMs) || other.startMs == startMs)&&(identical(other.endMs, endMs) || other.endMs == endMs)&&(identical(other.text, text) || other.text == text));
+  final _this = this as BiliSubtitleLine;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BiliSubtitleLine&&(identical(other.startMs, _this.startMs) || other.startMs == _this.startMs)&&(identical(other.endMs, _this.endMs) || other.endMs == _this.endMs)&&(identical(other.text, _this.text) || other.text == _this.text));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,startMs,endMs,text);
+int get hashCode {
+  final _this = this as BiliSubtitleLine;
+  return Object.hash(runtimeType,_this.startMs,_this.endMs,_this.text);
+}
 
 @override
 String toString() {
-  return 'BiliSubtitleLine(startMs: $startMs, endMs: $endMs, text: $text)';
+  final _this = this as BiliSubtitleLine;
+  return 'BiliSubtitleLine(startMs: ${_this.startMs}, endMs: ${_this.endMs}, text: ${_this.text})';
 }
 
 
@@ -332,7 +345,7 @@ class _$BiliSubtitleLineCopyWithImpl<$Res>
 /// Create a copy of BiliSubtitleLine
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? startMs = null,Object? endMs = null,Object? text = null,}) {
-  return _then(_self.copyWith(
+  return _then(BiliSubtitleLine(
 startMs: null == startMs ? _self.startMs : startMs // ignore: cast_nullable_to_non_nullable
 as int,endMs: null == endMs ? _self.endMs : endMs // ignore: cast_nullable_to_non_nullable
 as int,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
@@ -494,16 +507,18 @@ _$BiliSubtitleLineCopyWith<_BiliSubtitleLine> get copyWith => __$BiliSubtitleLin
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _BiliSubtitleLine&&(identical(other.startMs, startMs) || other.startMs == startMs)&&(identical(other.endMs, endMs) || other.endMs == endMs)&&(identical(other.text, text) || other.text == text));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BiliSubtitleLine&&(identical(other.startMs, startMs) || other.startMs == startMs)&&(identical(other.endMs, endMs) || other.endMs == endMs)&&(identical(other.text, text) || other.text == text));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,startMs,endMs,text);
+int get hashCode {
+    return Object.hash(runtimeType,startMs,endMs,text);
+}
 
 @override
 String toString() {
-  return 'BiliSubtitleLine(startMs: $startMs, endMs: $endMs, text: $text)';
+    return 'BiliSubtitleLine(startMs: $startMs, endMs: $endMs, text: $text)';
 }
 
 

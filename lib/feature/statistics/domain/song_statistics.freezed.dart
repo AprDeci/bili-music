@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'song_statistics.dart';
@@ -9,6 +9,7 @@ part of 'song_statistics.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $SongStatisticsCopyWith<SongStatistics> get copyWith => _$SongStatisticsCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SongStatistics&&(identical(other.stableId, stableId) || other.stableId == stableId)&&(identical(other.title, title) || other.title == title)&&(identical(other.author, author) || other.author == author)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.playCount, playCount) || other.playCount == playCount)&&(identical(other.totalPlayedMs, totalPlayedMs) || other.totalPlayedMs == totalPlayedMs)&&(identical(other.firstPlayedAtEpochMs, firstPlayedAtEpochMs) || other.firstPlayedAtEpochMs == firstPlayedAtEpochMs)&&(identical(other.lastPlayedAtEpochMs, lastPlayedAtEpochMs) || other.lastPlayedAtEpochMs == lastPlayedAtEpochMs));
+  final _this = this as SongStatistics;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SongStatistics&&(identical(other.stableId, _this.stableId) || other.stableId == _this.stableId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.author, _this.author) || other.author == _this.author)&&(identical(other.coverUrl, _this.coverUrl) || other.coverUrl == _this.coverUrl)&&(identical(other.playCount, _this.playCount) || other.playCount == _this.playCount)&&(identical(other.totalPlayedMs, _this.totalPlayedMs) || other.totalPlayedMs == _this.totalPlayedMs)&&(identical(other.firstPlayedAtEpochMs, _this.firstPlayedAtEpochMs) || other.firstPlayedAtEpochMs == _this.firstPlayedAtEpochMs)&&(identical(other.lastPlayedAtEpochMs, _this.lastPlayedAtEpochMs) || other.lastPlayedAtEpochMs == _this.lastPlayedAtEpochMs));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,stableId,title,author,coverUrl,playCount,totalPlayedMs,firstPlayedAtEpochMs,lastPlayedAtEpochMs);
+int get hashCode {
+  final _this = this as SongStatistics;
+  return Object.hash(runtimeType,_this.stableId,_this.title,_this.author,_this.coverUrl,_this.playCount,_this.totalPlayedMs,_this.firstPlayedAtEpochMs,_this.lastPlayedAtEpochMs);
+}
 
 @override
 String toString() {
-  return 'SongStatistics(stableId: $stableId, title: $title, author: $author, coverUrl: $coverUrl, playCount: $playCount, totalPlayedMs: $totalPlayedMs, firstPlayedAtEpochMs: $firstPlayedAtEpochMs, lastPlayedAtEpochMs: $lastPlayedAtEpochMs)';
+  final _this = this as SongStatistics;
+  return 'SongStatistics(stableId: ${_this.stableId}, title: ${_this.title}, author: ${_this.author}, coverUrl: ${_this.coverUrl}, playCount: ${_this.playCount}, totalPlayedMs: ${_this.totalPlayedMs}, firstPlayedAtEpochMs: ${_this.firstPlayedAtEpochMs}, lastPlayedAtEpochMs: ${_this.lastPlayedAtEpochMs})';
 }
 
 
@@ -63,7 +69,7 @@ class _$SongStatisticsCopyWithImpl<$Res>
 /// Create a copy of SongStatistics
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? stableId = null,Object? title = null,Object? author = null,Object? coverUrl = null,Object? playCount = null,Object? totalPlayedMs = null,Object? firstPlayedAtEpochMs = freezed,Object? lastPlayedAtEpochMs = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(SongStatistics(
 stableId: null == stableId ? _self.stableId : stableId // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,author: null == author ? _self.author : author // ignore: cast_nullable_to_non_nullable
@@ -235,16 +241,18 @@ _$SongStatisticsCopyWith<_SongStatistics> get copyWith => __$SongStatisticsCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SongStatistics&&(identical(other.stableId, stableId) || other.stableId == stableId)&&(identical(other.title, title) || other.title == title)&&(identical(other.author, author) || other.author == author)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.playCount, playCount) || other.playCount == playCount)&&(identical(other.totalPlayedMs, totalPlayedMs) || other.totalPlayedMs == totalPlayedMs)&&(identical(other.firstPlayedAtEpochMs, firstPlayedAtEpochMs) || other.firstPlayedAtEpochMs == firstPlayedAtEpochMs)&&(identical(other.lastPlayedAtEpochMs, lastPlayedAtEpochMs) || other.lastPlayedAtEpochMs == lastPlayedAtEpochMs));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SongStatistics&&(identical(other.stableId, stableId) || other.stableId == stableId)&&(identical(other.title, title) || other.title == title)&&(identical(other.author, author) || other.author == author)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.playCount, playCount) || other.playCount == playCount)&&(identical(other.totalPlayedMs, totalPlayedMs) || other.totalPlayedMs == totalPlayedMs)&&(identical(other.firstPlayedAtEpochMs, firstPlayedAtEpochMs) || other.firstPlayedAtEpochMs == firstPlayedAtEpochMs)&&(identical(other.lastPlayedAtEpochMs, lastPlayedAtEpochMs) || other.lastPlayedAtEpochMs == lastPlayedAtEpochMs));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,stableId,title,author,coverUrl,playCount,totalPlayedMs,firstPlayedAtEpochMs,lastPlayedAtEpochMs);
+int get hashCode {
+    return Object.hash(runtimeType,stableId,title,author,coverUrl,playCount,totalPlayedMs,firstPlayedAtEpochMs,lastPlayedAtEpochMs);
+}
 
 @override
 String toString() {
-  return 'SongStatistics(stableId: $stableId, title: $title, author: $author, coverUrl: $coverUrl, playCount: $playCount, totalPlayedMs: $totalPlayedMs, firstPlayedAtEpochMs: $firstPlayedAtEpochMs, lastPlayedAtEpochMs: $lastPlayedAtEpochMs)';
+    return 'SongStatistics(stableId: $stableId, title: $title, author: $author, coverUrl: $coverUrl, playCount: $playCount, totalPlayedMs: $totalPlayedMs, firstPlayedAtEpochMs: $firstPlayedAtEpochMs, lastPlayedAtEpochMs: $lastPlayedAtEpochMs)';
 }
 
 

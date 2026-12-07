@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'playback_tracking_state.dart';
@@ -9,6 +9,7 @@ part of 'playback_tracking_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $PlaybackTrackingStateCopyWith<PlaybackTrackingState> get copyWith => _$Playback
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaybackTrackingState&&(identical(other.stableId, stableId) || other.stableId == stableId)&&(identical(other.title, title) || other.title == title)&&(identical(other.author, author) || other.author == author)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.durationMs, durationMs) || other.durationMs == durationMs)&&(identical(other.playedMs, playedMs) || other.playedMs == playedMs)&&(identical(other.attemptPlayedMs, attemptPlayedMs) || other.attemptPlayedMs == attemptPlayedMs)&&(identical(other.lastPositionMs, lastPositionMs) || other.lastPositionMs == lastPositionMs)&&(identical(other.isPlaying, isPlaying) || other.isPlaying == isPlaying)&&(identical(other.counted, counted) || other.counted == counted));
+  final _this = this as PlaybackTrackingState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaybackTrackingState&&(identical(other.stableId, _this.stableId) || other.stableId == _this.stableId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.author, _this.author) || other.author == _this.author)&&(identical(other.coverUrl, _this.coverUrl) || other.coverUrl == _this.coverUrl)&&(identical(other.durationMs, _this.durationMs) || other.durationMs == _this.durationMs)&&(identical(other.playedMs, _this.playedMs) || other.playedMs == _this.playedMs)&&(identical(other.attemptPlayedMs, _this.attemptPlayedMs) || other.attemptPlayedMs == _this.attemptPlayedMs)&&(identical(other.lastPositionMs, _this.lastPositionMs) || other.lastPositionMs == _this.lastPositionMs)&&(identical(other.isPlaying, _this.isPlaying) || other.isPlaying == _this.isPlaying)&&(identical(other.counted, _this.counted) || other.counted == _this.counted));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,stableId,title,author,coverUrl,durationMs,playedMs,attemptPlayedMs,lastPositionMs,isPlaying,counted);
+int get hashCode {
+  final _this = this as PlaybackTrackingState;
+  return Object.hash(runtimeType,_this.stableId,_this.title,_this.author,_this.coverUrl,_this.durationMs,_this.playedMs,_this.attemptPlayedMs,_this.lastPositionMs,_this.isPlaying,_this.counted);
+}
 
 @override
 String toString() {
-  return 'PlaybackTrackingState(stableId: $stableId, title: $title, author: $author, coverUrl: $coverUrl, durationMs: $durationMs, playedMs: $playedMs, attemptPlayedMs: $attemptPlayedMs, lastPositionMs: $lastPositionMs, isPlaying: $isPlaying, counted: $counted)';
+  final _this = this as PlaybackTrackingState;
+  return 'PlaybackTrackingState(stableId: ${_this.stableId}, title: ${_this.title}, author: ${_this.author}, coverUrl: ${_this.coverUrl}, durationMs: ${_this.durationMs}, playedMs: ${_this.playedMs}, attemptPlayedMs: ${_this.attemptPlayedMs}, lastPositionMs: ${_this.lastPositionMs}, isPlaying: ${_this.isPlaying}, counted: ${_this.counted})';
 }
 
 
@@ -63,7 +69,7 @@ class _$PlaybackTrackingStateCopyWithImpl<$Res>
 /// Create a copy of PlaybackTrackingState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? stableId = freezed,Object? title = null,Object? author = null,Object? coverUrl = null,Object? durationMs = null,Object? playedMs = null,Object? attemptPlayedMs = null,Object? lastPositionMs = null,Object? isPlaying = null,Object? counted = null,}) {
-  return _then(_self.copyWith(
+  return _then(PlaybackTrackingState(
 stableId: freezed == stableId ? _self.stableId : stableId // ignore: cast_nullable_to_non_nullable
 as String?,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,author: null == author ? _self.author : author // ignore: cast_nullable_to_non_nullable
@@ -239,16 +245,18 @@ _$PlaybackTrackingStateCopyWith<_PlaybackTrackingState> get copyWith => __$Playb
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaybackTrackingState&&(identical(other.stableId, stableId) || other.stableId == stableId)&&(identical(other.title, title) || other.title == title)&&(identical(other.author, author) || other.author == author)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.durationMs, durationMs) || other.durationMs == durationMs)&&(identical(other.playedMs, playedMs) || other.playedMs == playedMs)&&(identical(other.attemptPlayedMs, attemptPlayedMs) || other.attemptPlayedMs == attemptPlayedMs)&&(identical(other.lastPositionMs, lastPositionMs) || other.lastPositionMs == lastPositionMs)&&(identical(other.isPlaying, isPlaying) || other.isPlaying == isPlaying)&&(identical(other.counted, counted) || other.counted == counted));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaybackTrackingState&&(identical(other.stableId, stableId) || other.stableId == stableId)&&(identical(other.title, title) || other.title == title)&&(identical(other.author, author) || other.author == author)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.durationMs, durationMs) || other.durationMs == durationMs)&&(identical(other.playedMs, playedMs) || other.playedMs == playedMs)&&(identical(other.attemptPlayedMs, attemptPlayedMs) || other.attemptPlayedMs == attemptPlayedMs)&&(identical(other.lastPositionMs, lastPositionMs) || other.lastPositionMs == lastPositionMs)&&(identical(other.isPlaying, isPlaying) || other.isPlaying == isPlaying)&&(identical(other.counted, counted) || other.counted == counted));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,stableId,title,author,coverUrl,durationMs,playedMs,attemptPlayedMs,lastPositionMs,isPlaying,counted);
+int get hashCode {
+    return Object.hash(runtimeType,stableId,title,author,coverUrl,durationMs,playedMs,attemptPlayedMs,lastPositionMs,isPlaying,counted);
+}
 
 @override
 String toString() {
-  return 'PlaybackTrackingState(stableId: $stableId, title: $title, author: $author, coverUrl: $coverUrl, durationMs: $durationMs, playedMs: $playedMs, attemptPlayedMs: $attemptPlayedMs, lastPositionMs: $lastPositionMs, isPlaying: $isPlaying, counted: $counted)';
+    return 'PlaybackTrackingState(stableId: $stableId, title: $title, author: $author, coverUrl: $coverUrl, durationMs: $durationMs, playedMs: $playedMs, attemptPlayedMs: $attemptPlayedMs, lastPositionMs: $lastPositionMs, isPlaying: $isPlaying, counted: $counted)';
 }
 
 

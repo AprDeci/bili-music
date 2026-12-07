@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'bili_auth_models.dart';
@@ -9,6 +9,7 @@ part of 'bili_auth_models.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $BiliQrCodeSessionCopyWith<BiliQrCodeSession> get copyWith => _$BiliQrCodeSessio
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BiliQrCodeSession&&(identical(other.url, url) || other.url == url)&&(identical(other.qrcodeKey, qrcodeKey) || other.qrcodeKey == qrcodeKey));
+  final _this = this as BiliQrCodeSession;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BiliQrCodeSession&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.qrcodeKey, _this.qrcodeKey) || other.qrcodeKey == _this.qrcodeKey));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,url,qrcodeKey);
+int get hashCode {
+  final _this = this as BiliQrCodeSession;
+  return Object.hash(runtimeType,_this.url,_this.qrcodeKey);
+}
 
 @override
 String toString() {
-  return 'BiliQrCodeSession(url: $url, qrcodeKey: $qrcodeKey)';
+  final _this = this as BiliQrCodeSession;
+  return 'BiliQrCodeSession(url: ${_this.url}, qrcodeKey: ${_this.qrcodeKey})';
 }
 
 
@@ -63,7 +69,7 @@ class _$BiliQrCodeSessionCopyWithImpl<$Res>
 /// Create a copy of BiliQrCodeSession
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? url = null,Object? qrcodeKey = null,}) {
-  return _then(_self.copyWith(
+  return _then(BiliQrCodeSession(
 url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String,qrcodeKey: null == qrcodeKey ? _self.qrcodeKey : qrcodeKey // ignore: cast_nullable_to_non_nullable
 as String,
@@ -223,16 +229,18 @@ _$BiliQrCodeSessionCopyWith<_BiliQrCodeSession> get copyWith => __$BiliQrCodeSes
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _BiliQrCodeSession&&(identical(other.url, url) || other.url == url)&&(identical(other.qrcodeKey, qrcodeKey) || other.qrcodeKey == qrcodeKey));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BiliQrCodeSession&&(identical(other.url, url) || other.url == url)&&(identical(other.qrcodeKey, qrcodeKey) || other.qrcodeKey == qrcodeKey));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,url,qrcodeKey);
+int get hashCode {
+    return Object.hash(runtimeType,url,qrcodeKey);
+}
 
 @override
 String toString() {
-  return 'BiliQrCodeSession(url: $url, qrcodeKey: $qrcodeKey)';
+    return 'BiliQrCodeSession(url: $url, qrcodeKey: $qrcodeKey)';
 }
 
 
@@ -285,16 +293,21 @@ $BiliAuthStateCopyWith<BiliAuthState> get copyWith => _$BiliAuthStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BiliAuthState&&(identical(other.status, status) || other.status == status)&&(identical(other.qrSession, qrSession) || other.qrSession == qrSession)&&(identical(other.session, session) || other.session == session)&&(identical(other.message, message) || other.message == message)&&(identical(other.lastPollCode, lastPollCode) || other.lastPollCode == lastPollCode));
+  final _this = this as BiliAuthState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BiliAuthState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.qrSession, _this.qrSession) || other.qrSession == _this.qrSession)&&(identical(other.session, _this.session) || other.session == _this.session)&&(identical(other.message, _this.message) || other.message == _this.message)&&(identical(other.lastPollCode, _this.lastPollCode) || other.lastPollCode == _this.lastPollCode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,qrSession,session,message,lastPollCode);
+int get hashCode {
+  final _this = this as BiliAuthState;
+  return Object.hash(runtimeType,_this.status,_this.qrSession,_this.session,_this.message,_this.lastPollCode);
+}
 
 @override
 String toString() {
-  return 'BiliAuthState(status: $status, qrSession: $qrSession, session: $session, message: $message, lastPollCode: $lastPollCode)';
+  final _this = this as BiliAuthState;
+  return 'BiliAuthState(status: ${_this.status}, qrSession: ${_this.qrSession}, session: ${_this.session}, message: ${_this.message}, lastPollCode: ${_this.lastPollCode})';
 }
 
 
@@ -323,7 +336,7 @@ class _$BiliAuthStateCopyWithImpl<$Res>
 /// Create a copy of BiliAuthState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? qrSession = freezed,Object? session = freezed,Object? message = freezed,Object? lastPollCode = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(BiliAuthState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as BiliQrLoginStatus,qrSession: freezed == qrSession ? _self.qrSession : qrSession // ignore: cast_nullable_to_non_nullable
 as BiliQrCodeSession?,session: freezed == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
@@ -513,16 +526,18 @@ _$BiliAuthStateCopyWith<_BiliAuthState> get copyWith => __$BiliAuthStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _BiliAuthState&&(identical(other.status, status) || other.status == status)&&(identical(other.qrSession, qrSession) || other.qrSession == qrSession)&&(identical(other.session, session) || other.session == session)&&(identical(other.message, message) || other.message == message)&&(identical(other.lastPollCode, lastPollCode) || other.lastPollCode == lastPollCode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BiliAuthState&&(identical(other.status, status) || other.status == status)&&(identical(other.qrSession, qrSession) || other.qrSession == qrSession)&&(identical(other.session, session) || other.session == session)&&(identical(other.message, message) || other.message == message)&&(identical(other.lastPollCode, lastPollCode) || other.lastPollCode == lastPollCode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,qrSession,session,message,lastPollCode);
+int get hashCode {
+    return Object.hash(runtimeType,status,qrSession,session,message,lastPollCode);
+}
 
 @override
 String toString() {
-  return 'BiliAuthState(status: $status, qrSession: $qrSession, session: $session, message: $message, lastPollCode: $lastPollCode)';
+    return 'BiliAuthState(status: $status, qrSession: $qrSession, session: $session, message: $message, lastPollCode: $lastPollCode)';
 }
 
 

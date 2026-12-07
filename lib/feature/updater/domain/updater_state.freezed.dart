@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'updater_state.dart';
@@ -9,6 +9,7 @@ part of 'updater_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $UpdaterStateCopyWith<UpdaterState> get copyWith => _$UpdaterStateCopyWithImpl<U
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdaterState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.totalBytes, totalBytes) || other.totalBytes == totalBytes)&&(identical(other.mirrorHost, mirrorHost) || other.mirrorHost == mirrorHost));
+  final _this = this as UpdaterState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdaterState&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&(identical(other.totalBytes, _this.totalBytes) || other.totalBytes == _this.totalBytes)&&(identical(other.mirrorHost, _this.mirrorHost) || other.mirrorHost == _this.mirrorHost));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,phase,totalBytes,mirrorHost);
+int get hashCode {
+  final _this = this as UpdaterState;
+  return Object.hash(runtimeType,_this.phase,_this.totalBytes,_this.mirrorHost);
+}
 
 @override
 String toString() {
-  return 'UpdaterState(phase: $phase, totalBytes: $totalBytes, mirrorHost: $mirrorHost)';
+  final _this = this as UpdaterState;
+  return 'UpdaterState(phase: ${_this.phase}, totalBytes: ${_this.totalBytes}, mirrorHost: ${_this.mirrorHost})';
 }
 
 
@@ -63,7 +69,7 @@ class _$UpdaterStateCopyWithImpl<$Res>
 /// Create a copy of UpdaterState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? totalBytes = null,Object? mirrorHost = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(UpdaterState(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as UpdatePhase,totalBytes: null == totalBytes ? _self.totalBytes : totalBytes // ignore: cast_nullable_to_non_nullable
 as int,mirrorHost: freezed == mirrorHost ? _self.mirrorHost : mirrorHost // ignore: cast_nullable_to_non_nullable
@@ -225,16 +231,18 @@ _$UpdaterStateCopyWith<_UpdaterState> get copyWith => __$UpdaterStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdaterState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.totalBytes, totalBytes) || other.totalBytes == totalBytes)&&(identical(other.mirrorHost, mirrorHost) || other.mirrorHost == mirrorHost));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdaterState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.totalBytes, totalBytes) || other.totalBytes == totalBytes)&&(identical(other.mirrorHost, mirrorHost) || other.mirrorHost == mirrorHost));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,phase,totalBytes,mirrorHost);
+int get hashCode {
+    return Object.hash(runtimeType,phase,totalBytes,mirrorHost);
+}
 
 @override
 String toString() {
-  return 'UpdaterState(phase: $phase, totalBytes: $totalBytes, mirrorHost: $mirrorHost)';
+    return 'UpdaterState(phase: $phase, totalBytes: $totalBytes, mirrorHost: $mirrorHost)';
 }
 
 

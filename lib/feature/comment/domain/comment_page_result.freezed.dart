@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'comment_page_result.dart';
@@ -9,6 +9,7 @@ part of 'comment_page_result.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $CommentPageResultCopyWith<CommentPageResult> get copyWith => _$CommentPageResul
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommentPageResult&&const DeepCollectionEquality().equals(other.items, items)&&const DeepCollectionEquality().equals(other.hotItems, hotItems)&&(identical(other.topItem, topItem) || other.topItem == topItem)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore)&&(identical(other.nextOffset, nextOffset) || other.nextOffset == nextOffset)&&const DeepCollectionEquality().equals(other.supportedSorts, supportedSorts)&&(identical(other.sortTitle, sortTitle) || other.sortTitle == sortTitle)&&(identical(other.isEnd, isEnd) || other.isEnd == isEnd)&&(identical(other.hasFolded, hasFolded) || other.hasFolded == hasFolded)&&(identical(other.isFolded, isFolded) || other.isFolded == isFolded)&&(identical(other.isReadOnly, isReadOnly) || other.isReadOnly == isReadOnly)&&(identical(other.noticeText, noticeText) || other.noticeText == noticeText));
+  final _this = this as CommentPageResult;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommentPageResult&&const DeepCollectionEquality().equals(other.items, _this.items)&&const DeepCollectionEquality().equals(other.hotItems, _this.hotItems)&&(identical(other.topItem, _this.topItem) || other.topItem == _this.topItem)&&(identical(other.page, _this.page) || other.page == _this.page)&&(identical(other.pageSize, _this.pageSize) || other.pageSize == _this.pageSize)&&(identical(other.totalCount, _this.totalCount) || other.totalCount == _this.totalCount)&&(identical(other.hasMore, _this.hasMore) || other.hasMore == _this.hasMore)&&(identical(other.nextOffset, _this.nextOffset) || other.nextOffset == _this.nextOffset)&&const DeepCollectionEquality().equals(other.supportedSorts, _this.supportedSorts)&&(identical(other.sortTitle, _this.sortTitle) || other.sortTitle == _this.sortTitle)&&(identical(other.isEnd, _this.isEnd) || other.isEnd == _this.isEnd)&&(identical(other.hasFolded, _this.hasFolded) || other.hasFolded == _this.hasFolded)&&(identical(other.isFolded, _this.isFolded) || other.isFolded == _this.isFolded)&&(identical(other.isReadOnly, _this.isReadOnly) || other.isReadOnly == _this.isReadOnly)&&(identical(other.noticeText, _this.noticeText) || other.noticeText == _this.noticeText));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(items),const DeepCollectionEquality().hash(hotItems),topItem,page,pageSize,totalCount,hasMore,nextOffset,const DeepCollectionEquality().hash(supportedSorts),sortTitle,isEnd,hasFolded,isFolded,isReadOnly,noticeText);
+int get hashCode {
+  final _this = this as CommentPageResult;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),const DeepCollectionEquality().hash(_this.hotItems),_this.topItem,_this.page,_this.pageSize,_this.totalCount,_this.hasMore,_this.nextOffset,const DeepCollectionEquality().hash(_this.supportedSorts),_this.sortTitle,_this.isEnd,_this.hasFolded,_this.isFolded,_this.isReadOnly,_this.noticeText);
+}
 
 @override
 String toString() {
-  return 'CommentPageResult(items: $items, hotItems: $hotItems, topItem: $topItem, page: $page, pageSize: $pageSize, totalCount: $totalCount, hasMore: $hasMore, nextOffset: $nextOffset, supportedSorts: $supportedSorts, sortTitle: $sortTitle, isEnd: $isEnd, hasFolded: $hasFolded, isFolded: $isFolded, isReadOnly: $isReadOnly, noticeText: $noticeText)';
+  final _this = this as CommentPageResult;
+  return 'CommentPageResult(items: ${_this.items}, hotItems: ${_this.hotItems}, topItem: ${_this.topItem}, page: ${_this.page}, pageSize: ${_this.pageSize}, totalCount: ${_this.totalCount}, hasMore: ${_this.hasMore}, nextOffset: ${_this.nextOffset}, supportedSorts: ${_this.supportedSorts}, sortTitle: ${_this.sortTitle}, isEnd: ${_this.isEnd}, hasFolded: ${_this.hasFolded}, isFolded: ${_this.isFolded}, isReadOnly: ${_this.isReadOnly}, noticeText: ${_this.noticeText})';
 }
 
 
@@ -63,7 +69,7 @@ class _$CommentPageResultCopyWithImpl<$Res>
 /// Create a copy of CommentPageResult
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? hotItems = null,Object? topItem = freezed,Object? page = null,Object? pageSize = null,Object? totalCount = null,Object? hasMore = null,Object? nextOffset = freezed,Object? supportedSorts = null,Object? sortTitle = freezed,Object? isEnd = null,Object? hasFolded = null,Object? isFolded = null,Object? isReadOnly = null,Object? noticeText = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(CommentPageResult(
 items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<CommentItem>,hotItems: null == hotItems ? _self.hotItems : hotItems // ignore: cast_nullable_to_non_nullable
 as List<CommentItem>,topItem: freezed == topItem ? _self.topItem : topItem // ignore: cast_nullable_to_non_nullable
@@ -232,7 +238,7 @@ return $default(_that.items,_that.hotItems,_that.topItem,_that.page,_that.pageSi
 
 
 class _CommentPageResult implements CommentPageResult {
-  const _CommentPageResult({final  List<CommentItem> items = const <CommentItem>[], final  List<CommentItem> hotItems = const <CommentItem>[], this.topItem, required this.page, required this.pageSize, required this.totalCount, required this.hasMore, this.nextOffset, final  List<CommentSort> supportedSorts = const <CommentSort>[], this.sortTitle, this.isEnd = false, this.hasFolded = false, this.isFolded = false, this.isReadOnly = false, this.noticeText}): _items = items,_hotItems = hotItems,_supportedSorts = supportedSorts;
+  const _CommentPageResult({ List<CommentItem> items = const <CommentItem>[],  List<CommentItem> hotItems = const <CommentItem>[], this.topItem, required this.page, required this.pageSize, required this.totalCount, required this.hasMore, this.nextOffset,  List<CommentSort> supportedSorts = const <CommentSort>[], this.sortTitle, this.isEnd = false, this.hasFolded = false, this.isFolded = false, this.isReadOnly = false, this.noticeText}): _items = items,_hotItems = hotItems,_supportedSorts = supportedSorts;
   
 
  final  List<CommentItem> _items;
@@ -279,16 +285,18 @@ _$CommentPageResultCopyWith<_CommentPageResult> get copyWith => __$CommentPageRe
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommentPageResult&&const DeepCollectionEquality().equals(other._items, _items)&&const DeepCollectionEquality().equals(other._hotItems, _hotItems)&&(identical(other.topItem, topItem) || other.topItem == topItem)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore)&&(identical(other.nextOffset, nextOffset) || other.nextOffset == nextOffset)&&const DeepCollectionEquality().equals(other._supportedSorts, _supportedSorts)&&(identical(other.sortTitle, sortTitle) || other.sortTitle == sortTitle)&&(identical(other.isEnd, isEnd) || other.isEnd == isEnd)&&(identical(other.hasFolded, hasFolded) || other.hasFolded == hasFolded)&&(identical(other.isFolded, isFolded) || other.isFolded == isFolded)&&(identical(other.isReadOnly, isReadOnly) || other.isReadOnly == isReadOnly)&&(identical(other.noticeText, noticeText) || other.noticeText == noticeText));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommentPageResult&&const DeepCollectionEquality().equals(other.items, _items)&&const DeepCollectionEquality().equals(other.hotItems, _hotItems)&&(identical(other.topItem, topItem) || other.topItem == topItem)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore)&&(identical(other.nextOffset, nextOffset) || other.nextOffset == nextOffset)&&const DeepCollectionEquality().equals(other.supportedSorts, _supportedSorts)&&(identical(other.sortTitle, sortTitle) || other.sortTitle == sortTitle)&&(identical(other.isEnd, isEnd) || other.isEnd == isEnd)&&(identical(other.hasFolded, hasFolded) || other.hasFolded == hasFolded)&&(identical(other.isFolded, isFolded) || other.isFolded == isFolded)&&(identical(other.isReadOnly, isReadOnly) || other.isReadOnly == isReadOnly)&&(identical(other.noticeText, noticeText) || other.noticeText == noticeText));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),const DeepCollectionEquality().hash(_hotItems),topItem,page,pageSize,totalCount,hasMore,nextOffset,const DeepCollectionEquality().hash(_supportedSorts),sortTitle,isEnd,hasFolded,isFolded,isReadOnly,noticeText);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),const DeepCollectionEquality().hash(_hotItems),topItem,page,pageSize,totalCount,hasMore,nextOffset,const DeepCollectionEquality().hash(_supportedSorts),sortTitle,isEnd,hasFolded,isFolded,isReadOnly,noticeText);
+}
 
 @override
 String toString() {
-  return 'CommentPageResult(items: $items, hotItems: $hotItems, topItem: $topItem, page: $page, pageSize: $pageSize, totalCount: $totalCount, hasMore: $hasMore, nextOffset: $nextOffset, supportedSorts: $supportedSorts, sortTitle: $sortTitle, isEnd: $isEnd, hasFolded: $hasFolded, isFolded: $isFolded, isReadOnly: $isReadOnly, noticeText: $noticeText)';
+    return 'CommentPageResult(items: $items, hotItems: $hotItems, topItem: $topItem, page: $page, pageSize: $pageSize, totalCount: $totalCount, hasMore: $hasMore, nextOffset: $nextOffset, supportedSorts: $supportedSorts, sortTitle: $sortTitle, isEnd: $isEnd, hasFolded: $hasFolded, isFolded: $isFolded, isReadOnly: $isReadOnly, noticeText: $noticeText)';
 }
 
 

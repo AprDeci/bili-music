@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'bili_session.dart';
@@ -9,12 +9,13 @@ part of 'bili_session.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$BiliSession {
 
- String get sessData; String get biliJct; String get dedeUserId; String get refreshToken; String get cookie; int? get mid; String? get uname; String? get face; String? get imgKey; String? get subKey; String? get buvid3;
+
 /// Create a copy of BiliSession
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +26,21 @@ $BiliSessionCopyWith<BiliSession> get copyWith => _$BiliSessionCopyWithImpl<Bili
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BiliSession&&(identical(other.sessData, sessData) || other.sessData == sessData)&&(identical(other.biliJct, biliJct) || other.biliJct == biliJct)&&(identical(other.dedeUserId, dedeUserId) || other.dedeUserId == dedeUserId)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.cookie, cookie) || other.cookie == cookie)&&(identical(other.mid, mid) || other.mid == mid)&&(identical(other.uname, uname) || other.uname == uname)&&(identical(other.face, face) || other.face == face)&&(identical(other.imgKey, imgKey) || other.imgKey == imgKey)&&(identical(other.subKey, subKey) || other.subKey == subKey)&&(identical(other.buvid3, buvid3) || other.buvid3 == buvid3));
+  final _this = this as BiliSession;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BiliSession&&(identical(other.sessData, _this.sessData) || other.sessData == _this.sessData)&&(identical(other.biliJct, _this.biliJct) || other.biliJct == _this.biliJct)&&(identical(other.dedeUserId, _this.dedeUserId) || other.dedeUserId == _this.dedeUserId)&&(identical(other.refreshToken, _this.refreshToken) || other.refreshToken == _this.refreshToken)&&(identical(other.cookie, _this.cookie) || other.cookie == _this.cookie)&&(identical(other.mid, _this.mid) || other.mid == _this.mid)&&(identical(other.uname, _this.uname) || other.uname == _this.uname)&&(identical(other.face, _this.face) || other.face == _this.face)&&(identical(other.imgKey, _this.imgKey) || other.imgKey == _this.imgKey)&&(identical(other.subKey, _this.subKey) || other.subKey == _this.subKey)&&(identical(other.buvid3, _this.buvid3) || other.buvid3 == _this.buvid3));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sessData,biliJct,dedeUserId,refreshToken,cookie,mid,uname,face,imgKey,subKey,buvid3);
+int get hashCode {
+  final _this = this as BiliSession;
+  return Object.hash(runtimeType,_this.sessData,_this.biliJct,_this.dedeUserId,_this.refreshToken,_this.cookie,_this.mid,_this.uname,_this.face,_this.imgKey,_this.subKey,_this.buvid3);
+}
 
 @override
 String toString() {
-  return 'BiliSession(sessData: $sessData, biliJct: $biliJct, dedeUserId: $dedeUserId, refreshToken: $refreshToken, cookie: $cookie, mid: $mid, uname: $uname, face: $face, imgKey: $imgKey, subKey: $subKey, buvid3: $buvid3)';
+  final _this = this as BiliSession;
+  return 'BiliSession(sessData: ${_this.sessData}, biliJct: ${_this.biliJct}, dedeUserId: ${_this.dedeUserId}, refreshToken: ${_this.refreshToken}, cookie: ${_this.cookie}, mid: ${_this.mid}, uname: ${_this.uname}, face: ${_this.face}, imgKey: ${_this.imgKey}, subKey: ${_this.subKey}, buvid3: ${_this.buvid3})';
 }
 
 

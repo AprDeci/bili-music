@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'comment_target.dart';
@@ -9,6 +9,7 @@ part of 'comment_target.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $CommentTargetCopyWith<CommentTarget> get copyWith => _$CommentTargetCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommentTarget&&(identical(other.oid, oid) || other.oid == oid)&&(identical(other.type, type) || other.type == type)&&(identical(other.aid, aid) || other.aid == aid)&&(identical(other.bvid, bvid) || other.bvid == bvid)&&(identical(other.title, title) || other.title == title)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl));
+  final _this = this as CommentTarget;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommentTarget&&(identical(other.oid, _this.oid) || other.oid == _this.oid)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.aid, _this.aid) || other.aid == _this.aid)&&(identical(other.bvid, _this.bvid) || other.bvid == _this.bvid)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.coverUrl, _this.coverUrl) || other.coverUrl == _this.coverUrl));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,oid,type,aid,bvid,title,coverUrl);
+int get hashCode {
+  final _this = this as CommentTarget;
+  return Object.hash(runtimeType,_this.oid,_this.type,_this.aid,_this.bvid,_this.title,_this.coverUrl);
+}
 
 @override
 String toString() {
-  return 'CommentTarget(oid: $oid, type: $type, aid: $aid, bvid: $bvid, title: $title, coverUrl: $coverUrl)';
+  final _this = this as CommentTarget;
+  return 'CommentTarget(oid: ${_this.oid}, type: ${_this.type}, aid: ${_this.aid}, bvid: ${_this.bvid}, title: ${_this.title}, coverUrl: ${_this.coverUrl})';
 }
 
 
@@ -63,7 +69,7 @@ class _$CommentTargetCopyWithImpl<$Res>
 /// Create a copy of CommentTarget
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? oid = null,Object? type = null,Object? aid = freezed,Object? bvid = freezed,Object? title = freezed,Object? coverUrl = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(CommentTarget(
 oid: null == oid ? _self.oid : oid // ignore: cast_nullable_to_non_nullable
 as int,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as int,aid: freezed == aid ? _self.aid : aid // ignore: cast_nullable_to_non_nullable
@@ -231,16 +237,18 @@ _$CommentTargetCopyWith<_CommentTarget> get copyWith => __$CommentTargetCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommentTarget&&(identical(other.oid, oid) || other.oid == oid)&&(identical(other.type, type) || other.type == type)&&(identical(other.aid, aid) || other.aid == aid)&&(identical(other.bvid, bvid) || other.bvid == bvid)&&(identical(other.title, title) || other.title == title)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommentTarget&&(identical(other.oid, oid) || other.oid == oid)&&(identical(other.type, type) || other.type == type)&&(identical(other.aid, aid) || other.aid == aid)&&(identical(other.bvid, bvid) || other.bvid == bvid)&&(identical(other.title, title) || other.title == title)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,oid,type,aid,bvid,title,coverUrl);
+int get hashCode {
+    return Object.hash(runtimeType,oid,type,aid,bvid,title,coverUrl);
+}
 
 @override
 String toString() {
-  return 'CommentTarget(oid: $oid, type: $type, aid: $aid, bvid: $bvid, title: $title, coverUrl: $coverUrl)';
+    return 'CommentTarget(oid: $oid, type: $type, aid: $aid, bvid: $bvid, title: $title, coverUrl: $coverUrl)';
 }
 
 

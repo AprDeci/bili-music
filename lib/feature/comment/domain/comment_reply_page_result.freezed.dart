@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'comment_reply_page_result.dart';
@@ -9,6 +9,7 @@ part of 'comment_reply_page_result.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $CommentReplyPageResultCopyWith<CommentReplyPageResult> get copyWith => _$Commen
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommentReplyPageResult&&(identical(other.rootItem, rootItem) || other.rootItem == rootItem)&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore)&&(identical(other.isReadOnly, isReadOnly) || other.isReadOnly == isReadOnly));
+  final _this = this as CommentReplyPageResult;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommentReplyPageResult&&(identical(other.rootItem, _this.rootItem) || other.rootItem == _this.rootItem)&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.page, _this.page) || other.page == _this.page)&&(identical(other.pageSize, _this.pageSize) || other.pageSize == _this.pageSize)&&(identical(other.totalCount, _this.totalCount) || other.totalCount == _this.totalCount)&&(identical(other.hasMore, _this.hasMore) || other.hasMore == _this.hasMore)&&(identical(other.isReadOnly, _this.isReadOnly) || other.isReadOnly == _this.isReadOnly));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,rootItem,const DeepCollectionEquality().hash(items),page,pageSize,totalCount,hasMore,isReadOnly);
+int get hashCode {
+  final _this = this as CommentReplyPageResult;
+  return Object.hash(runtimeType,_this.rootItem,const DeepCollectionEquality().hash(_this.items),_this.page,_this.pageSize,_this.totalCount,_this.hasMore,_this.isReadOnly);
+}
 
 @override
 String toString() {
-  return 'CommentReplyPageResult(rootItem: $rootItem, items: $items, page: $page, pageSize: $pageSize, totalCount: $totalCount, hasMore: $hasMore, isReadOnly: $isReadOnly)';
+  final _this = this as CommentReplyPageResult;
+  return 'CommentReplyPageResult(rootItem: ${_this.rootItem}, items: ${_this.items}, page: ${_this.page}, pageSize: ${_this.pageSize}, totalCount: ${_this.totalCount}, hasMore: ${_this.hasMore}, isReadOnly: ${_this.isReadOnly})';
 }
 
 
@@ -63,7 +69,7 @@ class _$CommentReplyPageResultCopyWithImpl<$Res>
 /// Create a copy of CommentReplyPageResult
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? rootItem = null,Object? items = null,Object? page = null,Object? pageSize = null,Object? totalCount = null,Object? hasMore = null,Object? isReadOnly = null,}) {
-  return _then(_self.copyWith(
+  return _then(CommentReplyPageResult(
 rootItem: null == rootItem ? _self.rootItem : rootItem // ignore: cast_nullable_to_non_nullable
 as CommentItem,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<CommentItem>,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
@@ -221,7 +227,7 @@ return $default(_that.rootItem,_that.items,_that.page,_that.pageSize,_that.total
 
 
 class _CommentReplyPageResult implements CommentReplyPageResult {
-  const _CommentReplyPageResult({required this.rootItem, final  List<CommentItem> items = const <CommentItem>[], required this.page, required this.pageSize, required this.totalCount, required this.hasMore, this.isReadOnly = false}): _items = items;
+  const _CommentReplyPageResult({required this.rootItem,  List<CommentItem> items = const <CommentItem>[], required this.page, required this.pageSize, required this.totalCount, required this.hasMore, this.isReadOnly = false}): _items = items;
   
 
 @override final  CommentItem rootItem;
@@ -248,16 +254,18 @@ _$CommentReplyPageResultCopyWith<_CommentReplyPageResult> get copyWith => __$Com
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommentReplyPageResult&&(identical(other.rootItem, rootItem) || other.rootItem == rootItem)&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore)&&(identical(other.isReadOnly, isReadOnly) || other.isReadOnly == isReadOnly));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommentReplyPageResult&&(identical(other.rootItem, rootItem) || other.rootItem == rootItem)&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore)&&(identical(other.isReadOnly, isReadOnly) || other.isReadOnly == isReadOnly));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,rootItem,const DeepCollectionEquality().hash(_items),page,pageSize,totalCount,hasMore,isReadOnly);
+int get hashCode {
+    return Object.hash(runtimeType,rootItem,const DeepCollectionEquality().hash(_items),page,pageSize,totalCount,hasMore,isReadOnly);
+}
 
 @override
 String toString() {
-  return 'CommentReplyPageResult(rootItem: $rootItem, items: $items, page: $page, pageSize: $pageSize, totalCount: $totalCount, hasMore: $hasMore, isReadOnly: $isReadOnly)';
+    return 'CommentReplyPageResult(rootItem: $rootItem, items: $items, page: $page, pageSize: $pageSize, totalCount: $totalCount, hasMore: $hasMore, isReadOnly: $isReadOnly)';
 }
 
 

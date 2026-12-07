@@ -11,9 +11,6 @@ import 'package:popover/popover.dart';
 
 const double _scanPopupWidth = 268;
 
-// popover 锁在 0.4.0：0.5+ 需要 Dart 3.13 / Flutter 3.47（material_ui 拆分）。
-// ponytail: 待 Flutter 升到 3.47 后迁 0.5（API 改为 style: PopoverStyle(...)）。
-
 class MetadataViewModeButton extends StatelessWidget {
   const MetadataViewModeButton({
     super.key,
@@ -120,20 +117,28 @@ class MetadataBackfillButton extends ConsumerWidget {
       context: buttonContext,
       direction: PopoverDirection.bottom,
       width: _scanPopupWidth,
-      backgroundColor: primary,
-      barrierColor: Colors.transparent,
-      radius: 12,
-      arrowWidth: 16,
-      arrowHeight: 8,
-      transition: PopoverTransition.other,
-      shadow: <BoxShadow>[
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.24),
-          blurRadius: 18,
-          offset: const Offset(0, 8),
-        ),
-      ],
-      bodyBuilder: (_) => MetadataScanPopup(foundCount: items.length),
+      barrierLabel: MaterialLocalizations.of(buttonContext)
+          .modalBarrierDismissLabel,
+      style: PopoverStyle(
+        arrowStyle: PopoverArrowStyle.triangle,
+        backgroundColor: primary,
+        barrierColor: Colors.transparent,
+        radius: 12,
+        arrowWidth: 16,
+        arrowHeight: 8,
+        transition: PopoverTransition.other,
+        shadow: <BoxShadow>[
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.24),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      bodyBuilder: (_) => Material(
+        type: MaterialType.transparency,
+        child: MetadataScanPopup(foundCount: items.length),
+      ),
     );
   }
 }

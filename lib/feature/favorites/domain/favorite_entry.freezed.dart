@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'favorite_entry.dart';
@@ -9,6 +9,7 @@ part of 'favorite_entry.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $FavoriteEntryCopyWith<FavoriteEntry> get copyWith => _$FavoriteEntryCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FavoriteEntry&&(identical(other.itemId, itemId) || other.itemId == itemId)&&(identical(other.aid, aid) || other.aid == aid)&&(identical(other.bvid, bvid) || other.bvid == bvid)&&(identical(other.title, title) || other.title == title)&&(identical(other.author, author) || other.author == author)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.ownerMid, ownerMid) || other.ownerMid == ownerMid)&&(identical(other.cid, cid) || other.cid == cid)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageTitle, pageTitle) || other.pageTitle == pageTitle)&&(identical(other.durationText, durationText) || other.durationText == durationText)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+  final _this = this as FavoriteEntry;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FavoriteEntry&&(identical(other.itemId, _this.itemId) || other.itemId == _this.itemId)&&(identical(other.aid, _this.aid) || other.aid == _this.aid)&&(identical(other.bvid, _this.bvid) || other.bvid == _this.bvid)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.author, _this.author) || other.author == _this.author)&&(identical(other.coverUrl, _this.coverUrl) || other.coverUrl == _this.coverUrl)&&(identical(other.ownerMid, _this.ownerMid) || other.ownerMid == _this.ownerMid)&&(identical(other.cid, _this.cid) || other.cid == _this.cid)&&(identical(other.page, _this.page) || other.page == _this.page)&&(identical(other.pageTitle, _this.pageTitle) || other.pageTitle == _this.pageTitle)&&(identical(other.durationText, _this.durationText) || other.durationText == _this.durationText)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,itemId,aid,bvid,title,author,coverUrl,ownerMid,cid,page,pageTitle,durationText,createdAt,updatedAt);
+int get hashCode {
+  final _this = this as FavoriteEntry;
+  return Object.hash(runtimeType,_this.itemId,_this.aid,_this.bvid,_this.title,_this.author,_this.coverUrl,_this.ownerMid,_this.cid,_this.page,_this.pageTitle,_this.durationText,_this.createdAt,_this.updatedAt);
+}
 
 @override
 String toString() {
-  return 'FavoriteEntry(itemId: $itemId, aid: $aid, bvid: $bvid, title: $title, author: $author, coverUrl: $coverUrl, ownerMid: $ownerMid, cid: $cid, page: $page, pageTitle: $pageTitle, durationText: $durationText, createdAt: $createdAt, updatedAt: $updatedAt)';
+  final _this = this as FavoriteEntry;
+  return 'FavoriteEntry(itemId: ${_this.itemId}, aid: ${_this.aid}, bvid: ${_this.bvid}, title: ${_this.title}, author: ${_this.author}, coverUrl: ${_this.coverUrl}, ownerMid: ${_this.ownerMid}, cid: ${_this.cid}, page: ${_this.page}, pageTitle: ${_this.pageTitle}, durationText: ${_this.durationText}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -66,7 +72,7 @@ class _$FavoriteEntryCopyWithImpl<$Res>
 /// Create a copy of FavoriteEntry
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? itemId = null,Object? aid = null,Object? bvid = null,Object? title = null,Object? author = null,Object? coverUrl = null,Object? ownerMid = freezed,Object? cid = freezed,Object? page = freezed,Object? pageTitle = freezed,Object? durationText = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
-  return _then(_self.copyWith(
+  return _then(FavoriteEntry(
 itemId: null == itemId ? _self.itemId : itemId // ignore: cast_nullable_to_non_nullable
 as String,aid: null == aid ? _self.aid : aid // ignore: cast_nullable_to_non_nullable
 as int,bvid: null == bvid ? _self.bvid : bvid // ignore: cast_nullable_to_non_nullable
@@ -251,16 +257,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FavoriteEntry&&(identical(other.itemId, itemId) || other.itemId == itemId)&&(identical(other.aid, aid) || other.aid == aid)&&(identical(other.bvid, bvid) || other.bvid == bvid)&&(identical(other.title, title) || other.title == title)&&(identical(other.author, author) || other.author == author)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.ownerMid, ownerMid) || other.ownerMid == ownerMid)&&(identical(other.cid, cid) || other.cid == cid)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageTitle, pageTitle) || other.pageTitle == pageTitle)&&(identical(other.durationText, durationText) || other.durationText == durationText)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FavoriteEntry&&(identical(other.itemId, itemId) || other.itemId == itemId)&&(identical(other.aid, aid) || other.aid == aid)&&(identical(other.bvid, bvid) || other.bvid == bvid)&&(identical(other.title, title) || other.title == title)&&(identical(other.author, author) || other.author == author)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.ownerMid, ownerMid) || other.ownerMid == ownerMid)&&(identical(other.cid, cid) || other.cid == cid)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageTitle, pageTitle) || other.pageTitle == pageTitle)&&(identical(other.durationText, durationText) || other.durationText == durationText)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,itemId,aid,bvid,title,author,coverUrl,ownerMid,cid,page,pageTitle,durationText,createdAt,updatedAt);
+int get hashCode {
+    return Object.hash(runtimeType,itemId,aid,bvid,title,author,coverUrl,ownerMid,cid,page,pageTitle,durationText,createdAt,updatedAt);
+}
 
 @override
 String toString() {
-  return 'FavoriteEntry(itemId: $itemId, aid: $aid, bvid: $bvid, title: $title, author: $author, coverUrl: $coverUrl, ownerMid: $ownerMid, cid: $cid, page: $page, pageTitle: $pageTitle, durationText: $durationText, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'FavoriteEntry(itemId: $itemId, aid: $aid, bvid: $bvid, title: $title, author: $author, coverUrl: $coverUrl, ownerMid: $ownerMid, cid: $cid, page: $page, pageTitle: $pageTitle, durationText: $durationText, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 

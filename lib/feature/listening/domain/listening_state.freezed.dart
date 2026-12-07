@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'listening_state.dart';
@@ -9,6 +9,7 @@ part of 'listening_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $ListeningStateCopyWith<ListeningState> get copyWith => _$ListeningStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ListeningState&&(identical(other.warning, warning) || other.warning == warning)&&(identical(other.localConflict, localConflict) || other.localConflict == localConflict)&&(identical(other.remoteConflict, remoteConflict) || other.remoteConflict == remoteConflict));
+  final _this = this as ListeningState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ListeningState&&(identical(other.warning, _this.warning) || other.warning == _this.warning)&&(identical(other.localConflict, _this.localConflict) || other.localConflict == _this.localConflict)&&(identical(other.remoteConflict, _this.remoteConflict) || other.remoteConflict == _this.remoteConflict));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,warning,localConflict,remoteConflict);
+int get hashCode {
+  final _this = this as ListeningState;
+  return Object.hash(runtimeType,_this.warning,_this.localConflict,_this.remoteConflict);
+}
 
 @override
 String toString() {
-  return 'ListeningState(warning: $warning, localConflict: $localConflict, remoteConflict: $remoteConflict)';
+  final _this = this as ListeningState;
+  return 'ListeningState(warning: ${_this.warning}, localConflict: ${_this.localConflict}, remoteConflict: ${_this.remoteConflict})';
 }
 
 
@@ -63,7 +69,7 @@ class _$ListeningStateCopyWithImpl<$Res>
 /// Create a copy of ListeningState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? warning = freezed,Object? localConflict = freezed,Object? remoteConflict = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ListeningState(
 warning: freezed == warning ? _self.warning : warning // ignore: cast_nullable_to_non_nullable
 as String?,localConflict: freezed == localConflict ? _self.localConflict : localConflict // ignore: cast_nullable_to_non_nullable
 as ListeningProgress?,remoteConflict: freezed == remoteConflict ? _self.remoteConflict : remoteConflict // ignore: cast_nullable_to_non_nullable
@@ -249,16 +255,18 @@ _$ListeningStateCopyWith<_ListeningState> get copyWith => __$ListeningStateCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ListeningState&&(identical(other.warning, warning) || other.warning == warning)&&(identical(other.localConflict, localConflict) || other.localConflict == localConflict)&&(identical(other.remoteConflict, remoteConflict) || other.remoteConflict == remoteConflict));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ListeningState&&(identical(other.warning, warning) || other.warning == warning)&&(identical(other.localConflict, localConflict) || other.localConflict == localConflict)&&(identical(other.remoteConflict, remoteConflict) || other.remoteConflict == remoteConflict));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,warning,localConflict,remoteConflict);
+int get hashCode {
+    return Object.hash(runtimeType,warning,localConflict,remoteConflict);
+}
 
 @override
 String toString() {
-  return 'ListeningState(warning: $warning, localConflict: $localConflict, remoteConflict: $remoteConflict)';
+    return 'ListeningState(warning: $warning, localConflict: $localConflict, remoteConflict: $remoteConflict)';
 }
 
 

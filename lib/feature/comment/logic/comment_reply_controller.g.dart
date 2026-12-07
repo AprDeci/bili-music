@@ -60,7 +60,7 @@ final class CommentReplyControllerProvider
 }
 
 String _$commentReplyControllerHash() =>
-    r'034973cc7bc1f595dc9032fc09b6f8d42ce06d4c';
+    r'0d5b0447c3b508c8389b0fd7611c3bc57243715a';
 
 final class CommentReplyControllerFamily extends $Family
     with
@@ -94,7 +94,7 @@ abstract class _$CommentReplyController extends $Notifier<CommentReplyState> {
   CommentReplyState build(CommentReplySheetArgs args);
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<CommentReplyState, CommentReplyState>;
     final element =
         ref.element
@@ -104,6 +104,6 @@ abstract class _$CommentReplyController extends $Notifier<CommentReplyState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, () => build(_$args));
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

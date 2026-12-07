@@ -1,10 +1,9 @@
-import 'dart:io';
-import 'package:bilimusic/common/components/status_view.dart';
 import 'dart:typed_data';
 
+import 'package:bilimusic/common/components/status_view.dart';
+import 'package:bilimusic/common/components/url_text_input.dart';
 import 'package:bilimusic/common/util/format_util.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
-import 'package:bilimusic/common/components/url_text_input.dart';
 import 'package:bilimusic/core/theme/theme_logic.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/player/logic/playback/player_audio_quality_preference_logic.dart';
@@ -306,23 +305,15 @@ class _AppTransferPageState extends ConsumerState<AppTransferPage> {
     });
 
     try {
-      final FilePickerResult? result = await FilePicker.pickFiles(
+      final PlatformFile? file = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: const <String>['json'],
-        withData: true,
       );
-      if (result == null || result.files.isEmpty) {
+      if (file == null) {
         return;
       }
 
-      final PlatformFile file = result.files.first;
-      Uint8List? bytes;
-      if (file.path != null) {
-        bytes = await File(file.path!).readAsBytes();
-      }
-      if (bytes == null) {
-        throw const _TransferUiException('读取导入文件失败。');
-      }
+      final Uint8List bytes = await file.readAsBytes();
 
       final AppTransferController controller = ref.read(
         appTransferControllerProvider,
@@ -966,13 +957,4 @@ class _ImportDecision {
   final bool importLikedCollection;
   final Set<String> selectedCollectionIds;
   final bool importSettings;
-}
-
-class _TransferUiException implements Exception {
-  const _TransferUiException(this.message);
-
-  final String message;
-
-  @override
-  String toString() => message;
 }

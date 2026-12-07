@@ -95,7 +95,7 @@ abstract class _$CollectionDetailController
   FutureOr<CollectionDetailState> build(int mid, int seasonId);
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<AsyncValue<CollectionDetailState>, CollectionDetailState>;
@@ -110,6 +110,6 @@ abstract class _$CollectionDetailController
               Object?,
               Object?
             >;
-    element.handleCreate(ref, () => build(_$args.$1, _$args.$2));
+    return element.handleCreate(ref, () => build(_$args.$1, _$args.$2));
   }
 }

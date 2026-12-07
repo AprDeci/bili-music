@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'listening_progress.dart';
@@ -9,6 +9,7 @@ part of 'listening_progress.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $ListeningProgressCopyWith<ListeningProgress> get copyWith => _$ListeningProgres
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ListeningProgress&&(identical(other.accountId, accountId) || other.accountId == accountId)&&(identical(other.aid, aid) || other.aid == aid)&&(identical(other.bvid, bvid) || other.bvid == bvid)&&(identical(other.cid, cid) || other.cid == cid)&&(identical(other.page, page) || other.page == page)&&(identical(other.positionMs, positionMs) || other.positionMs == positionMs)&&(identical(other.durationMs, durationMs) || other.durationMs == durationMs)&&(identical(other.updatedAtMs, updatedAtMs) || other.updatedAtMs == updatedAtMs)&&(identical(other.completed, completed) || other.completed == completed)&&(identical(other.pendingSync, pendingSync) || other.pendingSync == pendingSync)&&(identical(other.collectionId, collectionId) || other.collectionId == collectionId));
+  final _this = this as ListeningProgress;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ListeningProgress&&(identical(other.accountId, _this.accountId) || other.accountId == _this.accountId)&&(identical(other.aid, _this.aid) || other.aid == _this.aid)&&(identical(other.bvid, _this.bvid) || other.bvid == _this.bvid)&&(identical(other.cid, _this.cid) || other.cid == _this.cid)&&(identical(other.page, _this.page) || other.page == _this.page)&&(identical(other.positionMs, _this.positionMs) || other.positionMs == _this.positionMs)&&(identical(other.durationMs, _this.durationMs) || other.durationMs == _this.durationMs)&&(identical(other.updatedAtMs, _this.updatedAtMs) || other.updatedAtMs == _this.updatedAtMs)&&(identical(other.completed, _this.completed) || other.completed == _this.completed)&&(identical(other.pendingSync, _this.pendingSync) || other.pendingSync == _this.pendingSync)&&(identical(other.collectionId, _this.collectionId) || other.collectionId == _this.collectionId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,accountId,aid,bvid,cid,page,positionMs,durationMs,updatedAtMs,completed,pendingSync,collectionId);
+int get hashCode {
+  final _this = this as ListeningProgress;
+  return Object.hash(runtimeType,_this.accountId,_this.aid,_this.bvid,_this.cid,_this.page,_this.positionMs,_this.durationMs,_this.updatedAtMs,_this.completed,_this.pendingSync,_this.collectionId);
+}
 
 @override
 String toString() {
-  return 'ListeningProgress(accountId: $accountId, aid: $aid, bvid: $bvid, cid: $cid, page: $page, positionMs: $positionMs, durationMs: $durationMs, updatedAtMs: $updatedAtMs, completed: $completed, pendingSync: $pendingSync, collectionId: $collectionId)';
+  final _this = this as ListeningProgress;
+  return 'ListeningProgress(accountId: ${_this.accountId}, aid: ${_this.aid}, bvid: ${_this.bvid}, cid: ${_this.cid}, page: ${_this.page}, positionMs: ${_this.positionMs}, durationMs: ${_this.durationMs}, updatedAtMs: ${_this.updatedAtMs}, completed: ${_this.completed}, pendingSync: ${_this.pendingSync}, collectionId: ${_this.collectionId})';
 }
 
 
@@ -66,7 +72,7 @@ class _$ListeningProgressCopyWithImpl<$Res>
 /// Create a copy of ListeningProgress
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? accountId = null,Object? aid = null,Object? bvid = null,Object? cid = null,Object? page = null,Object? positionMs = null,Object? durationMs = null,Object? updatedAtMs = null,Object? completed = null,Object? pendingSync = null,Object? collectionId = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ListeningProgress(
 accountId: null == accountId ? _self.accountId : accountId // ignore: cast_nullable_to_non_nullable
 as String,aid: null == aid ? _self.aid : aid // ignore: cast_nullable_to_non_nullable
 as int,bvid: null == bvid ? _self.bvid : bvid // ignore: cast_nullable_to_non_nullable
@@ -247,16 +253,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ListeningProgress&&(identical(other.accountId, accountId) || other.accountId == accountId)&&(identical(other.aid, aid) || other.aid == aid)&&(identical(other.bvid, bvid) || other.bvid == bvid)&&(identical(other.cid, cid) || other.cid == cid)&&(identical(other.page, page) || other.page == page)&&(identical(other.positionMs, positionMs) || other.positionMs == positionMs)&&(identical(other.durationMs, durationMs) || other.durationMs == durationMs)&&(identical(other.updatedAtMs, updatedAtMs) || other.updatedAtMs == updatedAtMs)&&(identical(other.completed, completed) || other.completed == completed)&&(identical(other.pendingSync, pendingSync) || other.pendingSync == pendingSync)&&(identical(other.collectionId, collectionId) || other.collectionId == collectionId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ListeningProgress&&(identical(other.accountId, accountId) || other.accountId == accountId)&&(identical(other.aid, aid) || other.aid == aid)&&(identical(other.bvid, bvid) || other.bvid == bvid)&&(identical(other.cid, cid) || other.cid == cid)&&(identical(other.page, page) || other.page == page)&&(identical(other.positionMs, positionMs) || other.positionMs == positionMs)&&(identical(other.durationMs, durationMs) || other.durationMs == durationMs)&&(identical(other.updatedAtMs, updatedAtMs) || other.updatedAtMs == updatedAtMs)&&(identical(other.completed, completed) || other.completed == completed)&&(identical(other.pendingSync, pendingSync) || other.pendingSync == pendingSync)&&(identical(other.collectionId, collectionId) || other.collectionId == collectionId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,accountId,aid,bvid,cid,page,positionMs,durationMs,updatedAtMs,completed,pendingSync,collectionId);
+int get hashCode {
+    return Object.hash(runtimeType,accountId,aid,bvid,cid,page,positionMs,durationMs,updatedAtMs,completed,pendingSync,collectionId);
+}
 
 @override
 String toString() {
-  return 'ListeningProgress(accountId: $accountId, aid: $aid, bvid: $bvid, cid: $cid, page: $page, positionMs: $positionMs, durationMs: $durationMs, updatedAtMs: $updatedAtMs, completed: $completed, pendingSync: $pendingSync, collectionId: $collectionId)';
+    return 'ListeningProgress(accountId: $accountId, aid: $aid, bvid: $bvid, cid: $cid, page: $page, positionMs: $positionMs, durationMs: $durationMs, updatedAtMs: $updatedAtMs, completed: $completed, pendingSync: $pendingSync, collectionId: $collectionId)';
 }
 
 

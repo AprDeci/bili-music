@@ -48,7 +48,7 @@ abstract class _$FavoriteUpController extends $Notifier<List<FavoriteUp>> {
   List<FavoriteUp> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<List<FavoriteUp>, List<FavoriteUp>>;
     final element =
         ref.element
@@ -58,6 +58,6 @@ abstract class _$FavoriteUpController extends $Notifier<List<FavoriteUp>> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

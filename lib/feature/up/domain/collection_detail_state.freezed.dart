@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'collection_detail_state.dart';
@@ -9,6 +9,7 @@ part of 'collection_detail_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $CollectionDetailStateCopyWith<CollectionDetailState> get copyWith => _$Collecti
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CollectionDetailState&&(identical(other.collection, collection) || other.collection == collection)&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.page, page) || other.page == page)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore)&&(identical(other.isLoadingMore, isLoadingMore) || other.isLoadingMore == isLoadingMore)&&(identical(other.error, error) || other.error == error)&&(identical(other.loadMoreError, loadMoreError) || other.loadMoreError == loadMoreError));
+  final _this = this as CollectionDetailState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CollectionDetailState&&(identical(other.collection, _this.collection) || other.collection == _this.collection)&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.page, _this.page) || other.page == _this.page)&&(identical(other.hasMore, _this.hasMore) || other.hasMore == _this.hasMore)&&(identical(other.isLoadingMore, _this.isLoadingMore) || other.isLoadingMore == _this.isLoadingMore)&&(identical(other.error, _this.error) || other.error == _this.error)&&(identical(other.loadMoreError, _this.loadMoreError) || other.loadMoreError == _this.loadMoreError));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,collection,const DeepCollectionEquality().hash(items),page,hasMore,isLoadingMore,error,loadMoreError);
+int get hashCode {
+  final _this = this as CollectionDetailState;
+  return Object.hash(runtimeType,_this.collection,const DeepCollectionEquality().hash(_this.items),_this.page,_this.hasMore,_this.isLoadingMore,_this.error,_this.loadMoreError);
+}
 
 @override
 String toString() {
-  return 'CollectionDetailState(collection: $collection, items: $items, page: $page, hasMore: $hasMore, isLoadingMore: $isLoadingMore, error: $error, loadMoreError: $loadMoreError)';
+  final _this = this as CollectionDetailState;
+  return 'CollectionDetailState(collection: ${_this.collection}, items: ${_this.items}, page: ${_this.page}, hasMore: ${_this.hasMore}, isLoadingMore: ${_this.isLoadingMore}, error: ${_this.error}, loadMoreError: ${_this.loadMoreError})';
 }
 
 
@@ -63,7 +69,7 @@ class _$CollectionDetailStateCopyWithImpl<$Res>
 /// Create a copy of CollectionDetailState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? collection = freezed,Object? items = null,Object? page = null,Object? hasMore = null,Object? isLoadingMore = null,Object? error = freezed,Object? loadMoreError = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(CollectionDetailState(
 collection: freezed == collection ? _self.collection : collection // ignore: cast_nullable_to_non_nullable
 as UpCollection?,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<UpCollectionItem>,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
@@ -224,7 +230,7 @@ return $default(_that.collection,_that.items,_that.page,_that.hasMore,_that.isLo
 
 
 class _CollectionDetailState implements CollectionDetailState {
-  const _CollectionDetailState({this.collection, final  List<UpCollectionItem> items = const <UpCollectionItem>[], this.page = 0, this.hasMore = false, this.isLoadingMore = false, this.error, this.loadMoreError}): _items = items;
+  const _CollectionDetailState({this.collection,  List<UpCollectionItem> items = const <UpCollectionItem>[], this.page = 0, this.hasMore = false, this.isLoadingMore = false, this.error, this.loadMoreError}): _items = items;
   
 
 @override final  UpCollection? collection;
@@ -251,16 +257,18 @@ _$CollectionDetailStateCopyWith<_CollectionDetailState> get copyWith => __$Colle
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CollectionDetailState&&(identical(other.collection, collection) || other.collection == collection)&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.page, page) || other.page == page)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore)&&(identical(other.isLoadingMore, isLoadingMore) || other.isLoadingMore == isLoadingMore)&&(identical(other.error, error) || other.error == error)&&(identical(other.loadMoreError, loadMoreError) || other.loadMoreError == loadMoreError));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CollectionDetailState&&(identical(other.collection, collection) || other.collection == collection)&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.page, page) || other.page == page)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore)&&(identical(other.isLoadingMore, isLoadingMore) || other.isLoadingMore == isLoadingMore)&&(identical(other.error, error) || other.error == error)&&(identical(other.loadMoreError, loadMoreError) || other.loadMoreError == loadMoreError));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,collection,const DeepCollectionEquality().hash(_items),page,hasMore,isLoadingMore,error,loadMoreError);
+int get hashCode {
+    return Object.hash(runtimeType,collection,const DeepCollectionEquality().hash(_items),page,hasMore,isLoadingMore,error,loadMoreError);
+}
 
 @override
 String toString() {
-  return 'CollectionDetailState(collection: $collection, items: $items, page: $page, hasMore: $hasMore, isLoadingMore: $isLoadingMore, error: $error, loadMoreError: $loadMoreError)';
+    return 'CollectionDetailState(collection: $collection, items: $items, page: $page, hasMore: $hasMore, isLoadingMore: $isLoadingMore, error: $error, loadMoreError: $loadMoreError)';
 }
 
 

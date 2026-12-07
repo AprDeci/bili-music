@@ -149,7 +149,7 @@ abstract class _$ListeningProgressController extends $Notifier<ListeningState> {
   ListeningState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<ListeningState, ListeningState>;
     final element =
         ref.element
@@ -159,6 +159,6 @@ abstract class _$ListeningProgressController extends $Notifier<ListeningState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

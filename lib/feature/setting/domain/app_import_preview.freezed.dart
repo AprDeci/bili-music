@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'app_import_preview.dart';
@@ -9,6 +9,7 @@ part of 'app_import_preview.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $AppImportPreviewCopyWith<AppImportPreview> get copyWith => _$AppImportPreviewCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppImportPreview&&(identical(other.hasLikedCollection, hasLikedCollection) || other.hasLikedCollection == hasLikedCollection)&&(identical(other.likedItemCount, likedItemCount) || other.likedItemCount == likedItemCount)&&(identical(other.customCollectionCount, customCollectionCount) || other.customCollectionCount == customCollectionCount)&&(identical(other.totalEntryCount, totalEntryCount) || other.totalEntryCount == totalEntryCount)&&(identical(other.hasSettings, hasSettings) || other.hasSettings == hasSettings)&&const DeepCollectionEquality().equals(other.collections, collections)&&const DeepCollectionEquality().equals(other.conflictingCollectionNames, conflictingCollectionNames));
+  final _this = this as AppImportPreview;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppImportPreview&&(identical(other.hasLikedCollection, _this.hasLikedCollection) || other.hasLikedCollection == _this.hasLikedCollection)&&(identical(other.likedItemCount, _this.likedItemCount) || other.likedItemCount == _this.likedItemCount)&&(identical(other.customCollectionCount, _this.customCollectionCount) || other.customCollectionCount == _this.customCollectionCount)&&(identical(other.totalEntryCount, _this.totalEntryCount) || other.totalEntryCount == _this.totalEntryCount)&&(identical(other.hasSettings, _this.hasSettings) || other.hasSettings == _this.hasSettings)&&const DeepCollectionEquality().equals(other.collections, _this.collections)&&const DeepCollectionEquality().equals(other.conflictingCollectionNames, _this.conflictingCollectionNames));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,hasLikedCollection,likedItemCount,customCollectionCount,totalEntryCount,hasSettings,const DeepCollectionEquality().hash(collections),const DeepCollectionEquality().hash(conflictingCollectionNames));
+int get hashCode {
+  final _this = this as AppImportPreview;
+  return Object.hash(runtimeType,_this.hasLikedCollection,_this.likedItemCount,_this.customCollectionCount,_this.totalEntryCount,_this.hasSettings,const DeepCollectionEquality().hash(_this.collections),const DeepCollectionEquality().hash(_this.conflictingCollectionNames));
+}
 
 @override
 String toString() {
-  return 'AppImportPreview(hasLikedCollection: $hasLikedCollection, likedItemCount: $likedItemCount, customCollectionCount: $customCollectionCount, totalEntryCount: $totalEntryCount, hasSettings: $hasSettings, collections: $collections, conflictingCollectionNames: $conflictingCollectionNames)';
+  final _this = this as AppImportPreview;
+  return 'AppImportPreview(hasLikedCollection: ${_this.hasLikedCollection}, likedItemCount: ${_this.likedItemCount}, customCollectionCount: ${_this.customCollectionCount}, totalEntryCount: ${_this.totalEntryCount}, hasSettings: ${_this.hasSettings}, collections: ${_this.collections}, conflictingCollectionNames: ${_this.conflictingCollectionNames})';
 }
 
 
@@ -63,7 +69,7 @@ class _$AppImportPreviewCopyWithImpl<$Res>
 /// Create a copy of AppImportPreview
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? hasLikedCollection = null,Object? likedItemCount = null,Object? customCollectionCount = null,Object? totalEntryCount = null,Object? hasSettings = null,Object? collections = null,Object? conflictingCollectionNames = null,}) {
-  return _then(_self.copyWith(
+  return _then(AppImportPreview(
 hasLikedCollection: null == hasLikedCollection ? _self.hasLikedCollection : hasLikedCollection // ignore: cast_nullable_to_non_nullable
 as bool,likedItemCount: null == likedItemCount ? _self.likedItemCount : likedItemCount // ignore: cast_nullable_to_non_nullable
 as int,customCollectionCount: null == customCollectionCount ? _self.customCollectionCount : customCollectionCount // ignore: cast_nullable_to_non_nullable
@@ -212,7 +218,7 @@ return $default(_that.hasLikedCollection,_that.likedItemCount,_that.customCollec
 
 
 class _AppImportPreview extends AppImportPreview {
-  const _AppImportPreview({required this.hasLikedCollection, required this.likedItemCount, required this.customCollectionCount, required this.totalEntryCount, this.hasSettings = false, final  List<AppImportCollectionPreview> collections = const <AppImportCollectionPreview>[], final  Set<String> conflictingCollectionNames = const <String>{}}): _collections = collections,_conflictingCollectionNames = conflictingCollectionNames,super._();
+  const _AppImportPreview({required this.hasLikedCollection, required this.likedItemCount, required this.customCollectionCount, required this.totalEntryCount, this.hasSettings = false,  List<AppImportCollectionPreview> collections = const <AppImportCollectionPreview>[],  Set<String> conflictingCollectionNames = const <String>{}}): _collections = collections,_conflictingCollectionNames = conflictingCollectionNames,super._();
   
 
 @override final  bool hasLikedCollection;
@@ -245,16 +251,18 @@ _$AppImportPreviewCopyWith<_AppImportPreview> get copyWith => __$AppImportPrevie
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppImportPreview&&(identical(other.hasLikedCollection, hasLikedCollection) || other.hasLikedCollection == hasLikedCollection)&&(identical(other.likedItemCount, likedItemCount) || other.likedItemCount == likedItemCount)&&(identical(other.customCollectionCount, customCollectionCount) || other.customCollectionCount == customCollectionCount)&&(identical(other.totalEntryCount, totalEntryCount) || other.totalEntryCount == totalEntryCount)&&(identical(other.hasSettings, hasSettings) || other.hasSettings == hasSettings)&&const DeepCollectionEquality().equals(other._collections, _collections)&&const DeepCollectionEquality().equals(other._conflictingCollectionNames, _conflictingCollectionNames));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppImportPreview&&(identical(other.hasLikedCollection, hasLikedCollection) || other.hasLikedCollection == hasLikedCollection)&&(identical(other.likedItemCount, likedItemCount) || other.likedItemCount == likedItemCount)&&(identical(other.customCollectionCount, customCollectionCount) || other.customCollectionCount == customCollectionCount)&&(identical(other.totalEntryCount, totalEntryCount) || other.totalEntryCount == totalEntryCount)&&(identical(other.hasSettings, hasSettings) || other.hasSettings == hasSettings)&&const DeepCollectionEquality().equals(other.collections, _collections)&&const DeepCollectionEquality().equals(other.conflictingCollectionNames, _conflictingCollectionNames));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,hasLikedCollection,likedItemCount,customCollectionCount,totalEntryCount,hasSettings,const DeepCollectionEquality().hash(_collections),const DeepCollectionEquality().hash(_conflictingCollectionNames));
+int get hashCode {
+    return Object.hash(runtimeType,hasLikedCollection,likedItemCount,customCollectionCount,totalEntryCount,hasSettings,const DeepCollectionEquality().hash(_collections),const DeepCollectionEquality().hash(_conflictingCollectionNames));
+}
 
 @override
 String toString() {
-  return 'AppImportPreview(hasLikedCollection: $hasLikedCollection, likedItemCount: $likedItemCount, customCollectionCount: $customCollectionCount, totalEntryCount: $totalEntryCount, hasSettings: $hasSettings, collections: $collections, conflictingCollectionNames: $conflictingCollectionNames)';
+    return 'AppImportPreview(hasLikedCollection: $hasLikedCollection, likedItemCount: $likedItemCount, customCollectionCount: $customCollectionCount, totalEntryCount: $totalEntryCount, hasSettings: $hasSettings, collections: $collections, conflictingCollectionNames: $conflictingCollectionNames)';
 }
 
 
@@ -312,16 +320,21 @@ $AppImportCollectionPreviewCopyWith<AppImportCollectionPreview> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppImportCollectionPreview&&(identical(other.sourceCollectionId, sourceCollectionId) || other.sourceCollectionId == sourceCollectionId)&&(identical(other.name, name) || other.name == name)&&(identical(other.isLikedCollection, isLikedCollection) || other.isLikedCollection == isLikedCollection)&&(identical(other.itemCount, itemCount) || other.itemCount == itemCount)&&(identical(other.hasNameConflict, hasNameConflict) || other.hasNameConflict == hasNameConflict));
+  final _this = this as AppImportCollectionPreview;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppImportCollectionPreview&&(identical(other.sourceCollectionId, _this.sourceCollectionId) || other.sourceCollectionId == _this.sourceCollectionId)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.isLikedCollection, _this.isLikedCollection) || other.isLikedCollection == _this.isLikedCollection)&&(identical(other.itemCount, _this.itemCount) || other.itemCount == _this.itemCount)&&(identical(other.hasNameConflict, _this.hasNameConflict) || other.hasNameConflict == _this.hasNameConflict));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sourceCollectionId,name,isLikedCollection,itemCount,hasNameConflict);
+int get hashCode {
+  final _this = this as AppImportCollectionPreview;
+  return Object.hash(runtimeType,_this.sourceCollectionId,_this.name,_this.isLikedCollection,_this.itemCount,_this.hasNameConflict);
+}
 
 @override
 String toString() {
-  return 'AppImportCollectionPreview(sourceCollectionId: $sourceCollectionId, name: $name, isLikedCollection: $isLikedCollection, itemCount: $itemCount, hasNameConflict: $hasNameConflict)';
+  final _this = this as AppImportCollectionPreview;
+  return 'AppImportCollectionPreview(sourceCollectionId: ${_this.sourceCollectionId}, name: ${_this.name}, isLikedCollection: ${_this.isLikedCollection}, itemCount: ${_this.itemCount}, hasNameConflict: ${_this.hasNameConflict})';
 }
 
 
@@ -350,7 +363,7 @@ class _$AppImportCollectionPreviewCopyWithImpl<$Res>
 /// Create a copy of AppImportCollectionPreview
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? sourceCollectionId = null,Object? name = null,Object? isLikedCollection = null,Object? itemCount = null,Object? hasNameConflict = null,}) {
-  return _then(_self.copyWith(
+  return _then(AppImportCollectionPreview(
 sourceCollectionId: null == sourceCollectionId ? _self.sourceCollectionId : sourceCollectionId // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,isLikedCollection: null == isLikedCollection ? _self.isLikedCollection : isLikedCollection // ignore: cast_nullable_to_non_nullable
@@ -516,16 +529,18 @@ _$AppImportCollectionPreviewCopyWith<_AppImportCollectionPreview> get copyWith =
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppImportCollectionPreview&&(identical(other.sourceCollectionId, sourceCollectionId) || other.sourceCollectionId == sourceCollectionId)&&(identical(other.name, name) || other.name == name)&&(identical(other.isLikedCollection, isLikedCollection) || other.isLikedCollection == isLikedCollection)&&(identical(other.itemCount, itemCount) || other.itemCount == itemCount)&&(identical(other.hasNameConflict, hasNameConflict) || other.hasNameConflict == hasNameConflict));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppImportCollectionPreview&&(identical(other.sourceCollectionId, sourceCollectionId) || other.sourceCollectionId == sourceCollectionId)&&(identical(other.name, name) || other.name == name)&&(identical(other.isLikedCollection, isLikedCollection) || other.isLikedCollection == isLikedCollection)&&(identical(other.itemCount, itemCount) || other.itemCount == itemCount)&&(identical(other.hasNameConflict, hasNameConflict) || other.hasNameConflict == hasNameConflict));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sourceCollectionId,name,isLikedCollection,itemCount,hasNameConflict);
+int get hashCode {
+    return Object.hash(runtimeType,sourceCollectionId,name,isLikedCollection,itemCount,hasNameConflict);
+}
 
 @override
 String toString() {
-  return 'AppImportCollectionPreview(sourceCollectionId: $sourceCollectionId, name: $name, isLikedCollection: $isLikedCollection, itemCount: $itemCount, hasNameConflict: $hasNameConflict)';
+    return 'AppImportCollectionPreview(sourceCollectionId: $sourceCollectionId, name: $name, isLikedCollection: $isLikedCollection, itemCount: $itemCount, hasNameConflict: $hasNameConflict)';
 }
 
 

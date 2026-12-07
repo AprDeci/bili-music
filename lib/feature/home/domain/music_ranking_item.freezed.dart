@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'music_ranking_item.dart';
@@ -9,12 +9,13 @@ part of 'music_ranking_item.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$MusicRankingItem {
 
- int get aid; String get bvid; String get title; String get coverUrl; String get author; String get tagText; String get playCountText; String get durationText;
+
 /// Create a copy of MusicRankingItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +26,21 @@ $MusicRankingItemCopyWith<MusicRankingItem> get copyWith => _$MusicRankingItemCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MusicRankingItem&&(identical(other.aid, aid) || other.aid == aid)&&(identical(other.bvid, bvid) || other.bvid == bvid)&&(identical(other.title, title) || other.title == title)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.author, author) || other.author == author)&&(identical(other.tagText, tagText) || other.tagText == tagText)&&(identical(other.playCountText, playCountText) || other.playCountText == playCountText)&&(identical(other.durationText, durationText) || other.durationText == durationText));
+  final _this = this as MusicRankingItem;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MusicRankingItem&&(identical(other.aid, _this.aid) || other.aid == _this.aid)&&(identical(other.bvid, _this.bvid) || other.bvid == _this.bvid)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.coverUrl, _this.coverUrl) || other.coverUrl == _this.coverUrl)&&(identical(other.author, _this.author) || other.author == _this.author)&&(identical(other.tagText, _this.tagText) || other.tagText == _this.tagText)&&(identical(other.playCountText, _this.playCountText) || other.playCountText == _this.playCountText)&&(identical(other.durationText, _this.durationText) || other.durationText == _this.durationText));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,aid,bvid,title,coverUrl,author,tagText,playCountText,durationText);
+int get hashCode {
+  final _this = this as MusicRankingItem;
+  return Object.hash(runtimeType,_this.aid,_this.bvid,_this.title,_this.coverUrl,_this.author,_this.tagText,_this.playCountText,_this.durationText);
+}
 
 @override
 String toString() {
-  return 'MusicRankingItem(aid: $aid, bvid: $bvid, title: $title, coverUrl: $coverUrl, author: $author, tagText: $tagText, playCountText: $playCountText, durationText: $durationText)';
+  final _this = this as MusicRankingItem;
+  return 'MusicRankingItem(aid: ${_this.aid}, bvid: ${_this.bvid}, title: ${_this.title}, coverUrl: ${_this.coverUrl}, author: ${_this.author}, tagText: ${_this.tagText}, playCountText: ${_this.playCountText}, durationText: ${_this.durationText})';
 }
 
 

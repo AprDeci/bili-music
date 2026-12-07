@@ -180,7 +180,7 @@ abstract class _$FavoritesViewModeLogic
   FavoriteListViewMode build(String collectionId);
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<FavoriteListViewMode, FavoriteListViewMode>;
     final element =
         ref.element
@@ -190,6 +190,6 @@ abstract class _$FavoritesViewModeLogic
               Object?,
               Object?
             >;
-    element.handleCreate(ref, () => build(_$args));
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

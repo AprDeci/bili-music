@@ -56,7 +56,7 @@ abstract class _$PlayerAudioQualityPreferenceLogic
   PlayerAudioQualityPreference build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<PlayerAudioQualityPreference, PlayerAudioQualityPreference>;
@@ -71,6 +71,6 @@ abstract class _$PlayerAudioQualityPreferenceLogic
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

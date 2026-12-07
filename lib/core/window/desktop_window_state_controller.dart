@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:bilimusic/core/window/desktop_window_state_store.dart';
 import 'package:flutter/widgets.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:window_manager/legacy.dart';
 
 class DesktopWindowStateController with WindowListener {
   DesktopWindowStateController(this._store);

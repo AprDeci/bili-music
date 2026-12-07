@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'meting_source_rule.dart';
@@ -9,6 +9,7 @@ part of 'meting_source_rule.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $MetingSourceRuleCopyWith<MetingSourceRule> get copyWith => _$MetingSourceRuleCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MetingSourceRule&&(identical(other.keyword, keyword) || other.keyword == keyword)&&(identical(other.server, server) || other.server == server));
+  final _this = this as MetingSourceRule;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MetingSourceRule&&(identical(other.keyword, _this.keyword) || other.keyword == _this.keyword)&&(identical(other.server, _this.server) || other.server == _this.server));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,keyword,server);
+int get hashCode {
+  final _this = this as MetingSourceRule;
+  return Object.hash(runtimeType,_this.keyword,_this.server);
+}
 
 @override
 String toString() {
-  return 'MetingSourceRule(keyword: $keyword, server: $server)';
+  final _this = this as MetingSourceRule;
+  return 'MetingSourceRule(keyword: ${_this.keyword}, server: ${_this.server})';
 }
 
 
@@ -63,7 +69,7 @@ class _$MetingSourceRuleCopyWithImpl<$Res>
 /// Create a copy of MetingSourceRule
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? keyword = null,Object? server = null,}) {
-  return _then(_self.copyWith(
+  return _then(MetingSourceRule(
 keyword: null == keyword ? _self.keyword : keyword // ignore: cast_nullable_to_non_nullable
 as String,server: null == server ? _self.server : server // ignore: cast_nullable_to_non_nullable
 as MetingServer,
@@ -223,16 +229,18 @@ _$MetingSourceRuleCopyWith<_MetingSourceRule> get copyWith => __$MetingSourceRul
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MetingSourceRule&&(identical(other.keyword, keyword) || other.keyword == keyword)&&(identical(other.server, server) || other.server == server));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MetingSourceRule&&(identical(other.keyword, keyword) || other.keyword == keyword)&&(identical(other.server, server) || other.server == server));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,keyword,server);
+int get hashCode {
+    return Object.hash(runtimeType,keyword,server);
+}
 
 @override
 String toString() {
-  return 'MetingSourceRule(keyword: $keyword, server: $server)';
+    return 'MetingSourceRule(keyword: $keyword, server: $server)';
 }
 
 

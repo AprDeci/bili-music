@@ -46,7 +46,7 @@ abstract class _$PlayerOnlineAudienceController
   FutureOr<PlayerOnlineAudience?> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<AsyncValue<PlayerOnlineAudience?>, PlayerOnlineAudience?>;
@@ -61,6 +61,6 @@ abstract class _$PlayerOnlineAudienceController
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

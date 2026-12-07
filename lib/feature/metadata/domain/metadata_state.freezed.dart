@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'metadata_state.dart';
@@ -9,6 +9,7 @@ part of 'metadata_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $MetadataStateCopyWith<MetadataState> get copyWith => _$MetadataStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MetadataState&&(identical(other.stableId, stableId) || other.stableId == stableId)&&(identical(other.metadata, metadata) || other.metadata == metadata)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.searchKeyword, searchKeyword) || other.searchKeyword == searchKeyword)&&(identical(other.manualSearchError, manualSearchError) || other.manualSearchError == manualSearchError)&&const DeepCollectionEquality().equals(other.searchResults, searchResults)&&(identical(other.isSearching, isSearching) || other.isSearching == isSearching)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.hasSearched, hasSearched) || other.hasSearched == hasSearched));
+  final _this = this as MetadataState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MetadataState&&(identical(other.stableId, _this.stableId) || other.stableId == _this.stableId)&&(identical(other.metadata, _this.metadata) || other.metadata == _this.metadata)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage)&&(identical(other.searchKeyword, _this.searchKeyword) || other.searchKeyword == _this.searchKeyword)&&(identical(other.manualSearchError, _this.manualSearchError) || other.manualSearchError == _this.manualSearchError)&&const DeepCollectionEquality().equals(other.searchResults, _this.searchResults)&&(identical(other.isSearching, _this.isSearching) || other.isSearching == _this.isSearching)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.hasSearched, _this.hasSearched) || other.hasSearched == _this.hasSearched));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,stableId,metadata,errorMessage,searchKeyword,manualSearchError,const DeepCollectionEquality().hash(searchResults),isSearching,isLoading,hasSearched);
+int get hashCode {
+  final _this = this as MetadataState;
+  return Object.hash(runtimeType,_this.stableId,_this.metadata,_this.errorMessage,_this.searchKeyword,_this.manualSearchError,const DeepCollectionEquality().hash(_this.searchResults),_this.isSearching,_this.isLoading,_this.hasSearched);
+}
 
 @override
 String toString() {
-  return 'MetadataState(stableId: $stableId, metadata: $metadata, errorMessage: $errorMessage, searchKeyword: $searchKeyword, manualSearchError: $manualSearchError, searchResults: $searchResults, isSearching: $isSearching, isLoading: $isLoading, hasSearched: $hasSearched)';
+  final _this = this as MetadataState;
+  return 'MetadataState(stableId: ${_this.stableId}, metadata: ${_this.metadata}, errorMessage: ${_this.errorMessage}, searchKeyword: ${_this.searchKeyword}, manualSearchError: ${_this.manualSearchError}, searchResults: ${_this.searchResults}, isSearching: ${_this.isSearching}, isLoading: ${_this.isLoading}, hasSearched: ${_this.hasSearched})';
 }
 
 
@@ -63,7 +69,7 @@ class _$MetadataStateCopyWithImpl<$Res>
 /// Create a copy of MetadataState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? stableId = freezed,Object? metadata = freezed,Object? errorMessage = freezed,Object? searchKeyword = freezed,Object? manualSearchError = freezed,Object? searchResults = null,Object? isSearching = null,Object? isLoading = null,Object? hasSearched = null,}) {
-  return _then(_self.copyWith(
+  return _then(MetadataState(
 stableId: freezed == stableId ? _self.stableId : stableId // ignore: cast_nullable_to_non_nullable
 as String?,metadata: freezed == metadata ? _self.metadata : metadata // ignore: cast_nullable_to_non_nullable
 as Metadata?,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
@@ -226,7 +232,7 @@ return $default(_that.stableId,_that.metadata,_that.errorMessage,_that.searchKey
 
 
 class _MetadataState extends MetadataState {
-  const _MetadataState({this.stableId, this.metadata, this.errorMessage, this.searchKeyword, this.manualSearchError, final  List<MetingSearchItem> searchResults = const <MetingSearchItem>[], this.isSearching = false, this.isLoading = false, this.hasSearched = false}): _searchResults = searchResults,super._();
+  const _MetadataState({this.stableId, this.metadata, this.errorMessage, this.searchKeyword, this.manualSearchError,  List<MetingSearchItem> searchResults = const <MetingSearchItem>[], this.isSearching = false, this.isLoading = false, this.hasSearched = false}): _searchResults = searchResults,super._();
   
 
 @override final  String? stableId;
@@ -255,16 +261,18 @@ _$MetadataStateCopyWith<_MetadataState> get copyWith => __$MetadataStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MetadataState&&(identical(other.stableId, stableId) || other.stableId == stableId)&&(identical(other.metadata, metadata) || other.metadata == metadata)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.searchKeyword, searchKeyword) || other.searchKeyword == searchKeyword)&&(identical(other.manualSearchError, manualSearchError) || other.manualSearchError == manualSearchError)&&const DeepCollectionEquality().equals(other._searchResults, _searchResults)&&(identical(other.isSearching, isSearching) || other.isSearching == isSearching)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.hasSearched, hasSearched) || other.hasSearched == hasSearched));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MetadataState&&(identical(other.stableId, stableId) || other.stableId == stableId)&&(identical(other.metadata, metadata) || other.metadata == metadata)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.searchKeyword, searchKeyword) || other.searchKeyword == searchKeyword)&&(identical(other.manualSearchError, manualSearchError) || other.manualSearchError == manualSearchError)&&const DeepCollectionEquality().equals(other.searchResults, _searchResults)&&(identical(other.isSearching, isSearching) || other.isSearching == isSearching)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.hasSearched, hasSearched) || other.hasSearched == hasSearched));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,stableId,metadata,errorMessage,searchKeyword,manualSearchError,const DeepCollectionEquality().hash(_searchResults),isSearching,isLoading,hasSearched);
+int get hashCode {
+    return Object.hash(runtimeType,stableId,metadata,errorMessage,searchKeyword,manualSearchError,const DeepCollectionEquality().hash(_searchResults),isSearching,isLoading,hasSearched);
+}
 
 @override
 String toString() {
-  return 'MetadataState(stableId: $stableId, metadata: $metadata, errorMessage: $errorMessage, searchKeyword: $searchKeyword, manualSearchError: $manualSearchError, searchResults: $searchResults, isSearching: $isSearching, isLoading: $isLoading, hasSearched: $hasSearched)';
+    return 'MetadataState(stableId: $stableId, metadata: $metadata, errorMessage: $errorMessage, searchKeyword: $searchKeyword, manualSearchError: $manualSearchError, searchResults: $searchResults, isSearching: $isSearching, isLoading: $isLoading, hasSearched: $hasSearched)';
 }
 
 

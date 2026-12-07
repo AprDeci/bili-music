@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'up_video_page_result.dart';
@@ -9,6 +9,7 @@ part of 'up_video_page_result.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $UpVideoPageResultCopyWith<UpVideoPageResult> get copyWith => _$UpVideoPageResul
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpVideoPageResult&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.page, page) || other.page == page)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore));
+  final _this = this as UpVideoPageResult;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpVideoPageResult&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.page, _this.page) || other.page == _this.page)&&(identical(other.hasMore, _this.hasMore) || other.hasMore == _this.hasMore));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(items),page,hasMore);
+int get hashCode {
+  final _this = this as UpVideoPageResult;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.page,_this.hasMore);
+}
 
 @override
 String toString() {
-  return 'UpVideoPageResult(items: $items, page: $page, hasMore: $hasMore)';
+  final _this = this as UpVideoPageResult;
+  return 'UpVideoPageResult(items: ${_this.items}, page: ${_this.page}, hasMore: ${_this.hasMore})';
 }
 
 
@@ -63,7 +69,7 @@ class _$UpVideoPageResultCopyWithImpl<$Res>
 /// Create a copy of UpVideoPageResult
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? page = null,Object? hasMore = null,}) {
-  return _then(_self.copyWith(
+  return _then(UpVideoPageResult(
 items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<UpVideoItem>,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
 as int,hasMore: null == hasMore ? _self.hasMore : hasMore // ignore: cast_nullable_to_non_nullable
@@ -208,7 +214,7 @@ return $default(_that.items,_that.page,_that.hasMore);case _:
 
 
 class _UpVideoPageResult implements UpVideoPageResult {
-  const _UpVideoPageResult({required final  List<UpVideoItem> items, required this.page, required this.hasMore}): _items = items;
+  const _UpVideoPageResult({required  List<UpVideoItem> items, required this.page, required this.hasMore}): _items = items;
   
 
  final  List<UpVideoItem> _items;
@@ -231,16 +237,18 @@ _$UpVideoPageResultCopyWith<_UpVideoPageResult> get copyWith => __$UpVideoPageRe
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpVideoPageResult&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.page, page) || other.page == page)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpVideoPageResult&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.page, page) || other.page == page)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),page,hasMore);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),page,hasMore);
+}
 
 @override
 String toString() {
-  return 'UpVideoPageResult(items: $items, page: $page, hasMore: $hasMore)';
+    return 'UpVideoPageResult(items: $items, page: $page, hasMore: $hasMore)';
 }
 
 

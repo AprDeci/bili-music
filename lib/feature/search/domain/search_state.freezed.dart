@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'search_state.dart';
@@ -9,6 +9,7 @@ part of 'search_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $SearchStateCopyWith<SearchState> get copyWith => _$SearchStateCopyWithImpl<Sear
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchState&&(identical(other.query, query) || other.query == query)&&(identical(other.submittedQuery, submittedQuery) || other.submittedQuery == submittedQuery)&&(identical(other.type, type) || other.type == type)&&(identical(other.sort, sort) || other.sort == sort)&&const DeepCollectionEquality().equals(other.recentKeywords, recentKeywords)&&const DeepCollectionEquality().equals(other.suggestions, suggestions)&&(identical(other.videoResults, videoResults) || other.videoResults == videoResults)&&(identical(other.userResultsPage, userResultsPage) || other.userResultsPage == userResultsPage)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isLoadingSuggestions, isLoadingSuggestions) || other.isLoadingSuggestions == isLoadingSuggestions)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.suggestionsErrorMessage, suggestionsErrorMessage) || other.suggestionsErrorMessage == suggestionsErrorMessage)&&(identical(other.loadMoreErrorMessage, loadMoreErrorMessage) || other.loadMoreErrorMessage == loadMoreErrorMessage));
+  final _this = this as SearchState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchState&&(identical(other.query, _this.query) || other.query == _this.query)&&(identical(other.submittedQuery, _this.submittedQuery) || other.submittedQuery == _this.submittedQuery)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.sort, _this.sort) || other.sort == _this.sort)&&const DeepCollectionEquality().equals(other.recentKeywords, _this.recentKeywords)&&const DeepCollectionEquality().equals(other.suggestions, _this.suggestions)&&(identical(other.videoResults, _this.videoResults) || other.videoResults == _this.videoResults)&&(identical(other.userResultsPage, _this.userResultsPage) || other.userResultsPage == _this.userResultsPage)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.isLoadingSuggestions, _this.isLoadingSuggestions) || other.isLoadingSuggestions == _this.isLoadingSuggestions)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage)&&(identical(other.suggestionsErrorMessage, _this.suggestionsErrorMessage) || other.suggestionsErrorMessage == _this.suggestionsErrorMessage)&&(identical(other.loadMoreErrorMessage, _this.loadMoreErrorMessage) || other.loadMoreErrorMessage == _this.loadMoreErrorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,query,submittedQuery,type,sort,const DeepCollectionEquality().hash(recentKeywords),const DeepCollectionEquality().hash(suggestions),videoResults,userResultsPage,isLoading,isLoadingSuggestions,errorMessage,suggestionsErrorMessage,loadMoreErrorMessage);
+int get hashCode {
+  final _this = this as SearchState;
+  return Object.hash(runtimeType,_this.query,_this.submittedQuery,_this.type,_this.sort,const DeepCollectionEquality().hash(_this.recentKeywords),const DeepCollectionEquality().hash(_this.suggestions),_this.videoResults,_this.userResultsPage,_this.isLoading,_this.isLoadingSuggestions,_this.errorMessage,_this.suggestionsErrorMessage,_this.loadMoreErrorMessage);
+}
 
 @override
 String toString() {
-  return 'SearchState(query: $query, submittedQuery: $submittedQuery, type: $type, sort: $sort, recentKeywords: $recentKeywords, suggestions: $suggestions, videoResults: $videoResults, userResultsPage: $userResultsPage, isLoading: $isLoading, isLoadingSuggestions: $isLoadingSuggestions, errorMessage: $errorMessage, suggestionsErrorMessage: $suggestionsErrorMessage, loadMoreErrorMessage: $loadMoreErrorMessage)';
+  final _this = this as SearchState;
+  return 'SearchState(query: ${_this.query}, submittedQuery: ${_this.submittedQuery}, type: ${_this.type}, sort: ${_this.sort}, recentKeywords: ${_this.recentKeywords}, suggestions: ${_this.suggestions}, videoResults: ${_this.videoResults}, userResultsPage: ${_this.userResultsPage}, isLoading: ${_this.isLoading}, isLoadingSuggestions: ${_this.isLoadingSuggestions}, errorMessage: ${_this.errorMessage}, suggestionsErrorMessage: ${_this.suggestionsErrorMessage}, loadMoreErrorMessage: ${_this.loadMoreErrorMessage})';
 }
 
 
@@ -63,7 +69,7 @@ class _$SearchStateCopyWithImpl<$Res>
 /// Create a copy of SearchState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? query = null,Object? submittedQuery = freezed,Object? type = null,Object? sort = null,Object? recentKeywords = null,Object? suggestions = null,Object? videoResults = null,Object? userResultsPage = null,Object? isLoading = null,Object? isLoadingSuggestions = null,Object? errorMessage = freezed,Object? suggestionsErrorMessage = freezed,Object? loadMoreErrorMessage = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(SearchState(
 query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,submittedQuery: freezed == submittedQuery ? _self.submittedQuery : submittedQuery // ignore: cast_nullable_to_non_nullable
 as String?,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -218,7 +224,7 @@ return $default(_that.query,_that.submittedQuery,_that.type,_that.sort,_that.rec
 
 
 class _SearchState extends SearchState {
-  const _SearchState({this.query = '', this.submittedQuery, this.type = SearchType.video, this.sort = SearchSort.comprehensive, final  List<String> recentKeywords = const <String>[], final  List<String> suggestions = const <String>[], this.videoResults = const PagedState<SearchResultItem>(), this.userResultsPage = const PagedState<SearchUserItem>(), this.isLoading = false, this.isLoadingSuggestions = false, this.errorMessage, this.suggestionsErrorMessage, this.loadMoreErrorMessage}): _recentKeywords = recentKeywords,_suggestions = suggestions,super._();
+  const _SearchState({this.query = '', this.submittedQuery, this.type = SearchType.video, this.sort = SearchSort.comprehensive,  List<String> recentKeywords = const <String>[],  List<String> suggestions = const <String>[], this.videoResults = const PagedState<SearchResultItem>(), this.userResultsPage = const PagedState<SearchUserItem>(), this.isLoading = false, this.isLoadingSuggestions = false, this.errorMessage, this.suggestionsErrorMessage, this.loadMoreErrorMessage}): _recentKeywords = recentKeywords,_suggestions = suggestions,super._();
   
 
 @override@JsonKey() final  String query;
@@ -257,16 +263,18 @@ _$SearchStateCopyWith<_SearchState> get copyWith => __$SearchStateCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SearchState&&(identical(other.query, query) || other.query == query)&&(identical(other.submittedQuery, submittedQuery) || other.submittedQuery == submittedQuery)&&(identical(other.type, type) || other.type == type)&&(identical(other.sort, sort) || other.sort == sort)&&const DeepCollectionEquality().equals(other._recentKeywords, _recentKeywords)&&const DeepCollectionEquality().equals(other._suggestions, _suggestions)&&(identical(other.videoResults, videoResults) || other.videoResults == videoResults)&&(identical(other.userResultsPage, userResultsPage) || other.userResultsPage == userResultsPage)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isLoadingSuggestions, isLoadingSuggestions) || other.isLoadingSuggestions == isLoadingSuggestions)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.suggestionsErrorMessage, suggestionsErrorMessage) || other.suggestionsErrorMessage == suggestionsErrorMessage)&&(identical(other.loadMoreErrorMessage, loadMoreErrorMessage) || other.loadMoreErrorMessage == loadMoreErrorMessage));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SearchState&&(identical(other.query, query) || other.query == query)&&(identical(other.submittedQuery, submittedQuery) || other.submittedQuery == submittedQuery)&&(identical(other.type, type) || other.type == type)&&(identical(other.sort, sort) || other.sort == sort)&&const DeepCollectionEquality().equals(other.recentKeywords, _recentKeywords)&&const DeepCollectionEquality().equals(other.suggestions, _suggestions)&&(identical(other.videoResults, videoResults) || other.videoResults == videoResults)&&(identical(other.userResultsPage, userResultsPage) || other.userResultsPage == userResultsPage)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isLoadingSuggestions, isLoadingSuggestions) || other.isLoadingSuggestions == isLoadingSuggestions)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.suggestionsErrorMessage, suggestionsErrorMessage) || other.suggestionsErrorMessage == suggestionsErrorMessage)&&(identical(other.loadMoreErrorMessage, loadMoreErrorMessage) || other.loadMoreErrorMessage == loadMoreErrorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,query,submittedQuery,type,sort,const DeepCollectionEquality().hash(_recentKeywords),const DeepCollectionEquality().hash(_suggestions),videoResults,userResultsPage,isLoading,isLoadingSuggestions,errorMessage,suggestionsErrorMessage,loadMoreErrorMessage);
+int get hashCode {
+    return Object.hash(runtimeType,query,submittedQuery,type,sort,const DeepCollectionEquality().hash(_recentKeywords),const DeepCollectionEquality().hash(_suggestions),videoResults,userResultsPage,isLoading,isLoadingSuggestions,errorMessage,suggestionsErrorMessage,loadMoreErrorMessage);
+}
 
 @override
 String toString() {
-  return 'SearchState(query: $query, submittedQuery: $submittedQuery, type: $type, sort: $sort, recentKeywords: $recentKeywords, suggestions: $suggestions, videoResults: $videoResults, userResultsPage: $userResultsPage, isLoading: $isLoading, isLoadingSuggestions: $isLoadingSuggestions, errorMessage: $errorMessage, suggestionsErrorMessage: $suggestionsErrorMessage, loadMoreErrorMessage: $loadMoreErrorMessage)';
+    return 'SearchState(query: $query, submittedQuery: $submittedQuery, type: $type, sort: $sort, recentKeywords: $recentKeywords, suggestions: $suggestions, videoResults: $videoResults, userResultsPage: $userResultsPage, isLoading: $isLoading, isLoadingSuggestions: $isLoadingSuggestions, errorMessage: $errorMessage, suggestionsErrorMessage: $suggestionsErrorMessage, loadMoreErrorMessage: $loadMoreErrorMessage)';
 }
 
 

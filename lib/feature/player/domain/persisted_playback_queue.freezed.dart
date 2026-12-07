@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'persisted_playback_queue.dart';
@@ -9,6 +9,7 @@ part of 'persisted_playback_queue.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $PersistedPlaybackQueueCopyWith<PersistedPlaybackQueue> get copyWith => _$Persis
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PersistedPlaybackQueue&&const DeepCollectionEquality().equals(other.queue, queue)&&(identical(other.currentQueueIndex, currentQueueIndex) || other.currentQueueIndex == currentQueueIndex)&&(identical(other.queueMode, queueMode) || other.queueMode == queueMode)&&(identical(other.queueSourceLabel, queueSourceLabel) || other.queueSourceLabel == queueSourceLabel)&&(identical(other.resumePositionMs, resumePositionMs) || other.resumePositionMs == resumePositionMs)&&(identical(other.savedAtEpochMs, savedAtEpochMs) || other.savedAtEpochMs == savedAtEpochMs));
+  final _this = this as PersistedPlaybackQueue;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PersistedPlaybackQueue&&const DeepCollectionEquality().equals(other.queue, _this.queue)&&(identical(other.currentQueueIndex, _this.currentQueueIndex) || other.currentQueueIndex == _this.currentQueueIndex)&&(identical(other.queueMode, _this.queueMode) || other.queueMode == _this.queueMode)&&(identical(other.queueSourceLabel, _this.queueSourceLabel) || other.queueSourceLabel == _this.queueSourceLabel)&&(identical(other.resumePositionMs, _this.resumePositionMs) || other.resumePositionMs == _this.resumePositionMs)&&(identical(other.savedAtEpochMs, _this.savedAtEpochMs) || other.savedAtEpochMs == _this.savedAtEpochMs));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(queue),currentQueueIndex,queueMode,queueSourceLabel,resumePositionMs,savedAtEpochMs);
+int get hashCode {
+  final _this = this as PersistedPlaybackQueue;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.queue),_this.currentQueueIndex,_this.queueMode,_this.queueSourceLabel,_this.resumePositionMs,_this.savedAtEpochMs);
+}
 
 @override
 String toString() {
-  return 'PersistedPlaybackQueue(queue: $queue, currentQueueIndex: $currentQueueIndex, queueMode: $queueMode, queueSourceLabel: $queueSourceLabel, resumePositionMs: $resumePositionMs, savedAtEpochMs: $savedAtEpochMs)';
+  final _this = this as PersistedPlaybackQueue;
+  return 'PersistedPlaybackQueue(queue: ${_this.queue}, currentQueueIndex: ${_this.currentQueueIndex}, queueMode: ${_this.queueMode}, queueSourceLabel: ${_this.queueSourceLabel}, resumePositionMs: ${_this.resumePositionMs}, savedAtEpochMs: ${_this.savedAtEpochMs})';
 }
 
 
@@ -63,7 +69,7 @@ class _$PersistedPlaybackQueueCopyWithImpl<$Res>
 /// Create a copy of PersistedPlaybackQueue
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? queue = null,Object? currentQueueIndex = freezed,Object? queueMode = null,Object? queueSourceLabel = freezed,Object? resumePositionMs = null,Object? savedAtEpochMs = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(PersistedPlaybackQueue(
 queue: null == queue ? _self.queue : queue // ignore: cast_nullable_to_non_nullable
 as List<PersistedPlayableItem>,currentQueueIndex: freezed == currentQueueIndex ? _self.currentQueueIndex : currentQueueIndex // ignore: cast_nullable_to_non_nullable
 as int?,queueMode: null == queueMode ? _self.queueMode : queueMode // ignore: cast_nullable_to_non_nullable
@@ -211,7 +217,7 @@ return $default(_that.queue,_that.currentQueueIndex,_that.queueMode,_that.queueS
 
 
 class _PersistedPlaybackQueue extends PersistedPlaybackQueue {
-  const _PersistedPlaybackQueue({final  List<PersistedPlayableItem> queue = const <PersistedPlayableItem>[], this.currentQueueIndex, this.queueMode = PlayerQueueMode.sequence, this.queueSourceLabel, this.resumePositionMs = 0, this.savedAtEpochMs}): _queue = queue,super._();
+  const _PersistedPlaybackQueue({ List<PersistedPlayableItem> queue = const <PersistedPlayableItem>[], this.currentQueueIndex, this.queueMode = PlayerQueueMode.sequence, this.queueSourceLabel, this.resumePositionMs = 0, this.savedAtEpochMs}): _queue = queue,super._();
   
 
  final  List<PersistedPlayableItem> _queue;
@@ -237,16 +243,18 @@ _$PersistedPlaybackQueueCopyWith<_PersistedPlaybackQueue> get copyWith => __$Per
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PersistedPlaybackQueue&&const DeepCollectionEquality().equals(other._queue, _queue)&&(identical(other.currentQueueIndex, currentQueueIndex) || other.currentQueueIndex == currentQueueIndex)&&(identical(other.queueMode, queueMode) || other.queueMode == queueMode)&&(identical(other.queueSourceLabel, queueSourceLabel) || other.queueSourceLabel == queueSourceLabel)&&(identical(other.resumePositionMs, resumePositionMs) || other.resumePositionMs == resumePositionMs)&&(identical(other.savedAtEpochMs, savedAtEpochMs) || other.savedAtEpochMs == savedAtEpochMs));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PersistedPlaybackQueue&&const DeepCollectionEquality().equals(other.queue, _queue)&&(identical(other.currentQueueIndex, currentQueueIndex) || other.currentQueueIndex == currentQueueIndex)&&(identical(other.queueMode, queueMode) || other.queueMode == queueMode)&&(identical(other.queueSourceLabel, queueSourceLabel) || other.queueSourceLabel == queueSourceLabel)&&(identical(other.resumePositionMs, resumePositionMs) || other.resumePositionMs == resumePositionMs)&&(identical(other.savedAtEpochMs, savedAtEpochMs) || other.savedAtEpochMs == savedAtEpochMs));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_queue),currentQueueIndex,queueMode,queueSourceLabel,resumePositionMs,savedAtEpochMs);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_queue),currentQueueIndex,queueMode,queueSourceLabel,resumePositionMs,savedAtEpochMs);
+}
 
 @override
 String toString() {
-  return 'PersistedPlaybackQueue(queue: $queue, currentQueueIndex: $currentQueueIndex, queueMode: $queueMode, queueSourceLabel: $queueSourceLabel, resumePositionMs: $resumePositionMs, savedAtEpochMs: $savedAtEpochMs)';
+    return 'PersistedPlaybackQueue(queue: $queue, currentQueueIndex: $currentQueueIndex, queueMode: $queueMode, queueSourceLabel: $queueSourceLabel, resumePositionMs: $resumePositionMs, savedAtEpochMs: $savedAtEpochMs)';
 }
 
 
@@ -303,16 +311,21 @@ $PersistedPlayableItemCopyWith<PersistedPlayableItem> get copyWith => _$Persiste
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PersistedPlayableItem&&(identical(other.aid, aid) || other.aid == aid)&&(identical(other.bvid, bvid) || other.bvid == bvid)&&(identical(other.title, title) || other.title == title)&&(identical(other.author, author) || other.author == author)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.collectionId, collectionId) || other.collectionId == collectionId)&&(identical(other.ownerMid, ownerMid) || other.ownerMid == ownerMid)&&(identical(other.cid, cid) || other.cid == cid)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageTitle, pageTitle) || other.pageTitle == pageTitle)&&(identical(other.durationText, durationText) || other.durationText == durationText)&&(identical(other.playCountText, playCountText) || other.playCountText == playCountText)&&(identical(other.danmakuCountText, danmakuCountText) || other.danmakuCountText == danmakuCountText)&&(identical(other.likeCountText, likeCountText) || other.likeCountText == likeCountText)&&(identical(other.coinCountText, coinCountText) || other.coinCountText == coinCountText)&&(identical(other.favoriteCountText, favoriteCountText) || other.favoriteCountText == favoriteCountText)&&(identical(other.shareCountText, shareCountText) || other.shareCountText == shareCountText)&&(identical(other.replyCount, replyCount) || other.replyCount == replyCount)&&(identical(other.replyCountText, replyCountText) || other.replyCountText == replyCountText)&&(identical(other.publishTimeText, publishTimeText) || other.publishTimeText == publishTimeText)&&(identical(other.description, description) || other.description == description));
+  final _this = this as PersistedPlayableItem;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PersistedPlayableItem&&(identical(other.aid, _this.aid) || other.aid == _this.aid)&&(identical(other.bvid, _this.bvid) || other.bvid == _this.bvid)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.author, _this.author) || other.author == _this.author)&&(identical(other.coverUrl, _this.coverUrl) || other.coverUrl == _this.coverUrl)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.collectionId, _this.collectionId) || other.collectionId == _this.collectionId)&&(identical(other.ownerMid, _this.ownerMid) || other.ownerMid == _this.ownerMid)&&(identical(other.cid, _this.cid) || other.cid == _this.cid)&&(identical(other.page, _this.page) || other.page == _this.page)&&(identical(other.pageTitle, _this.pageTitle) || other.pageTitle == _this.pageTitle)&&(identical(other.durationText, _this.durationText) || other.durationText == _this.durationText)&&(identical(other.playCountText, _this.playCountText) || other.playCountText == _this.playCountText)&&(identical(other.danmakuCountText, _this.danmakuCountText) || other.danmakuCountText == _this.danmakuCountText)&&(identical(other.likeCountText, _this.likeCountText) || other.likeCountText == _this.likeCountText)&&(identical(other.coinCountText, _this.coinCountText) || other.coinCountText == _this.coinCountText)&&(identical(other.favoriteCountText, _this.favoriteCountText) || other.favoriteCountText == _this.favoriteCountText)&&(identical(other.shareCountText, _this.shareCountText) || other.shareCountText == _this.shareCountText)&&(identical(other.replyCount, _this.replyCount) || other.replyCount == _this.replyCount)&&(identical(other.replyCountText, _this.replyCountText) || other.replyCountText == _this.replyCountText)&&(identical(other.publishTimeText, _this.publishTimeText) || other.publishTimeText == _this.publishTimeText)&&(identical(other.description, _this.description) || other.description == _this.description));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,aid,bvid,title,author,coverUrl,kind,collectionId,ownerMid,cid,page,pageTitle,durationText,playCountText,danmakuCountText,likeCountText,coinCountText,favoriteCountText,shareCountText,replyCount,replyCountText,publishTimeText,description]);
+int get hashCode {
+  final _this = this as PersistedPlayableItem;
+  return Object.hashAll([runtimeType,_this.aid,_this.bvid,_this.title,_this.author,_this.coverUrl,_this.kind,_this.collectionId,_this.ownerMid,_this.cid,_this.page,_this.pageTitle,_this.durationText,_this.playCountText,_this.danmakuCountText,_this.likeCountText,_this.coinCountText,_this.favoriteCountText,_this.shareCountText,_this.replyCount,_this.replyCountText,_this.publishTimeText,_this.description]);
+}
 
 @override
 String toString() {
-  return 'PersistedPlayableItem(aid: $aid, bvid: $bvid, title: $title, author: $author, coverUrl: $coverUrl, kind: $kind, collectionId: $collectionId, ownerMid: $ownerMid, cid: $cid, page: $page, pageTitle: $pageTitle, durationText: $durationText, playCountText: $playCountText, danmakuCountText: $danmakuCountText, likeCountText: $likeCountText, coinCountText: $coinCountText, favoriteCountText: $favoriteCountText, shareCountText: $shareCountText, replyCount: $replyCount, replyCountText: $replyCountText, publishTimeText: $publishTimeText, description: $description)';
+  final _this = this as PersistedPlayableItem;
+  return 'PersistedPlayableItem(aid: ${_this.aid}, bvid: ${_this.bvid}, title: ${_this.title}, author: ${_this.author}, coverUrl: ${_this.coverUrl}, kind: ${_this.kind}, collectionId: ${_this.collectionId}, ownerMid: ${_this.ownerMid}, cid: ${_this.cid}, page: ${_this.page}, pageTitle: ${_this.pageTitle}, durationText: ${_this.durationText}, playCountText: ${_this.playCountText}, danmakuCountText: ${_this.danmakuCountText}, likeCountText: ${_this.likeCountText}, coinCountText: ${_this.coinCountText}, favoriteCountText: ${_this.favoriteCountText}, shareCountText: ${_this.shareCountText}, replyCount: ${_this.replyCount}, replyCountText: ${_this.replyCountText}, publishTimeText: ${_this.publishTimeText}, description: ${_this.description})';
 }
 
 
@@ -341,7 +354,7 @@ class _$PersistedPlayableItemCopyWithImpl<$Res>
 /// Create a copy of PersistedPlayableItem
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? aid = null,Object? bvid = null,Object? title = null,Object? author = null,Object? coverUrl = null,Object? kind = null,Object? collectionId = freezed,Object? ownerMid = freezed,Object? cid = freezed,Object? page = freezed,Object? pageTitle = freezed,Object? durationText = freezed,Object? playCountText = freezed,Object? danmakuCountText = freezed,Object? likeCountText = freezed,Object? coinCountText = freezed,Object? favoriteCountText = freezed,Object? shareCountText = freezed,Object? replyCount = freezed,Object? replyCountText = freezed,Object? publishTimeText = freezed,Object? description = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(PersistedPlayableItem(
 aid: null == aid ? _self.aid : aid // ignore: cast_nullable_to_non_nullable
 as int,bvid: null == bvid ? _self.bvid : bvid // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -541,16 +554,18 @@ _$PersistedPlayableItemCopyWith<_PersistedPlayableItem> get copyWith => __$Persi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PersistedPlayableItem&&(identical(other.aid, aid) || other.aid == aid)&&(identical(other.bvid, bvid) || other.bvid == bvid)&&(identical(other.title, title) || other.title == title)&&(identical(other.author, author) || other.author == author)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.collectionId, collectionId) || other.collectionId == collectionId)&&(identical(other.ownerMid, ownerMid) || other.ownerMid == ownerMid)&&(identical(other.cid, cid) || other.cid == cid)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageTitle, pageTitle) || other.pageTitle == pageTitle)&&(identical(other.durationText, durationText) || other.durationText == durationText)&&(identical(other.playCountText, playCountText) || other.playCountText == playCountText)&&(identical(other.danmakuCountText, danmakuCountText) || other.danmakuCountText == danmakuCountText)&&(identical(other.likeCountText, likeCountText) || other.likeCountText == likeCountText)&&(identical(other.coinCountText, coinCountText) || other.coinCountText == coinCountText)&&(identical(other.favoriteCountText, favoriteCountText) || other.favoriteCountText == favoriteCountText)&&(identical(other.shareCountText, shareCountText) || other.shareCountText == shareCountText)&&(identical(other.replyCount, replyCount) || other.replyCount == replyCount)&&(identical(other.replyCountText, replyCountText) || other.replyCountText == replyCountText)&&(identical(other.publishTimeText, publishTimeText) || other.publishTimeText == publishTimeText)&&(identical(other.description, description) || other.description == description));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PersistedPlayableItem&&(identical(other.aid, aid) || other.aid == aid)&&(identical(other.bvid, bvid) || other.bvid == bvid)&&(identical(other.title, title) || other.title == title)&&(identical(other.author, author) || other.author == author)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.collectionId, collectionId) || other.collectionId == collectionId)&&(identical(other.ownerMid, ownerMid) || other.ownerMid == ownerMid)&&(identical(other.cid, cid) || other.cid == cid)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageTitle, pageTitle) || other.pageTitle == pageTitle)&&(identical(other.durationText, durationText) || other.durationText == durationText)&&(identical(other.playCountText, playCountText) || other.playCountText == playCountText)&&(identical(other.danmakuCountText, danmakuCountText) || other.danmakuCountText == danmakuCountText)&&(identical(other.likeCountText, likeCountText) || other.likeCountText == likeCountText)&&(identical(other.coinCountText, coinCountText) || other.coinCountText == coinCountText)&&(identical(other.favoriteCountText, favoriteCountText) || other.favoriteCountText == favoriteCountText)&&(identical(other.shareCountText, shareCountText) || other.shareCountText == shareCountText)&&(identical(other.replyCount, replyCount) || other.replyCount == replyCount)&&(identical(other.replyCountText, replyCountText) || other.replyCountText == replyCountText)&&(identical(other.publishTimeText, publishTimeText) || other.publishTimeText == publishTimeText)&&(identical(other.description, description) || other.description == description));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,aid,bvid,title,author,coverUrl,kind,collectionId,ownerMid,cid,page,pageTitle,durationText,playCountText,danmakuCountText,likeCountText,coinCountText,favoriteCountText,shareCountText,replyCount,replyCountText,publishTimeText,description]);
+int get hashCode {
+    return Object.hashAll([runtimeType,aid,bvid,title,author,coverUrl,kind,collectionId,ownerMid,cid,page,pageTitle,durationText,playCountText,danmakuCountText,likeCountText,coinCountText,favoriteCountText,shareCountText,replyCount,replyCountText,publishTimeText,description]);
+}
 
 @override
 String toString() {
-  return 'PersistedPlayableItem(aid: $aid, bvid: $bvid, title: $title, author: $author, coverUrl: $coverUrl, kind: $kind, collectionId: $collectionId, ownerMid: $ownerMid, cid: $cid, page: $page, pageTitle: $pageTitle, durationText: $durationText, playCountText: $playCountText, danmakuCountText: $danmakuCountText, likeCountText: $likeCountText, coinCountText: $coinCountText, favoriteCountText: $favoriteCountText, shareCountText: $shareCountText, replyCount: $replyCount, replyCountText: $replyCountText, publishTimeText: $publishTimeText, description: $description)';
+    return 'PersistedPlayableItem(aid: $aid, bvid: $bvid, title: $title, author: $author, coverUrl: $coverUrl, kind: $kind, collectionId: $collectionId, ownerMid: $ownerMid, cid: $cid, page: $page, pageTitle: $pageTitle, durationText: $durationText, playCountText: $playCountText, danmakuCountText: $danmakuCountText, likeCountText: $likeCountText, coinCountText: $coinCountText, favoriteCountText: $favoriteCountText, shareCountText: $shareCountText, replyCount: $replyCount, replyCountText: $replyCountText, publishTimeText: $publishTimeText, description: $description)';
 }
 
 

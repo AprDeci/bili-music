@@ -103,7 +103,7 @@ abstract class _$RemoteCollectionSyncController
   RemoteCollectionSyncState build(String collectionId);
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<RemoteCollectionSyncState, RemoteCollectionSyncState>;
     final element =
@@ -114,6 +114,6 @@ abstract class _$RemoteCollectionSyncController
               Object?,
               Object?
             >;
-    element.handleCreate(ref, () => build(_$args));
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

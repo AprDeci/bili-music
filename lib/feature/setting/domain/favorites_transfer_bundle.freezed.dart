@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'favorites_transfer_bundle.dart';
@@ -9,6 +9,7 @@ part of 'favorites_transfer_bundle.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $FavoritesTransferBundleCopyWith<FavoritesTransferBundle> get copyWith => _$Favo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FavoritesTransferBundle&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.exportedAt, exportedAt) || other.exportedAt == exportedAt)&&const DeepCollectionEquality().equals(other.collections, collections)&&const DeepCollectionEquality().equals(other.entries, entries)&&const DeepCollectionEquality().equals(other.memberships, memberships));
+  final _this = this as FavoritesTransferBundle;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FavoritesTransferBundle&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.exportedAt, _this.exportedAt) || other.exportedAt == _this.exportedAt)&&const DeepCollectionEquality().equals(other.collections, _this.collections)&&const DeepCollectionEquality().equals(other.entries, _this.entries)&&const DeepCollectionEquality().equals(other.memberships, _this.memberships));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,schemaVersion,exportedAt,const DeepCollectionEquality().hash(collections),const DeepCollectionEquality().hash(entries),const DeepCollectionEquality().hash(memberships));
+int get hashCode {
+  final _this = this as FavoritesTransferBundle;
+  return Object.hash(runtimeType,_this.schemaVersion,_this.exportedAt,const DeepCollectionEquality().hash(_this.collections),const DeepCollectionEquality().hash(_this.entries),const DeepCollectionEquality().hash(_this.memberships));
+}
 
 @override
 String toString() {
-  return 'FavoritesTransferBundle(schemaVersion: $schemaVersion, exportedAt: $exportedAt, collections: $collections, entries: $entries, memberships: $memberships)';
+  final _this = this as FavoritesTransferBundle;
+  return 'FavoritesTransferBundle(schemaVersion: ${_this.schemaVersion}, exportedAt: ${_this.exportedAt}, collections: ${_this.collections}, entries: ${_this.entries}, memberships: ${_this.memberships})';
 }
 
 
@@ -66,7 +72,7 @@ class _$FavoritesTransferBundleCopyWithImpl<$Res>
 /// Create a copy of FavoritesTransferBundle
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? schemaVersion = null,Object? exportedAt = null,Object? collections = null,Object? entries = null,Object? memberships = null,}) {
-  return _then(_self.copyWith(
+  return _then(FavoritesTransferBundle(
 schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
 as int,exportedAt: null == exportedAt ? _self.exportedAt : exportedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,collections: null == collections ? _self.collections : collections // ignore: cast_nullable_to_non_nullable
@@ -213,7 +219,7 @@ return $default(_that.schemaVersion,_that.exportedAt,_that.collections,_that.ent
 @JsonSerializable()
 
 class _FavoritesTransferBundle extends FavoritesTransferBundle {
-  const _FavoritesTransferBundle({this.schemaVersion = 1, required this.exportedAt, final  List<FavoriteCollection> collections = const <FavoriteCollection>[], final  List<FavoriteEntry> entries = const <FavoriteEntry>[], final  List<FavoriteMembership> memberships = const <FavoriteMembership>[]}): _collections = collections,_entries = entries,_memberships = memberships,super._();
+  const _FavoritesTransferBundle({this.schemaVersion = 1, required this.exportedAt,  List<FavoriteCollection> collections = const <FavoriteCollection>[],  List<FavoriteEntry> entries = const <FavoriteEntry>[],  List<FavoriteMembership> memberships = const <FavoriteMembership>[]}): _collections = collections,_entries = entries,_memberships = memberships,super._();
   factory _FavoritesTransferBundle.fromJson(Map<String, dynamic> json) => _$FavoritesTransferBundleFromJson(json);
 
 @override@JsonKey() final  int schemaVersion;
@@ -253,16 +259,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FavoritesTransferBundle&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.exportedAt, exportedAt) || other.exportedAt == exportedAt)&&const DeepCollectionEquality().equals(other._collections, _collections)&&const DeepCollectionEquality().equals(other._entries, _entries)&&const DeepCollectionEquality().equals(other._memberships, _memberships));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FavoritesTransferBundle&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.exportedAt, exportedAt) || other.exportedAt == exportedAt)&&const DeepCollectionEquality().equals(other.collections, _collections)&&const DeepCollectionEquality().equals(other.entries, _entries)&&const DeepCollectionEquality().equals(other.memberships, _memberships));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,schemaVersion,exportedAt,const DeepCollectionEquality().hash(_collections),const DeepCollectionEquality().hash(_entries),const DeepCollectionEquality().hash(_memberships));
+int get hashCode {
+    return Object.hash(runtimeType,schemaVersion,exportedAt,const DeepCollectionEquality().hash(_collections),const DeepCollectionEquality().hash(_entries),const DeepCollectionEquality().hash(_memberships));
+}
 
 @override
 String toString() {
-  return 'FavoritesTransferBundle(schemaVersion: $schemaVersion, exportedAt: $exportedAt, collections: $collections, entries: $entries, memberships: $memberships)';
+    return 'FavoritesTransferBundle(schemaVersion: $schemaVersion, exportedAt: $exportedAt, collections: $collections, entries: $entries, memberships: $memberships)';
 }
 
 

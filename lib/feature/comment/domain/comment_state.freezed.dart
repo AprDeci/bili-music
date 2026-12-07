@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'comment_state.dart';
@@ -9,6 +9,7 @@ part of 'comment_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $CommentStateCopyWith<CommentState> get copyWith => _$CommentStateCopyWithImpl<C
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommentState&&(identical(other.target, target) || other.target == target)&&(identical(other.sort, sort) || other.sort == sort)&&(identical(other.mainComments, mainComments) || other.mainComments == mainComments)&&const DeepCollectionEquality().equals(other.hotItems, hotItems)&&const DeepCollectionEquality().equals(other.supportedSorts, supportedSorts)&&(identical(other.topItem, topItem) || other.topItem == topItem)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.total, total) || other.total == total)&&(identical(other.nextOffset, nextOffset) || other.nextOffset == nextOffset)&&(identical(other.sortTitle, sortTitle) || other.sortTitle == sortTitle)&&(identical(other.isEnd, isEnd) || other.isEnd == isEnd)&&(identical(other.hasFolded, hasFolded) || other.hasFolded == hasFolded)&&(identical(other.isFolded, isFolded) || other.isFolded == isFolded)&&(identical(other.isReadOnly, isReadOnly) || other.isReadOnly == isReadOnly)&&(identical(other.noticeText, noticeText) || other.noticeText == noticeText)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.loadMoreErrorMessage, loadMoreErrorMessage) || other.loadMoreErrorMessage == loadMoreErrorMessage));
+  final _this = this as CommentState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommentState&&(identical(other.target, _this.target) || other.target == _this.target)&&(identical(other.sort, _this.sort) || other.sort == _this.sort)&&(identical(other.mainComments, _this.mainComments) || other.mainComments == _this.mainComments)&&const DeepCollectionEquality().equals(other.hotItems, _this.hotItems)&&const DeepCollectionEquality().equals(other.supportedSorts, _this.supportedSorts)&&(identical(other.topItem, _this.topItem) || other.topItem == _this.topItem)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.isRefreshing, _this.isRefreshing) || other.isRefreshing == _this.isRefreshing)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.nextOffset, _this.nextOffset) || other.nextOffset == _this.nextOffset)&&(identical(other.sortTitle, _this.sortTitle) || other.sortTitle == _this.sortTitle)&&(identical(other.isEnd, _this.isEnd) || other.isEnd == _this.isEnd)&&(identical(other.hasFolded, _this.hasFolded) || other.hasFolded == _this.hasFolded)&&(identical(other.isFolded, _this.isFolded) || other.isFolded == _this.isFolded)&&(identical(other.isReadOnly, _this.isReadOnly) || other.isReadOnly == _this.isReadOnly)&&(identical(other.noticeText, _this.noticeText) || other.noticeText == _this.noticeText)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage)&&(identical(other.loadMoreErrorMessage, _this.loadMoreErrorMessage) || other.loadMoreErrorMessage == _this.loadMoreErrorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,target,sort,mainComments,const DeepCollectionEquality().hash(hotItems),const DeepCollectionEquality().hash(supportedSorts),topItem,isLoading,isRefreshing,total,nextOffset,sortTitle,isEnd,hasFolded,isFolded,isReadOnly,noticeText,errorMessage,loadMoreErrorMessage);
+int get hashCode {
+  final _this = this as CommentState;
+  return Object.hash(runtimeType,_this.target,_this.sort,_this.mainComments,const DeepCollectionEquality().hash(_this.hotItems),const DeepCollectionEquality().hash(_this.supportedSorts),_this.topItem,_this.isLoading,_this.isRefreshing,_this.total,_this.nextOffset,_this.sortTitle,_this.isEnd,_this.hasFolded,_this.isFolded,_this.isReadOnly,_this.noticeText,_this.errorMessage,_this.loadMoreErrorMessage);
+}
 
 @override
 String toString() {
-  return 'CommentState(target: $target, sort: $sort, mainComments: $mainComments, hotItems: $hotItems, supportedSorts: $supportedSorts, topItem: $topItem, isLoading: $isLoading, isRefreshing: $isRefreshing, total: $total, nextOffset: $nextOffset, sortTitle: $sortTitle, isEnd: $isEnd, hasFolded: $hasFolded, isFolded: $isFolded, isReadOnly: $isReadOnly, noticeText: $noticeText, errorMessage: $errorMessage, loadMoreErrorMessage: $loadMoreErrorMessage)';
+  final _this = this as CommentState;
+  return 'CommentState(target: ${_this.target}, sort: ${_this.sort}, mainComments: ${_this.mainComments}, hotItems: ${_this.hotItems}, supportedSorts: ${_this.supportedSorts}, topItem: ${_this.topItem}, isLoading: ${_this.isLoading}, isRefreshing: ${_this.isRefreshing}, total: ${_this.total}, nextOffset: ${_this.nextOffset}, sortTitle: ${_this.sortTitle}, isEnd: ${_this.isEnd}, hasFolded: ${_this.hasFolded}, isFolded: ${_this.isFolded}, isReadOnly: ${_this.isReadOnly}, noticeText: ${_this.noticeText}, errorMessage: ${_this.errorMessage}, loadMoreErrorMessage: ${_this.loadMoreErrorMessage})';
 }
 
 
@@ -63,7 +69,7 @@ class _$CommentStateCopyWithImpl<$Res>
 /// Create a copy of CommentState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? target = null,Object? sort = null,Object? mainComments = null,Object? hotItems = null,Object? supportedSorts = null,Object? topItem = freezed,Object? isLoading = null,Object? isRefreshing = null,Object? total = null,Object? nextOffset = freezed,Object? sortTitle = freezed,Object? isEnd = null,Object? hasFolded = null,Object? isFolded = null,Object? isReadOnly = null,Object? noticeText = freezed,Object? errorMessage = freezed,Object? loadMoreErrorMessage = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(CommentState(
 target: null == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
 as CommentTarget,sort: null == sort ? _self.sort : sort // ignore: cast_nullable_to_non_nullable
 as CommentSort,mainComments: null == mainComments ? _self.mainComments : mainComments // ignore: cast_nullable_to_non_nullable
@@ -244,7 +250,7 @@ return $default(_that.target,_that.sort,_that.mainComments,_that.hotItems,_that.
 
 
 class _CommentState extends CommentState {
-  const _CommentState({required this.target, this.sort = CommentSort.time, this.mainComments = const PagedState<CommentItem>(), final  List<CommentItem> hotItems = const <CommentItem>[], final  List<CommentSort> supportedSorts = const <CommentSort>[], this.topItem, this.isLoading = false, this.isRefreshing = false, this.total = 0, this.nextOffset, this.sortTitle, this.isEnd = false, this.hasFolded = false, this.isFolded = false, this.isReadOnly = false, this.noticeText, this.errorMessage, this.loadMoreErrorMessage}): _hotItems = hotItems,_supportedSorts = supportedSorts,super._();
+  const _CommentState({required this.target, this.sort = CommentSort.time, this.mainComments = const PagedState<CommentItem>(),  List<CommentItem> hotItems = const <CommentItem>[],  List<CommentSort> supportedSorts = const <CommentSort>[], this.topItem, this.isLoading = false, this.isRefreshing = false, this.total = 0, this.nextOffset, this.sortTitle, this.isEnd = false, this.hasFolded = false, this.isFolded = false, this.isReadOnly = false, this.noticeText, this.errorMessage, this.loadMoreErrorMessage}): _hotItems = hotItems,_supportedSorts = supportedSorts,super._();
   
 
 @override final  CommentTarget target;
@@ -288,16 +294,18 @@ _$CommentStateCopyWith<_CommentState> get copyWith => __$CommentStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommentState&&(identical(other.target, target) || other.target == target)&&(identical(other.sort, sort) || other.sort == sort)&&(identical(other.mainComments, mainComments) || other.mainComments == mainComments)&&const DeepCollectionEquality().equals(other._hotItems, _hotItems)&&const DeepCollectionEquality().equals(other._supportedSorts, _supportedSorts)&&(identical(other.topItem, topItem) || other.topItem == topItem)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.total, total) || other.total == total)&&(identical(other.nextOffset, nextOffset) || other.nextOffset == nextOffset)&&(identical(other.sortTitle, sortTitle) || other.sortTitle == sortTitle)&&(identical(other.isEnd, isEnd) || other.isEnd == isEnd)&&(identical(other.hasFolded, hasFolded) || other.hasFolded == hasFolded)&&(identical(other.isFolded, isFolded) || other.isFolded == isFolded)&&(identical(other.isReadOnly, isReadOnly) || other.isReadOnly == isReadOnly)&&(identical(other.noticeText, noticeText) || other.noticeText == noticeText)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.loadMoreErrorMessage, loadMoreErrorMessage) || other.loadMoreErrorMessage == loadMoreErrorMessage));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommentState&&(identical(other.target, target) || other.target == target)&&(identical(other.sort, sort) || other.sort == sort)&&(identical(other.mainComments, mainComments) || other.mainComments == mainComments)&&const DeepCollectionEquality().equals(other.hotItems, _hotItems)&&const DeepCollectionEquality().equals(other.supportedSorts, _supportedSorts)&&(identical(other.topItem, topItem) || other.topItem == topItem)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.total, total) || other.total == total)&&(identical(other.nextOffset, nextOffset) || other.nextOffset == nextOffset)&&(identical(other.sortTitle, sortTitle) || other.sortTitle == sortTitle)&&(identical(other.isEnd, isEnd) || other.isEnd == isEnd)&&(identical(other.hasFolded, hasFolded) || other.hasFolded == hasFolded)&&(identical(other.isFolded, isFolded) || other.isFolded == isFolded)&&(identical(other.isReadOnly, isReadOnly) || other.isReadOnly == isReadOnly)&&(identical(other.noticeText, noticeText) || other.noticeText == noticeText)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.loadMoreErrorMessage, loadMoreErrorMessage) || other.loadMoreErrorMessage == loadMoreErrorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,target,sort,mainComments,const DeepCollectionEquality().hash(_hotItems),const DeepCollectionEquality().hash(_supportedSorts),topItem,isLoading,isRefreshing,total,nextOffset,sortTitle,isEnd,hasFolded,isFolded,isReadOnly,noticeText,errorMessage,loadMoreErrorMessage);
+int get hashCode {
+    return Object.hash(runtimeType,target,sort,mainComments,const DeepCollectionEquality().hash(_hotItems),const DeepCollectionEquality().hash(_supportedSorts),topItem,isLoading,isRefreshing,total,nextOffset,sortTitle,isEnd,hasFolded,isFolded,isReadOnly,noticeText,errorMessage,loadMoreErrorMessage);
+}
 
 @override
 String toString() {
-  return 'CommentState(target: $target, sort: $sort, mainComments: $mainComments, hotItems: $hotItems, supportedSorts: $supportedSorts, topItem: $topItem, isLoading: $isLoading, isRefreshing: $isRefreshing, total: $total, nextOffset: $nextOffset, sortTitle: $sortTitle, isEnd: $isEnd, hasFolded: $hasFolded, isFolded: $isFolded, isReadOnly: $isReadOnly, noticeText: $noticeText, errorMessage: $errorMessage, loadMoreErrorMessage: $loadMoreErrorMessage)';
+    return 'CommentState(target: $target, sort: $sort, mainComments: $mainComments, hotItems: $hotItems, supportedSorts: $supportedSorts, topItem: $topItem, isLoading: $isLoading, isRefreshing: $isRefreshing, total: $total, nextOffset: $nextOffset, sortTitle: $sortTitle, isEnd: $isEnd, hasFolded: $hasFolded, isFolded: $isFolded, isReadOnly: $isReadOnly, noticeText: $noticeText, errorMessage: $errorMessage, loadMoreErrorMessage: $loadMoreErrorMessage)';
 }
 
 

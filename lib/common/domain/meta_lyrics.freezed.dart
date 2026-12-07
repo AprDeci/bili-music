@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'meta_lyrics.dart';
@@ -9,6 +9,7 @@ part of 'meta_lyrics.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $MetaLyricsCopyWith<MetaLyrics> get copyWith => _$MetaLyricsCopyWithImpl<MetaLyr
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MetaLyrics&&(identical(other.lyric, lyric) || other.lyric == lyric)&&(identical(other.translatedLyric, translatedLyric) || other.translatedLyric == translatedLyric)&&(identical(other.romanizedLyric, romanizedLyric) || other.romanizedLyric == romanizedLyric)&&(identical(other.karaokeLyric, karaokeLyric) || other.karaokeLyric == karaokeLyric)&&(identical(other.karaokeTranslatedLyric, karaokeTranslatedLyric) || other.karaokeTranslatedLyric == karaokeTranslatedLyric));
+  final _this = this as MetaLyrics;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MetaLyrics&&(identical(other.lyric, _this.lyric) || other.lyric == _this.lyric)&&(identical(other.translatedLyric, _this.translatedLyric) || other.translatedLyric == _this.translatedLyric)&&(identical(other.romanizedLyric, _this.romanizedLyric) || other.romanizedLyric == _this.romanizedLyric)&&(identical(other.karaokeLyric, _this.karaokeLyric) || other.karaokeLyric == _this.karaokeLyric)&&(identical(other.karaokeTranslatedLyric, _this.karaokeTranslatedLyric) || other.karaokeTranslatedLyric == _this.karaokeTranslatedLyric));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,lyric,translatedLyric,romanizedLyric,karaokeLyric,karaokeTranslatedLyric);
+int get hashCode {
+  final _this = this as MetaLyrics;
+  return Object.hash(runtimeType,_this.lyric,_this.translatedLyric,_this.romanizedLyric,_this.karaokeLyric,_this.karaokeTranslatedLyric);
+}
 
 @override
 String toString() {
-  return 'MetaLyrics(lyric: $lyric, translatedLyric: $translatedLyric, romanizedLyric: $romanizedLyric, karaokeLyric: $karaokeLyric, karaokeTranslatedLyric: $karaokeTranslatedLyric)';
+  final _this = this as MetaLyrics;
+  return 'MetaLyrics(lyric: ${_this.lyric}, translatedLyric: ${_this.translatedLyric}, romanizedLyric: ${_this.romanizedLyric}, karaokeLyric: ${_this.karaokeLyric}, karaokeTranslatedLyric: ${_this.karaokeTranslatedLyric})';
 }
 
 
@@ -66,7 +72,7 @@ class _$MetaLyricsCopyWithImpl<$Res>
 /// Create a copy of MetaLyrics
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? lyric = freezed,Object? translatedLyric = freezed,Object? romanizedLyric = freezed,Object? karaokeLyric = freezed,Object? karaokeTranslatedLyric = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(MetaLyrics(
 lyric: freezed == lyric ? _self.lyric : lyric // ignore: cast_nullable_to_non_nullable
 as String?,translatedLyric: freezed == translatedLyric ? _self.translatedLyric : translatedLyric // ignore: cast_nullable_to_non_nullable
 as String?,romanizedLyric: freezed == romanizedLyric ? _self.romanizedLyric : romanizedLyric // ignore: cast_nullable_to_non_nullable
@@ -235,16 +241,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MetaLyrics&&(identical(other.lyric, lyric) || other.lyric == lyric)&&(identical(other.translatedLyric, translatedLyric) || other.translatedLyric == translatedLyric)&&(identical(other.romanizedLyric, romanizedLyric) || other.romanizedLyric == romanizedLyric)&&(identical(other.karaokeLyric, karaokeLyric) || other.karaokeLyric == karaokeLyric)&&(identical(other.karaokeTranslatedLyric, karaokeTranslatedLyric) || other.karaokeTranslatedLyric == karaokeTranslatedLyric));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MetaLyrics&&(identical(other.lyric, lyric) || other.lyric == lyric)&&(identical(other.translatedLyric, translatedLyric) || other.translatedLyric == translatedLyric)&&(identical(other.romanizedLyric, romanizedLyric) || other.romanizedLyric == romanizedLyric)&&(identical(other.karaokeLyric, karaokeLyric) || other.karaokeLyric == karaokeLyric)&&(identical(other.karaokeTranslatedLyric, karaokeTranslatedLyric) || other.karaokeTranslatedLyric == karaokeTranslatedLyric));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,lyric,translatedLyric,romanizedLyric,karaokeLyric,karaokeTranslatedLyric);
+int get hashCode {
+    return Object.hash(runtimeType,lyric,translatedLyric,romanizedLyric,karaokeLyric,karaokeTranslatedLyric);
+}
 
 @override
 String toString() {
-  return 'MetaLyrics(lyric: $lyric, translatedLyric: $translatedLyric, romanizedLyric: $romanizedLyric, karaokeLyric: $karaokeLyric, karaokeTranslatedLyric: $karaokeTranslatedLyric)';
+    return 'MetaLyrics(lyric: $lyric, translatedLyric: $translatedLyric, romanizedLyric: $romanizedLyric, karaokeLyric: $karaokeLyric, karaokeTranslatedLyric: $karaokeTranslatedLyric)';
 }
 
 

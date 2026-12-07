@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'favorites_state.dart';
@@ -9,6 +9,7 @@ part of 'favorites_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $FavoritesStateCopyWith<FavoritesState> get copyWith => _$FavoritesStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FavoritesState&&const DeepCollectionEquality().equals(other.collections, collections)&&const DeepCollectionEquality().equals(other.entries, entries)&&const DeepCollectionEquality().equals(other.memberships, memberships));
+  final _this = this as FavoritesState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FavoritesState&&const DeepCollectionEquality().equals(other.collections, _this.collections)&&const DeepCollectionEquality().equals(other.entries, _this.entries)&&const DeepCollectionEquality().equals(other.memberships, _this.memberships));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(collections),const DeepCollectionEquality().hash(entries),const DeepCollectionEquality().hash(memberships));
+int get hashCode {
+  final _this = this as FavoritesState;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.collections),const DeepCollectionEquality().hash(_this.entries),const DeepCollectionEquality().hash(_this.memberships));
+}
 
 @override
 String toString() {
-  return 'FavoritesState(collections: $collections, entries: $entries, memberships: $memberships)';
+  final _this = this as FavoritesState;
+  return 'FavoritesState(collections: ${_this.collections}, entries: ${_this.entries}, memberships: ${_this.memberships})';
 }
 
 
@@ -63,7 +69,7 @@ class _$FavoritesStateCopyWithImpl<$Res>
 /// Create a copy of FavoritesState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? collections = null,Object? entries = null,Object? memberships = null,}) {
-  return _then(_self.copyWith(
+  return _then(FavoritesState(
 collections: null == collections ? _self.collections : collections // ignore: cast_nullable_to_non_nullable
 as List<FavoriteCollection>,entries: null == entries ? _self.entries : entries // ignore: cast_nullable_to_non_nullable
 as List<FavoriteEntry>,memberships: null == memberships ? _self.memberships : memberships // ignore: cast_nullable_to_non_nullable
@@ -208,7 +214,7 @@ return $default(_that.collections,_that.entries,_that.memberships);case _:
 
 
 class _FavoritesState extends FavoritesState {
-  const _FavoritesState({final  List<FavoriteCollection> collections = const <FavoriteCollection>[], final  List<FavoriteEntry> entries = const <FavoriteEntry>[], final  List<FavoriteMembership> memberships = const <FavoriteMembership>[]}): _collections = collections,_entries = entries,_memberships = memberships,super._();
+  const _FavoritesState({ List<FavoriteCollection> collections = const <FavoriteCollection>[],  List<FavoriteEntry> entries = const <FavoriteEntry>[],  List<FavoriteMembership> memberships = const <FavoriteMembership>[]}): _collections = collections,_entries = entries,_memberships = memberships,super._();
   
 
  final  List<FavoriteCollection> _collections;
@@ -243,16 +249,18 @@ _$FavoritesStateCopyWith<_FavoritesState> get copyWith => __$FavoritesStateCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FavoritesState&&const DeepCollectionEquality().equals(other._collections, _collections)&&const DeepCollectionEquality().equals(other._entries, _entries)&&const DeepCollectionEquality().equals(other._memberships, _memberships));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FavoritesState&&const DeepCollectionEquality().equals(other.collections, _collections)&&const DeepCollectionEquality().equals(other.entries, _entries)&&const DeepCollectionEquality().equals(other.memberships, _memberships));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_collections),const DeepCollectionEquality().hash(_entries),const DeepCollectionEquality().hash(_memberships));
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_collections),const DeepCollectionEquality().hash(_entries),const DeepCollectionEquality().hash(_memberships));
+}
 
 @override
 String toString() {
-  return 'FavoritesState(collections: $collections, entries: $entries, memberships: $memberships)';
+    return 'FavoritesState(collections: $collections, entries: $entries, memberships: $memberships)';
 }
 
 

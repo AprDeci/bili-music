@@ -48,7 +48,7 @@ abstract class _$MetadataController extends $Notifier<MetadataState> {
   MetadataState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<MetadataState, MetadataState>;
     final element =
         ref.element
@@ -58,6 +58,6 @@ abstract class _$MetadataController extends $Notifier<MetadataState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

@@ -48,7 +48,7 @@ abstract class _$HotkeySettingsLogic extends $Notifier<List<HotkeyBinding>> {
   List<HotkeyBinding> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<List<HotkeyBinding>, List<HotkeyBinding>>;
     final element =
         ref.element
@@ -58,6 +58,6 @@ abstract class _$HotkeySettingsLogic extends $Notifier<List<HotkeyBinding>> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

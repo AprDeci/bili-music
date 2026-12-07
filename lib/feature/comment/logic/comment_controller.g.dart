@@ -58,7 +58,7 @@ final class CommentControllerProvider
   }
 }
 
-String _$commentControllerHash() => r'8ed4d9f68d26ac4ceb81bb04db0ef7f8b7f94e4d';
+String _$commentControllerHash() => r'a0721f83d6c77ef0490dc9ee585e47fcbaa96c99';
 
 final class CommentControllerFamily extends $Family
     with
@@ -92,7 +92,7 @@ abstract class _$CommentController extends $Notifier<CommentState> {
   CommentState build(CommentTarget target);
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<CommentState, CommentState>;
     final element =
         ref.element
@@ -102,6 +102,6 @@ abstract class _$CommentController extends $Notifier<CommentState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, () => build(_$args));
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

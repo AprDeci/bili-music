@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'up_profile.dart';
@@ -9,6 +9,7 @@ part of 'up_profile.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $UpProfileCopyWith<UpProfile> get copyWith => _$UpProfileCopyWithImpl<UpProfile>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpProfile&&(identical(other.mid, mid) || other.mid == mid)&&(identical(other.name, name) || other.name == name)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.followerCount, followerCount) || other.followerCount == followerCount)&&(identical(other.officialType, officialType) || other.officialType == officialType));
+  final _this = this as UpProfile;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpProfile&&(identical(other.mid, _this.mid) || other.mid == _this.mid)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.avatarUrl, _this.avatarUrl) || other.avatarUrl == _this.avatarUrl)&&(identical(other.followerCount, _this.followerCount) || other.followerCount == _this.followerCount)&&(identical(other.officialType, _this.officialType) || other.officialType == _this.officialType));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,mid,name,avatarUrl,followerCount,officialType);
+int get hashCode {
+  final _this = this as UpProfile;
+  return Object.hash(runtimeType,_this.mid,_this.name,_this.avatarUrl,_this.followerCount,_this.officialType);
+}
 
 @override
 String toString() {
-  return 'UpProfile(mid: $mid, name: $name, avatarUrl: $avatarUrl, followerCount: $followerCount, officialType: $officialType)';
+  final _this = this as UpProfile;
+  return 'UpProfile(mid: ${_this.mid}, name: ${_this.name}, avatarUrl: ${_this.avatarUrl}, followerCount: ${_this.followerCount}, officialType: ${_this.officialType})';
 }
 
 
@@ -63,7 +69,7 @@ class _$UpProfileCopyWithImpl<$Res>
 /// Create a copy of UpProfile
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? mid = null,Object? name = null,Object? avatarUrl = null,Object? followerCount = null,Object? officialType = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(UpProfile(
 mid: null == mid ? _self.mid : mid // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,avatarUrl: null == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
@@ -229,16 +235,18 @@ _$UpProfileCopyWith<_UpProfile> get copyWith => __$UpProfileCopyWithImpl<_UpProf
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpProfile&&(identical(other.mid, mid) || other.mid == mid)&&(identical(other.name, name) || other.name == name)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.followerCount, followerCount) || other.followerCount == followerCount)&&(identical(other.officialType, officialType) || other.officialType == officialType));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpProfile&&(identical(other.mid, mid) || other.mid == mid)&&(identical(other.name, name) || other.name == name)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.followerCount, followerCount) || other.followerCount == followerCount)&&(identical(other.officialType, officialType) || other.officialType == officialType));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,mid,name,avatarUrl,followerCount,officialType);
+int get hashCode {
+    return Object.hash(runtimeType,mid,name,avatarUrl,followerCount,officialType);
+}
 
 @override
 String toString() {
-  return 'UpProfile(mid: $mid, name: $name, avatarUrl: $avatarUrl, followerCount: $followerCount, officialType: $officialType)';
+    return 'UpProfile(mid: $mid, name: $name, avatarUrl: $avatarUrl, followerCount: $followerCount, officialType: $officialType)';
 }
 
 

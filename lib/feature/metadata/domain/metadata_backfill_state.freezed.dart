@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'metadata_backfill_state.dart';
@@ -9,6 +9,7 @@ part of 'metadata_backfill_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $MetadataBackfillStateCopyWith<MetadataBackfillState> get copyWith => _$Metadata
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MetadataBackfillState&&(identical(other.isRunning, isRunning) || other.isRunning == isRunning)&&(identical(other.processed, processed) || other.processed == processed)&&(identical(other.total, total) || other.total == total)&&(identical(other.matched, matched) || other.matched == matched));
+  final _this = this as MetadataBackfillState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MetadataBackfillState&&(identical(other.isRunning, _this.isRunning) || other.isRunning == _this.isRunning)&&(identical(other.processed, _this.processed) || other.processed == _this.processed)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.matched, _this.matched) || other.matched == _this.matched));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isRunning,processed,total,matched);
+int get hashCode {
+  final _this = this as MetadataBackfillState;
+  return Object.hash(runtimeType,_this.isRunning,_this.processed,_this.total,_this.matched);
+}
 
 @override
 String toString() {
-  return 'MetadataBackfillState(isRunning: $isRunning, processed: $processed, total: $total, matched: $matched)';
+  final _this = this as MetadataBackfillState;
+  return 'MetadataBackfillState(isRunning: ${_this.isRunning}, processed: ${_this.processed}, total: ${_this.total}, matched: ${_this.matched})';
 }
 
 
@@ -63,7 +69,7 @@ class _$MetadataBackfillStateCopyWithImpl<$Res>
 /// Create a copy of MetadataBackfillState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? isRunning = null,Object? processed = null,Object? total = null,Object? matched = null,}) {
-  return _then(_self.copyWith(
+  return _then(MetadataBackfillState(
 isRunning: null == isRunning ? _self.isRunning : isRunning // ignore: cast_nullable_to_non_nullable
 as bool,processed: null == processed ? _self.processed : processed // ignore: cast_nullable_to_non_nullable
 as int,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
@@ -227,16 +233,18 @@ _$MetadataBackfillStateCopyWith<_MetadataBackfillState> get copyWith => __$Metad
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MetadataBackfillState&&(identical(other.isRunning, isRunning) || other.isRunning == isRunning)&&(identical(other.processed, processed) || other.processed == processed)&&(identical(other.total, total) || other.total == total)&&(identical(other.matched, matched) || other.matched == matched));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MetadataBackfillState&&(identical(other.isRunning, isRunning) || other.isRunning == isRunning)&&(identical(other.processed, processed) || other.processed == processed)&&(identical(other.total, total) || other.total == total)&&(identical(other.matched, matched) || other.matched == matched));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isRunning,processed,total,matched);
+int get hashCode {
+    return Object.hash(runtimeType,isRunning,processed,total,matched);
+}
 
 @override
 String toString() {
-  return 'MetadataBackfillState(isRunning: $isRunning, processed: $processed, total: $total, matched: $matched)';
+    return 'MetadataBackfillState(isRunning: $isRunning, processed: $processed, total: $total, matched: $matched)';
 }
 
 

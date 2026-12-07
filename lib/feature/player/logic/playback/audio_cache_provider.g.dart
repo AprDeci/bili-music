@@ -97,7 +97,7 @@ abstract class _$AudioCacheLimitLogic extends $Notifier<AudioCacheLimit> {
   AudioCacheLimit build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AudioCacheLimit, AudioCacheLimit>;
     final element =
         ref.element
@@ -107,6 +107,6 @@ abstract class _$AudioCacheLimitLogic extends $Notifier<AudioCacheLimit> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

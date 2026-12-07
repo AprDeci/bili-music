@@ -50,7 +50,7 @@ abstract class _$RecentPlaybackController
   List<RecentPlaybackEntry> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<List<RecentPlaybackEntry>, List<RecentPlaybackEntry>>;
     final element =
@@ -61,6 +61,6 @@ abstract class _$RecentPlaybackController
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

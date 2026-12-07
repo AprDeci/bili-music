@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'comment_reply_controller.dart';
@@ -9,6 +9,7 @@ part of 'comment_reply_controller.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $CommentReplySheetArgsCopyWith<CommentReplySheetArgs> get copyWith => _$CommentR
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommentReplySheetArgs&&(identical(other.target, target) || other.target == target)&&(identical(other.rootItem, rootItem) || other.rootItem == rootItem));
+  final _this = this as CommentReplySheetArgs;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommentReplySheetArgs&&(identical(other.target, _this.target) || other.target == _this.target)&&(identical(other.rootItem, _this.rootItem) || other.rootItem == _this.rootItem));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,target,rootItem);
+int get hashCode {
+  final _this = this as CommentReplySheetArgs;
+  return Object.hash(runtimeType,_this.target,_this.rootItem);
+}
 
 @override
 String toString() {
-  return 'CommentReplySheetArgs(target: $target, rootItem: $rootItem)';
+  final _this = this as CommentReplySheetArgs;
+  return 'CommentReplySheetArgs(target: ${_this.target}, rootItem: ${_this.rootItem})';
 }
 
 
@@ -63,7 +69,7 @@ class _$CommentReplySheetArgsCopyWithImpl<$Res>
 /// Create a copy of CommentReplySheetArgs
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? target = null,Object? rootItem = null,}) {
-  return _then(_self.copyWith(
+  return _then(CommentReplySheetArgs(
 target: null == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
 as CommentTarget,rootItem: null == rootItem ? _self.rootItem : rootItem // ignore: cast_nullable_to_non_nullable
 as CommentItem,
@@ -241,16 +247,18 @@ _$CommentReplySheetArgsCopyWith<_CommentReplySheetArgs> get copyWith => __$Comme
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommentReplySheetArgs&&(identical(other.target, target) || other.target == target)&&(identical(other.rootItem, rootItem) || other.rootItem == rootItem));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommentReplySheetArgs&&(identical(other.target, target) || other.target == target)&&(identical(other.rootItem, rootItem) || other.rootItem == rootItem));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,target,rootItem);
+int get hashCode {
+    return Object.hash(runtimeType,target,rootItem);
+}
 
 @override
 String toString() {
-  return 'CommentReplySheetArgs(target: $target, rootItem: $rootItem)';
+    return 'CommentReplySheetArgs(target: $target, rootItem: $rootItem)';
 }
 
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'player_online_audience.dart';
@@ -9,6 +9,7 @@ part of 'player_online_audience.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $PlayerOnlineAudienceCopyWith<PlayerOnlineAudience> get copyWith => _$PlayerOnli
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlayerOnlineAudience&&(identical(other.totalText, totalText) || other.totalText == totalText)&&(identical(other.countText, countText) || other.countText == countText)&&(identical(other.showTotal, showTotal) || other.showTotal == showTotal)&&(identical(other.showCount, showCount) || other.showCount == showCount)&&(identical(other.fetchedAt, fetchedAt) || other.fetchedAt == fetchedAt));
+  final _this = this as PlayerOnlineAudience;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlayerOnlineAudience&&(identical(other.totalText, _this.totalText) || other.totalText == _this.totalText)&&(identical(other.countText, _this.countText) || other.countText == _this.countText)&&(identical(other.showTotal, _this.showTotal) || other.showTotal == _this.showTotal)&&(identical(other.showCount, _this.showCount) || other.showCount == _this.showCount)&&(identical(other.fetchedAt, _this.fetchedAt) || other.fetchedAt == _this.fetchedAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,totalText,countText,showTotal,showCount,fetchedAt);
+int get hashCode {
+  final _this = this as PlayerOnlineAudience;
+  return Object.hash(runtimeType,_this.totalText,_this.countText,_this.showTotal,_this.showCount,_this.fetchedAt);
+}
 
 @override
 String toString() {
-  return 'PlayerOnlineAudience(totalText: $totalText, countText: $countText, showTotal: $showTotal, showCount: $showCount, fetchedAt: $fetchedAt)';
+  final _this = this as PlayerOnlineAudience;
+  return 'PlayerOnlineAudience(totalText: ${_this.totalText}, countText: ${_this.countText}, showTotal: ${_this.showTotal}, showCount: ${_this.showCount}, fetchedAt: ${_this.fetchedAt})';
 }
 
 
@@ -63,7 +69,7 @@ class _$PlayerOnlineAudienceCopyWithImpl<$Res>
 /// Create a copy of PlayerOnlineAudience
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? totalText = freezed,Object? countText = freezed,Object? showTotal = null,Object? showCount = null,Object? fetchedAt = null,}) {
-  return _then(_self.copyWith(
+  return _then(PlayerOnlineAudience(
 totalText: freezed == totalText ? _self.totalText : totalText // ignore: cast_nullable_to_non_nullable
 as String?,countText: freezed == countText ? _self.countText : countText // ignore: cast_nullable_to_non_nullable
 as String?,showTotal: null == showTotal ? _self.showTotal : showTotal // ignore: cast_nullable_to_non_nullable
@@ -229,16 +235,18 @@ _$PlayerOnlineAudienceCopyWith<_PlayerOnlineAudience> get copyWith => __$PlayerO
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlayerOnlineAudience&&(identical(other.totalText, totalText) || other.totalText == totalText)&&(identical(other.countText, countText) || other.countText == countText)&&(identical(other.showTotal, showTotal) || other.showTotal == showTotal)&&(identical(other.showCount, showCount) || other.showCount == showCount)&&(identical(other.fetchedAt, fetchedAt) || other.fetchedAt == fetchedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlayerOnlineAudience&&(identical(other.totalText, totalText) || other.totalText == totalText)&&(identical(other.countText, countText) || other.countText == countText)&&(identical(other.showTotal, showTotal) || other.showTotal == showTotal)&&(identical(other.showCount, showCount) || other.showCount == showCount)&&(identical(other.fetchedAt, fetchedAt) || other.fetchedAt == fetchedAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,totalText,countText,showTotal,showCount,fetchedAt);
+int get hashCode {
+    return Object.hash(runtimeType,totalText,countText,showTotal,showCount,fetchedAt);
+}
 
 @override
 String toString() {
-  return 'PlayerOnlineAudience(totalText: $totalText, countText: $countText, showTotal: $showTotal, showCount: $showCount, fetchedAt: $fetchedAt)';
+    return 'PlayerOnlineAudience(totalText: $totalText, countText: $countText, showTotal: $showTotal, showCount: $showCount, fetchedAt: $fetchedAt)';
 }
 
 

@@ -90,13 +90,13 @@ final class SearchPageControllerProvider
 }
 
 String _$searchPageControllerHash() =>
-    r'fe74fd078b01f60c7559400c7966e10a849d0a1f';
+    r'8983725c34cc9ff8979bdfa021774d2d268313a6';
 
 abstract class _$SearchPageController extends $Notifier<SearchState> {
   SearchState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<SearchState, SearchState>;
     final element =
         ref.element
@@ -106,6 +106,6 @@ abstract class _$SearchPageController extends $Notifier<SearchState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

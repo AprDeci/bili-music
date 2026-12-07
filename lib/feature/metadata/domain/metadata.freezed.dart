@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'metadata.dart';
@@ -9,6 +9,7 @@ part of 'metadata.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $MetadataCopyWith<Metadata> get copyWith => _$MetadataCopyWithImpl<Metadata>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Metadata&&(identical(other.stableId, stableId) || other.stableId == stableId)&&(identical(other.artist, artist) || other.artist == artist)&&(identical(other.title, title) || other.title == title)&&(identical(other.lyrics, lyrics) || other.lyrics == lyrics)&&(identical(other.metaLyrics, metaLyrics) || other.metaLyrics == metaLyrics)&&(identical(other.albumArtUrl, albumArtUrl) || other.albumArtUrl == albumArtUrl)&&(identical(other.lyricBaseOffsetMs, lyricBaseOffsetMs) || other.lyricBaseOffsetMs == lyricBaseOffsetMs)&&(identical(other.lyricOffsetMs, lyricOffsetMs) || other.lyricOffsetMs == lyricOffsetMs)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+  final _this = this as Metadata;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Metadata&&(identical(other.stableId, _this.stableId) || other.stableId == _this.stableId)&&(identical(other.artist, _this.artist) || other.artist == _this.artist)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.lyrics, _this.lyrics) || other.lyrics == _this.lyrics)&&(identical(other.metaLyrics, _this.metaLyrics) || other.metaLyrics == _this.metaLyrics)&&(identical(other.albumArtUrl, _this.albumArtUrl) || other.albumArtUrl == _this.albumArtUrl)&&(identical(other.lyricBaseOffsetMs, _this.lyricBaseOffsetMs) || other.lyricBaseOffsetMs == _this.lyricBaseOffsetMs)&&(identical(other.lyricOffsetMs, _this.lyricOffsetMs) || other.lyricOffsetMs == _this.lyricOffsetMs)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,stableId,artist,title,lyrics,metaLyrics,albumArtUrl,lyricBaseOffsetMs,lyricOffsetMs,updatedAt);
+int get hashCode {
+  final _this = this as Metadata;
+  return Object.hash(runtimeType,_this.stableId,_this.artist,_this.title,_this.lyrics,_this.metaLyrics,_this.albumArtUrl,_this.lyricBaseOffsetMs,_this.lyricOffsetMs,_this.updatedAt);
+}
 
 @override
 String toString() {
-  return 'Metadata(stableId: $stableId, artist: $artist, title: $title, lyrics: $lyrics, metaLyrics: $metaLyrics, albumArtUrl: $albumArtUrl, lyricBaseOffsetMs: $lyricBaseOffsetMs, lyricOffsetMs: $lyricOffsetMs, updatedAt: $updatedAt)';
+  final _this = this as Metadata;
+  return 'Metadata(stableId: ${_this.stableId}, artist: ${_this.artist}, title: ${_this.title}, lyrics: ${_this.lyrics}, metaLyrics: ${_this.metaLyrics}, albumArtUrl: ${_this.albumArtUrl}, lyricBaseOffsetMs: ${_this.lyricBaseOffsetMs}, lyricOffsetMs: ${_this.lyricOffsetMs}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -66,7 +72,7 @@ class _$MetadataCopyWithImpl<$Res>
 /// Create a copy of Metadata
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? stableId = null,Object? artist = freezed,Object? title = freezed,Object? lyrics = freezed,Object? metaLyrics = freezed,Object? albumArtUrl = freezed,Object? lyricBaseOffsetMs = null,Object? lyricOffsetMs = null,Object? updatedAt = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Metadata(
 stableId: null == stableId ? _self.stableId : stableId // ignore: cast_nullable_to_non_nullable
 as String,artist: freezed == artist ? _self.artist : artist // ignore: cast_nullable_to_non_nullable
 as String?,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -255,16 +261,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Metadata&&(identical(other.stableId, stableId) || other.stableId == stableId)&&(identical(other.artist, artist) || other.artist == artist)&&(identical(other.title, title) || other.title == title)&&(identical(other.lyrics, lyrics) || other.lyrics == lyrics)&&(identical(other.metaLyrics, metaLyrics) || other.metaLyrics == metaLyrics)&&(identical(other.albumArtUrl, albumArtUrl) || other.albumArtUrl == albumArtUrl)&&(identical(other.lyricBaseOffsetMs, lyricBaseOffsetMs) || other.lyricBaseOffsetMs == lyricBaseOffsetMs)&&(identical(other.lyricOffsetMs, lyricOffsetMs) || other.lyricOffsetMs == lyricOffsetMs)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Metadata&&(identical(other.stableId, stableId) || other.stableId == stableId)&&(identical(other.artist, artist) || other.artist == artist)&&(identical(other.title, title) || other.title == title)&&(identical(other.lyrics, lyrics) || other.lyrics == lyrics)&&(identical(other.metaLyrics, metaLyrics) || other.metaLyrics == metaLyrics)&&(identical(other.albumArtUrl, albumArtUrl) || other.albumArtUrl == albumArtUrl)&&(identical(other.lyricBaseOffsetMs, lyricBaseOffsetMs) || other.lyricBaseOffsetMs == lyricBaseOffsetMs)&&(identical(other.lyricOffsetMs, lyricOffsetMs) || other.lyricOffsetMs == lyricOffsetMs)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,stableId,artist,title,lyrics,metaLyrics,albumArtUrl,lyricBaseOffsetMs,lyricOffsetMs,updatedAt);
+int get hashCode {
+    return Object.hash(runtimeType,stableId,artist,title,lyrics,metaLyrics,albumArtUrl,lyricBaseOffsetMs,lyricOffsetMs,updatedAt);
+}
 
 @override
 String toString() {
-  return 'Metadata(stableId: $stableId, artist: $artist, title: $title, lyrics: $lyrics, metaLyrics: $metaLyrics, albumArtUrl: $albumArtUrl, lyricBaseOffsetMs: $lyricBaseOffsetMs, lyricOffsetMs: $lyricOffsetMs, updatedAt: $updatedAt)';
+    return 'Metadata(stableId: $stableId, artist: $artist, title: $title, lyrics: $lyrics, metaLyrics: $metaLyrics, albumArtUrl: $albumArtUrl, lyricBaseOffsetMs: $lyricBaseOffsetMs, lyricOffsetMs: $lyricOffsetMs, updatedAt: $updatedAt)';
 }
 
 

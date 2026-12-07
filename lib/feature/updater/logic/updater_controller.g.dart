@@ -93,7 +93,7 @@ abstract class _$UpdaterController extends $Notifier<UpdaterState> {
   UpdaterState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<UpdaterState, UpdaterState>;
     final element =
         ref.element
@@ -103,6 +103,6 @@ abstract class _$UpdaterController extends $Notifier<UpdaterState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

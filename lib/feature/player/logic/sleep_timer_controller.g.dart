@@ -42,13 +42,13 @@ final class SleepTimerControllerProvider
 }
 
 String _$sleepTimerControllerHash() =>
-    r'd220585d5ace5ac5b73e43e18095e6808f3fd38b';
+    r'449c39baafcea3fe467eba6130811a3bbc5a968f';
 
 abstract class _$SleepTimerController extends $Notifier<SleepTimerState> {
   SleepTimerState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<SleepTimerState, SleepTimerState>;
     final element =
         ref.element
@@ -58,6 +58,6 @@ abstract class _$SleepTimerController extends $Notifier<SleepTimerState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:ui' show AppExitType;
 
 import 'package:bilimusic/common/util/platform_util.dart';
-import 'package:tray_manager/tray_manager.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:flutter/services.dart';
+import 'package:tray_manager/legacy.dart';
+import 'package:window_manager/legacy.dart';
 
 class DesktopTrayController with TrayListener, WindowListener {
   DesktopTrayController({required this.onExitRequested});
@@ -92,6 +94,10 @@ class DesktopTrayController with TrayListener, WindowListener {
     detach();
     await trayManager.destroy();
     await windowManager.setPreventClose(false);
-    await windowManager.destroy();
+    if (PlatformUtil.isMacOS) {
+      await ServicesBinding.instance.exitApplication(AppExitType.required);
+    } else {
+      await windowManager.destroy();
+    }
   }
 }

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'comment_reply_state.dart';
@@ -9,6 +9,7 @@ part of 'comment_reply_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $CommentReplyStateCopyWith<CommentReplyState> get copyWith => _$CommentReplyStat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommentReplyState&&(identical(other.target, target) || other.target == target)&&(identical(other.rootItem, rootItem) || other.rootItem == rootItem)&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isLoadingMore, isLoadingMore) || other.isLoadingMore == isLoadingMore)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore)&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&(identical(other.isReadOnly, isReadOnly) || other.isReadOnly == isReadOnly)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.loadMoreErrorMessage, loadMoreErrorMessage) || other.loadMoreErrorMessage == loadMoreErrorMessage));
+  final _this = this as CommentReplyState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommentReplyState&&(identical(other.target, _this.target) || other.target == _this.target)&&(identical(other.rootItem, _this.rootItem) || other.rootItem == _this.rootItem)&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.isLoadingMore, _this.isLoadingMore) || other.isLoadingMore == _this.isLoadingMore)&&(identical(other.hasMore, _this.hasMore) || other.hasMore == _this.hasMore)&&(identical(other.currentPage, _this.currentPage) || other.currentPage == _this.currentPage)&&(identical(other.totalCount, _this.totalCount) || other.totalCount == _this.totalCount)&&(identical(other.isReadOnly, _this.isReadOnly) || other.isReadOnly == _this.isReadOnly)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage)&&(identical(other.loadMoreErrorMessage, _this.loadMoreErrorMessage) || other.loadMoreErrorMessage == _this.loadMoreErrorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,target,rootItem,const DeepCollectionEquality().hash(items),isLoading,isLoadingMore,hasMore,currentPage,totalCount,isReadOnly,errorMessage,loadMoreErrorMessage);
+int get hashCode {
+  final _this = this as CommentReplyState;
+  return Object.hash(runtimeType,_this.target,_this.rootItem,const DeepCollectionEquality().hash(_this.items),_this.isLoading,_this.isLoadingMore,_this.hasMore,_this.currentPage,_this.totalCount,_this.isReadOnly,_this.errorMessage,_this.loadMoreErrorMessage);
+}
 
 @override
 String toString() {
-  return 'CommentReplyState(target: $target, rootItem: $rootItem, items: $items, isLoading: $isLoading, isLoadingMore: $isLoadingMore, hasMore: $hasMore, currentPage: $currentPage, totalCount: $totalCount, isReadOnly: $isReadOnly, errorMessage: $errorMessage, loadMoreErrorMessage: $loadMoreErrorMessage)';
+  final _this = this as CommentReplyState;
+  return 'CommentReplyState(target: ${_this.target}, rootItem: ${_this.rootItem}, items: ${_this.items}, isLoading: ${_this.isLoading}, isLoadingMore: ${_this.isLoadingMore}, hasMore: ${_this.hasMore}, currentPage: ${_this.currentPage}, totalCount: ${_this.totalCount}, isReadOnly: ${_this.isReadOnly}, errorMessage: ${_this.errorMessage}, loadMoreErrorMessage: ${_this.loadMoreErrorMessage})';
 }
 
 
@@ -63,7 +69,7 @@ class _$CommentReplyStateCopyWithImpl<$Res>
 /// Create a copy of CommentReplyState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? target = null,Object? rootItem = null,Object? items = null,Object? isLoading = null,Object? isLoadingMore = null,Object? hasMore = null,Object? currentPage = null,Object? totalCount = null,Object? isReadOnly = null,Object? errorMessage = freezed,Object? loadMoreErrorMessage = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(CommentReplyState(
 target: null == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
 as CommentTarget,rootItem: null == rootItem ? _self.rootItem : rootItem // ignore: cast_nullable_to_non_nullable
 as CommentItem,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
@@ -234,7 +240,7 @@ return $default(_that.target,_that.rootItem,_that.items,_that.isLoading,_that.is
 
 
 class _CommentReplyState implements CommentReplyState {
-  const _CommentReplyState({required this.target, required this.rootItem, final  List<CommentItem> items = const <CommentItem>[], this.isLoading = false, this.isLoadingMore = false, this.hasMore = false, this.currentPage = 0, this.totalCount = 0, this.isReadOnly = false, this.errorMessage, this.loadMoreErrorMessage}): _items = items;
+  const _CommentReplyState({required this.target, required this.rootItem,  List<CommentItem> items = const <CommentItem>[], this.isLoading = false, this.isLoadingMore = false, this.hasMore = false, this.currentPage = 0, this.totalCount = 0, this.isReadOnly = false, this.errorMessage, this.loadMoreErrorMessage}): _items = items;
   
 
 @override final  CommentTarget target;
@@ -265,16 +271,18 @@ _$CommentReplyStateCopyWith<_CommentReplyState> get copyWith => __$CommentReplyS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommentReplyState&&(identical(other.target, target) || other.target == target)&&(identical(other.rootItem, rootItem) || other.rootItem == rootItem)&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isLoadingMore, isLoadingMore) || other.isLoadingMore == isLoadingMore)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore)&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&(identical(other.isReadOnly, isReadOnly) || other.isReadOnly == isReadOnly)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.loadMoreErrorMessage, loadMoreErrorMessage) || other.loadMoreErrorMessage == loadMoreErrorMessage));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommentReplyState&&(identical(other.target, target) || other.target == target)&&(identical(other.rootItem, rootItem) || other.rootItem == rootItem)&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isLoadingMore, isLoadingMore) || other.isLoadingMore == isLoadingMore)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore)&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&(identical(other.isReadOnly, isReadOnly) || other.isReadOnly == isReadOnly)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.loadMoreErrorMessage, loadMoreErrorMessage) || other.loadMoreErrorMessage == loadMoreErrorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,target,rootItem,const DeepCollectionEquality().hash(_items),isLoading,isLoadingMore,hasMore,currentPage,totalCount,isReadOnly,errorMessage,loadMoreErrorMessage);
+int get hashCode {
+    return Object.hash(runtimeType,target,rootItem,const DeepCollectionEquality().hash(_items),isLoading,isLoadingMore,hasMore,currentPage,totalCount,isReadOnly,errorMessage,loadMoreErrorMessage);
+}
 
 @override
 String toString() {
-  return 'CommentReplyState(target: $target, rootItem: $rootItem, items: $items, isLoading: $isLoading, isLoadingMore: $isLoadingMore, hasMore: $hasMore, currentPage: $currentPage, totalCount: $totalCount, isReadOnly: $isReadOnly, errorMessage: $errorMessage, loadMoreErrorMessage: $loadMoreErrorMessage)';
+    return 'CommentReplyState(target: $target, rootItem: $rootItem, items: $items, isLoading: $isLoading, isLoadingMore: $isLoadingMore, hasMore: $hasMore, currentPage: $currentPage, totalCount: $totalCount, isReadOnly: $isReadOnly, errorMessage: $errorMessage, loadMoreErrorMessage: $loadMoreErrorMessage)';
 }
 
 

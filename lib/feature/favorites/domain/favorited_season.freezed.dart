@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'favorited_season.dart';
@@ -9,6 +9,7 @@ part of 'favorited_season.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $FavoritedSeasonCopyWith<FavoritedSeason> get copyWith => _$FavoritedSeasonCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FavoritedSeason&&(identical(other.seasonId, seasonId) || other.seasonId == seasonId)&&(identical(other.mid, mid) || other.mid == mid)&&(identical(other.title, title) || other.title == title)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.description, description) || other.description == description)&&(identical(other.total, total) || other.total == total)&&(identical(other.favoritedAtEpochMs, favoritedAtEpochMs) || other.favoritedAtEpochMs == favoritedAtEpochMs)&&(identical(other.updatedAtEpochMs, updatedAtEpochMs) || other.updatedAtEpochMs == updatedAtEpochMs)&&(identical(other.lastSyncedAtEpochMs, lastSyncedAtEpochMs) || other.lastSyncedAtEpochMs == lastSyncedAtEpochMs));
+  final _this = this as FavoritedSeason;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FavoritedSeason&&(identical(other.seasonId, _this.seasonId) || other.seasonId == _this.seasonId)&&(identical(other.mid, _this.mid) || other.mid == _this.mid)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.coverUrl, _this.coverUrl) || other.coverUrl == _this.coverUrl)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.favoritedAtEpochMs, _this.favoritedAtEpochMs) || other.favoritedAtEpochMs == _this.favoritedAtEpochMs)&&(identical(other.updatedAtEpochMs, _this.updatedAtEpochMs) || other.updatedAtEpochMs == _this.updatedAtEpochMs)&&(identical(other.lastSyncedAtEpochMs, _this.lastSyncedAtEpochMs) || other.lastSyncedAtEpochMs == _this.lastSyncedAtEpochMs));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,seasonId,mid,title,coverUrl,description,total,favoritedAtEpochMs,updatedAtEpochMs,lastSyncedAtEpochMs);
+int get hashCode {
+  final _this = this as FavoritedSeason;
+  return Object.hash(runtimeType,_this.seasonId,_this.mid,_this.title,_this.coverUrl,_this.description,_this.total,_this.favoritedAtEpochMs,_this.updatedAtEpochMs,_this.lastSyncedAtEpochMs);
+}
 
 @override
 String toString() {
-  return 'FavoritedSeason(seasonId: $seasonId, mid: $mid, title: $title, coverUrl: $coverUrl, description: $description, total: $total, favoritedAtEpochMs: $favoritedAtEpochMs, updatedAtEpochMs: $updatedAtEpochMs, lastSyncedAtEpochMs: $lastSyncedAtEpochMs)';
+  final _this = this as FavoritedSeason;
+  return 'FavoritedSeason(seasonId: ${_this.seasonId}, mid: ${_this.mid}, title: ${_this.title}, coverUrl: ${_this.coverUrl}, description: ${_this.description}, total: ${_this.total}, favoritedAtEpochMs: ${_this.favoritedAtEpochMs}, updatedAtEpochMs: ${_this.updatedAtEpochMs}, lastSyncedAtEpochMs: ${_this.lastSyncedAtEpochMs})';
 }
 
 
@@ -63,7 +69,7 @@ class _$FavoritedSeasonCopyWithImpl<$Res>
 /// Create a copy of FavoritedSeason
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? seasonId = null,Object? mid = null,Object? title = null,Object? coverUrl = null,Object? description = freezed,Object? total = null,Object? favoritedAtEpochMs = null,Object? updatedAtEpochMs = null,Object? lastSyncedAtEpochMs = null,}) {
-  return _then(_self.copyWith(
+  return _then(FavoritedSeason(
 seasonId: null == seasonId ? _self.seasonId : seasonId // ignore: cast_nullable_to_non_nullable
 as int,mid: null == mid ? _self.mid : mid // ignore: cast_nullable_to_non_nullable
 as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -237,16 +243,18 @@ _$FavoritedSeasonCopyWith<_FavoritedSeason> get copyWith => __$FavoritedSeasonCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FavoritedSeason&&(identical(other.seasonId, seasonId) || other.seasonId == seasonId)&&(identical(other.mid, mid) || other.mid == mid)&&(identical(other.title, title) || other.title == title)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.description, description) || other.description == description)&&(identical(other.total, total) || other.total == total)&&(identical(other.favoritedAtEpochMs, favoritedAtEpochMs) || other.favoritedAtEpochMs == favoritedAtEpochMs)&&(identical(other.updatedAtEpochMs, updatedAtEpochMs) || other.updatedAtEpochMs == updatedAtEpochMs)&&(identical(other.lastSyncedAtEpochMs, lastSyncedAtEpochMs) || other.lastSyncedAtEpochMs == lastSyncedAtEpochMs));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FavoritedSeason&&(identical(other.seasonId, seasonId) || other.seasonId == seasonId)&&(identical(other.mid, mid) || other.mid == mid)&&(identical(other.title, title) || other.title == title)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.description, description) || other.description == description)&&(identical(other.total, total) || other.total == total)&&(identical(other.favoritedAtEpochMs, favoritedAtEpochMs) || other.favoritedAtEpochMs == favoritedAtEpochMs)&&(identical(other.updatedAtEpochMs, updatedAtEpochMs) || other.updatedAtEpochMs == updatedAtEpochMs)&&(identical(other.lastSyncedAtEpochMs, lastSyncedAtEpochMs) || other.lastSyncedAtEpochMs == lastSyncedAtEpochMs));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,seasonId,mid,title,coverUrl,description,total,favoritedAtEpochMs,updatedAtEpochMs,lastSyncedAtEpochMs);
+int get hashCode {
+    return Object.hash(runtimeType,seasonId,mid,title,coverUrl,description,total,favoritedAtEpochMs,updatedAtEpochMs,lastSyncedAtEpochMs);
+}
 
 @override
 String toString() {
-  return 'FavoritedSeason(seasonId: $seasonId, mid: $mid, title: $title, coverUrl: $coverUrl, description: $description, total: $total, favoritedAtEpochMs: $favoritedAtEpochMs, updatedAtEpochMs: $updatedAtEpochMs, lastSyncedAtEpochMs: $lastSyncedAtEpochMs)';
+    return 'FavoritedSeason(seasonId: $seasonId, mid: $mid, title: $title, coverUrl: $coverUrl, description: $description, total: $total, favoritedAtEpochMs: $favoritedAtEpochMs, updatedAtEpochMs: $updatedAtEpochMs, lastSyncedAtEpochMs: $lastSyncedAtEpochMs)';
 }
 
 

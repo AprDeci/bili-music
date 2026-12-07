@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'comment_item.dart';
@@ -9,6 +9,7 @@ part of 'comment_item.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $CommentPictureCopyWith<CommentPicture> get copyWith => _$CommentPictureCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommentPicture&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.width, width) || other.width == width)&&(identical(other.height, height) || other.height == height)&&(identical(other.sizeKb, sizeKb) || other.sizeKb == sizeKb));
+  final _this = this as CommentPicture;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommentPicture&&(identical(other.imageUrl, _this.imageUrl) || other.imageUrl == _this.imageUrl)&&(identical(other.width, _this.width) || other.width == _this.width)&&(identical(other.height, _this.height) || other.height == _this.height)&&(identical(other.sizeKb, _this.sizeKb) || other.sizeKb == _this.sizeKb));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,imageUrl,width,height,sizeKb);
+int get hashCode {
+  final _this = this as CommentPicture;
+  return Object.hash(runtimeType,_this.imageUrl,_this.width,_this.height,_this.sizeKb);
+}
 
 @override
 String toString() {
-  return 'CommentPicture(imageUrl: $imageUrl, width: $width, height: $height, sizeKb: $sizeKb)';
+  final _this = this as CommentPicture;
+  return 'CommentPicture(imageUrl: ${_this.imageUrl}, width: ${_this.width}, height: ${_this.height}, sizeKb: ${_this.sizeKb})';
 }
 
 
@@ -63,7 +69,7 @@ class _$CommentPictureCopyWithImpl<$Res>
 /// Create a copy of CommentPicture
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? imageUrl = null,Object? width = freezed,Object? height = freezed,Object? sizeKb = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(CommentPicture(
 imageUrl: null == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
 as String,width: freezed == width ? _self.width : width // ignore: cast_nullable_to_non_nullable
 as int?,height: freezed == height ? _self.height : height // ignore: cast_nullable_to_non_nullable
@@ -227,16 +233,18 @@ _$CommentPictureCopyWith<_CommentPicture> get copyWith => __$CommentPictureCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommentPicture&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.width, width) || other.width == width)&&(identical(other.height, height) || other.height == height)&&(identical(other.sizeKb, sizeKb) || other.sizeKb == sizeKb));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommentPicture&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.width, width) || other.width == width)&&(identical(other.height, height) || other.height == height)&&(identical(other.sizeKb, sizeKb) || other.sizeKb == sizeKb));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,imageUrl,width,height,sizeKb);
+int get hashCode {
+    return Object.hash(runtimeType,imageUrl,width,height,sizeKb);
+}
 
 @override
 String toString() {
-  return 'CommentPicture(imageUrl: $imageUrl, width: $width, height: $height, sizeKb: $sizeKb)';
+    return 'CommentPicture(imageUrl: $imageUrl, width: $width, height: $height, sizeKb: $sizeKb)';
 }
 
 
@@ -291,16 +299,21 @@ $CommentItemCopyWith<CommentItem> get copyWith => _$CommentItemCopyWithImpl<Comm
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommentItem&&(identical(other.rpid, rpid) || other.rpid == rpid)&&(identical(other.oid, oid) || other.oid == oid)&&(identical(other.type, type) || other.type == type)&&(identical(other.root, root) || other.root == root)&&(identical(other.parent, parent) || other.parent == parent)&&(identical(other.replyCount, replyCount) || other.replyCount == replyCount)&&(identical(other.likeCount, likeCount) || other.likeCount == likeCount)&&(identical(other.action, action) || other.action == action)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&(identical(other.message, message) || other.message == message)&&const DeepCollectionEquality().equals(other.pictures, pictures)&&(identical(other.memberName, memberName) || other.memberName == memberName)&&(identical(other.memberAvatarUrl, memberAvatarUrl) || other.memberAvatarUrl == memberAvatarUrl)&&(identical(other.isTop, isTop) || other.isTop == isTop)&&(identical(other.isHidden, isHidden) || other.isHidden == isHidden)&&const DeepCollectionEquality().equals(other.replies, replies));
+  final _this = this as CommentItem;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommentItem&&(identical(other.rpid, _this.rpid) || other.rpid == _this.rpid)&&(identical(other.oid, _this.oid) || other.oid == _this.oid)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.root, _this.root) || other.root == _this.root)&&(identical(other.parent, _this.parent) || other.parent == _this.parent)&&(identical(other.replyCount, _this.replyCount) || other.replyCount == _this.replyCount)&&(identical(other.likeCount, _this.likeCount) || other.likeCount == _this.likeCount)&&(identical(other.action, _this.action) || other.action == _this.action)&&(identical(other.publishedAt, _this.publishedAt) || other.publishedAt == _this.publishedAt)&&(identical(other.message, _this.message) || other.message == _this.message)&&const DeepCollectionEquality().equals(other.pictures, _this.pictures)&&(identical(other.memberName, _this.memberName) || other.memberName == _this.memberName)&&(identical(other.memberAvatarUrl, _this.memberAvatarUrl) || other.memberAvatarUrl == _this.memberAvatarUrl)&&(identical(other.isTop, _this.isTop) || other.isTop == _this.isTop)&&(identical(other.isHidden, _this.isHidden) || other.isHidden == _this.isHidden)&&const DeepCollectionEquality().equals(other.replies, _this.replies));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,rpid,oid,type,root,parent,replyCount,likeCount,action,publishedAt,message,const DeepCollectionEquality().hash(pictures),memberName,memberAvatarUrl,isTop,isHidden,const DeepCollectionEquality().hash(replies));
+int get hashCode {
+  final _this = this as CommentItem;
+  return Object.hash(runtimeType,_this.rpid,_this.oid,_this.type,_this.root,_this.parent,_this.replyCount,_this.likeCount,_this.action,_this.publishedAt,_this.message,const DeepCollectionEquality().hash(_this.pictures),_this.memberName,_this.memberAvatarUrl,_this.isTop,_this.isHidden,const DeepCollectionEquality().hash(_this.replies));
+}
 
 @override
 String toString() {
-  return 'CommentItem(rpid: $rpid, oid: $oid, type: $type, root: $root, parent: $parent, replyCount: $replyCount, likeCount: $likeCount, action: $action, publishedAt: $publishedAt, message: $message, pictures: $pictures, memberName: $memberName, memberAvatarUrl: $memberAvatarUrl, isTop: $isTop, isHidden: $isHidden, replies: $replies)';
+  final _this = this as CommentItem;
+  return 'CommentItem(rpid: ${_this.rpid}, oid: ${_this.oid}, type: ${_this.type}, root: ${_this.root}, parent: ${_this.parent}, replyCount: ${_this.replyCount}, likeCount: ${_this.likeCount}, action: ${_this.action}, publishedAt: ${_this.publishedAt}, message: ${_this.message}, pictures: ${_this.pictures}, memberName: ${_this.memberName}, memberAvatarUrl: ${_this.memberAvatarUrl}, isTop: ${_this.isTop}, isHidden: ${_this.isHidden}, replies: ${_this.replies})';
 }
 
 
@@ -329,7 +342,7 @@ class _$CommentItemCopyWithImpl<$Res>
 /// Create a copy of CommentItem
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? rpid = null,Object? oid = null,Object? type = null,Object? root = null,Object? parent = null,Object? replyCount = null,Object? likeCount = null,Object? action = null,Object? publishedAt = null,Object? message = null,Object? pictures = null,Object? memberName = null,Object? memberAvatarUrl = null,Object? isTop = null,Object? isHidden = null,Object? replies = null,}) {
-  return _then(_self.copyWith(
+  return _then(CommentItem(
 rpid: null == rpid ? _self.rpid : rpid // ignore: cast_nullable_to_non_nullable
 as int,oid: null == oid ? _self.oid : oid // ignore: cast_nullable_to_non_nullable
 as int,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -487,7 +500,7 @@ return $default(_that.rpid,_that.oid,_that.type,_that.root,_that.parent,_that.re
 
 
 class _CommentItem extends CommentItem {
-  const _CommentItem({required this.rpid, required this.oid, required this.type, required this.root, required this.parent, required this.replyCount, required this.likeCount, required this.action, required this.publishedAt, required this.message, final  List<CommentPicture> pictures = const <CommentPicture>[], required this.memberName, required this.memberAvatarUrl, this.isTop = false, this.isHidden = false, final  List<CommentItem> replies = const <CommentItem>[]}): _pictures = pictures,_replies = replies,super._();
+  const _CommentItem({required this.rpid, required this.oid, required this.type, required this.root, required this.parent, required this.replyCount, required this.likeCount, required this.action, required this.publishedAt, required this.message,  List<CommentPicture> pictures = const <CommentPicture>[], required this.memberName, required this.memberAvatarUrl, this.isTop = false, this.isHidden = false,  List<CommentItem> replies = const <CommentItem>[]}): _pictures = pictures,_replies = replies,super._();
   
 
 @override final  int rpid;
@@ -529,16 +542,18 @@ _$CommentItemCopyWith<_CommentItem> get copyWith => __$CommentItemCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommentItem&&(identical(other.rpid, rpid) || other.rpid == rpid)&&(identical(other.oid, oid) || other.oid == oid)&&(identical(other.type, type) || other.type == type)&&(identical(other.root, root) || other.root == root)&&(identical(other.parent, parent) || other.parent == parent)&&(identical(other.replyCount, replyCount) || other.replyCount == replyCount)&&(identical(other.likeCount, likeCount) || other.likeCount == likeCount)&&(identical(other.action, action) || other.action == action)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&(identical(other.message, message) || other.message == message)&&const DeepCollectionEquality().equals(other._pictures, _pictures)&&(identical(other.memberName, memberName) || other.memberName == memberName)&&(identical(other.memberAvatarUrl, memberAvatarUrl) || other.memberAvatarUrl == memberAvatarUrl)&&(identical(other.isTop, isTop) || other.isTop == isTop)&&(identical(other.isHidden, isHidden) || other.isHidden == isHidden)&&const DeepCollectionEquality().equals(other._replies, _replies));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommentItem&&(identical(other.rpid, rpid) || other.rpid == rpid)&&(identical(other.oid, oid) || other.oid == oid)&&(identical(other.type, type) || other.type == type)&&(identical(other.root, root) || other.root == root)&&(identical(other.parent, parent) || other.parent == parent)&&(identical(other.replyCount, replyCount) || other.replyCount == replyCount)&&(identical(other.likeCount, likeCount) || other.likeCount == likeCount)&&(identical(other.action, action) || other.action == action)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&(identical(other.message, message) || other.message == message)&&const DeepCollectionEquality().equals(other.pictures, _pictures)&&(identical(other.memberName, memberName) || other.memberName == memberName)&&(identical(other.memberAvatarUrl, memberAvatarUrl) || other.memberAvatarUrl == memberAvatarUrl)&&(identical(other.isTop, isTop) || other.isTop == isTop)&&(identical(other.isHidden, isHidden) || other.isHidden == isHidden)&&const DeepCollectionEquality().equals(other.replies, _replies));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,rpid,oid,type,root,parent,replyCount,likeCount,action,publishedAt,message,const DeepCollectionEquality().hash(_pictures),memberName,memberAvatarUrl,isTop,isHidden,const DeepCollectionEquality().hash(_replies));
+int get hashCode {
+    return Object.hash(runtimeType,rpid,oid,type,root,parent,replyCount,likeCount,action,publishedAt,message,const DeepCollectionEquality().hash(_pictures),memberName,memberAvatarUrl,isTop,isHidden,const DeepCollectionEquality().hash(_replies));
+}
 
 @override
 String toString() {
-  return 'CommentItem(rpid: $rpid, oid: $oid, type: $type, root: $root, parent: $parent, replyCount: $replyCount, likeCount: $likeCount, action: $action, publishedAt: $publishedAt, message: $message, pictures: $pictures, memberName: $memberName, memberAvatarUrl: $memberAvatarUrl, isTop: $isTop, isHidden: $isHidden, replies: $replies)';
+    return 'CommentItem(rpid: $rpid, oid: $oid, type: $type, root: $root, parent: $parent, replyCount: $replyCount, likeCount: $likeCount, action: $action, publishedAt: $publishedAt, message: $message, pictures: $pictures, memberName: $memberName, memberAvatarUrl: $memberAvatarUrl, isTop: $isTop, isHidden: $isHidden, replies: $replies)';
 }
 
 

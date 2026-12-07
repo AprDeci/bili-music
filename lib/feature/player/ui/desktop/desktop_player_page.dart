@@ -42,7 +42,7 @@ import 'package:bilimusic/router/util/player_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:window_manager/legacy.dart';
 
 class DesktopPlayerPage extends ConsumerStatefulWidget {
   const DesktopPlayerPage({super.key, this.initialItem});
@@ -122,9 +122,9 @@ class _DesktopPlayerPageState extends ConsumerState<DesktopPlayerPage> {
         !usesSubtitles &&
         item != null &&
         metadataState.stableId == item.stableId &&
-        resolveDisplayTranslationLyrics(
-              metadataState.metadata,
-            )?.trim().isNotEmpty ==
+        resolveDisplayTranslationLyrics(metadataState.metadata)
+                ?.trim()
+                .isNotEmpty ==
             true;
     final bool isFavorite = item != null
         ? ref.watch(favoritesControllerProvider).isLiked(item)

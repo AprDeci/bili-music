@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'recent_playback_entry.dart';
@@ -9,6 +9,7 @@ part of 'recent_playback_entry.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $RecentPlaybackEntryCopyWith<RecentPlaybackEntry> get copyWith => _$RecentPlayba
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RecentPlaybackEntry&&(identical(other.aid, aid) || other.aid == aid)&&(identical(other.bvid, bvid) || other.bvid == bvid)&&(identical(other.title, title) || other.title == title)&&(identical(other.author, author) || other.author == author)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.collectionId, collectionId) || other.collectionId == collectionId)&&(identical(other.page, page) || other.page == page)&&(identical(other.cid, cid) || other.cid == cid)&&(identical(other.pageTitle, pageTitle) || other.pageTitle == pageTitle)&&(identical(other.playedAtEpochMs, playedAtEpochMs) || other.playedAtEpochMs == playedAtEpochMs));
+  final _this = this as RecentPlaybackEntry;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RecentPlaybackEntry&&(identical(other.aid, _this.aid) || other.aid == _this.aid)&&(identical(other.bvid, _this.bvid) || other.bvid == _this.bvid)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.author, _this.author) || other.author == _this.author)&&(identical(other.coverUrl, _this.coverUrl) || other.coverUrl == _this.coverUrl)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.collectionId, _this.collectionId) || other.collectionId == _this.collectionId)&&(identical(other.page, _this.page) || other.page == _this.page)&&(identical(other.cid, _this.cid) || other.cid == _this.cid)&&(identical(other.pageTitle, _this.pageTitle) || other.pageTitle == _this.pageTitle)&&(identical(other.playedAtEpochMs, _this.playedAtEpochMs) || other.playedAtEpochMs == _this.playedAtEpochMs));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,aid,bvid,title,author,coverUrl,kind,collectionId,page,cid,pageTitle,playedAtEpochMs);
+int get hashCode {
+  final _this = this as RecentPlaybackEntry;
+  return Object.hash(runtimeType,_this.aid,_this.bvid,_this.title,_this.author,_this.coverUrl,_this.kind,_this.collectionId,_this.page,_this.cid,_this.pageTitle,_this.playedAtEpochMs);
+}
 
 @override
 String toString() {
-  return 'RecentPlaybackEntry(aid: $aid, bvid: $bvid, title: $title, author: $author, coverUrl: $coverUrl, kind: $kind, collectionId: $collectionId, page: $page, cid: $cid, pageTitle: $pageTitle, playedAtEpochMs: $playedAtEpochMs)';
+  final _this = this as RecentPlaybackEntry;
+  return 'RecentPlaybackEntry(aid: ${_this.aid}, bvid: ${_this.bvid}, title: ${_this.title}, author: ${_this.author}, coverUrl: ${_this.coverUrl}, kind: ${_this.kind}, collectionId: ${_this.collectionId}, page: ${_this.page}, cid: ${_this.cid}, pageTitle: ${_this.pageTitle}, playedAtEpochMs: ${_this.playedAtEpochMs})';
 }
 
 
@@ -63,7 +69,7 @@ class _$RecentPlaybackEntryCopyWithImpl<$Res>
 /// Create a copy of RecentPlaybackEntry
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? aid = null,Object? bvid = null,Object? title = null,Object? author = null,Object? coverUrl = null,Object? kind = null,Object? collectionId = freezed,Object? page = freezed,Object? cid = freezed,Object? pageTitle = freezed,Object? playedAtEpochMs = null,}) {
-  return _then(_self.copyWith(
+  return _then(RecentPlaybackEntry(
 aid: null == aid ? _self.aid : aid // ignore: cast_nullable_to_non_nullable
 as int,bvid: null == bvid ? _self.bvid : bvid // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -241,16 +247,18 @@ _$RecentPlaybackEntryCopyWith<_RecentPlaybackEntry> get copyWith => __$RecentPla
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RecentPlaybackEntry&&(identical(other.aid, aid) || other.aid == aid)&&(identical(other.bvid, bvid) || other.bvid == bvid)&&(identical(other.title, title) || other.title == title)&&(identical(other.author, author) || other.author == author)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.collectionId, collectionId) || other.collectionId == collectionId)&&(identical(other.page, page) || other.page == page)&&(identical(other.cid, cid) || other.cid == cid)&&(identical(other.pageTitle, pageTitle) || other.pageTitle == pageTitle)&&(identical(other.playedAtEpochMs, playedAtEpochMs) || other.playedAtEpochMs == playedAtEpochMs));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RecentPlaybackEntry&&(identical(other.aid, aid) || other.aid == aid)&&(identical(other.bvid, bvid) || other.bvid == bvid)&&(identical(other.title, title) || other.title == title)&&(identical(other.author, author) || other.author == author)&&(identical(other.coverUrl, coverUrl) || other.coverUrl == coverUrl)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.collectionId, collectionId) || other.collectionId == collectionId)&&(identical(other.page, page) || other.page == page)&&(identical(other.cid, cid) || other.cid == cid)&&(identical(other.pageTitle, pageTitle) || other.pageTitle == pageTitle)&&(identical(other.playedAtEpochMs, playedAtEpochMs) || other.playedAtEpochMs == playedAtEpochMs));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,aid,bvid,title,author,coverUrl,kind,collectionId,page,cid,pageTitle,playedAtEpochMs);
+int get hashCode {
+    return Object.hash(runtimeType,aid,bvid,title,author,coverUrl,kind,collectionId,page,cid,pageTitle,playedAtEpochMs);
+}
 
 @override
 String toString() {
-  return 'RecentPlaybackEntry(aid: $aid, bvid: $bvid, title: $title, author: $author, coverUrl: $coverUrl, kind: $kind, collectionId: $collectionId, page: $page, cid: $cid, pageTitle: $pageTitle, playedAtEpochMs: $playedAtEpochMs)';
+    return 'RecentPlaybackEntry(aid: $aid, bvid: $bvid, title: $title, author: $author, coverUrl: $coverUrl, kind: $kind, collectionId: $collectionId, page: $page, cid: $cid, pageTitle: $pageTitle, playedAtEpochMs: $playedAtEpochMs)';
 }
 
 

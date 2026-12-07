@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'player_subtitle_state.dart';
@@ -9,6 +9,7 @@ part of 'player_subtitle_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $PlayerSubtitleStateCopyWith<PlayerSubtitleState> get copyWith => _$PlayerSubtit
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlayerSubtitleState&&(identical(other.stableId, stableId) || other.stableId == stableId)&&const DeepCollectionEquality().equals(other.tracks, tracks)&&(identical(other.selectedTrackId, selectedTrackId) || other.selectedTrackId == selectedTrackId)&&(identical(other.pendingTrackId, pendingTrackId) || other.pendingTrackId == pendingTrackId)&&const DeepCollectionEquality().equals(other.lines, lines)&&(identical(other.offsetMs, offsetMs) || other.offsetMs == offsetMs)&&(identical(other.isDiscovering, isDiscovering) || other.isDiscovering == isDiscovering)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
+  final _this = this as PlayerSubtitleState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlayerSubtitleState&&(identical(other.stableId, _this.stableId) || other.stableId == _this.stableId)&&const DeepCollectionEquality().equals(other.tracks, _this.tracks)&&(identical(other.selectedTrackId, _this.selectedTrackId) || other.selectedTrackId == _this.selectedTrackId)&&(identical(other.pendingTrackId, _this.pendingTrackId) || other.pendingTrackId == _this.pendingTrackId)&&const DeepCollectionEquality().equals(other.lines, _this.lines)&&(identical(other.offsetMs, _this.offsetMs) || other.offsetMs == _this.offsetMs)&&(identical(other.isDiscovering, _this.isDiscovering) || other.isDiscovering == _this.isDiscovering)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,stableId,const DeepCollectionEquality().hash(tracks),selectedTrackId,pendingTrackId,const DeepCollectionEquality().hash(lines),offsetMs,isDiscovering,errorMessage);
+int get hashCode {
+  final _this = this as PlayerSubtitleState;
+  return Object.hash(runtimeType,_this.stableId,const DeepCollectionEquality().hash(_this.tracks),_this.selectedTrackId,_this.pendingTrackId,const DeepCollectionEquality().hash(_this.lines),_this.offsetMs,_this.isDiscovering,_this.errorMessage);
+}
 
 @override
 String toString() {
-  return 'PlayerSubtitleState(stableId: $stableId, tracks: $tracks, selectedTrackId: $selectedTrackId, pendingTrackId: $pendingTrackId, lines: $lines, offsetMs: $offsetMs, isDiscovering: $isDiscovering, errorMessage: $errorMessage)';
+  final _this = this as PlayerSubtitleState;
+  return 'PlayerSubtitleState(stableId: ${_this.stableId}, tracks: ${_this.tracks}, selectedTrackId: ${_this.selectedTrackId}, pendingTrackId: ${_this.pendingTrackId}, lines: ${_this.lines}, offsetMs: ${_this.offsetMs}, isDiscovering: ${_this.isDiscovering}, errorMessage: ${_this.errorMessage})';
 }
 
 
@@ -63,7 +69,7 @@ class _$PlayerSubtitleStateCopyWithImpl<$Res>
 /// Create a copy of PlayerSubtitleState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? stableId = freezed,Object? tracks = null,Object? selectedTrackId = freezed,Object? pendingTrackId = freezed,Object? lines = null,Object? offsetMs = null,Object? isDiscovering = null,Object? errorMessage = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(PlayerSubtitleState(
 stableId: freezed == stableId ? _self.stableId : stableId // ignore: cast_nullable_to_non_nullable
 as String?,tracks: null == tracks ? _self.tracks : tracks // ignore: cast_nullable_to_non_nullable
 as List<BiliSubtitleTrack>,selectedTrackId: freezed == selectedTrackId ? _self.selectedTrackId : selectedTrackId // ignore: cast_nullable_to_non_nullable
@@ -213,7 +219,7 @@ return $default(_that.stableId,_that.tracks,_that.selectedTrackId,_that.pendingT
 
 
 class _PlayerSubtitleState extends PlayerSubtitleState {
-  const _PlayerSubtitleState({this.stableId, final  List<BiliSubtitleTrack> tracks = const <BiliSubtitleTrack>[], this.selectedTrackId, this.pendingTrackId, final  List<BiliSubtitleLine> lines = const <BiliSubtitleLine>[], this.offsetMs = 0, this.isDiscovering = false, this.errorMessage}): _tracks = tracks,_lines = lines,super._();
+  const _PlayerSubtitleState({this.stableId,  List<BiliSubtitleTrack> tracks = const <BiliSubtitleTrack>[], this.selectedTrackId, this.pendingTrackId,  List<BiliSubtitleLine> lines = const <BiliSubtitleLine>[], this.offsetMs = 0, this.isDiscovering = false, this.errorMessage}): _tracks = tracks,_lines = lines,super._();
   
 
 @override final  String? stableId;
@@ -247,16 +253,18 @@ _$PlayerSubtitleStateCopyWith<_PlayerSubtitleState> get copyWith => __$PlayerSub
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlayerSubtitleState&&(identical(other.stableId, stableId) || other.stableId == stableId)&&const DeepCollectionEquality().equals(other._tracks, _tracks)&&(identical(other.selectedTrackId, selectedTrackId) || other.selectedTrackId == selectedTrackId)&&(identical(other.pendingTrackId, pendingTrackId) || other.pendingTrackId == pendingTrackId)&&const DeepCollectionEquality().equals(other._lines, _lines)&&(identical(other.offsetMs, offsetMs) || other.offsetMs == offsetMs)&&(identical(other.isDiscovering, isDiscovering) || other.isDiscovering == isDiscovering)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlayerSubtitleState&&(identical(other.stableId, stableId) || other.stableId == stableId)&&const DeepCollectionEquality().equals(other.tracks, _tracks)&&(identical(other.selectedTrackId, selectedTrackId) || other.selectedTrackId == selectedTrackId)&&(identical(other.pendingTrackId, pendingTrackId) || other.pendingTrackId == pendingTrackId)&&const DeepCollectionEquality().equals(other.lines, _lines)&&(identical(other.offsetMs, offsetMs) || other.offsetMs == offsetMs)&&(identical(other.isDiscovering, isDiscovering) || other.isDiscovering == isDiscovering)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,stableId,const DeepCollectionEquality().hash(_tracks),selectedTrackId,pendingTrackId,const DeepCollectionEquality().hash(_lines),offsetMs,isDiscovering,errorMessage);
+int get hashCode {
+    return Object.hash(runtimeType,stableId,const DeepCollectionEquality().hash(_tracks),selectedTrackId,pendingTrackId,const DeepCollectionEquality().hash(_lines),offsetMs,isDiscovering,errorMessage);
+}
 
 @override
 String toString() {
-  return 'PlayerSubtitleState(stableId: $stableId, tracks: $tracks, selectedTrackId: $selectedTrackId, pendingTrackId: $pendingTrackId, lines: $lines, offsetMs: $offsetMs, isDiscovering: $isDiscovering, errorMessage: $errorMessage)';
+    return 'PlayerSubtitleState(stableId: $stableId, tracks: $tracks, selectedTrackId: $selectedTrackId, pendingTrackId: $pendingTrackId, lines: $lines, offsetMs: $offsetMs, isDiscovering: $isDiscovering, errorMessage: $errorMessage)';
 }
 
 

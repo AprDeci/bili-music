@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'app_transfer_bundle.dart';
@@ -9,6 +9,7 @@ part of 'app_transfer_bundle.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $AppTransferBundleCopyWith<AppTransferBundle> get copyWith => _$AppTransferBundl
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppTransferBundle&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.exportedAt, exportedAt) || other.exportedAt == exportedAt)&&(identical(other.favorites, favorites) || other.favorites == favorites)&&const DeepCollectionEquality().equals(other.settings, settings));
+  final _this = this as AppTransferBundle;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppTransferBundle&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.exportedAt, _this.exportedAt) || other.exportedAt == _this.exportedAt)&&(identical(other.favorites, _this.favorites) || other.favorites == _this.favorites)&&const DeepCollectionEquality().equals(other.settings, _this.settings));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,schemaVersion,exportedAt,favorites,const DeepCollectionEquality().hash(settings));
+int get hashCode {
+  final _this = this as AppTransferBundle;
+  return Object.hash(runtimeType,_this.schemaVersion,_this.exportedAt,_this.favorites,const DeepCollectionEquality().hash(_this.settings));
+}
 
 @override
 String toString() {
-  return 'AppTransferBundle(schemaVersion: $schemaVersion, exportedAt: $exportedAt, favorites: $favorites, settings: $settings)';
+  final _this = this as AppTransferBundle;
+  return 'AppTransferBundle(schemaVersion: ${_this.schemaVersion}, exportedAt: ${_this.exportedAt}, favorites: ${_this.favorites}, settings: ${_this.settings})';
 }
 
 
@@ -66,7 +72,7 @@ class _$AppTransferBundleCopyWithImpl<$Res>
 /// Create a copy of AppTransferBundle
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? schemaVersion = null,Object? exportedAt = null,Object? favorites = null,Object? settings = null,}) {
-  return _then(_self.copyWith(
+  return _then(AppTransferBundle(
 schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
 as int,exportedAt: null == exportedAt ? _self.exportedAt : exportedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,favorites: null == favorites ? _self.favorites : favorites // ignore: cast_nullable_to_non_nullable
@@ -221,7 +227,7 @@ return $default(_that.schemaVersion,_that.exportedAt,_that.favorites,_that.setti
 @JsonSerializable()
 
 class _AppTransferBundle extends AppTransferBundle {
-  const _AppTransferBundle({this.schemaVersion = 2, required this.exportedAt, required this.favorites, final  Map<String, String> settings = const <String, String>{}}): _settings = settings,super._();
+  const _AppTransferBundle({this.schemaVersion = 2, required this.exportedAt, required this.favorites,  Map<String, String> settings = const <String, String>{}}): _settings = settings,super._();
   factory _AppTransferBundle.fromJson(Map<String, dynamic> json) => _$AppTransferBundleFromJson(json);
 
 @override@JsonKey() final  int schemaVersion;
@@ -248,16 +254,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppTransferBundle&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.exportedAt, exportedAt) || other.exportedAt == exportedAt)&&(identical(other.favorites, favorites) || other.favorites == favorites)&&const DeepCollectionEquality().equals(other._settings, _settings));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppTransferBundle&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.exportedAt, exportedAt) || other.exportedAt == exportedAt)&&(identical(other.favorites, favorites) || other.favorites == favorites)&&const DeepCollectionEquality().equals(other.settings, _settings));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,schemaVersion,exportedAt,favorites,const DeepCollectionEquality().hash(_settings));
+int get hashCode {
+    return Object.hash(runtimeType,schemaVersion,exportedAt,favorites,const DeepCollectionEquality().hash(_settings));
+}
 
 @override
 String toString() {
-  return 'AppTransferBundle(schemaVersion: $schemaVersion, exportedAt: $exportedAt, favorites: $favorites, settings: $settings)';
+    return 'AppTransferBundle(schemaVersion: $schemaVersion, exportedAt: $exportedAt, favorites: $favorites, settings: $settings)';
 }
 
 

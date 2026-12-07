@@ -91,7 +91,7 @@ abstract class _$MusicRankingController
   FutureOr<List<MusicRankingItem>> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<AsyncValue<List<MusicRankingItem>>, List<MusicRankingItem>>;
@@ -106,6 +106,6 @@ abstract class _$MusicRankingController
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

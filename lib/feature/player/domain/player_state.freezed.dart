@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'player_state.dart';
@@ -9,6 +9,7 @@ part of 'player_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $PlayerStateCopyWith<PlayerState> get copyWith => _$PlayerStateCopyWithImpl<Play
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlayerState&&(identical(other.currentItem, currentItem) || other.currentItem == currentItem)&&(identical(other.audioStream, audioStream) || other.audioStream == audioStream)&&const DeepCollectionEquality().equals(other.availableParts, availableParts)&&const DeepCollectionEquality().equals(other.chapters, chapters)&&const DeepCollectionEquality().equals(other.queue, queue)&&(identical(other.currentQueueIndex, currentQueueIndex) || other.currentQueueIndex == currentQueueIndex)&&(identical(other.queueSourceLabel, queueSourceLabel) || other.queueSourceLabel == queueSourceLabel)&&(identical(other.queueMode, queueMode) || other.queueMode == queueMode)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isReady, isReady) || other.isReady == isReady)&&(identical(other.isPlaying, isPlaying) || other.isPlaying == isPlaying)&&(identical(other.isBuffering, isBuffering) || other.isBuffering == isBuffering)&&(identical(other.volume, volume) || other.volume == volume)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.position, position) || other.position == position)&&(identical(other.bufferedPosition, bufferedPosition) || other.bufferedPosition == bufferedPosition)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.statusHint, statusHint) || other.statusHint == statusHint)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
+  final _this = this as PlayerState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlayerState&&(identical(other.currentItem, _this.currentItem) || other.currentItem == _this.currentItem)&&(identical(other.audioStream, _this.audioStream) || other.audioStream == _this.audioStream)&&const DeepCollectionEquality().equals(other.availableParts, _this.availableParts)&&const DeepCollectionEquality().equals(other.chapters, _this.chapters)&&const DeepCollectionEquality().equals(other.queue, _this.queue)&&(identical(other.currentQueueIndex, _this.currentQueueIndex) || other.currentQueueIndex == _this.currentQueueIndex)&&(identical(other.queueSourceLabel, _this.queueSourceLabel) || other.queueSourceLabel == _this.queueSourceLabel)&&(identical(other.queueMode, _this.queueMode) || other.queueMode == _this.queueMode)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.isReady, _this.isReady) || other.isReady == _this.isReady)&&(identical(other.isPlaying, _this.isPlaying) || other.isPlaying == _this.isPlaying)&&(identical(other.isBuffering, _this.isBuffering) || other.isBuffering == _this.isBuffering)&&(identical(other.volume, _this.volume) || other.volume == _this.volume)&&(identical(other.speed, _this.speed) || other.speed == _this.speed)&&(identical(other.position, _this.position) || other.position == _this.position)&&(identical(other.bufferedPosition, _this.bufferedPosition) || other.bufferedPosition == _this.bufferedPosition)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.statusHint, _this.statusHint) || other.statusHint == _this.statusHint)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,currentItem,audioStream,const DeepCollectionEquality().hash(availableParts),const DeepCollectionEquality().hash(chapters),const DeepCollectionEquality().hash(queue),currentQueueIndex,queueSourceLabel,queueMode,isLoading,isReady,isPlaying,isBuffering,volume,speed,position,bufferedPosition,duration,statusHint,errorMessage]);
+int get hashCode {
+  final _this = this as PlayerState;
+  return Object.hashAll([runtimeType,_this.currentItem,_this.audioStream,const DeepCollectionEquality().hash(_this.availableParts),const DeepCollectionEquality().hash(_this.chapters),const DeepCollectionEquality().hash(_this.queue),_this.currentQueueIndex,_this.queueSourceLabel,_this.queueMode,_this.isLoading,_this.isReady,_this.isPlaying,_this.isBuffering,_this.volume,_this.speed,_this.position,_this.bufferedPosition,_this.duration,_this.statusHint,_this.errorMessage]);
+}
 
 @override
 String toString() {
-  return 'PlayerState(currentItem: $currentItem, audioStream: $audioStream, availableParts: $availableParts, chapters: $chapters, queue: $queue, currentQueueIndex: $currentQueueIndex, queueSourceLabel: $queueSourceLabel, queueMode: $queueMode, isLoading: $isLoading, isReady: $isReady, isPlaying: $isPlaying, isBuffering: $isBuffering, volume: $volume, speed: $speed, position: $position, bufferedPosition: $bufferedPosition, duration: $duration, statusHint: $statusHint, errorMessage: $errorMessage)';
+  final _this = this as PlayerState;
+  return 'PlayerState(currentItem: ${_this.currentItem}, audioStream: ${_this.audioStream}, availableParts: ${_this.availableParts}, chapters: ${_this.chapters}, queue: ${_this.queue}, currentQueueIndex: ${_this.currentQueueIndex}, queueSourceLabel: ${_this.queueSourceLabel}, queueMode: ${_this.queueMode}, isLoading: ${_this.isLoading}, isReady: ${_this.isReady}, isPlaying: ${_this.isPlaying}, isBuffering: ${_this.isBuffering}, volume: ${_this.volume}, speed: ${_this.speed}, position: ${_this.position}, bufferedPosition: ${_this.bufferedPosition}, duration: ${_this.duration}, statusHint: ${_this.statusHint}, errorMessage: ${_this.errorMessage})';
 }
 
 
@@ -63,7 +69,7 @@ class _$PlayerStateCopyWithImpl<$Res>
 /// Create a copy of PlayerState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? currentItem = freezed,Object? audioStream = freezed,Object? availableParts = null,Object? chapters = null,Object? queue = null,Object? currentQueueIndex = freezed,Object? queueSourceLabel = freezed,Object? queueMode = null,Object? isLoading = null,Object? isReady = null,Object? isPlaying = null,Object? isBuffering = null,Object? volume = null,Object? speed = null,Object? position = null,Object? bufferedPosition = null,Object? duration = freezed,Object? statusHint = freezed,Object? errorMessage = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(PlayerState(
 currentItem: freezed == currentItem ? _self.currentItem : currentItem // ignore: cast_nullable_to_non_nullable
 as PlayableItem?,audioStream: freezed == audioStream ? _self.audioStream : audioStream // ignore: cast_nullable_to_non_nullable
 as AudioStreamInfo?,availableParts: null == availableParts ? _self.availableParts : availableParts // ignore: cast_nullable_to_non_nullable
@@ -236,7 +242,7 @@ return $default(_that.currentItem,_that.audioStream,_that.availableParts,_that.c
 
 
 class _PlayerState extends PlayerState {
-  const _PlayerState({this.currentItem, this.audioStream, final  List<PlayableItem> availableParts = const <PlayableItem>[], final  List<PlaybackChapter> chapters = const <PlaybackChapter>[], final  List<PlayableItem> queue = const <PlayableItem>[], this.currentQueueIndex, this.queueSourceLabel, this.queueMode = PlayerQueueMode.sequence, this.isLoading = false, this.isReady = false, this.isPlaying = false, this.isBuffering = false, this.volume = 1.0, this.speed = 1.0, this.position = Duration.zero, this.bufferedPosition = Duration.zero, this.duration, this.statusHint, this.errorMessage}): _availableParts = availableParts,_chapters = chapters,_queue = queue,super._();
+  const _PlayerState({this.currentItem, this.audioStream,  List<PlayableItem> availableParts = const <PlayableItem>[],  List<PlaybackChapter> chapters = const <PlaybackChapter>[],  List<PlayableItem> queue = const <PlayableItem>[], this.currentQueueIndex, this.queueSourceLabel, this.queueMode = PlayerQueueMode.sequence, this.isLoading = false, this.isReady = false, this.isPlaying = false, this.isBuffering = false, this.volume = 1.0, this.speed = 1.0, this.position = Duration.zero, this.bufferedPosition = Duration.zero, this.duration, this.statusHint, this.errorMessage}): _availableParts = availableParts,_chapters = chapters,_queue = queue,super._();
   
 
 @override final  PlayableItem? currentItem;
@@ -287,16 +293,18 @@ _$PlayerStateCopyWith<_PlayerState> get copyWith => __$PlayerStateCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlayerState&&(identical(other.currentItem, currentItem) || other.currentItem == currentItem)&&(identical(other.audioStream, audioStream) || other.audioStream == audioStream)&&const DeepCollectionEquality().equals(other._availableParts, _availableParts)&&const DeepCollectionEquality().equals(other._chapters, _chapters)&&const DeepCollectionEquality().equals(other._queue, _queue)&&(identical(other.currentQueueIndex, currentQueueIndex) || other.currentQueueIndex == currentQueueIndex)&&(identical(other.queueSourceLabel, queueSourceLabel) || other.queueSourceLabel == queueSourceLabel)&&(identical(other.queueMode, queueMode) || other.queueMode == queueMode)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isReady, isReady) || other.isReady == isReady)&&(identical(other.isPlaying, isPlaying) || other.isPlaying == isPlaying)&&(identical(other.isBuffering, isBuffering) || other.isBuffering == isBuffering)&&(identical(other.volume, volume) || other.volume == volume)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.position, position) || other.position == position)&&(identical(other.bufferedPosition, bufferedPosition) || other.bufferedPosition == bufferedPosition)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.statusHint, statusHint) || other.statusHint == statusHint)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlayerState&&(identical(other.currentItem, currentItem) || other.currentItem == currentItem)&&(identical(other.audioStream, audioStream) || other.audioStream == audioStream)&&const DeepCollectionEquality().equals(other.availableParts, _availableParts)&&const DeepCollectionEquality().equals(other.chapters, _chapters)&&const DeepCollectionEquality().equals(other.queue, _queue)&&(identical(other.currentQueueIndex, currentQueueIndex) || other.currentQueueIndex == currentQueueIndex)&&(identical(other.queueSourceLabel, queueSourceLabel) || other.queueSourceLabel == queueSourceLabel)&&(identical(other.queueMode, queueMode) || other.queueMode == queueMode)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isReady, isReady) || other.isReady == isReady)&&(identical(other.isPlaying, isPlaying) || other.isPlaying == isPlaying)&&(identical(other.isBuffering, isBuffering) || other.isBuffering == isBuffering)&&(identical(other.volume, volume) || other.volume == volume)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.position, position) || other.position == position)&&(identical(other.bufferedPosition, bufferedPosition) || other.bufferedPosition == bufferedPosition)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.statusHint, statusHint) || other.statusHint == statusHint)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,currentItem,audioStream,const DeepCollectionEquality().hash(_availableParts),const DeepCollectionEquality().hash(_chapters),const DeepCollectionEquality().hash(_queue),currentQueueIndex,queueSourceLabel,queueMode,isLoading,isReady,isPlaying,isBuffering,volume,speed,position,bufferedPosition,duration,statusHint,errorMessage]);
+int get hashCode {
+    return Object.hashAll([runtimeType,currentItem,audioStream,const DeepCollectionEquality().hash(_availableParts),const DeepCollectionEquality().hash(_chapters),const DeepCollectionEquality().hash(_queue),currentQueueIndex,queueSourceLabel,queueMode,isLoading,isReady,isPlaying,isBuffering,volume,speed,position,bufferedPosition,duration,statusHint,errorMessage]);
+}
 
 @override
 String toString() {
-  return 'PlayerState(currentItem: $currentItem, audioStream: $audioStream, availableParts: $availableParts, chapters: $chapters, queue: $queue, currentQueueIndex: $currentQueueIndex, queueSourceLabel: $queueSourceLabel, queueMode: $queueMode, isLoading: $isLoading, isReady: $isReady, isPlaying: $isPlaying, isBuffering: $isBuffering, volume: $volume, speed: $speed, position: $position, bufferedPosition: $bufferedPosition, duration: $duration, statusHint: $statusHint, errorMessage: $errorMessage)';
+    return 'PlayerState(currentItem: $currentItem, audioStream: $audioStream, availableParts: $availableParts, chapters: $chapters, queue: $queue, currentQueueIndex: $currentQueueIndex, queueSourceLabel: $queueSourceLabel, queueMode: $queueMode, isLoading: $isLoading, isReady: $isReady, isPlaying: $isPlaying, isBuffering: $isBuffering, volume: $volume, speed: $speed, position: $position, bufferedPosition: $bufferedPosition, duration: $duration, statusHint: $statusHint, errorMessage: $errorMessage)';
 }
 
 
