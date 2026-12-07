@@ -2,21 +2,27 @@ import 'dart:async';
 
 import 'package:bilimusic/core/window/desktop_window_state_store.dart';
 import 'package:flutter/widgets.dart';
-import 'package:window_manager/legacy.dart';
+import 'package:window_manager/window_manager.dart';
 
-class DesktopWindowStateController with WindowListener {
-  DesktopWindowStateController(this._store);
+class DesktopWindowStateController {
+  DesktopWindowStateController(this._window, this._store, this._lastState);
 
+  final Window _window;
   final DesktopWindowStateStore _store;
+  DesktopWindowState _lastState;
   Timer? _saveTimer;
+  ListenerId? _listenerId;
 
   void attach() {
-    windowManager.addListener(this);
+    _listenerId = _window.addListener(_onWindowEvent);
   }
 
   void detach() {
     _saveTimer?.cancel();
-    windowManager.removeListener(this);
+    final ListenerId? listenerId = _listenerId;
+    if (listenerId == null) return;
+    _window.removeListener(listenerId);
+    _listenerId = null;
   }
 
   Future<void> saveNow() async {
@@ -24,31 +30,15 @@ class DesktopWindowStateController with WindowListener {
     await _saveNow();
   }
 
-  @override
-  void onWindowMove() {
-    _scheduleSave();
-  }
-
-  @override
-  void onWindowResize() {
-    _scheduleSave();
-  }
-
-  @override
-  void onWindowMaximize() {
-    unawaited(_saveMaximizedState(true));
-  }
-
-  @override
-  void onWindowUnmaximize() {
-    unawaited(_saveMaximizedState(false));
-    _scheduleSave();
-  }
-
-  @override
-  void onWindowClose() {
-    _saveTimer?.cancel();
-    unawaited(_saveNow());
+  void _onWindowEvent(WindowEvent event) {
+    switch (event) {
+      case WindowMovedEvent() || WindowResizedEvent() || WindowRestoredEvent():
+        _scheduleSave();
+      case WindowMaximizedEvent():
+        unawaited(_saveNow());
+      default:
+        break;
+    }
   }
 
   void _scheduleSave() {
@@ -58,54 +48,26 @@ class DesktopWindowStateController with WindowListener {
     });
   }
 
-  Future<void> _saveMaximizedState(bool isMaximized) async {
-    final DesktopWindowState? currentState = _store.read();
-    if (currentState == null) {
-      await _saveNow(isMaximizedOverride: isMaximized);
-      return;
-    }
+  Future<void> _saveNow() async {
+    if (_window.isMinimized) return;
 
-    await _store.write(
-      DesktopWindowState(
-        position: currentState.position,
-        size: currentState.size,
-        isMaximized: isMaximized,
-      ),
-    );
-  }
-
-  Future<void> _saveNow({bool? isMaximizedOverride}) async {
-    if (await windowManager.isMinimized()) {
-      return;
-    }
-
-    final bool isMaximized =
-        isMaximizedOverride ?? await windowManager.isMaximized();
-    if (isMaximized) {
-      final DesktopWindowState? currentState = _store.read();
-      if (currentState != null) {
-        await _store.write(
-          DesktopWindowState(
-            position: currentState.position,
-            size: currentState.size,
-            isMaximized: true,
-          ),
-        );
-      }
-      return;
-    }
-
-    final Offset position = await windowManager.getPosition();
-    final Size size = await windowManager.getSize();
-    await _store.write(
-      DesktopWindowState(
-        position: position,
+    if (_window.isMaximized) {
+      _lastState = DesktopWindowState(
+        position: _lastState.position,
+        size: _lastState.size,
+        isMaximized: true,
+      );
+    } else {
+      final Rect bounds = _window.bounds.toRect();
+      _lastState = DesktopWindowState(
+        position: bounds.topLeft,
         size: Size(
-          size.width.clamp(defaultDesktopWindowSize.width, double.infinity),
-          size.height.clamp(defaultDesktopWindowSize.height, double.infinity),
+          bounds.width.clamp(defaultDesktopWindowSize.width, double.infinity),
+          bounds.height.clamp(defaultDesktopWindowSize.height, double.infinity),
         ),
         isMaximized: false,
-      ),
-    );
+      );
+    }
+    await _store.write(_lastState);
   }
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bilimusic/common/components/bar_icon_button.dart';
 import 'package:bilimusic/common/util/platform_util.dart';
+import 'package:bilimusic/core/window/desktop_app_lifecycle.dart';
 import 'package:bilimusic/feature/search/domain/search_state.dart';
 import 'package:bilimusic/feature/search/logic/search_controller.dart';
 import 'package:bilimusic/feature/search/ui/components/highlight_text.dart';
@@ -9,7 +10,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:window_manager/legacy.dart';
+import 'package:window_manager/window_manager.dart';
 
 class DesktopTopBar extends ConsumerStatefulWidget {
   const DesktopTopBar({super.key});
@@ -18,11 +19,12 @@ class DesktopTopBar extends ConsumerStatefulWidget {
   ConsumerState<DesktopTopBar> createState() => _DesktopTopBarState();
 }
 
-class _DesktopTopBarState extends ConsumerState<DesktopTopBar>
-    with WindowListener {
+class _DesktopTopBarState extends ConsumerState<DesktopTopBar> {
   final LayerLink _searchLayerLink = LayerLink();
   late final TextEditingController _searchController;
   late final FocusNode _searchFocusNode;
+  final Window? _window = DesktopAppLifecycle.current?.window;
+  ListenerId? _windowListenerId;
   bool _isMaximized = false;
   bool _isDropdownOpen = false;
   Timer? _closeDropdownTimer;
@@ -31,10 +33,14 @@ class _DesktopTopBarState extends ConsumerState<DesktopTopBar>
   @override
   void initState() {
     super.initState();
-    windowManager.addListener(this);
+    _windowListenerId = _window?.addListener((WindowEvent event) {
+      if (event is WindowMaximizedEvent || event is WindowRestoredEvent) {
+        _syncWindowState();
+      }
+    });
+    _isMaximized = _window?.isMaximized ?? false;
     _searchController = TextEditingController();
     _searchFocusNode = FocusNode()..addListener(_handleFocusChanged);
-    _syncWindowState();
   }
 
   @override
@@ -45,7 +51,10 @@ class _DesktopTopBarState extends ConsumerState<DesktopTopBar>
       ..removeListener(_handleFocusChanged)
       ..dispose();
     _searchController.dispose();
-    windowManager.removeListener(this);
+    final ListenerId? listenerId = _windowListenerId;
+    if (listenerId != null) {
+      _window?.removeListener(listenerId);
+    }
     super.dispose();
   }
 
@@ -120,8 +129,8 @@ class _DesktopTopBarState extends ConsumerState<DesktopTopBar>
     }
   }
 
-  Future<void> _syncWindowState() async {
-    final bool isMaximized = await windowManager.isMaximized();
+  void _syncWindowState() {
+    final bool isMaximized = _window?.isMaximized ?? false;
     if (!mounted || isMaximized == _isMaximized) {
       return;
     }
@@ -129,16 +138,6 @@ class _DesktopTopBarState extends ConsumerState<DesktopTopBar>
     setState(() {
       _isMaximized = isMaximized;
     });
-  }
-
-  @override
-  void onWindowMaximize() {
-    _syncWindowState();
-  }
-
-  @override
-  void onWindowUnmaximize() {
-    _syncWindowState();
   }
 
   @override
@@ -163,7 +162,7 @@ class _DesktopTopBarState extends ConsumerState<DesktopTopBar>
       height: 56,
       child: GestureDetector(
         behavior: HitTestBehavior.translucent,
-        onPanStart: (_) => windowManager.startDragging(),
+        onPanStart: (_) => _window?.startDragging(),
         child: Row(
           children: <Widget>[
             const SizedBox(width: 16),
@@ -217,7 +216,7 @@ class _DesktopTopBarState extends ConsumerState<DesktopTopBar>
                 child: BarIconButton(
                   icon: Icons.remove_rounded,
                   iconSize: 18,
-                  onPressed: () => windowManager.minimize(),
+                  onPressed: _window?.minimize,
                 ),
               ),
               Tooltip(
@@ -237,7 +236,7 @@ class _DesktopTopBarState extends ConsumerState<DesktopTopBar>
                 child: BarIconButton(
                   icon: Icons.close_rounded,
                   iconSize: 18,
-                  onPressed: () => windowManager.close(),
+                  onPressed: DesktopAppLifecycle.current?.hideWindow,
                 ),
               ),
               const SizedBox(width: 8),
@@ -248,13 +247,17 @@ class _DesktopTopBarState extends ConsumerState<DesktopTopBar>
     );
   }
 
-  Future<void> _toggleMaximize() async {
-    if (await windowManager.isMaximized()) {
-      await windowManager.unmaximize();
-    } else {
-      await windowManager.maximize();
+  void _toggleMaximize() {
+    final Window? window = _window;
+    if (window == null) {
+      return;
     }
-    await _syncWindowState();
+    if (window.isMaximized) {
+      window.unmaximize();
+    } else {
+      window.maximize();
+    }
+    _syncWindowState();
   }
 }
 

@@ -6,6 +6,7 @@ import 'package:bilimusic/common/components/desktop/desktop_side_panel.dart';
 import 'package:bilimusic/common/components/desktop/volumn_attach.dart';
 import 'package:bilimusic/common/util/platform_util.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
+import 'package:bilimusic/core/window/desktop_app_lifecycle.dart';
 import 'package:bilimusic/feature/comment/domain/comment_target.dart';
 import 'package:bilimusic/feature/comment/ui/comment_page.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
@@ -42,7 +43,7 @@ import 'package:bilimusic/router/util/player_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
-import 'package:window_manager/legacy.dart';
+import 'package:window_manager/window_manager.dart';
 
 class DesktopPlayerPage extends ConsumerStatefulWidget {
   const DesktopPlayerPage({super.key, this.initialItem});
@@ -308,38 +309,38 @@ class _DesktopPlayerTopBar extends StatefulWidget {
   State<_DesktopPlayerTopBar> createState() => _DesktopPlayerTopBarState();
 }
 
-class _DesktopPlayerTopBarState extends State<_DesktopPlayerTopBar>
-    with WindowListener {
+class _DesktopPlayerTopBarState extends State<_DesktopPlayerTopBar> {
+  final Window? _window = DesktopAppLifecycle.current?.window;
+  ListenerId? _windowListenerId;
   bool _isMaximized = false;
 
   @override
   void initState() {
     super.initState();
-    windowManager.addListener(this);
-    _syncWindowState();
+    _windowListenerId = _window?.addListener((WindowEvent event) {
+      if (event is WindowMaximizedEvent || event is WindowRestoredEvent) {
+        _syncWindowState();
+      }
+    });
+    _isMaximized = _window?.isMaximized ?? false;
   }
 
   @override
   void dispose() {
-    windowManager.removeListener(this);
+    final ListenerId? listenerId = _windowListenerId;
+    if (listenerId != null) {
+      _window?.removeListener(listenerId);
+    }
     super.dispose();
-  }
-
-  @override
-  void onWindowMaximize() {
-    _syncWindowState();
-  }
-
-  @override
-  void onWindowUnmaximize() {
-    _syncWindowState();
   }
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: PlatformUtil.isMacOS ? 80 : 56,
-      child: DragToMoveArea(
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onPanStart: (_) => _window?.startDragging(),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onDoubleTap: _toggleMaximize,
@@ -370,7 +371,7 @@ class _DesktopPlayerTopBarState extends State<_DesktopPlayerTopBar>
                     child: BarIconButton(
                       icon: Icons.remove_rounded,
                       iconSize: 18,
-                      onPressed: () => windowManager.minimize(),
+                      onPressed: _window?.minimize,
                     ),
                   ),
                   Tooltip(
@@ -390,7 +391,7 @@ class _DesktopPlayerTopBarState extends State<_DesktopPlayerTopBar>
                     child: BarIconButton(
                       icon: Icons.close_rounded,
                       iconSize: 18,
-                      onPressed: () => windowManager.close(),
+                      onPressed: DesktopAppLifecycle.current?.hideWindow,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -403,8 +404,8 @@ class _DesktopPlayerTopBarState extends State<_DesktopPlayerTopBar>
     );
   }
 
-  Future<void> _syncWindowState() async {
-    final bool isMaximized = await windowManager.isMaximized();
+  void _syncWindowState() {
+    final bool isMaximized = _window?.isMaximized ?? false;
     if (!mounted || isMaximized == _isMaximized) {
       return;
     }
@@ -414,13 +415,17 @@ class _DesktopPlayerTopBarState extends State<_DesktopPlayerTopBar>
     });
   }
 
-  Future<void> _toggleMaximize() async {
-    if (await windowManager.isMaximized()) {
-      await windowManager.unmaximize();
-    } else {
-      await windowManager.maximize();
+  void _toggleMaximize() {
+    final Window? window = _window;
+    if (window == null) {
+      return;
     }
-    await _syncWindowState();
+    if (window.isMaximized) {
+      window.unmaximize();
+    } else {
+      window.maximize();
+    }
+    _syncWindowState();
   }
 }
 

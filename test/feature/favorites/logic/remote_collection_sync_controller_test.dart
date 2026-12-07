@@ -40,7 +40,7 @@ void main() {
       expect(subscription.read().isSyncing, isTrue);
       subscription.close();
       await container.pump();
-      expect(container.exists(provider), isFalse);
+      expect(container.read(provider.exists), isFalse);
 
       final Future<void> completed = expectLater(pending, completes);
       if (result == null) {
@@ -50,7 +50,7 @@ void main() {
       }
       await completed;
 
-      expect(container.exists(provider), isFalse);
+      expect(container.read(provider.exists), isFalse);
       expect(updates, hasLength(1));
     });
   }
@@ -110,10 +110,10 @@ void main() {
     await pending;
     subscription.close();
     await tester.pump(const Duration(milliseconds: 1));
-    expect(container.exists(provider), isFalse);
+    expect(container.read(provider.exists), isFalse);
 
     await tester.pump(const Duration(seconds: 3));
-    expect(container.exists(provider), isFalse);
+    expect(container.read(provider.exists), isFalse);
     expect(updates, hasLength(2));
     expect(tester.takeException(), isNull);
   });

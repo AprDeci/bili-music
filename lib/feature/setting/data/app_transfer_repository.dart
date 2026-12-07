@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:bilimusic/core/hive/hive_keys.dart';
@@ -65,15 +64,6 @@ class AppTransferRepository {
       settings: _readExportedSettings(),
     );
     return const JsonEncoder.withIndent('  ').convert(bundle.toJson());
-  }
-
-  Future<void> saveExportToPath({
-    required String json,
-    required String path,
-  }) async {
-    final File file = File(path);
-    await file.parent.create(recursive: true);
-    await file.writeAsString(json, flush: true);
   }
 
   Future<AppImportPreview> previewImport(Uint8List bytes) async {

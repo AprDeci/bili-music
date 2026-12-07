@@ -1,11 +1,11 @@
 import 'package:bilimusic/common/components/desktop/desktop_top_bar.dart';
 import 'package:bilimusic/common/components/desktop/desktop_side_panel.dart';
 import 'package:bilimusic/common/util/platform_util.dart';
+import 'package:bilimusic/core/window/desktop_app_lifecycle.dart';
 import 'package:bilimusic/feature/profile/ui/desktop_profile_sidebar.dart';
 import 'package:bilimusic/feature/player/ui/desktop/desktop_player_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:window_manager/legacy.dart';
 
 class DesktopShellScaffold extends StatelessWidget {
   const DesktopShellScaffold({
@@ -83,7 +83,7 @@ class _MacOSTitleBarDragArea extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onPanStart: (_) => windowManager.startDragging(),
+      onPanStart: (_) => DesktopAppLifecycle.current?.window.startDragging(),
       child: SizedBox(height: height, width: double.infinity),
     );
   }

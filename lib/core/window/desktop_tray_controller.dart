@@ -1,103 +1,94 @@
 import 'dart:async';
-import 'dart:ui' show AppExitType;
+import 'dart:ui' show AppExitType, Size;
 
 import 'package:bilimusic/common/util/platform_util.dart';
 import 'package:flutter/services.dart';
-import 'package:tray_manager/legacy.dart';
-import 'package:window_manager/legacy.dart';
+import 'package:nativeapi/nativeapi.dart' show Application;
+import 'package:tray_manager/tray_manager.dart';
+import 'package:window_manager/window_manager.dart';
 
-class DesktopTrayController with TrayListener, WindowListener {
-  DesktopTrayController({required this.onExitRequested});
+class DesktopTrayController {
+  DesktopTrayController(
+    this._window, {
+    required this.onCloseRequested,
+    required this.onExitRequested,
+  });
 
+  final Window _window;
+  final Future<void> Function() onCloseRequested;
   final Future<void> Function() onExitRequested;
 
-  bool _isExitRequested = false;
+  late final TrayIcon _trayIcon;
+  late final ListenerId _windowListener;
+  Future<void>? _exit;
 
-  Future<void> attach() async {
-    await windowManager.setPreventClose(true);
-    windowManager.addListener(this);
-    trayManager.addListener(this);
-
-    await trayManager.setIcon(
-      PlatformUtil.isWindows
-          ? 'assets/icons/tray_icon.ico'
-          : PlatformUtil.isMacOS
-          ? 'assets/icons/tray_icon_macos.png'
-          : 'assets/icons/tray_icon.png',
-      isTemplate: PlatformUtil.isMacOS,
-    );
+  void attach() {
+    final String iconPath = PlatformUtil.isWindows
+        ? 'assets/icons/tray_icon.ico'
+        : PlatformUtil.isMacOS
+        ? 'assets/icons/tray_icon_macos.png'
+        : 'assets/icons/tray_icon.png';
+    final Image icon =
+        ImageAsset.fromAsset(iconPath) ??
+        (throw StateError('Unable to load tray icon: $iconPath'));
+    _trayIcon = TrayIcon.create()!;
+    _trayIcon
+      ..isIconTemplate = PlatformUtil.isMacOS
+      ..iconSize = const Size.square(18).toNative()
+      ..iconPosition = TrayIconPosition.left
+      ..icon = icon;
     if (!PlatformUtil.isLinux) {
-      await trayManager.setToolTip('BiliMusic');
-    }
-    await trayManager.setContextMenu(
-      Menu(
-        items: <MenuItem>[
-          MenuItem(key: 'show_window', label: '显示窗口'),
-          MenuItem.separator(),
-          MenuItem(key: 'exit_app', label: '退出'),
-        ],
-      ),
-    );
-  }
-
-  void detach() {
-    windowManager.removeListener(this);
-    trayManager.removeListener(this);
-  }
-
-  Future<void> requestExit() => _exitApp();
-
-  @override
-  void onWindowClose() {
-    if (_isExitRequested) {
-      return;
+      _trayIcon.setTooltip('BiliMusic');
     }
 
-    unawaited(windowManager.hide());
+    final Menu menu = Menu.create()!;
+    _addMenuItem(menu, '显示窗口', _showWindow);
+    menu.addSeparator();
+    _addMenuItem(menu, '退出', () => unawaited(requestExit()));
+    _trayIcon
+      ..setContextMenu(menu)
+      ..setContextMenuTrigger(ContextMenuTrigger.rightClicked)
+      ..addListener((TrayIconEvent event) {
+        if (event is TrayIconClickedEvent) _showWindow();
+      })
+      ..setVisible(true);
+
+    _windowListener = _window.addListener((WindowEvent event) {
+      if (event is WindowCloseRequestedEvent && event.request.cancel()) {
+        if (_exit == null) unawaited(onCloseRequested());
+      }
+    });
   }
 
-  @override
-  void onTrayIconMouseDown() {
-    unawaited(_showWindow());
+  void _addMenuItem(Menu menu, String label, void Function() onClick) {
+    final MenuItem item = MenuItem.createWithLabelAndType(
+      label,
+      MenuItemType.normal,
+    )!;
+    item.addListener((MenuEvent event) {
+      if (event is MenuItemClickedEvent) onClick();
+    });
+    menu.addItem(item);
   }
 
-  @override
-  void onTrayIconRightMouseDown() {
-    unawaited(trayManager.popUpContextMenu(bringAppToFront: true));
+  void _showWindow() {
+    if (_exit != null) return;
+    if (_window.isMinimized) _window.restore();
+    _window.show();
+    _window.focus();
   }
 
-  @override
-  void onTrayMenuItemClick(MenuItem menuItem) {
-    switch (menuItem.key) {
-      case 'show_window':
-        unawaited(_showWindow());
-      case 'exit_app':
-        unawaited(_exitApp());
-    }
-  }
-
-  Future<void> _showWindow() async {
-    await windowManager.show();
-    if (await windowManager.isMinimized()) {
-      await windowManager.restore();
-    }
-    await windowManager.focus();
-  }
+  Future<void> requestExit() => _exit ??= _exitApp();
 
   Future<void> _exitApp() async {
-    if (_isExitRequested) {
-      return;
-    }
-    _isExitRequested = true;
-    await windowManager.hide();
+    _window.hide();
     await onExitRequested();
-    detach();
-    await trayManager.destroy();
-    await windowManager.setPreventClose(false);
+    _window.removeListener(_windowListener);
+    _trayIcon.dispose();
     if (PlatformUtil.isMacOS) {
       await ServicesBinding.instance.exitApplication(AppExitType.required);
-    } else {
-      await windowManager.destroy();
+    } else if (!Window.isCloseSupported() || !_window.close()) {
+      Application.instance.quit(0);
     }
   }
 }

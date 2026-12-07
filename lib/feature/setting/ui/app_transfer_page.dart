@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:bilimusic/common/components/status_view.dart';
@@ -266,25 +267,26 @@ class _AppTransferPageState extends ConsumerState<AppTransferPage> {
     });
 
     try {
-      final String? directoryPath = await FilePicker.getDirectoryPath(
-        dialogTitle: '选择导出目录',
-      );
-      if (directoryPath == null) {
-        return;
-      }
-
       final AppTransferController controller = ref.read(
         appTransferControllerProvider,
       );
       final String json = await controller.buildExportJson();
-      final String fileName = _buildExportFileName();
-      final String exportPath = '$directoryPath/$fileName';
-      await controller.saveExportToPath(json: json, path: exportPath);
-
       if (!mounted) {
         return;
       }
-      ToastUtil.show('已导出到 $exportPath');
+      final Uri? destination = await FilePicker.saveFile(
+        dialogTitle: '保存备份文件',
+        fileName: _buildExportFileName(),
+        bytes: utf8.encode(json),
+        mimeType: 'application/json',
+      );
+      if (!mounted || destination == null) {
+        return;
+      }
+      final String location = destination.scheme == 'file'
+          ? destination.toFilePath()
+          : destination.toString();
+      ToastUtil.show('已导出到 $location');
     } on Object catch (error) {
       if (!mounted) {
         return;

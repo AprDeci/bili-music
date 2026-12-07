@@ -94,7 +94,7 @@ void main() {
       await showCover('');
       expect(disposed, contains('third'));
       expect(container.read(playerCoverColorControllerProvider), isNull);
-      expect(container.exists(playerArtworkColorProvider('')), isFalse);
+      expect(container.read(playerArtworkColorProvider('').exists), isFalse);
     },
   );
 }

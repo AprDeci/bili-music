@@ -9,9 +9,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';
-import 'package:window_manager/legacy.dart';
+import 'package:window_manager/window_manager.dart';
 
 class DesktopHotkeyController {
+  DesktopHotkeyController(this._window);
+
+  final Window _window;
   final AppLogger _logger = AppLogger('DesktopHotkeyController');
   final List<HotKey> _registeredHotKeys = <HotKey>[];
   List<HotkeyBinding> _inAppBindings = <HotkeyBinding>[];
@@ -142,20 +145,18 @@ class DesktopHotkeyController {
       case HotkeyAction.nextTrack:
         unawaited(ref.read(playerControllerProvider.notifier).skipToNext());
       case HotkeyAction.toggleDesktop:
-        unawaited(_toggleWindow());
+        _toggleWindow();
     }
   }
 
-  Future<void> _toggleWindow() async {
-    if (await windowManager.isVisible()) {
-      await windowManager.hide();
+  void _toggleWindow() {
+    if (_window.isVisible) {
+      _window.hide();
       return;
     }
 
-    await windowManager.show();
-    if (await windowManager.isMinimized()) {
-      await windowManager.restore();
-    }
-    await windowManager.focus();
+    if (_window.isMinimized) _window.restore();
+    _window.show();
+    _window.focus();
   }
 }

@@ -1,8 +1,9 @@
 import 'package:bilimusic/common/logger.dart';
 import 'package:bilimusic/common/util/platform_util.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
+import 'package:bilimusic/core/window/desktop_app_lifecycle.dart';
 import 'package:bilimusic/feature/updater/data/update_notification.dart';
-import 'package:window_manager/legacy.dart';
+import 'package:nativeapi/nativeapi.dart' show Application, Window;
 
 /// 下载进度的展示通道。
 ///
@@ -35,7 +36,7 @@ class UpdateProgressReporter {
 
     _useTaskbar = true;
     try {
-      _restoreTitle = await windowManager.getTitle();
+      _restoreTitle = DesktopAppLifecycle.current?.window.title;
     } on Object catch (error) {
       _logger.w('read window title failed: $error');
     }
@@ -47,7 +48,7 @@ class UpdateProgressReporter {
       return;
     }
     if (_useTaskbar) {
-      await _reportOnTaskbar(percent, host);
+      _reportOnTaskbar(percent, host);
       return;
     }
 
@@ -60,7 +61,7 @@ class UpdateProgressReporter {
       await UpdateNotification.cancel();
       return;
     }
-    await _clearTaskbar();
+    _clearTaskbar();
   }
 
   Future<void> fail(String message) async {
@@ -68,31 +69,32 @@ class UpdateProgressReporter {
       await UpdateNotification.showFailure(message);
       return;
     }
-    await _clearTaskbar();
+    _clearTaskbar();
   }
 
-  Future<void> _reportOnTaskbar(int percent, String? host) async {
+  void _reportOnTaskbar(int percent, String? host) {
     try {
-      await windowManager.setProgressBar(percent.clamp(0, 100) / 100);
+      Application.instance.setProgressBar(percent.clamp(0, 100) / 100);
       final String suffix = host == null || host.isEmpty
           ? '$percent%'
           : '$percent%（$host）';
-      await windowManager.setTitle('bilimusic · 正在下载更新 $suffix');
+      final Window? window = DesktopAppLifecycle.current?.window;
+      window?.title = 'bilimusic · 正在下载更新 $suffix';
     } on Object catch (error) {
       _logger.w('report taskbar progress failed: $error');
     }
   }
 
-  Future<void> _clearTaskbar() async {
+  void _clearTaskbar() {
     if (!_useTaskbar) {
       return;
     }
     _useTaskbar = false;
     try {
-      await windowManager.setProgressBar(-1);
+      Application.instance.setProgressBar(-1);
       final String? title = _restoreTitle;
       if (title != null) {
-        await windowManager.setTitle(title);
+        DesktopAppLifecycle.current?.window.title = title;
       }
       _restoreTitle = null;
     } on Object catch (error) {

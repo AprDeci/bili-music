@@ -123,12 +123,12 @@ class _AppBootstrapState extends ConsumerState<_AppBootstrap>
           .read(playerControllerProvider.notifier)
           .restoreFromPersistence();
       ref.read(statisticsTrackerProvider);
-      if (PlatformUtil.isDesktop) {
-        _desktopHotkeyController = DesktopHotkeyController();
-        await _desktopHotkeyController!.attach(ref);
-        widget.desktopLifecycle?.attachHotkeyController(
-          _desktopHotkeyController!,
-        );
+      final DesktopAppLifecycle? desktopLifecycle = widget.desktopLifecycle;
+      if (desktopLifecycle != null) {
+        final controller = DesktopHotkeyController(desktopLifecycle.window);
+        _desktopHotkeyController = controller;
+        await controller.attach(ref);
+        desktopLifecycle.attachHotkeyController(controller);
       }
       if (PlatformUtil.isDesktopLyricsSupported) {
         ref.read(desktopLyricsControllerProvider);

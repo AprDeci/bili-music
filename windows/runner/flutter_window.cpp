@@ -1,5 +1,6 @@
 #include "flutter_window.h"
 
+#include <cstdint>
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
@@ -44,6 +45,19 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  flutter::MethodChannel<> window_channel(
+      flutter_controller_->engine()->messenger(), "bilimusic/desktop_window",
+      &flutter::StandardMethodCodec::GetInstance());
+  window_channel.SetMethodCallHandler(
+      [this](const flutter::MethodCall<>& call,
+             std::unique_ptr<flutter::MethodResult<>> result) {
+        if (call.method_name() == "getHandle") {
+          result->Success(flutter::EncodableValue(
+              reinterpret_cast<int64_t>(GetHandle())));
+        } else {
+          result->NotImplemented();
+        }
+      });
   taskbar_channel_ =
       std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
           flutter_controller_->engine()->messenger(), kChannelName,

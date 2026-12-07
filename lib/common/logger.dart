@@ -10,7 +10,7 @@ class AppLogger {
       methodCount: 0,
       errorMethodCount: 8,
       lineLength: 100,
-      printTime: true,
+      dateTimeFormat: DateTimeFormat.onlyTimeAndSinceStart,
     ),
   );
 

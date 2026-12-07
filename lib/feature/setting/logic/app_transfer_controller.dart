@@ -22,10 +22,6 @@ class AppTransferController {
     return _repository.buildExportJson();
   }
 
-  Future<void> saveExportToPath({required String json, required String path}) {
-    return _repository.saveExportToPath(json: json, path: path);
-  }
-
   Future<AppImportPreview> previewImport(Uint8List bytes) {
     return _repository.previewImport(bytes);
   }

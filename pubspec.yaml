@@ -94,6 +94,7 @@ dependencies:
 
   # 桌面端
   window_manager: ^0.6.0
+  nativeapi: ^0.5.10
   hugeicons: ^4.4.0
   chinese_font_library: ^1.2.0
   tray_manager: ^0.8.3

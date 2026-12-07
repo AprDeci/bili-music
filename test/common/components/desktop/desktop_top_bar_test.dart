@@ -3,14 +3,11 @@ import 'dart:io';
 import 'package:bilimusic/common/components/desktop/desktop_top_bar.dart';
 import 'package:bilimusic/core/hive/hive_keys.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
 void main() {
-  const MethodChannel windowManagerChannel = MethodChannel('window_manager');
-
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     final Directory tempDirectory = await Directory.systemTemp.createTemp(
@@ -18,20 +15,9 @@ void main() {
     );
     Hive.init(tempDirectory.path);
     await Hive.openBox<String>(HiveBoxNames.prefs);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(windowManagerChannel, (
-          MethodCall call,
-        ) async {
-          if (call.method == 'isMaximized') {
-            return false;
-          }
-          return null;
-        });
   });
 
   tearDownAll(() async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(windowManagerChannel, null);
     await Hive.close();
   });
 
