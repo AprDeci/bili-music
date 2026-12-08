@@ -30,6 +30,7 @@ class PlayerProgressHost extends ConsumerWidget {
     );
 
     return PlayerProgressSection(
+      key: ValueKey<String?>(state.currentItem?.stableId),
       position: progress.position,
       duration: progress.duration,
       isReady: progress.isReady,
@@ -47,6 +48,9 @@ class PlayerProgressSection extends StatefulWidget {
     required this.isReady,
     required this.onChanged,
     this.chapters = const <PlaybackChapter>[],
+    this.inlineTimeWidth,
+    this.maxTrackWidth,
+    this.sliderTheme,
   });
 
   final Duration position;
@@ -54,6 +58,9 @@ class PlayerProgressSection extends StatefulWidget {
   final bool isReady;
   final ValueChanged<double> onChanged;
   final List<PlaybackChapter> chapters;
+  final double? inlineTimeWidth;
+  final double? maxTrackWidth;
+  final SliderThemeData? sliderTheme;
 
   @override
   State<PlayerProgressSection> createState() => _PlayerProgressSectionState();
@@ -61,17 +68,20 @@ class PlayerProgressSection extends StatefulWidget {
 
 class _PlayerProgressSectionState extends State<PlayerProgressSection> {
   bool _isDragging = false;
-  double? _dragProgress;
-  double? _settledProgress;
+  double? _previewProgress;
   Timer? _settleTimer;
 
   @override
   void didUpdateWidget(covariant PlayerProgressSection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.position != widget.position ||
-        oldWidget.duration != widget.duration ||
-        !widget.isReady) {
-      _settledProgress = null;
+    if (!widget.isReady || (widget.duration?.inMilliseconds ?? 0) <= 0) {
+      _isDragging = false;
+    }
+    if (!_isDragging &&
+        (oldWidget.position != widget.position ||
+            oldWidget.duration != widget.duration ||
+            !widget.isReady)) {
+      _previewProgress = null;
       _settleTimer?.cancel();
     }
   }
@@ -85,122 +95,136 @@ class _PlayerProgressSectionState extends State<PlayerProgressSection> {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final neutralColor = neutralColorOf(context);
+    final Color neutralColor = neutralColorOf(context);
     final ColorScheme colorScheme = theme.colorScheme;
     final Duration total = widget.duration ?? Duration.zero;
-    final double progress = total.inMilliseconds <= 0
-        ? 0
-        : widget.position.inMilliseconds / total.inMilliseconds;
-    final double visualProgress = _isDragging || _settledProgress != null
-        ? (_dragProgress ?? progress).clamp(0.0, 1.0)
-        : progress.clamp(0.0, 1.0);
-
+    final bool hasDuration = total.inMilliseconds > 0;
+    final bool canSeek = widget.isReady && hasDuration;
+    final double progress = hasDuration
+        ? widget.position.inMilliseconds / total.inMilliseconds
+        : 0;
+    final double visualProgress = (_previewProgress ?? progress).clamp(
+      0.0,
+      1.0,
+    );
     final Duration visualPosition = Duration(
       milliseconds: (total.inMilliseconds * visualProgress).round(),
     );
-
+    final double? inlineTimeWidth = widget.inlineTimeWidth;
+    final double edgeInset = inlineTimeWidth == null ? 3 : 10;
+    final TextStyle? labelStyle = inlineTimeWidth == null
+        ? theme.textTheme.labelMedium?.copyWith(
+            color: colorScheme.onSurface.withValues(alpha: 0.55),
+            fontWeight: FontWeight.w700,
+            fontSize: 8,
+          )
+        : theme.textTheme.labelSmall?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+          );
+    final Widget elapsed = Text(
+      formatPlayerDuration(visualPosition),
+      style: labelStyle,
+    );
+    final Widget duration = Text(
+      formatPlayerDuration(total),
+      style: labelStyle,
+      textAlign: TextAlign.end,
+    );
+    final Widget slider = SliderTheme(
+      data:
+          widget.sliderTheme ??
+          SliderTheme.of(context).copyWith(
+            trackHeight: 2,
+            inactiveTrackColor: neutralColor.withValues(alpha: 0.18),
+            activeTrackColor: neutralColor,
+            thumbColor: neutralColor,
+            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 3),
+            overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+            overlayColor: neutralColor.withValues(alpha: 0.14),
+          ),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final double inset = edgeInset.clamp(0.0, constraints.maxWidth / 2);
+          double snap(double value) => snapPlayerProgressToChapter(
+            value,
+            widget.chapters,
+            total,
+            constraints.maxWidth - inset * 2,
+          );
+          return Stack(
+            children: <Widget>[
+              Slider(
+                key: ValueKey<bool>(canSeek),
+                padding: EdgeInsets.symmetric(horizontal: inset),
+                value: visualProgress,
+                onChangeStart: canSeek
+                    ? (_) {
+                        _settleTimer?.cancel();
+                        _isDragging = true;
+                      }
+                    : null,
+                onChanged: canSeek
+                    ? (double value) {
+                        setState(() => _previewProgress = snap(value));
+                      }
+                    : null,
+                onChangeEnd: canSeek
+                    ? (double value) {
+                        final double target = snap(value);
+                        setState(() {
+                          _isDragging = false;
+                          _previewProgress = target;
+                        });
+                        _settleTimer = Timer(
+                          const Duration(milliseconds: 500),
+                          () {
+                            setState(() => _previewProgress = null);
+                          },
+                        );
+                        widget.onChanged(target);
+                      }
+                    : null,
+              ),
+              if (widget.chapters.length > 1 && hasDuration)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: ChapterMarkers(
+                      chapters: widget.chapters,
+                      total: total,
+                      color: colorScheme.onSurface.withValues(alpha: 0.65),
+                      playedColor: colorScheme.surface,
+                      progress: visualProgress,
+                      edgeInset: inset,
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+    if (inlineTimeWidth != null) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          SizedBox(width: inlineTimeWidth, child: elapsed),
+          Flexible(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: widget.maxTrackWidth ?? double.infinity,
+              ),
+              child: slider,
+            ),
+          ),
+          SizedBox(width: inlineTimeWidth, child: duration),
+        ],
+      );
+    }
     return Column(
       children: <Widget>[
-        SizedBox(
-          height: 48,
-          child: Stack(
-            children: <Widget>[
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: ChapterMarkers(
-                    chapters: widget.chapters,
-                    total: total,
-                    color: neutralColor.withValues(alpha: 0.45),
-                  ),
-                ),
-              ),
-              SliderTheme(
-                data: SliderTheme.of(context).copyWith(
-                  trackHeight: 2,
-                  inactiveTrackColor: neutralColor.withValues(alpha: 0.18),
-                  activeTrackColor: neutralColor,
-                  thumbColor: neutralColor,
-                  thumbShape: const RoundSliderThumbShape(
-                    enabledThumbRadius: 3,
-                  ),
-                  overlayShape: const RoundSliderOverlayShape(
-                    overlayRadius: 16,
-                  ),
-                  overlayColor: neutralColor.withValues(alpha: 0.14),
-                ),
-                child: LayoutBuilder(
-                  builder: (BuildContext context, BoxConstraints constraints) {
-                    double snap(double value) => snapPlayerProgressToChapter(
-                      value,
-                      widget.chapters,
-                      total,
-                      constraints.maxWidth,
-                    );
-                    return Slider(
-                      key: ValueKey<bool>(widget.isReady),
-                      padding: EdgeInsets.zero,
-                      value: visualProgress,
-                      onChangeStart: widget.isReady
-                          ? (double value) {
-                              _settleTimer?.cancel();
-                              setState(() {
-                                _isDragging = true;
-                                _dragProgress = snap(value);
-                                _settledProgress = null;
-                              });
-                            }
-                          : null,
-                      onChanged: widget.isReady
-                          ? (double value) {
-                              setState(() {
-                                _dragProgress = snap(value);
-                              });
-                            }
-                          : null,
-                      onChangeEnd: widget.isReady
-                          ? (double value) {
-                              setState(() {
-                                _isDragging = false;
-                                _dragProgress = snap(value);
-                                _settledProgress = snap(value);
-                              });
-                              _settleTimer = Timer(
-                                const Duration(milliseconds: 500),
-                                () {
-                                  setState(() => _settledProgress = null);
-                                },
-                              );
-                              widget.onChanged(snap(value));
-                            }
-                          : null,
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-        Row(
-          children: <Widget>[
-            Text(
-              formatPlayerDuration(visualPosition),
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: 0.55),
-                fontWeight: FontWeight.w700,
-                fontSize: 8,
-              ),
-            ),
-            const Spacer(),
-            Text(
-              formatPlayerDuration(total),
-              style: theme.textTheme.labelMedium?.copyWith(
-                fontSize: 8,
-                color: colorScheme.onSurface.withValues(alpha: 0.55),
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
+        SizedBox(height: 48, child: slider),
+        Row(children: <Widget>[elapsed, const Spacer(), duration]),
       ],
     );
   }

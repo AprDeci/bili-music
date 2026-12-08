@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:bilimusic/feature/player/domain/playback_chapter.dart';
 import 'package:bilimusic/feature/player/logic/chapters/playback_chapter_parser.dart';
 import 'package:bilimusic/feature/player/ui/components/player_controls.dart';
@@ -6,17 +8,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final List<PlaybackChapter> chapters =
-      PlaybackChapterParser.normalize(<PlaybackChapter>[
-        const PlaybackChapter(start: Duration.zero, title: '夜曲'),
-        const PlaybackChapter(start: Duration(minutes: 2), title: '晴天'),
-      ]);
+  final List<PlaybackChapter> chapters = PlaybackChapterParser.normalize(
+    <PlaybackChapter>[
+      const PlaybackChapter(start: Duration.zero, title: '夜曲'),
+      const PlaybackChapter(start: Duration(minutes: 2), title: '晴天'),
+    ],
+  );
 
   Future<void> pumpProgress(
     WidgetTester tester, {
     required List<PlaybackChapter> chapters,
     Duration position = const Duration(minutes: 2, seconds: 30),
     ValueChanged<double>? onChanged,
+    double? inlineTimeWidth,
+    double? maxTrackWidth,
   }) {
     return tester.pumpWidget(
       MaterialApp(
@@ -30,6 +35,8 @@ void main() {
                 isReady: true,
                 chapters: chapters,
                 onChanged: onChanged ?? (_) {},
+                inlineTimeWidth: inlineTimeWidth,
+                maxTrackWidth: maxTrackWidth,
               ),
             ),
           ),
@@ -80,6 +87,46 @@ void main() {
     expect(tester.widget<Slider>(find.byType(Slider)).value, 0.4);
     await tester.pump(const Duration(milliseconds: 600));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('desktop layout previews a mouse drag and commits once', (
+    WidgetTester tester,
+  ) async {
+    final List<double> seeks = <double>[];
+    await pumpProgress(
+      tester,
+      chapters: chapters,
+      onChanged: seeks.add,
+      inlineTimeWidth: 44,
+      maxTrackWidth: 200,
+    );
+    final Rect rect = tester.getRect(find.byType(Slider));
+    final ChapterMarkers markers = tester.widget(find.byType(ChapterMarkers));
+    expect(rect.width, 200);
+    expect(markers.chapters, chapters);
+    expect(markers.edgeInset, 10);
+    Offset at(double ratio) => Offset(
+      rect.left +
+          markers.edgeInset +
+          (rect.width - 2 * markers.edgeInset) * ratio,
+      rect.center.dy,
+    );
+    final TestGesture gesture = await tester.startGesture(
+      at(0.5),
+      kind: PointerDeviceKind.mouse,
+    );
+    await gesture.moveTo(at(0.39));
+    await tester.pump();
+    expect(tester.widget<Slider>(find.byType(Slider)).value, 0.4);
+    expect(find.text('02:00'), findsOneWidget);
+    expect(seeks, isEmpty);
+    await gesture.up();
+    await tester.pump();
+    expect(seeks, <double>[0.4]);
+    await tester.tapAt(at(0.41), kind: PointerDeviceKind.mouse);
+    await tester.pump();
+    expect(seeks, <double>[0.4, 0.4]);
+    await tester.pump(const Duration(milliseconds: 600));
   });
 
   testWidgets('progress without chapters keeps continuous seeking', (

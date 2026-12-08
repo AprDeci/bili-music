@@ -31,6 +31,7 @@ import 'package:bilimusic/feature/player/ui/desktop/components/play_pause_button
 import 'package:bilimusic/feature/player/ui/desktop/components/quality_attach.dart';
 import 'package:bilimusic/feature/player/ui/desktop/components/queue_mode_attach.dart';
 import 'package:bilimusic/feature/player/ui/components/player_collection_sheet.dart';
+import 'package:bilimusic/feature/player/ui/components/player_controls.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_metadata.dart';
 import 'package:bilimusic/feature/player/ui/components/player_dynamic_backdrop.dart';
 import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_panel.dart';
@@ -675,15 +676,8 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme colorScheme = theme.colorScheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     final Duration total = _resolveTotalDuration(state);
-    final double progress = total.inMilliseconds <= 0
-        ? 0
-        : (state.position.inMilliseconds / total.inMilliseconds).clamp(
-            0.0,
-            1.0,
-          );
     final bool canTogglePlayback = state.hasQueue && !state.isLoading;
     final bool canGoPrevious = state.isReady && state.hasPrevious;
     final bool canGoNext =
@@ -787,77 +781,33 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 4),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            SizedBox(
-                              width: 44,
-                              child: Text(
-                                formatPlayerDuration(state.position),
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: colorScheme.onSurface.withValues(
-                                    alpha: 0.62,
-                                  ),
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
+                        PlayerProgressSection(
+                          key: ValueKey<String?>(state.currentItem?.stableId),
+                          position: state.position,
+                          duration: total,
+                          isReady: state.isReady,
+                          chapters: state.chapters,
+                          onChanged: onSeek,
+                          inlineTimeWidth: 44,
+                          maxTrackWidth: 300,
+                          sliderTheme: SliderTheme.of(context).copyWith(
+                            trackHeight: 1,
+                            inactiveTrackColor: colorScheme.onSurface
+                                .withValues(alpha: 0.14),
+                            activeTrackColor: colorScheme.onSurface.withValues(
+                              alpha: 0.82,
                             ),
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 300),
-                              child: SliderTheme(
-                                data: SliderTheme.of(context).copyWith(
-                                  trackHeight: 1,
-                                  inactiveTrackColor: colorScheme.onSurface
-                                      .withValues(alpha: 0.14),
-                                  activeTrackColor: colorScheme.onSurface
-                                      .withValues(alpha: 0.82),
-                                  thumbColor: colorScheme.onSurface,
-                                  thumbShape: const RoundSliderThumbShape(
-                                    enabledThumbRadius: 3.5,
-                                  ),
-                                  overlayShape: const RoundSliderOverlayShape(
-                                    overlayRadius: 10,
-                                  ),
-                                  overlayColor: colorScheme.onSurface
-                                      .withValues(alpha: 0.08),
-                                ),
-                                child: LayoutBuilder(
-                                  builder:
-                                      (
-                                        BuildContext context,
-                                        BoxConstraints constraints,
-                                      ) => Slider(
-                                        value: progress,
-                                        onChanged:
-                                            total > Duration.zero &&
-                                                state.isReady
-                                            ? (double value) => onSeek(
-                                                snapPlayerProgressToChapter(
-                                                  value,
-                                                  state.chapters,
-                                                  total,
-                                                  constraints.maxWidth,
-                                                ),
-                                              )
-                                            : null,
-                                      ),
-                                ),
-                              ),
+                            thumbColor: colorScheme.onSurface,
+                            thumbShape: const RoundSliderThumbShape(
+                              enabledThumbRadius: 3.5,
                             ),
-                            SizedBox(
-                              width: 44,
-                              child: Text(
-                                formatPlayerDuration(total),
-                                textAlign: TextAlign.right,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: colorScheme.onSurface.withValues(
-                                    alpha: 0.62,
-                                  ),
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
+                            overlayShape: const RoundSliderOverlayShape(
+                              overlayRadius: 10,
                             ),
-                          ],
+                            overlayColor: colorScheme.onSurface.withValues(
+                              alpha: 0.08,
+                            ),
+                          ),
                         ),
                       ],
                     ),

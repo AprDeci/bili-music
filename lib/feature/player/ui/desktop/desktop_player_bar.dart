@@ -18,6 +18,7 @@ import 'package:bilimusic/feature/player/logic/lyrics/desktop_lyrics_controller.
 import 'package:bilimusic/feature/player/ui/desktop/components/quality_attach.dart';
 import 'package:bilimusic/feature/player/ui/desktop/components/play_pause_button.dart';
 import 'package:bilimusic/feature/player/ui/desktop/components/queue_mode_attach.dart';
+import 'package:bilimusic/feature/player/ui/components/player_controls.dart';
 import 'package:bilimusic/feature/player/ui/components/player_jump_selector.dart';
 import 'package:bilimusic/feature/player/ui/components/player_queue_sheet.dart';
 import 'package:bilimusic/feature/player/logic/utils/player_ui_helpers.dart';
@@ -45,12 +46,6 @@ class DesktopPlayerBar extends ConsumerWidget {
         : false;
     final Duration total =
         state.duration ?? state.audioStream?.duration ?? Duration.zero;
-    final double progress = total.inMilliseconds <= 0
-        ? 0
-        : (state.position.inMilliseconds / total.inMilliseconds).clamp(
-            0.0,
-            1.0,
-          );
     final bool canTogglePlayback = state.hasQueue && !state.isLoading;
     final bool canGoPrevious = state.isReady && state.hasPrevious;
     final bool canGoNext =
@@ -102,7 +97,7 @@ class DesktopPlayerBar extends ConsumerWidget {
               flex: 6,
               child: _PlaybackSection(
                 state: state,
-                progress: progress,
+                total: total,
                 canGoPrevious: canGoPrevious,
                 canGoNext: canGoNext,
                 canTogglePlayback: canTogglePlayback,
@@ -307,7 +302,7 @@ class _ArtworkHoverButtonState extends State<_ArtworkHoverButton> {
 class _PlaybackSection extends StatelessWidget {
   const _PlaybackSection({
     required this.state,
-    required this.progress,
+    required this.total,
     required this.canGoPrevious,
     required this.canGoNext,
     required this.canTogglePlayback,
@@ -321,7 +316,7 @@ class _PlaybackSection extends StatelessWidget {
   });
 
   final PlayerState state;
-  final double progress;
+  final Duration total;
   final bool canGoPrevious;
   final bool canGoNext;
   final bool canTogglePlayback;
@@ -335,10 +330,7 @@ class _PlaybackSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme colorScheme = theme.colorScheme;
-    final Duration total =
-        state.duration ?? state.audioStream?.duration ?? Duration.zero;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -385,63 +377,23 @@ class _PlaybackSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 4),
-        Row(
-          children: <Widget>[
-            SizedBox(
-              width: 38,
-              child: Text(
-                formatPlayerDuration(state.position),
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            Expanded(
-              child: SliderTheme(
-                data: SliderTheme.of(context).copyWith(
-                  trackHeight: 2.5,
-                  overlayShape: const RoundSliderOverlayShape(
-                    overlayRadius: 10,
-                  ),
-                  thumbShape: const RoundSliderThumbShape(
-                    enabledThumbRadius: 3,
-                  ),
-                  inactiveTrackColor: colorScheme.outlineVariant,
-                  activeTrackColor: colorScheme.onSurface,
-                  thumbColor: colorScheme.onSurface,
-                  overlayColor: colorScheme.onSurface.withValues(alpha: 0.08),
-                ),
-                child: LayoutBuilder(
-                  builder: (BuildContext context, BoxConstraints constraints) =>
-                      Slider(
-                        value: progress,
-                        onChanged: total > Duration.zero && state.isReady
-                            ? (double value) => onSeek(
-                                snapPlayerProgressToChapter(
-                                  value,
-                                  state.chapters,
-                                  total,
-                                  constraints.maxWidth,
-                                ),
-                              )
-                            : null,
-                      ),
-                ),
-              ),
-            ),
-            SizedBox(
-              width: 38,
-              child: Text(
-                formatPlayerDuration(total),
-                textAlign: TextAlign.right,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
+        PlayerProgressSection(
+          key: ValueKey<String?>(state.currentItem?.stableId),
+          position: state.position,
+          duration: total,
+          isReady: state.isReady,
+          chapters: state.chapters,
+          onChanged: onSeek,
+          inlineTimeWidth: 38,
+          sliderTheme: SliderTheme.of(context).copyWith(
+            trackHeight: 2.5,
+            overlayShape: const RoundSliderOverlayShape(overlayRadius: 10),
+            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 3),
+            inactiveTrackColor: colorScheme.outlineVariant,
+            activeTrackColor: colorScheme.onSurface,
+            thumbColor: colorScheme.onSurface,
+            overlayColor: colorScheme.onSurface.withValues(alpha: 0.08),
+          ),
         ),
       ],
     );
