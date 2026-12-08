@@ -50,6 +50,8 @@ class _PlayerLyricPanelState extends ConsumerState<PlayerLyricPanel> {
   late final _PlayerLyricProgressSource _progressSource;
   late final LyricController _lyricController;
 
+  (String?, Duration?)? _renderableLyricsInput;
+  String? _renderableLyrics;
   String? _loadedStableId;
   String? _loadedRenderableLyrics;
   String? _loadedTranslationLyrics;
@@ -312,10 +314,13 @@ class _PlayerLyricPanelState extends ConsumerState<PlayerLyricPanel> {
         ? resolveDisplayTranslationLyrics(metadataState.metadata)
         : null;
     final String? stableId = metadataState.stableId;
-    final String? renderableLyrics = PlayerUtil.buildRenderableLyrics(
-      rawLyrics,
-      widget.state.duration,
-    );
+    final Duration? duration = widget.state.duration;
+    final (String?, Duration?) input = (rawLyrics, duration);
+    if (_renderableLyricsInput != input) {
+      _renderableLyricsInput = input;
+      _renderableLyrics = PlayerUtil.buildRenderableLyrics(rawLyrics, duration);
+    }
+    final String? renderableLyrics = _renderableLyrics;
     if (renderableLyrics == null || stableId == null) {
       if (_loadedStableId != null ||
           _loadedRenderableLyrics != null ||
@@ -591,9 +596,8 @@ class _PlayerLyricSelectionProgress extends StatelessWidget {
   }
 
   List<Widget> _buildDesktopSelection(BuildContext context, Color labelColor) {
-    final Color dividerColor = Theme.of(
-      context,
-    ).colorScheme.outlineVariant.withValues(alpha: 0.72);
+    final Color dividerColor = Theme.of(context).colorScheme.outlineVariant
+        .withValues(alpha: 0.72);
 
     return <Widget>[
       Positioned(

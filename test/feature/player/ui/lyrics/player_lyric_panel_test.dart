@@ -57,9 +57,9 @@ void main() {
       final ProviderContainer container = ProviderScope.containerOf(
         tester.element(find.byType(PlayerLyricPanel)),
       );
-      final _NoSubtitles subtitles =
-          container.read(playerSubtitleControllerProvider.notifier)
-              as _NoSubtitles;
+      final _NoSubtitles subtitles = container.read(
+        playerSubtitleControllerProvider.notifier,
+      ) as _NoSubtitles;
       subtitles.setSubtitles(_AiSubtitles().build());
       await tester.pump();
       expect(find.byType(LyricView), findsOneWidget);
@@ -88,9 +88,9 @@ void main() {
         final ProviderContainer container = ProviderScope.containerOf(
           tester.element(find.byType(PlayerLyricPanel)),
         );
-        final _NoSubtitles subtitles =
-            container.read(playerSubtitleControllerProvider.notifier)
-                as _NoSubtitles;
+        final _NoSubtitles subtitles = container.read(
+          playerSubtitleControllerProvider.notifier,
+        ) as _NoSubtitles;
         Future<void> show(PlayerSubtitleState state) async {
           subtitles.setSubtitles(state);
           await tester.pump();
@@ -153,9 +153,9 @@ void main() {
         final ProviderContainer container = ProviderScope.containerOf(
           tester.element(find.byType(PlayerLyricPanel)),
         );
-        _NoSubtitles subtitles =
-            container.read(playerSubtitleControllerProvider.notifier)
-                as _NoSubtitles;
+        _NoSubtitles subtitles = container.read(
+          playerSubtitleControllerProvider.notifier,
+        ) as _NoSubtitles;
         Future<void> show(PlayerSubtitleState state) async {
           subtitles.setSubtitles(state);
           await tester.pump();
@@ -194,9 +194,9 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
         expect(find.text('字幕列表获取失败'), findsNothing);
         expect(find.text('当前视频没有可用歌词|字幕'), findsOneWidget);
-        subtitles =
-            container.read(playerSubtitleControllerProvider.notifier)
-                as _NoSubtitles;
+        subtitles = container.read(
+          playerSubtitleControllerProvider.notifier,
+        ) as _NoSubtitles;
         await show(
           PlayerSubtitleState(
             stableId: _item.stableId,
@@ -227,9 +227,9 @@ void main() {
       final ProviderContainer container = ProviderScope.containerOf(
         tester.element(find.byType(PlayerLyricPanel)),
       );
-      final _MetadataController metadata =
-          container.read(metadataControllerProvider.notifier)
-              as _MetadataController;
+      final _MetadataController metadata = container.read(
+        metadataControllerProvider.notifier,
+      ) as _MetadataController;
       metadata.clearLyrics();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
@@ -272,9 +272,9 @@ void main() {
       final ProviderContainer container = ProviderScope.containerOf(
         tester.element(find.byType(PlayerLyricPanel)),
       );
-      final _AiSubtitles subtitles =
-          container.read(playerSubtitleControllerProvider.notifier)
-              as _AiSubtitles;
+      final _AiSubtitles subtitles = container.read(
+        playerSubtitleControllerProvider.notifier,
+      ) as _AiSubtitles;
       final PlayerSubtitleState initial = container.read(
         playerSubtitleControllerProvider,
       );
@@ -392,6 +392,25 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 100));
     expect(controller.position, const Duration(seconds: 15));
+  });
+
+  testWidgets('LRC conversion updates when playback duration changes', (
+    tester,
+  ) async {
+    await _pumpPanel(tester, duration: null);
+    final LyricController controller = tester
+        .widget<LyricView>(find.byType(LyricView))
+        .controller;
+    final LyricDocument initial = controller.document!;
+    await _pumpPanel(tester, duration: const Duration(seconds: 20));
+    final LyricDocument converted = controller.document!;
+    expect(converted, isNot(same(initial)));
+    await _pumpPanel(
+      tester,
+      duration: const Duration(seconds: 20),
+      position: const Duration(seconds: 3),
+    );
+    expect(controller.document, same(converted));
   });
 
   testWidgets('ordinary progress rebuilds preserve an in-flight scroll', (
@@ -758,9 +777,8 @@ void main() {
     final LyricPreset preset = tester
         .widget<LyricView>(find.byType(LyricView))
         .preset!;
-    final ColorScheme colors = Theme.of(
-      tester.element(find.byType(LyricView)),
-    ).colorScheme;
+    final ColorScheme colors = Theme.of(tester.element(find.byType(LyricView)))
+        .colorScheme;
     expect(preset.highlight.color, colors.primary);
     expect(preset.selectedTextColor, colors.onSurface);
     expect(preset.textStyle.color, colors.onSurface.withValues(alpha: 0.6));
@@ -812,6 +830,7 @@ Future<void> _pumpPanel(
   PlayerLyricPanelVariant variant = PlayerLyricPanelVariant.mobile,
   PlayableItem item = _item,
   Duration position = const Duration(seconds: 2),
+  Duration? duration = const Duration(seconds: 15),
   bool showTranslation = true,
   bool useAiSubtitles = false,
   bool isActive = true,
@@ -851,7 +870,7 @@ Future<void> _pumpPanel(
                   child: PlayerLyricPanel(
                     state: PlayerState(
                       position: position,
-                      duration: const Duration(seconds: 15),
+                      duration: duration,
                       isReady: true,
                       isPlaying: isPlaying,
                       isBuffering: isBuffering,

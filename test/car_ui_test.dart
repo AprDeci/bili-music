@@ -917,85 +917,101 @@ void main() {
     container.dispose();
   });
 
-  testWidgets(
-    'desktop ignores saved car mode at every window size',
-    (tester) async {
-      tester.view.physicalSize = const Size(1280, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final router = GoRouter(
-        navigatorKey: rootNavigatorKey,
-        routes: [
-          GoRoute(path: '/', builder: (_, _) => const ThemeSettingsPage()),
-          desktopRoutes.firstWhere(
-            (route) => route is GoRoute && route.path == '/player',
-          ),
-        ],
-      );
-      addTearDown(router.dispose);
-      final container = ProviderContainer(
-        overrides: [
-          routerProvider.overrideWithValue(router),
-          carUiSettingLogicProvider.overrideWithValue(true),
-          themeLogicProvider.overrideWithValue(const ThemeUiModel()),
-          appearanceSettingLogicProvider.overrideWithValue(false),
-          listeningProgressControllerProvider.overrideWithValue(
-            const ListeningState(),
-          ),
-          favoritesControllerProvider.overrideWith(_Favorites.new),
-          playerControllerProvider.overrideWith(_Player.new),
-          playerDisplayProvider.overrideWithValue(
-            const PlayerDisplayInfo(title: '音乐'),
-          ),
-          playerCoverColorControllerProvider.overrideWith(_CoverColor.new),
-          desktopLyricsControllerProvider.overrideWithValue(false),
-          metadataControllerProvider.overrideWith(_Metadata.new),
-          playerLyricSettingsLogicProvider.overrideWithValue(
-            const PlayerLyricSettings(),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
-      await tester.pumpWidget(
-        UncontrolledProviderScope(container: container, child: const MyApp()),
-      );
+  testWidgets('desktop ignores saved car mode at every window size', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(
+      navigatorKey: rootNavigatorKey,
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const ThemeSettingsPage()),
+        desktopRoutes.firstWhere(
+          (route) => route is GoRoute && route.path == '/player',
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    final container = ProviderContainer(
+      overrides: [
+        routerProvider.overrideWithValue(router),
+        carUiSettingLogicProvider.overrideWithValue(true),
+        themeLogicProvider.overrideWithValue(const ThemeUiModel()),
+        appearanceSettingLogicProvider.overrideWithValue(false),
+        listeningProgressControllerProvider.overrideWithValue(
+          const ListeningState(),
+        ),
+        favoritesControllerProvider.overrideWith(_Favorites.new),
+        playerControllerProvider.overrideWith(_Player.new),
+        playerDisplayProvider.overrideWithValue(
+          const PlayerDisplayInfo(title: '音乐'),
+        ),
+        playerCoverColorControllerProvider.overrideWith(_CoverColor.new),
+        desktopLyricsControllerProvider.overrideWithValue(false),
+        metadataControllerProvider.overrideWith(_Metadata.new),
+        playerLyricSettingsLogicProvider.overrideWithValue(
+          const PlayerLyricSettings(),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const MyApp()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('启用车机 UI'), findsNothing);
+    expect(find.text('主题颜色'), findsOneWidget);
+    final context = tester.element(find.byType(ThemeSettingsPage));
+    expect(AppLayoutScope.of(context), AppLayout.desktop);
+    openPlayerPage(context);
+    await tester.pump();
+    final player = find.byType(DesktopPlayerPage);
+    final snapshot = find.ancestor(
+      of: player,
+      matching: find.byType(SnapshotWidget),
+    );
+    bool isSnapshotting() =>
+        tester.widget<SnapshotWidget>(snapshot).controller.allowSnapshotting;
+
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.getTopLeft(player).dy, inExclusiveRange(0, 900));
+    expect(isSnapshotting(), isTrue);
+    await tester.pump(const Duration(milliseconds: 181));
+    expect(tester.getTopLeft(player).dy, 0);
+    expect(isSnapshotting(), isFalse);
+    final route = ModalRoute.of(tester.element(player));
+    for (final width in [959.0, 960.0, 1280.0]) {
+      tester.view.physicalSize = Size(width, 900);
       await tester.pumpAndSettle();
-      expect(find.text('启用车机 UI'), findsNothing);
-      expect(find.text('主题颜色'), findsOneWidget);
-      final context = tester.element(find.byType(ThemeSettingsPage));
-      expect(AppLayoutScope.of(context), AppLayout.desktop);
-      openPlayerPage(context);
-      await tester.pumpAndSettle();
-      final route = ModalRoute.of(
-        tester.element(find.byType(DesktopPlayerPage)),
+      final context = tester.element(find.byType(DesktopPlayerPage));
+      expect(
+        AppLayoutScope.of(context),
+        width < 960 ? AppLayout.mobile : AppLayout.desktop,
       );
-      for (final width in [959.0, 960.0, 1280.0]) {
-        tester.view.physicalSize = Size(width, 900);
-        await tester.pumpAndSettle();
-        final context = tester.element(find.byType(DesktopPlayerPage));
-        expect(
-          AppLayoutScope.of(context),
-          width < 960 ? AppLayout.mobile : AppLayout.desktop,
-        );
-        expect(ModalRoute.of(context), same(route));
-        expect(find.byType(CarPlayerPage), findsNothing);
-        expect(
-          find.byWidgetPredicate(
-            (widget) => widget is CarUiViewport && widget.enabled,
-          ),
-          findsNothing,
-        );
-        expect(container.read(carUiSettingLogicProvider), isTrue);
-        expect(GoRouterState.of(context).uri.path, '/player');
-        expect(tester.takeException(), isNull);
-      }
-      router.pop();
-      await tester.pumpAndSettle();
-      expect(find.text('启用车机 UI'), findsNothing);
-      await tester.pumpWidget(const SizedBox.shrink());
-    },
-    variant: TargetPlatformVariant({TargetPlatform.macOS}),
-  );
+      expect(ModalRoute.of(context), same(route));
+      expect(find.byType(CarPlayerPage), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is CarUiViewport && widget.enabled,
+        ),
+        findsNothing,
+      );
+      expect(container.read(carUiSettingLogicProvider), isTrue);
+      expect(GoRouterState.of(context).uri.path, '/player');
+      expect(tester.takeException(), isNull);
+    }
+    router.pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.getTopLeft(player).dy, inExclusiveRange(0, 900));
+    expect(isSnapshotting(), isTrue);
+    await tester.pumpAndSettle();
+    expect(player, findsNothing);
+    expect(find.text('启用车机 UI'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  }, variant: TargetPlatformVariant({TargetPlatform.macOS}));
 
   testWidgets('car shell keeps full controls in the car viewport', (
     tester,
@@ -1518,9 +1534,9 @@ void main() {
       expect(find.byType(CarSidePanel), findsNothing);
       expect(find.byType(CarPlayerPage), findsOneWidget);
       expect(
-        ProviderScope.containerOf(
-          tester.element(find.byType(CarPlayerPage)),
-        ).read(playerControllerProvider).currentItem,
+        ProviderScope.containerOf(tester.element(find.byType(CarPlayerPage)))
+            .read(playerControllerProvider)
+            .currentItem,
         _item,
       );
       expect(tester.takeException(), isNull);
@@ -1993,9 +2009,8 @@ Widget _scope(Widget child, {_Favorites? favorites, BiliSession? session}) =>
         favoritesControllerProvider.overrideWith(
           () => favorites ?? _Favorites(),
         ),
-        favoritesViewModeLogicProvider(
-          'remote:1',
-        ).overrideWith(_FavoriteViewMode.new),
+        favoritesViewModeLogicProvider('remote:1')
+            .overrideWith(_FavoriteViewMode.new),
         recentPlaybackControllerProvider.overrideWithValue([
           RecentPlaybackEntry.fromPlayableItem(_item, playedAtEpochMs: 1),
         ]),

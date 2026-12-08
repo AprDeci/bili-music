@@ -368,23 +368,10 @@ final List<RouteBase> desktopRoutes = [
       return CustomTransitionPage<void>(
         key: state.pageKey,
         child: DesktopPlayerPage(initialItem: item),
-        transitionDuration: const Duration(milliseconds: 450),
-        reverseTransitionDuration: const Duration(milliseconds: 400),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          final Animation<Offset> offsetAnimation =
-              Tween<Offset>(
-                begin: const Offset(0, 1),
-                end: Offset.zero,
-              ).animate(
-                CurvedAnimation(
-                  parent: animation,
-                  curve: Curves.easeOutCubic,
-                  reverseCurve: Curves.easeInCubic,
-                ),
-              );
-
-          return SlideTransition(position: offsetAnimation, child: child);
-        },
+        transitionDuration: const Duration(milliseconds: 280),
+        reverseTransitionDuration: const Duration(milliseconds: 240),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+            _DesktopPlayerSlide(animation: animation, child: child),
       );
     },
   ),
@@ -411,3 +398,77 @@ final List<RouteBase> desktopRoutes = [
     ],
   ),
 ];
+
+class _DesktopPlayerSlide extends StatefulWidget {
+  const _DesktopPlayerSlide({required this.animation, required this.child});
+
+  final Animation<double> animation;
+  final Widget child;
+
+  @override
+  State<_DesktopPlayerSlide> createState() => _DesktopPlayerSlideState();
+}
+
+class _DesktopPlayerSlideState extends State<_DesktopPlayerSlide> {
+  final SnapshotController _snapshot = SnapshotController();
+  late CurvedAnimation _curve;
+  late Animation<Offset> _position;
+
+  @override
+  void initState() {
+    super.initState();
+    _bindAnimation();
+  }
+
+  @override
+  void didUpdateWidget(covariant _DesktopPlayerSlide oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.animation != widget.animation) {
+      oldWidget.animation.removeStatusListener(_onStatusChanged);
+      _curve.dispose();
+      _bindAnimation();
+    }
+  }
+
+  void _bindAnimation() {
+    _curve = CurvedAnimation(
+      parent: widget.animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    _position = Tween<Offset>(
+      begin: const Offset(0, 1),
+      end: Offset.zero,
+    ).animate(_curve);
+    widget.animation.addStatusListener(_onStatusChanged);
+    _snapshot.allowSnapshotting = widget.animation.status.isAnimating;
+  }
+
+  void _onStatusChanged(AnimationStatus status) {
+    setState(() => _snapshot.allowSnapshotting = status.isAnimating);
+  }
+
+  @override
+  void dispose() {
+    widget.animation.removeStatusListener(_onStatusChanged);
+    _curve.dispose();
+    _snapshot.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SlideTransition(
+      position: _position,
+      child: IgnorePointer(
+        ignoring: _snapshot.allowSnapshotting,
+        child: SnapshotWidget(
+          controller: _snapshot,
+          mode: SnapshotMode.permissive,
+          autoresize: true,
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
