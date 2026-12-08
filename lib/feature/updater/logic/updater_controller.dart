@@ -8,6 +8,7 @@ import 'package:bilimusic/feature/updater/data/update_progress_reporter.dart';
 import 'package:bilimusic/feature/updater/data/update_repository.dart';
 import 'package:bilimusic/feature/updater/domain/update_release.dart';
 import 'package:bilimusic/feature/updater/domain/updater_state.dart';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'updater_controller.g.dart';
@@ -28,16 +29,34 @@ class UpdaterController extends _$UpdaterController {
   UpdaterState build() => const UpdaterState();
 
   /// 探测镜像、后台下载、校验并在完成后调起平台安装程序。
-  Future<void> downloadAndInstall(UpdateAsset asset) async {
+  Future<void> downloadAndInstall(UpdateAsset asset) => _download(
+    asset,
+    UpdateRepository.buildDownloadCandidates(asset.downloadUrl),
+  );
+
+  Future<void> debugDownload(
+    UpdateAsset asset, {
+    required Directory directory,
+  }) async {
+    if (!kDebugMode) {
+      return;
+    }
+    await _download(asset, <String>[
+      asset.downloadUrl,
+    ], debugDirectory: directory);
+  }
+
+  Future<void> _download(
+    UpdateAsset asset,
+    List<String> candidates, {
+    Directory? debugDirectory,
+  }) async {
     if (state.isBusy) {
       return;
     }
 
     final UpdateRepository repository = ref.read(updateRepositoryProvider);
     final UpdateProgressReporter progress = UpdateProgressReporter();
-    final List<String> candidates = UpdateRepository.buildDownloadCandidates(
-      asset.downloadUrl,
-    );
 
     try {
       state = const UpdaterState(phase: UpdatePhase.probing);
@@ -56,7 +75,15 @@ class UpdaterController extends _$UpdaterController {
         onMirrorSelected: (String url) => _notifyMirrorSelected(url, progress),
         onProgress: (int received, int total) =>
             _notifyProgress(received, total, progress),
+        directory: debugDirectory,
       );
+
+      if (debugDirectory != null) {
+        await _finish('测试下载及校验成功，未启动安装');
+        await progress.finish();
+        state = const UpdaterState();
+        return;
+      }
 
       state = const UpdaterState(phase: UpdatePhase.installing);
       await _finish('下载完成，正在调起安装');

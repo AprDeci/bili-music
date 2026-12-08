@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:bilimusic/feature/updater/data/debug_update_download.dart';
 import 'package:bilimusic/feature/updater/data/update_repository.dart';
 import 'package:bilimusic/feature/updater/domain/update_release.dart';
 import 'package:crypto/crypto.dart';
@@ -73,5 +74,37 @@ void main() {
 
     expect(await reused.readAsBytes(), bytes);
     expect(selected, <String>[brokenUrl, mirrorUrl]);
+  });
+
+  test('本地测试文件能走真实下载及校验，失败场景会报错', () async {
+    final Directory directory = await Directory.systemTemp.createTemp();
+    addTearDown(() => directory.delete(recursive: true));
+    final UpdateRepository repository = UpdateRepository();
+
+    Future<void> download(UpdateAsset asset) async {
+      final List<int> progress = <int>[];
+      final File file = await repository.downloadInstaller(
+        asset: asset,
+        candidates: <String>[asset.downloadUrl],
+        onMirrorSelected: (_) {},
+        onProgress: (int received, int _) => progress.add(received),
+        directory: directory,
+      );
+      expect(progress.first, lessThan(asset.sizeBytes));
+      expect(progress.last, asset.sizeBytes);
+      await file.delete();
+    }
+
+    await DebugUpdateDownload.run(failDownload: false, download: download);
+    await expectLater(
+      DebugUpdateDownload.run(failDownload: true, download: download),
+      throwsA(
+        isA<UpdateDownloadException>().having(
+          (error) => error.message,
+          'message',
+          contains('503'),
+        ),
+      ),
+    );
   });
 }

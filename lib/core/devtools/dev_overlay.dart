@@ -3,6 +3,8 @@ import 'package:bilimusic/common/components/desktop/desktop_side_panel.dart';
 import 'package:bilimusic/core/bili/session/bili_session.dart';
 import 'package:bilimusic/core/bili/session/bili_session_controller.dart';
 import 'package:bilimusic/core/devtools/route_dev_page.dart';
+import 'package:bilimusic/feature/updater/logic/updater_controller.dart';
+import 'package:bilimusic/feature/updater/ui/debug_update_preview.dart';
 import 'package:bilimusic/router/routers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -255,13 +257,16 @@ class _SessionDevPage extends StatelessWidget {
   }
 }
 
-class _FeatureDevPage extends StatelessWidget {
+class _FeatureDevPage extends ConsumerWidget {
   const _FeatureDevPage();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
+    final bool updateBusy = ref.watch(
+      updaterControllerProvider.select((state) => state.isBusy),
+    );
 
     return ListView(
       children: <Widget>[
@@ -294,6 +299,19 @@ class _FeatureDevPage extends StatelessWidget {
                 ),
                 child: const Text('显示 SidePanel'),
               ),
+              FilledButton.tonal(
+                onPressed: updateBusy
+                    ? null
+                    : () =>
+                          showDebugUpdatePreview(context, failDownload: false),
+                child: const Text('测试更新弹窗和下载'),
+              ),
+              FilledButton.tonal(
+                onPressed: updateBusy
+                    ? null
+                    : () => showDebugUpdatePreview(context, failDownload: true),
+                child: const Text('测试更新下载失败'),
+              ),
             ],
           ),
         ),
@@ -313,9 +331,8 @@ class _SectionTitle extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Text(
         title,
-        style: Theme.of(
-          context,
-        ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+        style: Theme.of(context).textTheme.titleMedium
+            ?.copyWith(fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -356,10 +373,8 @@ class _StatusChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         child: Text(
           label,
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: foreground,
-            fontWeight: FontWeight.w700,
-          ),
+          style: Theme.of(context).textTheme.labelLarge
+              ?.copyWith(color: foreground, fontWeight: FontWeight.w700),
         ),
       ),
     );
