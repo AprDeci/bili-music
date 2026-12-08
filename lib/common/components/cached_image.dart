@@ -17,6 +17,7 @@ class CommonCachedImage extends StatelessWidget {
     this.fallbackIcon = Icons.image_rounded,
     this.iconColor,
     this.iconSize,
+    this.thumbnailHeight,
     this.memCacheWidth,
     this.memCacheHeight,
     this.maxDiskCacheWidth,
@@ -24,6 +25,7 @@ class CommonCachedImage extends StatelessWidget {
   });
 
   static const int _defaultMinCacheExtent = 240;
+  static const int _minThumbnailCacheExtent = 96;
   static const int _defaultMaxCacheExtent = 720;
 
   final String? imageUrl;
@@ -38,6 +40,7 @@ class CommonCachedImage extends StatelessWidget {
   final IconData fallbackIcon;
   final Color? iconColor;
   final double? iconSize;
+  final double? thumbnailHeight;
   final int? memCacheWidth;
   final int? memCacheHeight;
   final int? maxDiskCacheWidth;
@@ -50,18 +53,13 @@ class CommonCachedImage extends StatelessWidget {
     final Widget failureState =
         errorWidget ?? placeholder ?? _buildDefaultFallback();
     final double devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
-    final int? resolvedMemCacheWidth =
-        memCacheWidth ??
-        _resolveCacheExtent(width, devicePixelRatio: devicePixelRatio);
-    final int? resolvedMemCacheHeight =
-        memCacheHeight ??
-        _resolveCacheExtent(height, devicePixelRatio: devicePixelRatio);
-    final int? resolvedMaxDiskCacheWidth =
-        maxDiskCacheWidth ??
-        _resolveCacheExtent(width, devicePixelRatio: devicePixelRatio);
-    final int? resolvedMaxDiskCacheHeight =
-        maxDiskCacheHeight ??
-        _resolveCacheExtent(height, devicePixelRatio: devicePixelRatio);
+    final int? widthExtent = _resolveCacheExtent(width, devicePixelRatio);
+    final int? heightExtent = _resolveCacheExtent(height, devicePixelRatio);
+    final int? thumbnailExtent = _resolveCacheExtent(
+      thumbnailHeight,
+      devicePixelRatio,
+      minimum: _minThumbnailCacheExtent,
+    );
 
     Widget child;
     if (resolvedUrl.isEmpty) {
@@ -73,17 +71,15 @@ class CommonCachedImage extends StatelessWidget {
         width: width,
         height: height,
         fit: fit,
-        memCacheWidth: resolvedMemCacheWidth,
-        memCacheHeight: resolvedMemCacheHeight,
-        maxWidthDiskCache: resolvedMaxDiskCacheWidth,
-        maxHeightDiskCache: resolvedMaxDiskCacheHeight,
+        memCacheWidth:
+            memCacheWidth ?? (thumbnailExtent == null ? widthExtent : null),
+        memCacheHeight: memCacheHeight ?? thumbnailExtent ?? heightExtent,
+        maxWidthDiskCache: maxDiskCacheWidth ?? widthExtent,
+        maxHeightDiskCache: maxDiskCacheHeight ?? heightExtent,
         filterQuality: FilterQuality.medium,
-        placeholder: (BuildContext context, String url) {
-          return loadingState;
-        },
-        errorWidget: (BuildContext context, String url, Object error) {
-          return failureState;
-        },
+        placeholder: (BuildContext context, String url) => loadingState,
+        errorWidget: (BuildContext context, String url, Object error) =>
+            failureState,
       );
     }
 
@@ -99,8 +95,9 @@ class CommonCachedImage extends StatelessWidget {
   }
 
   int? _resolveCacheExtent(
-    double? logicalExtent, {
-    required double devicePixelRatio,
+    double? logicalExtent,
+    double devicePixelRatio, {
+    int minimum = _defaultMinCacheExtent,
   }) {
     if (logicalExtent == null ||
         !logicalExtent.isFinite ||
@@ -109,7 +106,7 @@ class CommonCachedImage extends StatelessWidget {
     }
 
     final int physicalExtent = (logicalExtent * devicePixelRatio).ceil();
-    return physicalExtent.clamp(_defaultMinCacheExtent, _defaultMaxCacheExtent);
+    return physicalExtent.clamp(minimum, _defaultMaxCacheExtent);
   }
 
   Widget _buildDefaultFallback() {

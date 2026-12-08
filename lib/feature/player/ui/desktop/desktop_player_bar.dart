@@ -232,6 +232,7 @@ class _ArtworkHoverButton extends StatefulWidget {
 }
 
 class _ArtworkHoverButtonState extends State<_ArtworkHoverButton> {
+  static const double _coverSize = 48;
   bool _isHovered = false;
 
   @override
@@ -250,8 +251,8 @@ class _ArtworkHoverButtonState extends State<_ArtworkHoverButton> {
             : null,
         behavior: HitTestBehavior.opaque,
         child: Container(
-          width: 48,
-          height: 48,
+          width: _coverSize,
+          height: _coverSize,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
             color: colorScheme.surfaceContainerHigh,
@@ -263,6 +264,7 @@ class _ArtworkHoverButtonState extends State<_ArtworkHoverButton> {
                   borderRadius: BorderRadius.circular(8),
                   child: CommonCachedImage(
                     imageUrl: widget.display.coverUrl,
+                    thumbnailHeight: _coverSize,
                     fit: BoxFit.cover,
                     fallbackIcon: Icons.music_note_rounded,
                     iconColor: colorScheme.onSurfaceVariant,

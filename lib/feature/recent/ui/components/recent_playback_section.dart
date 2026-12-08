@@ -113,11 +113,11 @@ class _RecentPlaybackTile extends StatelessWidget {
             children: <Widget>[
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: SizedBox(
-                  width: 108,
-                  height: 108,
+                child: SizedBox.square(
+                  dimension: 108,
                   child: CommonCachedImage(
                     imageUrl: item.coverUrl,
+                    thumbnailHeight: 108,
                     fit: BoxFit.cover,
                     fallbackIcon: Icons.music_note_rounded,
                     backgroundColor: colorScheme.surfaceContainerHighest,
