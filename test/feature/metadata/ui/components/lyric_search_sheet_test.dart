@@ -87,15 +87,11 @@ void main() {
 
     final platform = find.byTooltip('选择平台：网易云音乐');
     final keyword = find.byType(TextField);
-    final search = find.widgetWithText(FilledButton, '搜索');
     expect(
       tester.getRect(platform).right,
       lessThan(tester.getRect(keyword).left),
     );
-    expect(
-      tester.getRect(search).left,
-      greaterThan(tester.getRect(keyword).right),
-    );
+    expect(find.widgetWithText(FilledButton, '搜索'), findsNothing);
     expect(find.text('搜索结果 (30)'), findsOneWidget);
     expect(
       find.descendant(
@@ -132,20 +128,15 @@ void main() {
     );
 
     await tester.enterText(keyword, ' 新关键词 ');
-    await tester.tap(search);
-    await tester.pumpAndSettle();
-    expect(controller.searches.last, ('新关键词', MetingServer.tencent));
-
-    await tester.enterText(keyword, '键盘搜索');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
-    expect(controller.searches.last, ('键盘搜索', MetingServer.tencent));
+    expect(controller.searches.last, ('新关键词', MetingServer.tencent));
 
     final int searchCount = controller.searches.length;
     await tester.tap(find.byTooltip('清空关键词'));
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(keyword).controller?.text, isEmpty);
-    expect(tester.widget<FilledButton>(search).onPressed, isNull);
+    expect(find.byTooltip('清空关键词'), findsNothing);
     expect(controller.searches, hasLength(searchCount));
     expect(tester.takeException(), isNull);
   });

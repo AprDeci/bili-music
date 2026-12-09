@@ -242,37 +242,15 @@ class _LyricSearchSheetState extends ConsumerState<_LyricSearchSheet> {
           ),
           ValueListenableBuilder<TextEditingValue>(
             valueListenable: _controller,
-            builder: (context, value, _) => Row(
-              children: <Widget>[
-                if (value.text.isNotEmpty)
-                  IconButton(
+            builder: (context, value, _) => value.text.isEmpty
+                ? const SizedBox.shrink()
+                : IconButton(
                     tooltip: '清空关键词',
                     onPressed: _controller.clear,
                     icon: const Icon(Icons.close_rounded, size: 18),
                   ),
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: colors.primaryContainer,
-                    foregroundColor: colors.onPrimaryContainer,
-                    disabledBackgroundColor: colors.surfaceContainerHigh,
-                    disabledForegroundColor: colors.onSurface.withValues(
-                      alpha: 0.38,
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    minimumSize: const Size(0, 36),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  onPressed: isSearching || value.text.trim().isEmpty
-                      ? null
-                      : _submitSearch,
-                  child: const Text('搜索'),
-                ),
-                const SizedBox(width: 6),
-              ],
-            ),
           ),
+          const SizedBox(width: 6),
         ],
       ),
     );
