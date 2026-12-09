@@ -108,13 +108,9 @@ class _LyricSearchSheetState extends ConsumerState<_LyricSearchSheet> {
         .read(metingSourcePreferenceLogicProvider)
         .resolve(widget.initialKeyword);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final String keyword = widget.initialKeyword.trim();
-      if (keyword.isEmpty) {
-        return;
+      if (mounted) {
+        _submitSearch();
       }
-      ref
-          .read(metadataControllerProvider.notifier)
-          .searchManual(keyword, server: _selectedServer);
     });
   }
 
@@ -145,61 +141,154 @@ class _LyricSearchSheetState extends ConsumerState<_LyricSearchSheet> {
           height: widget.carStyle ? null : 420,
           child: Column(
             children: <Widget>[
+              _buildSearchBar(theme, isSearching: metadataState.isSearching),
+              const SizedBox(height: 8),
               Row(
                 children: <Widget>[
                   Expanded(
-                    flex: 1,
-                    child: TextField(
-                      controller: _controller,
-                      textInputAction: TextInputAction.search,
-                      decoration: const InputDecoration(
-                        contentPadding: EdgeInsets.symmetric(vertical: 12),
-                        hintText: '搜索歌词',
-                        prefixIcon: Icon(Icons.search_rounded),
+                    child: Text(
+                      '搜索结果 (${metadataState.searchResults.length})',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
-                      onSubmitted: (_) => _submitSearch(),
                     ),
                   ),
-                  const SizedBox(width: 20),
-                  DropdownMenu<MetingServer>(
-                    initialSelection: _selectedServer,
-                    label: const Text('平台'),
-                    width: 160,
-                    dropdownMenuEntries: MetingServer.values
-                        .map(
-                          (MetingServer server) =>
-                              DropdownMenuEntry<MetingServer>(
-                                value: server,
-                                label: server.label,
-                              ),
-                        )
-                        .toList(growable: false),
-                    onSelected: (MetingServer? server) {
-                      if (server == null || server == _selectedServer) {
-                        return;
-                      }
-                      setState(() {
-                        _selectedServer = server;
-                      });
-                      _submitSearch();
-                    },
+                  TextButton.icon(
+                    onPressed: _rememberCurrentSource,
+                    icon: const Icon(
+                      Icons.add_circle_outline_rounded,
+                      size: 18,
+                    ),
+                    label: const Text('添加规则'),
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  onPressed: _rememberCurrentSource,
-                  child: const Text('添加规则'),
-                ),
-              ),
-              const SizedBox(height: 12),
               Expanded(child: _buildResultList(context, theme, metadataState)),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildSearchBar(ThemeData theme, {required bool isSearching}) {
+    final ColorScheme colors = theme.colorScheme;
+    final BorderRadius radius = BorderRadius.circular(12);
+
+    return Material(
+      color: colors.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: colors.outlineVariant),
+      ),
+      child: Row(
+        children: <Widget>[
+          PopupMenuButton<MetingServer>(
+            initialValue: _selectedServer,
+            enabled: !isSearching,
+            tooltip: '选择平台：${_selectedServer.label}',
+            position: PopupMenuPosition.under,
+            borderRadius: radius,
+            itemBuilder: (context) => [
+              for (final server in MetingServer.values)
+                PopupMenuItem(
+                  value: server,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      _buildPlatformIcon(server),
+                      const SizedBox(width: 8),
+                      Text(server.label),
+                    ],
+                  ),
+                ),
+            ],
+            onSelected: (server) {
+              if (server == _selectedServer) {
+                return;
+              }
+              setState(() => _selectedServer = server);
+              _submitSearch();
+            },
+            child: SizedBox(
+              width: 56,
+              height: 48,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  _buildPlatformIcon(_selectedServer),
+                  Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 16,
+                    color: colors.onSurfaceVariant,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Container(width: 1, height: 20, color: colors.outlineVariant),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              controller: _controller,
+              textInputAction: TextInputAction.search,
+              decoration: const InputDecoration(
+                hintText: '搜索歌词',
+                border: InputBorder.none,
+                contentPadding: EdgeInsets.symmetric(vertical: 12),
+              ),
+              onSubmitted: (_) => _submitSearch(),
+            ),
+          ),
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _controller,
+            builder: (context, value, _) => Row(
+              children: <Widget>[
+                if (value.text.isNotEmpty)
+                  IconButton(
+                    tooltip: '清空关键词',
+                    onPressed: _controller.clear,
+                    icon: const Icon(Icons.close_rounded, size: 18),
+                  ),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colors.primaryContainer,
+                    foregroundColor: colors.onPrimaryContainer,
+                    disabledBackgroundColor: colors.surfaceContainerHigh,
+                    disabledForegroundColor: colors.onSurface.withValues(
+                      alpha: 0.38,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    minimumSize: const Size(0, 36),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  onPressed: isSearching || value.text.trim().isEmpty
+                      ? null
+                      : _submitSearch,
+                  child: const Text('搜索'),
+                ),
+                const SizedBox(width: 6),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPlatformIcon(MetingServer server) {
+    final String filename = switch (server) {
+      MetingServer.netease => 'netease.png',
+      MetingServer.kugou => 'kugou.png',
+      MetingServer.tencent => 'qqmusic.png',
+    };
+    return Image.asset(
+      'assets/icons/png/$filename',
+      width: 20,
+      height: 20,
+      excludeFromSemantics: true,
     );
   }
 
@@ -288,9 +377,13 @@ class _LyricSearchSheetState extends ConsumerState<_LyricSearchSheet> {
   }
 
   void _submitSearch() {
+    final String keyword = _controller.text.trim();
+    if (keyword.isEmpty || ref.read(metadataControllerProvider).isSearching) {
+      return;
+    }
     ref
         .read(metadataControllerProvider.notifier)
-        .searchManual(_controller.text, server: _selectedServer);
+        .searchManual(keyword, server: _selectedServer);
   }
 
   Future<void> _rememberCurrentSource() async {
@@ -336,7 +429,12 @@ class _LyricSearchResultTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colors = theme.colorScheme;
+
     return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       leading: FutureBuilder<String?>(
         future: pictureUrlFuture,
         builder: (BuildContext context, AsyncSnapshot<String?> snapshot) {
@@ -345,11 +443,26 @@ class _LyricSearchResultTile extends StatelessWidget {
             width: 44,
             height: 44,
             borderRadius: BorderRadius.circular(8),
+            fallbackIcon: Icons.music_note_rounded,
+            backgroundColor: colors.surfaceContainerHigh,
+            iconColor: colors.onSurfaceVariant,
+            iconSize: 20,
           );
         },
       ),
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      titleTextStyle: theme.textTheme.bodyMedium?.copyWith(
+        fontWeight: FontWeight.w600,
+      ),
       subtitle: Text(author, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitleTextStyle: theme.textTheme.bodySmall?.copyWith(
+        color: colors.onSurfaceVariant,
+      ),
+      trailing: Icon(
+        Icons.chevron_right_rounded,
+        size: 18,
+        color: colors.onSurfaceVariant,
+      ),
       onTap: enabled ? onTap : null,
     );
   }

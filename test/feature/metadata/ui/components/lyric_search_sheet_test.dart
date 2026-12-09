@@ -78,6 +78,78 @@ void main() {
     },
   );
 
+  testWidgets('narrow search bar places the platform before the keyword', (
+    tester,
+  ) async {
+    final controller = await _openSearch(tester, AppLayout.mobile);
+    tester.view.physicalSize = const Size(355, 900);
+    await tester.pumpAndSettle();
+
+    final platform = find.byTooltip('选择平台：网易云音乐');
+    final keyword = find.byType(TextField);
+    final search = find.widgetWithText(FilledButton, '搜索');
+    expect(
+      tester.getRect(platform).right,
+      lessThan(tester.getRect(keyword).left),
+    );
+    expect(
+      tester.getRect(search).left,
+      greaterThan(tester.getRect(keyword).right),
+    );
+    expect(find.text('搜索结果 (30)'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: platform,
+        matching: find.image(const AssetImage('assets/icons/png/netease.png')),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(platform);
+    await tester.pumpAndSettle();
+    for (final (label, asset) in [
+      ('网易云音乐', 'netease'),
+      ('酷狗音乐', 'kugou'),
+      ('QQ音乐', 'qqmusic'),
+    ]) {
+      expect(
+        find.descendant(
+          of: find.widgetWithText(PopupMenuItem<MetingServer>, label),
+          matching: find.image(AssetImage('assets/icons/png/$asset.png')),
+        ),
+        findsOneWidget,
+      );
+    }
+    await tester.tap(find.text('QQ音乐'));
+    await tester.pumpAndSettle();
+    expect(controller.searches.last, ('测试歌曲', MetingServer.tencent));
+    expect(
+      find.descendant(
+        of: find.byTooltip('选择平台：QQ音乐'),
+        matching: find.image(const AssetImage('assets/icons/png/qqmusic.png')),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.enterText(keyword, ' 新关键词 ');
+    await tester.tap(search);
+    await tester.pumpAndSettle();
+    expect(controller.searches.last, ('新关键词', MetingServer.tencent));
+
+    await tester.enterText(keyword, '键盘搜索');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(controller.searches.last, ('键盘搜索', MetingServer.tencent));
+
+    final int searchCount = controller.searches.length;
+    await tester.tap(find.byTooltip('清空关键词'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(keyword).controller?.text, isEmpty);
+    expect(tester.widget<FilledButton>(search).onPressed, isNull);
+    expect(controller.searches, hasLength(searchCount));
+    expect(tester.takeException(), isNull);
+  });
+
   for (final layout in [AppLayout.mobile, AppLayout.desktop]) {
     testWidgets('${layout.name} keeps lyric search in a bottom sheet', (
       tester,
