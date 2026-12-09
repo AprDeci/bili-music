@@ -11,8 +11,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
 
-typedef DesktopFavoriteCollectionItemCallback =
-    void Function(int index, FavoriteEntry item);
+typedef DesktopFavoriteCollectionItemCallback = void Function(
+  int index,
+  FavoriteEntry item,
+);
 
 class DesktopFavoriteCollectionItemsList extends ConsumerWidget {
   const DesktopFavoriteCollectionItemsList({
@@ -154,6 +156,7 @@ class DesktopFavoriteCollectionItemsList extends ConsumerWidget {
       imageUrl: item.coverUrl,
       width: 44,
       height: 44,
+      thumbnailHeight: 44,
       fit: BoxFit.cover,
       borderRadius: BorderRadius.circular(14),
       fallbackIcon: Icons.music_note_rounded,
@@ -171,9 +174,8 @@ class DesktopFavoriteCollectionItemsList extends ConsumerWidget {
       item.title,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: Theme.of(
-        context,
-      ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+      style: Theme.of(context).textTheme.titleSmall
+          ?.copyWith(fontWeight: FontWeight.w700),
     );
   }
 

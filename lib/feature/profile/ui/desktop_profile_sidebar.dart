@@ -1131,6 +1131,7 @@ class _SidebarPlaylistCover extends StatelessWidget {
       imageUrl: coverUrl,
       width: 28,
       height: 28,
+      thumbnailHeight: 28,
       fit: BoxFit.cover,
       borderRadius: BorderRadius.circular(8),
       placeholder: _SidebarPlaylistPlaceholder(primary: primary),

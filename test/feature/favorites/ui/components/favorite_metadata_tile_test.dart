@@ -60,6 +60,10 @@ void main() {
     expect(find.text('视频标题'), findsOneWidget);
     expect(find.text('UP主'), findsOneWidget);
     expect(find.text('未解析'), findsOneWidget);
+    final CommonCachedImage cover = tester.widget(
+      find.byType(CommonCachedImage),
+    );
+    expect(cover.thumbnailHeight, 44);
   });
 
   testWidgets('compilation ignores an old single-song match', (
@@ -100,12 +104,11 @@ void main() {
       );
       expect(find.text('晴天'), findsOneWidget);
       await tester.runAsync(() async {
-        await ChapterCacheRepository(
-          Hive.box<String>(chapterCacheBoxName),
-        ).putChapters('bvid:BV1:page:1', const <PlaybackChapter>[
-          PlaybackChapter(start: Duration.zero, title: '第一首'),
-          PlaybackChapter(start: Duration(minutes: 3), title: '第二首'),
-        ]);
+        await ChapterCacheRepository(Hive.box<String>(chapterCacheBoxName))
+            .putChapters('bvid:BV1:page:1', const <PlaybackChapter>[
+              PlaybackChapter(start: Duration.zero, title: '第一首'),
+              PlaybackChapter(start: Duration(minutes: 3), title: '第二首'),
+            ]);
       });
       await tester.pumpAndSettle();
       expect(find.text('视频标题'), findsOneWidget);
@@ -162,9 +165,8 @@ Future<void> _pumpTile(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        favoriteEntryMetadataProvider(
-          entry.contentId,
-        ).overrideWith((ref) async => metadata),
+        favoriteEntryMetadataProvider(entry.contentId)
+            .overrideWith((ref) async => metadata),
         statisticsTrackerProvider.overrideWithValue(
           StatisticsTracker(
             const Stream.empty(),

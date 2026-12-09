@@ -71,6 +71,7 @@ class FavoriteMetadataTile extends ConsumerWidget {
           imageUrl: coverUrl,
           width: 44,
           height: 44,
+          thumbnailHeight: 44,
           fit: BoxFit.cover,
           borderRadius: BorderRadius.circular(coverRadius),
           fallbackIcon: Icons.music_note_rounded,

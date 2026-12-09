@@ -835,6 +835,7 @@ class _RankingCover extends StatelessWidget {
         imageUrl: item.coverUrl,
         width: size,
         height: size,
+        thumbnailHeight: size,
         fit: BoxFit.cover,
         fallbackIcon: Icons.music_note_rounded,
         iconColor: colorScheme.onSurfaceVariant,

@@ -477,7 +477,10 @@ class _DesktopPlayerHeroSection extends StatelessWidget {
                     onDoubleTap: display.canToggleSource
                         ? onToggleSource
                         : null,
-                    child: _DesktopArtwork(coverUrl: display.coverUrl),
+                    child: _DesktopArtwork(
+                      coverUrl: display.coverUrl,
+                      size: artworkSize,
+                    ),
                   ),
                 ),
                 SizedBox(width: contentGap),
@@ -591,9 +594,10 @@ class _DesktopLyricToolRail extends StatelessWidget {
 }
 
 class _DesktopArtwork extends StatelessWidget {
-  const _DesktopArtwork({required this.coverUrl});
+  const _DesktopArtwork({required this.coverUrl, required this.size});
 
   final String? coverUrl;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -615,6 +619,7 @@ class _DesktopArtwork extends StatelessWidget {
         borderRadius: BorderRadius.circular(26),
         child: CommonCachedImage(
           imageUrl: coverUrl,
+          thumbnailHeight: size,
           fit: BoxFit.cover,
           fallbackIcon: Icons.music_note_rounded,
           iconSize: 72,
