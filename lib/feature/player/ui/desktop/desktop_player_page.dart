@@ -161,6 +161,7 @@ class _DesktopPlayerPageState extends ConsumerState<DesktopPlayerPage> {
                             .useMeting();
                         showManualLyricSearchSheet(
                           context: context,
+                          item: item,
                           initialKeyword: resolveLyricSearchKeyword(
                             metadataState: metadataState,
                             item: item,

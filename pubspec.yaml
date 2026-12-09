@@ -48,6 +48,7 @@ dependencies:
   crypto: ^3.0.6
   logger: ^2.7.0
   webdav_client: ^1.2.2
+  dart_jieba: 1.0.1
 
   # 本地存储与文件
   hive_ce: ^2.24.0
@@ -153,6 +154,7 @@ flutter:
     - assets/icons/
     - assets/icons/png/
     - assets/lottie/
+    - assets/jieba/
 
   fonts:
     - family: BmIcons

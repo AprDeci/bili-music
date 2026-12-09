@@ -123,6 +123,7 @@ class PlayerLyricToolbar extends ConsumerWidget {
           : () {
               showManualLyricSearchSheet(
                 context: context,
+                item: item,
                 initialKeyword: resolveLyricSearchKeyword(
                   metadataState: metadataState,
                   item: item,

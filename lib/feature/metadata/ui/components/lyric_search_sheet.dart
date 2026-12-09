@@ -2,6 +2,7 @@ import 'package:bilimusic/common/components/cached_image.dart';
 import 'package:bilimusic/common/components/car/car_side_panel.dart';
 import 'package:bilimusic/common/components/status_view.dart';
 import 'package:bilimusic/core/layout/app_layout.dart';
+import 'package:bilimusic/feature/metadata/data/lyric_title_segmenter.dart';
 import 'package:bilimusic/feature/metadata/domain/metadata_state.dart';
 import 'package:bilimusic/feature/metadata/logic/metadata_controller.dart';
 import 'package:bilimusic/feature/meting/data/meting_repository.dart';
@@ -11,7 +12,9 @@ import 'package:bilimusic/feature/meting/domain/meting_source_rule.dart';
 import 'package:bilimusic/feature/meting/logic/meting_source_preference_logic.dart';
 import 'package:bilimusic/feature/meting/ui/meting_source_rule_dialog.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
+import 'package:bilimusic/feature/player/domain/player_state.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
+import 'package:bilimusic/feature/player/logic/utils/player_ui_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -51,6 +54,7 @@ String _metadataSearchKeyword(MetadataState metadataState, PlayableItem? item) {
 Future<void> showManualLyricSearchSheet({
   required BuildContext context,
   required String initialKeyword,
+  required PlayableItem item,
   VoidCallback? onApplied,
 }) async {
   if (AppLayoutScope.of(context) == AppLayout.car) {
@@ -58,6 +62,7 @@ Future<void> showManualLyricSearchSheet({
       context: context,
       builder: (_) => _LyricSearchSheet(
         initialKeyword: initialKeyword,
+        item: item,
         onApplied: onApplied,
         carStyle: true,
       ),
@@ -73,6 +78,7 @@ Future<void> showManualLyricSearchSheet({
     builder: (BuildContext context) {
       return _LyricSearchSheet(
         initialKeyword: initialKeyword,
+        item: item,
         onApplied: onApplied,
       );
     },
@@ -82,11 +88,13 @@ Future<void> showManualLyricSearchSheet({
 class _LyricSearchSheet extends ConsumerStatefulWidget {
   const _LyricSearchSheet({
     required this.initialKeyword,
+    required this.item,
     this.onApplied,
     this.carStyle = false,
   });
 
   final String initialKeyword;
+  final PlayableItem item;
   final VoidCallback? onApplied;
   final bool carStyle;
 
@@ -96,6 +104,9 @@ class _LyricSearchSheet extends ConsumerStatefulWidget {
 
 class _LyricSearchSheetState extends ConsumerState<_LyricSearchSheet> {
   late final TextEditingController _controller;
+  late final Future<List<String>> _titleWords;
+  late String _keywordText = widget.initialKeyword;
+  final Map<String, int> _selectedTitleWords = <String, int>{};
   final Map<String, Future<String?>> _pictureFutureCache =
       <String, Future<String?>>{};
   late MetingServer _selectedServer;
@@ -104,6 +115,22 @@ class _LyricSearchSheetState extends ConsumerState<_LyricSearchSheet> {
   void initState() {
     super.initState();
     _controller = TextEditingController(text: widget.initialKeyword);
+    final PlayerState playerState = ref.read(playerControllerProvider);
+    final PlayableItem item = widget.item;
+    final bool isCurrentItem =
+        playerState.currentItem?.stableId == item.stableId;
+    final bool hasMultipleParts =
+        (isCurrentItem && playerState.availableParts.length > 1) ||
+        (item.page ?? 1) > 1;
+    _titleWords = segmentLyricTitles([
+      if (isCurrentItem)
+        ?resolveCurrentChapter(
+          playerState.chapters,
+          playerState.position,
+        )?.title,
+      if (hasMultipleParts) ?item.pageTitle,
+      item.title,
+    ]);
     _selectedServer = ref
         .read(metingSourcePreferenceLogicProvider)
         .resolve(widget.initialKeyword);
@@ -142,6 +169,7 @@ class _LyricSearchSheetState extends ConsumerState<_LyricSearchSheet> {
           child: Column(
             children: <Widget>[
               _buildSearchBar(theme, isSearching: metadataState.isSearching),
+              _buildTitleWords(theme),
               const SizedBox(height: 8),
               Row(
                 children: <Widget>[
@@ -237,23 +265,135 @@ class _LyricSearchSheetState extends ConsumerState<_LyricSearchSheet> {
                 border: InputBorder.none,
                 contentPadding: EdgeInsets.symmetric(vertical: 12),
               ),
+              onChanged: _syncTitleWords,
               onSubmitted: (_) => _submitSearch(),
             ),
           ),
           ValueListenableBuilder<TextEditingValue>(
             valueListenable: _controller,
-            builder: (context, value, _) => value.text.isEmpty
-                ? const SizedBox.shrink()
-                : IconButton(
+            builder: (context, value, _) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (value.text.isNotEmpty)
+                  IconButton(
                     tooltip: '清空关键词',
-                    onPressed: _controller.clear,
+                    onPressed: () {
+                      _syncTitleWords('');
+                      _controller.clear();
+                    },
                     icon: const Icon(Icons.close_rounded, size: 18),
                   ),
+                Container(width: 1, height: 20, color: colors.outlineVariant),
+                TextButton(
+                  onPressed: isSearching || value.text.trim().isEmpty
+                      ? null
+                      : _submitSearch,
+                  child: const Text('搜索'),
+                ),
+              ],
+            ),
           ),
           const SizedBox(width: 6),
         ],
       ),
     );
+  }
+
+  Widget _buildTitleWords(ThemeData theme) {
+    final ColorScheme colors = theme.colorScheme;
+    return FutureBuilder<List<String>>(
+      future: _titleWords,
+      builder: (context, snapshot) {
+        final List<String> words = snapshot.data ?? const [];
+        if (words.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        return Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              spacing: 4,
+              children: [
+                for (final word in words)
+                  FilterChip(
+                    label: Text(word),
+                    labelStyle: theme.textTheme.labelSmall?.copyWith(
+                      color: _selectedTitleWords.containsKey(word)
+                          ? colors.onSecondaryContainer
+                          : colors.onSurfaceVariant,
+                    ),
+                    selected: _selectedTitleWords.containsKey(word),
+                    showCheckmark: false,
+                    selectedColor: colors.secondaryContainer,
+                    backgroundColor: colors.surfaceContainerLow,
+                    side: BorderSide(color: colors.outlineVariant),
+                    shape: const StadiumBorder(),
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                    visualDensity: widget.carStyle
+                        ? VisualDensity.standard
+                        : const VisualDensity(vertical: -2),
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                    onSelected: (_) => _toggleTitleWord(word),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _toggleTitleWord(String word) {
+    final int? start = _selectedTitleWords.remove(word);
+    final String text;
+    if (start == null) {
+      _selectedTitleWords[word] = _keywordText.length;
+      text = '$_keywordText$word';
+    } else {
+      text = _keywordText.replaceRange(start, start + word.length, '');
+      _selectedTitleWords.updateAll(
+        (_, offset) => offset > start ? offset - word.length : offset,
+      );
+    }
+    setState(() => _keywordText = text);
+    _controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
+  void _syncTitleWords(String text) {
+    final String previous = _keywordText;
+    _keywordText = text;
+    if (_selectedTitleWords.isEmpty || previous == text) {
+      return;
+    }
+
+    int start = 0;
+    while (start < previous.length &&
+        start < text.length &&
+        previous.codeUnitAt(start) == text.codeUnitAt(start)) {
+      start++;
+    }
+    int oldEnd = previous.length;
+    int newEnd = text.length;
+    while (oldEnd > start &&
+        newEnd > start &&
+        previous.codeUnitAt(oldEnd - 1) == text.codeUnitAt(newEnd - 1)) {
+      oldEnd--;
+      newEnd--;
+    }
+
+    setState(() {
+      _selectedTitleWords.removeWhere(
+        (word, offset) => offset < oldEnd && offset + word.length > start,
+      );
+      _selectedTitleWords.updateAll(
+        (_, offset) => offset >= oldEnd ? offset + newEnd - oldEnd : offset,
+      );
+    });
   }
 
   Widget _buildPlatformIcon(MetingServer server) {
