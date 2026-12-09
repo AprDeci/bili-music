@@ -15,9 +15,11 @@ import 'package:bilimusic/feature/setting/domain/webdav_config.dart';
 import 'package:bilimusic/feature/setting/logic/appearance_setting_logic.dart';
 import 'package:bilimusic/feature/setting/logic/app_transfer_controller.dart';
 import 'package:bilimusic/feature/setting/logic/webdav_logic.dart';
+import 'package:bilimusic/feature/setting/ui/settings_group.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 class AppTransferPage extends ConsumerStatefulWidget {
   const AppTransferPage({super.key});
@@ -34,6 +36,8 @@ class _AppTransferPageState extends ConsumerState<AppTransferPage> {
   bool _isUploadingWebDav = false;
   bool _isImportingWebDav = false;
   String _webDavBaseUrlValue = '';
+  final ExpansibleController _webDavExpansionController =
+      ExpansibleController();
   final TextEditingController _webDavUsernameController =
       TextEditingController();
   final TextEditingController _webDavPasswordController =
@@ -47,10 +51,16 @@ class _AppTransferPageState extends ConsumerState<AppTransferPage> {
 
   @override
   void dispose() {
+    _webDavExpansionController.dispose();
     _webDavUsernameController.dispose();
     _webDavPasswordController.dispose();
     super.dispose();
   }
+
+  static const Widget _workingIcon = SizedBox.square(
+    dimension: 18,
+    child: CircularProgressIndicator(strokeWidth: 2),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -58,157 +68,103 @@ class _AppTransferPageState extends ConsumerState<AppTransferPage> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('数据导入导出')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      body: SettingsList(
         children: <Widget>[
-          ExpansionTile(
-            title: const Text('WebDAV 配置'),
-            children: [
-              Container(
-                margin: EdgeInsets.zero,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        '用于收藏的远程导入导出，云端内容与当前登录账号无关。',
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                      const SizedBox(height: 16),
-                      UrlTextInput(
-                        labelText: '服务器地址',
-                        hintText: 'dav.example.com/dav',
-                        value: _webDavBaseUrlValue,
-                        enabled:
-                            !_isSavingWebDav &&
-                            !_isTestingWebDav &&
-                            !_isUploadingWebDav &&
-                            !_isImportingWebDav,
-                        onChanged: (String value) {
-                          _webDavBaseUrlValue = value;
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: _webDavUsernameController,
-                        decoration: const InputDecoration(labelText: '用户名'),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: _webDavPasswordController,
-                        decoration: const InputDecoration(labelText: '密码'),
-                        obscureText: true,
-                      ),
-                      const SizedBox(height: 16),
-                      Wrap(
-                        spacing: 12,
-                        runSpacing: 12,
-                        children: <Widget>[
-                          FilledButton.icon(
-                            onPressed: _isSavingWebDav
-                                ? null
-                                : _handleSaveWebDav,
-                            icon: _isSavingWebDav
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(Icons.save_rounded),
-                            label: Text(_isSavingWebDav ? '保存中...' : '保存配置'),
-                          ),
-                          OutlinedButton.icon(
-                            onPressed: _isTestingWebDav
-                                ? null
-                                : _handleTestWebDav,
-                            icon: _isTestingWebDav
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(Icons.wifi_tethering_rounded),
-                            label: Text(_isTestingWebDav ? '测试中...' : '测试连接'),
-                          ),
-                        ],
-                      ),
-                    ],
+          SettingsGroup(
+            title: '导出数据',
+            children: <Widget>[
+              _TransferActions(
+                description: '导出范围包括收藏、主题、播放器与歌词服务设置，可导出为本地 JSON 或上传到 WebDAV。',
+                actions: <Widget>[
+                  FilledButton.icon(
+                    onPressed: _isExporting ? null : _handleExportPressed,
+                    icon: _isExporting
+                        ? _workingIcon
+                        : const SettingsIcon(HugeIcons.strokeRoundedDownload01),
+                    label: Text(_isExporting ? '导出中...' : '导出为 JSON'),
                   ),
-                ),
+                  FilledButton.icon(
+                    onPressed: _isUploadingWebDav
+                        ? null
+                        : _handleUploadToWebDav,
+                    icon: _isUploadingWebDav
+                        ? _workingIcon
+                        : const SettingsIcon(
+                            HugeIcons.strokeRoundedCloudUpload,
+                          ),
+                    label: Text(_isUploadingWebDav ? '导出中...' : '远程导出'),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          Card(
-            margin: EdgeInsets.zero,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text('导出数据', style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 8),
-                  Text(
-                    '导出范围包括收藏、主题、播放器与歌词服务设置，可导出为本地 JSON 或上传到 WebDAV。',
-                    style: theme.textTheme.bodyMedium,
+          SettingsGroup(
+            title: '导入数据',
+            children: <Widget>[
+              _TransferActions(
+                description: '支持按歌单导入收藏。新备份可选择是否同时导入应用设置。',
+                actions: <Widget>[
+                  FilledButton.icon(
+                    onPressed: _isImporting ? null : _handleImportPressed,
+                    icon: _isImporting
+                        ? _workingIcon
+                        : const SettingsIcon(HugeIcons.strokeRoundedFileUpload),
+                    label: Text(_isImporting ? '处理中...' : '选择文件导入'),
                   ),
-                  const SizedBox(height: 16),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: <Widget>[
-                      FilledButton.icon(
-                        onPressed: _isExporting ? null : _handleExportPressed,
-                        icon: _isExporting
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.download_rounded),
-                        label: Text(_isExporting ? '导出中...' : '导出为 JSON'),
-                      ),
-                      FilledButton.icon(
-                        onPressed: _isUploadingWebDav
-                            ? null
-                            : _handleUploadToWebDav,
-                        icon: _isUploadingWebDav
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.cloud_upload_rounded),
-                        label: Text(_isUploadingWebDav ? '导出中...' : '远程导出'),
-                      ),
-                    ],
+                  FilledButton.icon(
+                    onPressed: _isImportingWebDav
+                        ? null
+                        : _handleRemoteImportPressed,
+                    icon: _isImportingWebDav
+                        ? _workingIcon
+                        : const SettingsIcon(
+                            HugeIcons.strokeRoundedCloudDownload,
+                          ),
+                    label: Text(_isImportingWebDav ? '处理中...' : '远程导入'),
                   ),
                 ],
               ),
-            ),
+            ],
           ),
-          const SizedBox(height: 16),
-          Card(
-            margin: EdgeInsets.zero,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          SettingsGroup(
+            children: <Widget>[
+              ExpansionTile(
+                controller: _webDavExpansionController,
+                trailing: const SettingsExpansionIcon(),
+                title: const Text('WebDAV 配置'),
+                shape: const Border(),
+                collapsedShape: const Border(),
+                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                expandedCrossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text('导入数据', style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 8),
                   Text(
-                    '支持按歌单导入收藏。新备份可选择是否同时导入应用设置。',
+                    '用于收藏的远程导入导出，云端内容与当前登录账号无关。',
                     style: theme.textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 16),
+                  UrlTextInput(
+                    labelText: '服务器地址',
+                    hintText: 'dav.example.com/dav',
+                    value: _webDavBaseUrlValue,
+                    enabled:
+                        !_isSavingWebDav &&
+                        !_isTestingWebDav &&
+                        !_isUploadingWebDav &&
+                        !_isImportingWebDav,
+                    onChanged: (String value) {
+                      _webDavBaseUrlValue = value;
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _webDavUsernameController,
+                    decoration: const InputDecoration(labelText: '用户名'),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _webDavPasswordController,
+                    decoration: const InputDecoration(labelText: '密码'),
+                    obscureText: true,
                   ),
                   const SizedBox(height: 16),
                   Wrap(
@@ -216,38 +172,26 @@ class _AppTransferPageState extends ConsumerState<AppTransferPage> {
                     runSpacing: 12,
                     children: <Widget>[
                       FilledButton.icon(
-                        onPressed: _isImporting ? null : _handleImportPressed,
-                        icon: _isImporting
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.upload_file_rounded),
-                        label: Text(_isImporting ? '处理中...' : '选择文件导入'),
+                        onPressed: _isSavingWebDav ? null : _handleSaveWebDav,
+                        icon: _isSavingWebDav
+                            ? _workingIcon
+                            : const SettingsIcon(
+                                HugeIcons.strokeRoundedFloppyDisk,
+                              ),
+                        label: Text(_isSavingWebDav ? '保存中...' : '保存配置'),
                       ),
-                      FilledButton.icon(
-                        onPressed: _isImportingWebDav
-                            ? null
-                            : _handleRemoteImportPressed,
-                        icon: _isImportingWebDav
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.cloud_download_rounded),
-                        label: Text(_isImportingWebDav ? '处理中...' : '远程导入'),
+                      OutlinedButton.icon(
+                        onPressed: _isTestingWebDav ? null : _handleTestWebDav,
+                        icon: _isTestingWebDav
+                            ? _workingIcon
+                            : const SettingsIcon(HugeIcons.strokeRoundedWifi01),
+                        label: Text(_isTestingWebDav ? '测试中...' : '测试连接'),
                       ),
                     ],
                   ),
                 ],
               ),
-            ),
+            ],
           ),
         ],
       ),
@@ -584,6 +528,28 @@ class _AppTransferPageState extends ConsumerState<AppTransferPage> {
   }
 }
 
+class _TransferActions extends StatelessWidget {
+  const _TransferActions({required this.description, required this.actions});
+
+  final String description;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(description, style: Theme.of(context).textTheme.bodyMedium),
+          const SizedBox(height: 12),
+          Wrap(spacing: 12, runSpacing: 12, children: actions),
+        ],
+      ),
+    );
+  }
+}
+
 class _RemoteImportDialog extends ConsumerStatefulWidget {
   const _RemoteImportDialog();
 
@@ -646,7 +612,10 @@ class _RemoteImportDialogState extends ConsumerState<_RemoteImportDialog> {
     if (_items.isEmpty) {
       return const SizedBox(
         height: 160,
-        child: StatusView(icon: Icons.cloud_off_outlined, title: '暂无远程备份'),
+        child: StatusView(
+          hugeIcon: HugeIcons.strokeRoundedCloudOff,
+          title: '暂无远程备份',
+        ),
       );
     }
 
@@ -660,7 +629,7 @@ class _RemoteImportDialogState extends ConsumerState<_RemoteImportDialog> {
           final WebDavBackupItem item = _items[index];
           return ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.cloud_done_rounded),
+            leading: const SettingsIcon(HugeIcons.strokeRoundedCloudCheck),
             title: Text(item.name),
             subtitle: Text(
               '${_formatRemoteTime(item.modifiedAt)} · ${formatBytes(item.size)}',
@@ -677,7 +646,7 @@ class _RemoteImportDialogState extends ConsumerState<_RemoteImportDialog> {
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(Icons.delete_outline_rounded),
+                  : const SettingsIcon(HugeIcons.strokeRoundedDelete02),
             ),
             onTap: () => Navigator.of(context).pop(item),
           );

@@ -82,17 +82,23 @@ void main() {
       );
       DropdownButton<AudioCacheLimit> dropdown() =>
           tester.widget<DropdownButton<AudioCacheLimit>>(dropdownFinder);
+      final Finder overview = find.text('缓存概览');
+      final Finder details = find.text('缓存明细');
+      final Finder strategy = find.text('缓存策略');
+      expect(
+        tester.getTopLeft(overview).dy,
+        lessThan(tester.getTopLeft(details).dy),
+      );
+      await tester.scrollUntilVisible(strategy, 200);
+      expect(
+        tester.getTopLeft(details).dy,
+        lessThan(tester.getTopLeft(strategy).dy),
+      );
+      expect(find.byType(Divider), findsNothing);
       expect(find.text('缓存存储上限'), findsOneWidget);
       expect(find.textContaining('仅限制自动缓存'), findsNothing);
-      final Finder dividerFinder = find.byType(Divider).first;
-      expect(
-        tester.getTopLeft(dividerFinder).dy,
-        greaterThanOrEqualTo(tester.getBottomLeft(dropdownFinder).dy),
-      );
-      expect(
-        tester.getBottomLeft(dividerFinder).dy,
-        lessThanOrEqualTo(tester.getTopLeft(find.text('缓存已清理')).dy),
-      );
+      await tester.ensureVisible(dropdownFinder);
+      await tester.pumpAndSettle();
       expect(dropdown().value, AudioCacheLimit.mb512);
       expect(
         dropdown().items!.map(

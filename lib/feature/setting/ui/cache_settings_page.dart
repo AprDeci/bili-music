@@ -4,10 +4,12 @@ import 'package:bilimusic/common/util/toast_util.dart';
 import 'package:bilimusic/core/cache/cache_util.dart';
 import 'package:bilimusic/feature/player/domain/audio_cache_limit.dart';
 import 'package:bilimusic/feature/player/logic/playback/audio_cache_provider.dart';
+import 'package:bilimusic/feature/setting/ui/settings_group.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:lottie/lottie.dart';
 
 class CacheSettingsPage extends ConsumerStatefulWidget {
@@ -208,257 +210,249 @@ class _CacheSettingsPageState extends ConsumerState<CacheSettingsPage>
 
     return Scaffold(
       appBar: AppBar(title: const Text('缓存管理')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      body: SettingsList(
         children: <Widget>[
-          Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('缓存存储上限'),
-                    trailing: DropdownButton<AudioCacheLimit>(
-                      value: audioCacheLimit,
-                      onChanged: _isUpdatingLimit || _isClearing
-                          ? null
-                          : _setAudioCacheLimit,
-                      items: AudioCacheLimit.values
-                          .map(
-                            (AudioCacheLimit limit) =>
-                                DropdownMenuItem<AudioCacheLimit>(
-                                  value: limit,
-                                  child: Text(limit.label),
-                                ),
-                          )
-                          .toList(),
-                    ),
-                  ),
-                  const Divider(height: 1),
-                  SizedBox(
-                    height: 240,
-                    child: Center(
-                      child: SizedBox.square(
-                        dimension: 240,
-                        child: _totalCacheBytes > 0
-                            ? PieChart(
-                                PieChartData(
-                                  sectionsSpace: 2,
-                                  centerSpaceRadius: 50,
-                                  sections: [
-                                    PieChartSectionData(
-                                      title: _imageCacheBytes > 0
-                                          ? '图片 ${(_imageCacheBytes / _totalCacheBytes * 100).toStringAsFixed(0)}%'
-                                          : null,
-                                      value: _imageSelected
-                                          ? (_imageCacheBytes /
-                                                    _totalCacheBytes *
-                                                    100)
-                                                .toDouble()
-                                          : 0,
-                                      titleStyle: TextStyle(
-                                        color: Colors.white,
-                                      ),
-                                      color: ColorUtil.getAnalogous(
-                                        theme.colorScheme.primary,
-                                      )[4],
-                                      radius: 45,
-                                    ),
-                                    PieChartSectionData(
-                                      title: _audioCacheBytes > 0
-                                          ? '音频 ${(_audioCacheBytes / _totalCacheBytes * 100).toStringAsFixed(0)}%'
-                                          : null,
-                                      value: _audioSelected
-                                          ? (_audioCacheBytes /
-                                                    _totalCacheBytes *
-                                                    100)
-                                                .toDouble()
-                                          : 0,
-                                      color: ColorUtil.getShade(
-                                        theme.colorScheme.primary,
-                                        400,
-                                      ),
-                                      titleStyle: TextStyle(
-                                        color: Colors.white,
-                                      ),
-                                      radius: 45,
-                                    ),
-                                    PieChartSectionData(
-                                      title: _lyricsCacheBytes > 0
-                                          ? '歌词 ${(_lyricsCacheBytes / _totalCacheBytes * 100).toStringAsFixed(0)}%'
-                                          : null,
-                                      value: _lyricsSelected
-                                          ? (_lyricsCacheBytes /
-                                                    _totalCacheBytes *
-                                                    100)
-                                                .toDouble()
-                                          : 0,
-                                      color: ColorUtil.getShade(
-                                        theme.colorScheme.primary,
-                                        500,
-                                      ),
-                                      titleStyle: const TextStyle(
-                                        color: Colors.white,
-                                      ),
-                                      radius: 45,
-                                    ),
-                                    PieChartSectionData(
-                                      title: _metadataCacheBytes > 0
-                                          ? '元信息 ${(_metadataCacheBytes / _totalCacheBytes * 100).toStringAsFixed(0)}%'
-                                          : null,
-                                      value: _metadataSelected
-                                          ? (_metadataCacheBytes /
-                                                    _totalCacheBytes *
-                                                    100)
-                                                .toDouble()
-                                          : 0,
-                                      color: ColorUtil.getShade(
-                                        theme.colorScheme.primary,
-                                        700,
-                                      ),
-                                      titleStyle: const TextStyle(
-                                        color: Colors.white,
-                                      ),
-                                      radius: 45,
-                                    ),
-                                  ],
-                                ),
-                                duration: const Duration(milliseconds: 800),
-                                curve: Curves.easeInOut,
-                              )
-                            : Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  Positioned(
-                                    top: -80,
-                                    child: Lottie.asset(
-                                      'assets/lottie/Done.json',
-                                      width: 360,
-                                      height: 240,
-                                      fit: BoxFit.fitWidth,
-                                      controller: _controller,
-                                      repeat: false,
-                                      onLoaded: (composition) {
-                                        _controller
-                                          ..duration = composition.duration
-                                          ..forward(); // 加载完立即播放一次
-                                      },
-                                    ),
-                                  ),
-                                  Positioned(
-                                    bottom: 24,
-                                    child: Text(
-                                      '缓存已清理',
-                                      style: TextStyle(
-                                        color:
-                                            theme.textTheme.bodyMedium?.color ??
-                                            Colors.grey,
-                                        fontSize: 24,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                      ),
-                    ),
-                  ),
-                  Container(
-                    margin: EdgeInsets.zero,
-                    child: Column(
-                      children: <Widget>[
-                        _CacheCategoryTile(
-                          icon: Icons.image_outlined,
-                          title: '图片',
-                          valueLabel: formatBytes(_imageCacheBytes),
-                          selected: _imageSelected,
-                          enabled: !_isLoading && !_isClearing,
-                          onTap: _toggleImageSelected,
-                        ),
-                        const Divider(height: 1),
-                        _CacheCategoryTile(
-                          icon: Icons.audiotrack_outlined,
-                          title: '音频',
-                          valueLabel: formatBytes(_audioCacheBytes),
-                          selected: _audioSelected,
-                          enabled: !_isLoading && !_isClearing,
-                          onTap: _toggleAudioSelected,
-                        ),
-                        const Divider(height: 1),
-                        _CacheCategoryTile(
-                          icon: Icons.lyrics_outlined,
-                          title: '歌词',
-                          valueLabel: formatBytes(_lyricsCacheBytes),
-                          selected: _lyricsSelected,
-                          enabled: !_isLoading && !_isClearing,
-                          onTap: _toggleLyricsSelected,
-                        ),
-                        const Divider(height: 1),
-                        _CacheCategoryTile(
-                          icon: Icons.info_outline,
-                          title: '元信息',
-                          valueLabel: formatBytes(_metadataCacheBytes),
-                          selected: _metadataSelected,
-                          enabled: !_isLoading && !_isClearing,
-                          onTap: _toggleMetadataSelected,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed:
-                        _hasSelectedCache &&
-                            !_isLoading &&
-                            !_isClearing &&
-                            !_isUpdatingLimit
-                        ? _toggleAndClearSelected
-                        : null,
-                    child: _isClearing
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text('清空所选缓存 ${formatBytes(_selectedCacheBytes)}'),
-                  ),
-                  if (kDebugMode)
-                    Column(
-                      children: [
-                        Row(
-                          children: [
-                            // Play backward
-                            IconButton(
-                              icon: const Icon(Icons.arrow_left),
-                              onPressed: () {
-                                _controller.reverse();
-                              },
-                            ),
-                            // Pause
-                            IconButton(
-                              icon: const Icon(Icons.pause),
-                              onPressed: () {
-                                _controller.stop();
-                              },
-                            ),
-                            // Play forward
-                            IconButton(
-                              icon: const Icon(Icons.arrow_right),
-                              onPressed: () {
-                                _controller.forward();
-                              },
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                ],
+          SettingsGroup(
+            title: '缓存概览',
+            children: <Widget>[
+              ListTile(
+                title: const Text('缓存总量'),
+                trailing: Text(
+                  formatBytes(_totalCacheBytes),
+                  style: theme.textTheme.titleMedium,
+                ),
               ),
-            ),
+              SizedBox(
+                height: 240,
+                child: Center(
+                  child: SizedBox.square(
+                    dimension: 240,
+                    child: _totalCacheBytes > 0
+                        ? PieChart(
+                            PieChartData(
+                              sectionsSpace: 2,
+                              centerSpaceRadius: 50,
+                              sections: [
+                                PieChartSectionData(
+                                  title: _imageCacheBytes > 0
+                                      ? '图片 ${(_imageCacheBytes / _totalCacheBytes * 100).toStringAsFixed(0)}%'
+                                      : null,
+                                  value: _imageSelected
+                                      ? (_imageCacheBytes /
+                                                _totalCacheBytes *
+                                                100)
+                                            .toDouble()
+                                      : 0,
+                                  titleStyle: TextStyle(color: Colors.white),
+                                  color: ColorUtil.getAnalogous(
+                                    theme.colorScheme.primary,
+                                  )[4],
+                                  radius: 45,
+                                ),
+                                PieChartSectionData(
+                                  title: _audioCacheBytes > 0
+                                      ? '音频 ${(_audioCacheBytes / _totalCacheBytes * 100).toStringAsFixed(0)}%'
+                                      : null,
+                                  value: _audioSelected
+                                      ? (_audioCacheBytes /
+                                                _totalCacheBytes *
+                                                100)
+                                            .toDouble()
+                                      : 0,
+                                  color: ColorUtil.getShade(
+                                    theme.colorScheme.primary,
+                                    400,
+                                  ),
+                                  titleStyle: TextStyle(color: Colors.white),
+                                  radius: 45,
+                                ),
+                                PieChartSectionData(
+                                  title: _lyricsCacheBytes > 0
+                                      ? '歌词 ${(_lyricsCacheBytes / _totalCacheBytes * 100).toStringAsFixed(0)}%'
+                                      : null,
+                                  value: _lyricsSelected
+                                      ? (_lyricsCacheBytes /
+                                                _totalCacheBytes *
+                                                100)
+                                            .toDouble()
+                                      : 0,
+                                  color: ColorUtil.getShade(
+                                    theme.colorScheme.primary,
+                                    500,
+                                  ),
+                                  titleStyle: const TextStyle(
+                                    color: Colors.white,
+                                  ),
+                                  radius: 45,
+                                ),
+                                PieChartSectionData(
+                                  title: _metadataCacheBytes > 0
+                                      ? '元信息 ${(_metadataCacheBytes / _totalCacheBytes * 100).toStringAsFixed(0)}%'
+                                      : null,
+                                  value: _metadataSelected
+                                      ? (_metadataCacheBytes /
+                                                _totalCacheBytes *
+                                                100)
+                                            .toDouble()
+                                      : 0,
+                                  color: ColorUtil.getShade(
+                                    theme.colorScheme.primary,
+                                    700,
+                                  ),
+                                  titleStyle: const TextStyle(
+                                    color: Colors.white,
+                                  ),
+                                  radius: 45,
+                                ),
+                              ],
+                            ),
+                            duration: const Duration(milliseconds: 800),
+                            curve: Curves.easeInOut,
+                          )
+                        : Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Positioned(
+                                top: -80,
+                                child: Lottie.asset(
+                                  'assets/lottie/Done.json',
+                                  width: 360,
+                                  height: 240,
+                                  fit: BoxFit.fitWidth,
+                                  controller: _controller,
+                                  repeat: false,
+                                  onLoaded: (composition) {
+                                    _controller
+                                      ..duration = composition.duration
+                                      ..forward();
+                                  },
+                                ),
+                              ),
+                              Positioned(
+                                bottom: 24,
+                                child: Text(
+                                  '缓存已清理',
+                                  style: TextStyle(
+                                    color:
+                                        theme.textTheme.bodyMedium?.color ??
+                                        Colors.grey,
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
+                ),
+              ),
+            ],
           ),
+          SettingsGroup(
+            title: '缓存明细',
+            children: <Widget>[
+              _CacheCategoryTile(
+                icon: HugeIcons.strokeRoundedImage01,
+                title: '图片',
+                valueLabel: formatBytes(_imageCacheBytes),
+                selected: _imageSelected,
+                enabled: !_isLoading && !_isClearing,
+                onTap: _toggleImageSelected,
+              ),
+              _CacheCategoryTile(
+                icon: HugeIcons.strokeRoundedMusicNote01,
+                title: '音频',
+                valueLabel: formatBytes(_audioCacheBytes),
+                selected: _audioSelected,
+                enabled: !_isLoading && !_isClearing,
+                onTap: _toggleAudioSelected,
+              ),
+              _CacheCategoryTile(
+                icon: HugeIcons.strokeRoundedFileMusic,
+                title: '歌词',
+                valueLabel: formatBytes(_lyricsCacheBytes),
+                selected: _lyricsSelected,
+                enabled: !_isLoading && !_isClearing,
+                onTap: _toggleLyricsSelected,
+              ),
+              _CacheCategoryTile(
+                icon: HugeIcons.strokeRoundedInformationCircle,
+                title: '元信息',
+                valueLabel: formatBytes(_metadataCacheBytes),
+                selected: _metadataSelected,
+                enabled: !_isLoading && !_isClearing,
+                onTap: _toggleMetadataSelected,
+              ),
+            ],
+          ),
+          SettingsGroup(
+            title: '缓存策略',
+            children: <Widget>[
+              ListTile(
+                title: const Text('缓存存储上限'),
+                trailing: DropdownButtonHideUnderline(
+                  child: DropdownButton<AudioCacheLimit>(
+                    value: audioCacheLimit,
+                    icon: const SettingsIcon(
+                      HugeIcons.strokeRoundedArrowDown01,
+                      size: 16,
+                    ),
+                    onChanged: _isUpdatingLimit || _isClearing
+                        ? null
+                        : _setAudioCacheLimit,
+                    items: AudioCacheLimit.values
+                        .map(
+                          (AudioCacheLimit limit) =>
+                              DropdownMenuItem<AudioCacheLimit>(
+                                value: limit,
+                                child: Text(limit.label),
+                              ),
+                        )
+                        .toList(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          FilledButton(
+            onPressed:
+                _hasSelectedCache &&
+                    !_isLoading &&
+                    !_isClearing &&
+                    !_isUpdatingLimit
+                ? _toggleAndClearSelected
+                : null,
+            child: _isClearing
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text('清空所选缓存 ${formatBytes(_selectedCacheBytes)}'),
+          ),
+          if (kDebugMode)
+            Row(
+              children: [
+                IconButton(
+                  icon: const SettingsIcon(HugeIcons.strokeRoundedArrowLeft01),
+                  onPressed: () {
+                    _controller.reverse();
+                  },
+                ),
+                IconButton(
+                  icon: const SettingsIcon(HugeIcons.strokeRoundedPause),
+                  onPressed: () {
+                    _controller.stop();
+                  },
+                ),
+                IconButton(
+                  icon: const SettingsIcon(HugeIcons.strokeRoundedArrowRight01),
+                  onPressed: () {
+                    _controller.forward();
+                  },
+                ),
+              ],
+            ),
         ],
       ),
     );
@@ -475,7 +469,7 @@ class _CacheCategoryTile extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final List<List<dynamic>> icon;
   final String title;
   final String valueLabel;
   final bool selected;
@@ -487,9 +481,8 @@ class _CacheCategoryTile extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
 
     return ListTile(
-      contentPadding: EdgeInsets.zero,
       enabled: enabled,
-      leading: Icon(icon),
+      leading: SettingsIcon(icon),
       title: Text(title),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,

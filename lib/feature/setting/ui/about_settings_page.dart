@@ -1,5 +1,7 @@
+import 'package:bilimusic/feature/setting/ui/settings_group.dart';
 import 'package:bilimusic/feature/updater/logic/update_checker.dart';
 import 'package:flutter/material.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -8,69 +10,55 @@ class AboutSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
     final String issueUrl = 'https://github.com/AprDeci/bili-music/issues/new';
     final String sourceCodeUrl = 'https://github.com/AprDeci/bili-music';
 
     return Scaffold(
       appBar: AppBar(title: const Text('关于')),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-        child: ListView(
-          // crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const AboutHero(),
-            const SizedBox(height: 24),
-            FutureBuilder<PackageInfo>(
-              future: PackageInfo.fromPlatform(),
-              builder:
-                  (BuildContext context, AsyncSnapshot<PackageInfo> snapshot) {
-                    final String versionLabel = snapshot.hasData
-                        ? '${snapshot.data!.version}+${snapshot.data!.buildNumber}'
-                        : '读取中';
-
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.commit_outlined),
-                      title: const Text('版本信息'),
-                      subtitle: Text(
-                        '当前应用版本',
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      trailing: Text(versionLabel),
-                    );
-                  },
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.system_update_alt_outlined),
-              title: const Text('检查更新'),
-              subtitle: Text('查看是否有新版本', style: theme.textTheme.bodySmall),
-              trailing: const Icon(Icons.arrow_forward_outlined),
-              onTap: () => UpdateChecker.checkAndPrompt(context, manual: true),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.feedback_outlined),
-              title: const Text('问题反馈'),
-              subtitle: Text('联系或提交问题反馈', style: theme.textTheme.bodySmall),
-              trailing: const Icon(Icons.arrow_forward_outlined),
-              onTap: () {
-                launchUrl(Uri.parse(issueUrl));
-              },
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.code_outlined),
-              title: const Text('Source Code'),
-              subtitle: Text('查看源代码仓库', style: theme.textTheme.bodySmall),
-              trailing: const Icon(Icons.arrow_forward_outlined),
-              onTap: () {
-                launchUrl(Uri.parse(sourceCodeUrl));
-              },
-            ),
-          ],
-        ),
+      body: SettingsList(
+        children: <Widget>[
+          const AboutHero(),
+          const SizedBox(height: 24),
+          SettingsGroup(
+            title: '版本与更新',
+            children: <Widget>[
+              FutureBuilder<PackageInfo>(
+                future: PackageInfo.fromPlatform(),
+                builder: (context, snapshot) {
+                  final PackageInfo? info = snapshot.data;
+                  return SettingsTile(
+                    icon: HugeIcons.strokeRoundedGitCommit,
+                    title: '版本信息',
+                    value: info == null
+                        ? (snapshot.hasError ? '读取失败' : '读取中')
+                        : '${info.version}+${info.buildNumber}',
+                  );
+                },
+              ),
+              SettingsTile(
+                icon: HugeIcons.strokeRoundedSystemUpdate01,
+                title: '检查更新',
+                onTap: () =>
+                    UpdateChecker.checkAndPrompt(context, manual: true),
+              ),
+            ],
+          ),
+          SettingsGroup(
+            title: '反馈与开源',
+            children: <Widget>[
+              SettingsTile(
+                icon: HugeIcons.strokeRoundedBubbleChatQuestion,
+                title: '问题反馈',
+                onTap: () => launchUrl(Uri.parse(issueUrl)),
+              ),
+              SettingsTile(
+                icon: HugeIcons.strokeRoundedSourceCode,
+                title: '源代码',
+                onTap: () => launchUrl(Uri.parse(sourceCodeUrl)),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

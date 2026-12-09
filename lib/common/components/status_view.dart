@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 // 全站统一的状态块（空态/错误/未登录）。样式在这里定死，调用点不要再调尺寸、
 // 间距、颜色，否则又会长出 20 种不同的空态。
@@ -8,12 +9,13 @@ class StatusView extends StatelessWidget {
     required this.title,
     this.description,
     this.icon,
+    this.hugeIcon,
     this.iconColor,
     this.onRetry,
     this.retryLabel = '重试',
     this.isRetrying = false,
     this.actions = const <Widget>[],
-  });
+  }) : assert(icon == null || hugeIcon == null);
 
   static const double _iconBoxSize = 72;
   static const double _iconSize = 32;
@@ -21,6 +23,7 @@ class StatusView extends StatelessWidget {
   final String title;
   final String? description;
   final IconData? icon;
+  final List<List<dynamic>>? hugeIcon;
 
   // 错误态传 colorScheme.error，其余用主题主色
   final Color? iconColor;
@@ -47,7 +50,7 @@ class StatusView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            if (icon != null) ...<Widget>[
+            if (icon != null || hugeIcon != null) ...<Widget>[
               Container(
                 width: _iconBoxSize,
                 height: _iconBoxSize,
@@ -55,7 +58,10 @@ class StatusView extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: tint.withValues(alpha: 0.12),
                 ),
-                child: Icon(icon, size: _iconSize, color: tint),
+                alignment: Alignment.center,
+                child: hugeIcon != null
+                    ? HugeIcon(icon: hugeIcon!, size: _iconSize, color: tint)
+                    : Icon(icon, size: _iconSize, color: tint),
               ),
               const SizedBox(height: 20),
             ],

@@ -9,6 +9,7 @@ import 'package:bilimusic/feature/player/logic/playback/player_audio_quality_pre
 import 'package:bilimusic/feature/player/logic/display/player_display_settings_logic.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:bilimusic/feature/player/logic/playback/player_settings_logic.dart';
+import 'package:bilimusic/feature/setting/ui/settings_group.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
@@ -30,13 +31,16 @@ class PlayerSettingsPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('播放器设置')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      body: SettingsList(
         children: <Widget>[
-          PlatformUtil.isMobile
-              ? SwitchListTile.adaptive(
-                  contentPadding: EdgeInsets.zero,
-                  secondary: const Icon(Icons.multitrack_audio_outlined),
+          SettingsGroup(
+            title: '播放与音质',
+            children: <Widget>[
+              if (PlatformUtil.isMobile)
+                SwitchListTile.adaptive(
+                  secondary: const SettingsIcon(
+                    HugeIcons.strokeRoundedAudioWave02,
+                  ),
                   title: const Text('允许与其他应用同时播放'),
                   subtitle: Text('重启后生效', style: theme.textTheme.bodySmall),
                   value: allowMixWithOthers,
@@ -45,85 +49,83 @@ class PlayerSettingsPage extends ConsumerWidget {
                         .read(playerSettingsLogicProvider.notifier)
                         .setAllowMixWithOthers(value);
                   },
-                )
-              : Container(),
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            secondary: const HugeIcon(icon: HugeIcons.strokeRoundedScanImage),
-            title: const Text('优先使用元信息'),
-            subtitle: Text(
-              '默认显示元信息中的封面、歌曲名和歌手，双击封面可切换为 B站信息',
-              style: theme.textTheme.bodySmall,
-            ),
-            value: preferMetadata,
-            onChanged: (bool value) async {
-              await ref
-                  .read(playerDisplaySettingsLogicProvider.notifier)
-                  .setPreferMetadata(value);
-            },
+                ),
+              SettingsTile(
+                icon: HugeIcons.strokeRoundedAudioWave01,
+                title: '默认音质',
+                value: audioQualityPreference.title,
+                onTap: () => _showAudioQualitySheet(context, ref),
+              ),
+            ],
           ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const HugeIcon(icon: HugeIcons.strokeRoundedAudioWave01),
-            title: const Text('默认音质'),
-            subtitle: Text(
-              audioQualityPreference.title,
-              style: theme.textTheme.bodySmall,
-            ),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => _showAudioQualitySheet(context, ref),
-          ),
-          const Divider(height: 32),
-          Text('歌词源', style: theme.textTheme.titleMedium),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.music_note_outlined),
-            title: const Text('默认音源'),
-            subtitle: Text(
-              sourcePreference.defaultServer.label,
-              style: theme.textTheme.bodySmall,
-            ),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => _showDefaultServerSheet(
-              context,
-              ref,
-              sourcePreference.defaultServer,
-            ),
-          ),
-          ExpansionTile(
-            tilePadding: EdgeInsets.zero,
-            childrenPadding: EdgeInsets.zero,
-            title: const Text('关键词规则'),
+          SettingsGroup(
+            title: '曲目信息显示',
             children: <Widget>[
-              if (sourcePreference.rules.isEmpty)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('暂无规则'),
-                  subtitle: Text(
-                    '在歌词搜索面板点「添加规则」即可添加',
-                    style: theme.textTheme.bodySmall,
-                  ),
+              SwitchListTile.adaptive(
+                secondary: const SettingsIcon(HugeIcons.strokeRoundedScanImage),
+                title: const Text('优先使用元信息'),
+                subtitle: Text(
+                  '默认显示元信息中的封面、歌曲名和歌手，双击封面可切换为 B站信息',
+                  style: theme.textTheme.bodySmall,
                 ),
-              for (final MetingSourceRule rule in sourcePreference.rules)
-                ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(rule.keyword),
-                  subtitle: Text(rule.server.label),
-                  trailing: IconButton(
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.delete_outline_rounded, size: 20),
-                    tooltip: '删除',
-                    onPressed: () => ref
-                        .read(metingSourcePreferenceLogicProvider.notifier)
-                        .removeRule(rule),
-                  ),
+                value: preferMetadata,
+                onChanged: (bool value) async {
+                  await ref
+                      .read(playerDisplaySettingsLogicProvider.notifier)
+                      .setPreferMetadata(value);
+                },
+              ),
+            ],
+          ),
+          SettingsGroup(
+            title: '歌词源',
+            children: <Widget>[
+              SettingsTile(
+                icon: HugeIcons.strokeRoundedMusicNote01,
+                title: '默认音源',
+                value: sourcePreference.defaultServer.label,
+                onTap: () => _showDefaultServerSheet(
+                  context,
+                  ref,
+                  sourcePreference.defaultServer,
                 ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.add_rounded),
-                title: const Text('添加规则'),
-                onTap: () => _addRule(context, ref),
+              ),
+              ExpansionTile(
+                trailing: const SettingsExpansionIcon(),
+                shape: const Border(),
+                collapsedShape: const Border(),
+                title: const Text('关键词规则'),
+                children: <Widget>[
+                  if (sourcePreference.rules.isEmpty)
+                    ListTile(
+                      title: const Text('暂无规则'),
+                      subtitle: Text(
+                        '在歌词搜索面板点「添加规则」即可添加',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ),
+                  for (final MetingSourceRule rule in sourcePreference.rules)
+                    ListTile(
+                      dense: true,
+                      title: Text(rule.keyword),
+                      subtitle: Text(rule.server.label),
+                      trailing: IconButton(
+                        visualDensity: VisualDensity.compact,
+                        icon: const SettingsIcon(
+                          HugeIcons.strokeRoundedDelete02,
+                        ),
+                        tooltip: '删除',
+                        onPressed: () => ref
+                            .read(metingSourcePreferenceLogicProvider.notifier)
+                            .removeRule(rule),
+                      ),
+                    ),
+                  SettingsTile(
+                    icon: HugeIcons.strokeRoundedAdd01,
+                    title: '添加规则',
+                    onTap: () => _addRule(context, ref),
+                  ),
+                ],
               ),
             ],
           ),
@@ -165,7 +167,10 @@ Future<void> _showAudioQualitySheet(BuildContext context, WidgetRef ref) async {
               title: Text(preference.title),
               subtitle: Text(preference.description),
               trailing: isSelected
-                  ? Icon(Icons.check_rounded, color: theme.colorScheme.primary)
+                  ? SettingsIcon(
+                      HugeIcons.strokeRoundedTick01,
+                      color: theme.colorScheme.primary,
+                    )
                   : null,
               onTap: () async {
                 Navigator.of(context).pop();
@@ -204,8 +209,8 @@ Future<void> _showDefaultServerSheet(
                     : null,
                 title: Text(server.label),
                 trailing: server == currentServer
-                    ? Icon(
-                        Icons.check_rounded,
+                    ? SettingsIcon(
+                        HugeIcons.strokeRoundedTick01,
                         color: theme.colorScheme.primary,
                       )
                     : null,

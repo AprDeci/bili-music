@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:bilimusic/core/theme/app_theme.dart';
+import 'package:bilimusic/core/theme/theme_catalog.dart';
 import 'package:bilimusic/feature/setting/domain/webdav_config.dart';
 import 'package:bilimusic/feature/setting/logic/app_transfer_controller.dart';
 import 'package:bilimusic/feature/setting/logic/webdav_logic.dart';
@@ -14,6 +16,62 @@ import 'package:flutter_test/flutter_test.dart';
 const _json = '{"name":"收藏"}';
 
 void main() {
+  testWidgets('light settings cards are lighter than the page', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [webDavLogicProvider.overrideWithValue(_WebDav())],
+        child: MaterialApp(
+          theme: AppTheme.lightTheme(defaultThemeVariantId),
+          home: const AppTransferPage(),
+        ),
+      ),
+    );
+
+    final Finder scaffold = find.byType(Scaffold);
+    final ThemeData theme = Theme.of(tester.element(scaffold));
+    final Scaffold page = tester.widget(scaffold);
+    final Card card = tester.widget(find.byType(Card).first);
+    final Color background =
+        page.backgroundColor ?? theme.scaffoldBackgroundColor;
+    final Color cardColor = card.color ?? theme.cardTheme.color!;
+
+    expect(cardColor, Colors.white);
+    expect(
+      background.computeLuminance(),
+      lessThan(cardColor.computeLuminance()),
+    );
+  });
+
+  testWidgets('WebDAV chevron rotates when configuration expands', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [webDavLogicProvider.overrideWithValue(_WebDav())],
+        child: const MaterialApp(home: AppTransferPage()),
+      ),
+    );
+
+    final Finder header = find.text('WebDAV 配置');
+    final Finder arrow = find.descendant(
+      of: find.byType(ExpansionTile),
+      matching: find.byType(AnimatedRotation),
+    );
+    await tester.ensureVisible(header);
+    expect(tester.widget<AnimatedRotation>(arrow).turns, 0);
+    expect(find.text('测试连接'), findsNothing);
+
+    await tester.tap(header);
+    await tester.pumpAndSettle();
+    expect(tester.widget<AnimatedRotation>(arrow).turns, 0.5);
+    expect(find.text('测试连接'), findsOneWidget);
+
+    await tester.tap(header);
+    await tester.pumpAndSettle();
+    expect(tester.widget<AnimatedRotation>(arrow).turns, 0);
+    expect(find.text('测试连接'), findsNothing);
+  });
+
   testWidgets('local export sends backup bytes and handles picker outcomes', (
     tester,
   ) async {
