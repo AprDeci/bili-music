@@ -16,7 +16,9 @@ import 'package:flutter_test/flutter_test.dart';
 const _json = '{"name":"收藏"}';
 
 void main() {
-  testWidgets('light settings cards are lighter than the page', (tester) async {
+  testWidgets('Frost Tea White settings have gray cards on a white page', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [webDavLogicProvider.overrideWithValue(_WebDav())],
@@ -35,11 +37,8 @@ void main() {
         page.backgroundColor ?? theme.scaffoldBackgroundColor;
     final Color cardColor = card.color ?? theme.cardTheme.color!;
 
-    expect(cardColor, Colors.white);
-    expect(
-      background.computeLuminance(),
-      lessThan(cardColor.computeLuminance()),
-    );
+    expect(background, Colors.white);
+    expect(cardColor, const Color(0xFFF6F6F6));
   });
 
   testWidgets('WebDAV chevron rotates when configuration expands', (

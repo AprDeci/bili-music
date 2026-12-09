@@ -54,6 +54,11 @@ class SettingsGroup extends StatelessWidget {
               ),
             ),
           Card(
+            color:
+                theme.brightness == Brightness.light &&
+                    CardTheme.of(context).color == theme.scaffoldBackgroundColor
+                ? const Color(0xFFFAFAFA)
+                : null,
             margin: EdgeInsets.zero,
             elevation: 0,
             surfaceTintColor: Colors.transparent,
