@@ -38,6 +38,7 @@ class PlayerAudioService {
       config: const AudioServiceConfig(
         androidNotificationChannelId: 'com.example.bilimusic.channel.audio',
         androidNotificationChannelName: 'Bilimusic Playback',
+        androidNotificationIcon: 'drawable/audio_service_play_arrow',
         androidNotificationOngoing: true,
       ),
     );
