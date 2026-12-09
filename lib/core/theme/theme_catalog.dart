@@ -39,9 +39,10 @@ const List<ThemeDefinition> themeCatalog = <ThemeDefinition>[
   ThemeDefinition(
     id: defaultThemeVariantId,
     label: '霜茶白',
-    description: '白色打底的低饱和浅色主题',
+    description: '浅灰打底的低饱和浅色主题',
     seedColor: Color(0xFFF6F6F6),
     primaryColor: Color(0xFF00B364),
+    lightScaffoldBackgroundColor: Color(0xFFF1F1F1),
   ),
   ThemeDefinition(
     id: 'skyBlue',
