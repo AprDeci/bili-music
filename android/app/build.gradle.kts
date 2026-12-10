@@ -17,6 +17,7 @@ android {
     namespace = "com.example.bilimusic"
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
+    packaging.jniLibs.excludes += "**/libcnativeapi.so"
 
     compileOptions {
         // flutter_local_notifications 需要 core library desugaring
