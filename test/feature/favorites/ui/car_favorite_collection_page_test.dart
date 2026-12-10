@@ -306,9 +306,8 @@ Future<void> _pump(
             artist: ' 歌手一 ',
           ),
         ),
-        favoriteEntryMetadataProvider(
-          _entries.last.contentId,
-        ).overrideWith((ref) async => null),
+        favoriteEntryMetadataProvider(_entries.last.contentId)
+            .overrideWith((ref) async => null),
       ],
       child: MaterialApp(
         theme: carLightTheme(),
@@ -406,6 +405,10 @@ class _Favorites extends FavoritesController {
           ),
     ],
   );
+
+  @override
+  Future<FavoriteEntry?> readEntry(String itemId) async =>
+      _entries.where((entry) => entry.itemId == itemId).firstOrNull;
 
   @override
   Future<bool> addToCollection({

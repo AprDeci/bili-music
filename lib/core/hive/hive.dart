@@ -50,10 +50,12 @@ Future<void> initHive() async {
   await Hive.openBox<String>(HiveBoxNames.prefs);
   await Hive.openBox<String>(listeningProgressBoxName);
   await Hive.openBox<FavoriteCollection>(favoriteCollectionsBoxName);
-  await Hive.openBox<FavoriteEntry>(favoriteEntriesBoxName);
+  await Hive.openLazyBox<FavoriteEntry>(favoriteEntriesBoxName);
+  await Hive.openBox<List>(favoriteIdentitiesBoxName);
   await Hive.openBox<FavoriteMembership>(favoriteMembershipsBoxName);
   await Hive.openBox<FavoriteCollection>(remoteFavoriteCollectionsBoxName);
-  await Hive.openBox<FavoriteEntry>(remoteFavoriteEntriesBoxName);
+  await Hive.openLazyBox<FavoriteEntry>(remoteFavoriteEntriesBoxName);
+  await Hive.openBox<List>(remoteFavoriteIdentitiesBoxName);
   await Hive.openBox<FavoriteMembership>(remoteFavoriteMembershipsBoxName);
   await Hive.openBox<String>(HiveBoxNames.remoteFavoriteWastedResourceIds);
   await Hive.openBox<PersistedPlaybackQueue>(playerQueueSnapshotBoxName);

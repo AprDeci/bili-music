@@ -10,13 +10,15 @@ part 'favorites_local_repository.g.dart';
 
 const String favoriteCollectionsBoxName = 'favorite_collections';
 const String favoriteEntriesBoxName = 'favorite_entries';
+const String favoriteIdentitiesBoxName = 'favorite_identities';
 const String favoriteMembershipsBoxName = 'favorite_memberships';
 
 @riverpod
 FavoritesLocalRepository favoritesLocalRepository(Ref ref) {
   return FavoritesLocalRepository(
     collectionsBox: Hive.box<FavoriteCollection>(favoriteCollectionsBoxName),
-    entriesBox: Hive.box<FavoriteEntry>(favoriteEntriesBoxName),
+    entriesBox: Hive.lazyBox<FavoriteEntry>(favoriteEntriesBoxName),
+    identitiesBox: Hive.box<List>(favoriteIdentitiesBoxName),
     membershipsBox: Hive.box<FavoriteMembership>(favoriteMembershipsBoxName),
   );
 }
@@ -24,12 +26,13 @@ FavoritesLocalRepository favoritesLocalRepository(Ref ref) {
 class FavoritesLocalRepository {
   FavoritesLocalRepository({
     required this._collectionsBox,
-    required this._entriesBox,
+    required LazyBox<FavoriteEntry> entriesBox,
+    required Box<List> identitiesBox,
     required this._membershipsBox,
-  });
+  }) : _entries = FavoriteEntryStore(entriesBox, identitiesBox);
 
   final Box<FavoriteCollection> _collectionsBox;
-  final Box<FavoriteEntry> _entriesBox;
+  final FavoriteEntryStore _entries;
   final Box<FavoriteMembership> _membershipsBox;
 
   Future<FavoritesState> initialize() async {
@@ -37,10 +40,10 @@ class FavoritesLocalRepository {
       final FavoriteCollection liked = FavoriteCollection.liked();
       await _collectionsBox.put(liked.id, liked);
     }
-    return loadState();
+    return loadSummary();
   }
 
-  FavoritesState loadState() {
+  FavoritesState loadSummary() {
     final List<FavoriteCollection> collections = _collectionsBox.values.toList()
       ..sort((FavoriteCollection a, FavoriteCollection b) {
         if (a.isLikedCollection != b.isLikedCollection) {
@@ -49,15 +52,21 @@ class FavoritesLocalRepository {
         return b.updatedAt.compareTo(a.updatedAt);
       });
 
-    final List<FavoriteEntry> entries = _entriesBox.values.toList();
     final List<FavoriteMembership> memberships = _membershipsBox.values
         .toList();
 
     return FavoritesState(
       collections: collections,
-      entries: entries,
+      identities: _entries.loadIdentities(),
       memberships: memberships,
     );
+  }
+
+  Future<FavoriteEntry?> readEntry(String itemId) => _entries.readEntry(itemId);
+
+  Future<FavoritesState> loadState() async {
+    final List<FavoriteEntry> entries = await _entries.readAll();
+    return loadSummary().copyWith(entries: entries);
   }
 
   Future<void> saveCollection(FavoriteCollection collection) {
@@ -65,7 +74,7 @@ class FavoritesLocalRepository {
   }
 
   Future<void> saveEntry(FavoriteEntry entry) {
-    return _entriesBox.put(entry.itemId, entry);
+    return _entries.putAll(<String, FavoriteEntry>{entry.itemId: entry});
   }
 
   Future<void> saveMembership(FavoriteMembership membership) {
@@ -93,7 +102,7 @@ class FavoritesLocalRepository {
 
     return Future.wait(<Future<void>>[
       _collectionsBox.putAll(collectionMap),
-      _entriesBox.putAll(entryMap),
+      _entries.putAll(entryMap),
       _membershipsBox.putAll(membershipMap),
     ]);
   }
@@ -101,7 +110,7 @@ class FavoritesLocalRepository {
   Future<void> replaceAll(FavoritesState nextState) async {
     await Future.wait(<Future<void>>[
       _collectionsBox.clear(),
-      _entriesBox.clear(),
+      _entries.clear(),
       _membershipsBox.clear(),
     ]);
     await saveAll(
@@ -137,23 +146,19 @@ class FavoritesLocalRepository {
   }
 
   Future<int> normalizeItemIds() {
-    return migrateFavoriteItemIds(
-      entriesBox: _entriesBox,
-      membershipsBox: _membershipsBox,
-    );
+    return _entries.normalizeItemIds(_membershipsBox);
   }
 
   Future<void> pruneOrphanEntries() async {
     final Set<String> referencedIds = _membershipsBox.values
         .map((FavoriteMembership membership) => membership.itemId)
         .toSet();
-    final List<String> orphanIds = _entriesBox.keys
-        .whereType<String>()
+    final List<String> orphanIds = _entries.keys
         .where((String itemId) => !referencedIds.contains(itemId))
         .toList(growable: false);
 
     if (orphanIds.isNotEmpty) {
-      await _entriesBox.deleteAll(orphanIds);
+      await _entries.deleteAll(orphanIds);
     }
   }
 }

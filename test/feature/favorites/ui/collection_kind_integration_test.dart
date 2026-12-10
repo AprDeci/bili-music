@@ -5,10 +5,10 @@ import 'package:hive_ce/hive.dart';
 import 'package:bilimusic/common/domain/collection_kind.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_entry.dart';
-import 'package:bilimusic/feature/favorites/domain/favorite_membership.dart';
 import 'package:bilimusic/feature/favorites/domain/favorites_state.dart';
 import 'package:bilimusic/feature/favorites/domain/favorited_season.dart';
 import 'package:bilimusic/feature/favorites/logic/favorite_entry_metadata.dart';
+import 'package:bilimusic/feature/favorites/logic/favorite_collection_entries.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_view_mode_logic.dart';
 import 'package:bilimusic/feature/favorites/logic/favorited_season_controller.dart';
@@ -87,28 +87,19 @@ void main() {
             );
             final container = ProviderContainer(
               overrides: [
+                favoriteCollectionEntriesProvider(id)
+                    .overrideWith((ref) async => [if (!empty) entry]),
                 favoritesControllerProvider.overrideWith(
                   () => _Favorites(
                     FavoritesState(
                       collections: <FavoriteCollection>[collection],
-                      entries: <FavoriteEntry>[if (!empty) entry],
-                      memberships: <FavoriteMembership>[
-                        if (!empty)
-                          FavoriteMembership.create(
-                            collectionId: id,
-                            itemId: entry.itemId,
-                            addedAt: now,
-                          ),
-                      ],
                     ),
                   ),
                 ),
-                favoritesViewModeLogicProvider(
-                  id,
-                ).overrideWithValue(FavoriteListViewMode.metadata),
-                favoriteEntryMetadataProvider(
-                  entry.contentId,
-                ).overrideWith((ref) async => null),
+                favoritesViewModeLogicProvider(id)
+                    .overrideWithValue(FavoriteListViewMode.metadata),
+                favoriteEntryMetadataProvider(entry.contentId)
+                    .overrideWith((ref) async => null),
                 metadataBackfillControllerProvider.overrideWithValue(
                   const MetadataBackfillState(),
                 ),
@@ -195,9 +186,9 @@ void main() {
                 );
                 list.onPlayItem(0, entry);
                 await tester.pumpAndSettle();
-                final _Player player =
-                    container.read(playerControllerProvider.notifier)
-                        as _Player;
+                final _Player player = container.read(
+                  playerControllerProvider.notifier,
+                ) as _Player;
                 expect(player.played!.single.kind, CollectionKind.spoken);
                 expect(player.played!.single.collectionId, id);
                 expect(player.startIndex, 0);

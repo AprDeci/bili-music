@@ -53,7 +53,7 @@ class MetadataViewModeButton extends StatelessWidget {
 class MetadataBackfillButton extends ConsumerWidget {
   const MetadataBackfillButton({super.key, required this.items});
 
-  final List<PlayableItem> items;
+  final Iterable<PlayableItem> items;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -57,7 +57,7 @@ class AppTransferRepository {
   ];
 
   Future<String> buildExportJson() async {
-    final FavoritesState state = _favoritesRepository.loadState();
+    final FavoritesState state = await _favoritesRepository.loadState();
     final AppTransferBundle bundle = AppTransferBundle(
       exportedAt: DateTime.now().toUtc(),
       favorites: _buildExportBundle(state),
@@ -69,7 +69,7 @@ class AppTransferRepository {
   Future<AppImportPreview> previewImport(Uint8List bytes) async {
     final _ParsedTransfer parsed = _parseBytes(bytes);
     final FavoritesState importedState = parsed.favoritesState;
-    final FavoritesState localState = _favoritesRepository.loadState();
+    final FavoritesState localState = _favoritesRepository.loadSummary();
     final Set<String> localNames = localState.collections
         .where((FavoriteCollection collection) => !collection.isLikedCollection)
         .map(
@@ -128,7 +128,7 @@ class AppTransferRepository {
   }) async {
     final _ParsedTransfer parsed = _parseBytes(bytes);
     final FavoritesState importedState = parsed.favoritesState;
-    final FavoritesState currentState = _favoritesRepository.loadState();
+    final FavoritesState currentState = await _favoritesRepository.loadState();
     final FavoritesState nextState = _applyImport(
       currentState: currentState,
       importedState: importedState,

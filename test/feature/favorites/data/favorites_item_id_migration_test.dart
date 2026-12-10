@@ -12,8 +12,11 @@ const String _membershipsBoxName = 'migration_test_memberships';
 
 void main() {
   late Directory tempDirectory;
-  late Box<FavoriteEntry> entriesBox;
+  late LazyBox<FavoriteEntry> entriesBox;
+  late Box<List> identitiesBox;
   late Box<FavoriteMembership> membershipsBox;
+
+  FavoriteEntryStore store() => FavoriteEntryStore(entriesBox, identitiesBox);
 
   setUp(() async {
     tempDirectory = await Directory.systemTemp.createTemp(
@@ -29,7 +32,8 @@ void main() {
     if (!Hive.isAdapterRegistered(membershipAdapter.typeId)) {
       Hive.registerAdapter(membershipAdapter);
     }
-    entriesBox = await Hive.openBox<FavoriteEntry>(_entriesBoxName);
+    entriesBox = await Hive.openLazyBox<FavoriteEntry>(_entriesBoxName);
+    identitiesBox = await Hive.openBox<List>('migration_test_identities');
     membershipsBox = await Hive.openBox<FavoriteMembership>(
       _membershipsBoxName,
     );
@@ -44,24 +48,68 @@ void main() {
     await tempDirectory.delete(recursive: true);
   });
 
-  test('裸 bvid 迁移为规范 id 并改写成员关系', () async {
-    await entriesBox.put('BV1', _entry(itemId: 'BV1', bvid: 'BV1'));
+  test('普通条目盒可原名打开为 LazyBox 并迁移', () async {
+    await entriesBox.close();
+    final Box<FavoriteEntry> legacyEntries = await Hive.openBox<FavoriteEntry>(
+      _entriesBoxName,
+    );
+    await legacyEntries.put('BV1', _entry(itemId: 'BV1', bvid: 'BV1'));
+    await legacyEntries.close();
+    entriesBox = await Hive.openLazyBox<FavoriteEntry>(_entriesBoxName);
     await membershipsBox.put(
       'liked::BV1',
       _membership(collectionId: 'liked', itemId: 'BV1'),
     );
 
-    final int changed = await migrateFavoriteItemIds(
-      entriesBox: entriesBox,
-      membershipsBox: membershipsBox,
-    );
+    final int changed = await store().normalizeItemIds(membershipsBox);
 
     expect(changed, 2);
     expect(entriesBox.keys, <String>['bvid:BV1']);
-    expect(entriesBox.get('bvid:BV1')?.itemId, 'bvid:BV1');
+    expect((await entriesBox.get('bvid:BV1'))?.itemId, 'bvid:BV1');
     expect(membershipsBox.keys, <String>['liked::bvid:BV1']);
     expect(membershipsBox.get('liked::bvid:BV1')?.itemId, 'bvid:BV1');
+    await identitiesBox.close();
+    identitiesBox = await Hive.openBox<List>('migration_test_identities');
+    final _InterruptibleLazyBox<FavoriteEntry> observedEntries =
+        _InterruptibleLazyBox(entriesBox, _FailurePoint(1));
+    final FavoriteEntryStore reopened = FavoriteEntryStore(
+      observedEntries,
+      identitiesBox,
+    );
+    expect(await reopened.normalizeItemIds(membershipsBox), 0);
+    expect(reopened.loadIdentities(), {
+      'bvid:BV1': (aid: 0, bvid: 'BV1', page: 1),
+    });
+    expect(observedEntries.reads, 0);
   });
+
+  test(
+    'interrupted index update rebuilds without recanonicalizing entries',
+    () async {
+      await store().normalizeItemIds(membershipsBox);
+      final FavoriteEntry entry = _entry(
+        itemId: 'bvid:BV1:cid:10',
+        aid: 1,
+        bvid: 'BV1',
+      );
+      final FavoriteEntryStore interrupted = FavoriteEntryStore(
+        entriesBox,
+        _InterruptibleBox(identitiesBox, _FailurePoint(3)),
+      );
+      await expectLater(
+        interrupted.putAll({entry.itemId: entry}),
+        throwsStateError,
+      );
+      await identitiesBox.close();
+      identitiesBox = await Hive.openBox<List>('migration_test_identities');
+
+      expect(await store().normalizeItemIds(membershipsBox), 0);
+      expect(entriesBox.keys, [entry.itemId]);
+      expect(store().loadIdentities(), {
+        entry.itemId: (aid: 1, bvid: 'BV1', page: 1),
+      });
+    },
+  );
 
   test('带 bvid 的 aid 形式迁移为 bvid 形式', () async {
     await entriesBox.put(
@@ -73,10 +121,7 @@ void main() {
       _membership(collectionId: 'custom:1', itemId: 'aid:42'),
     );
 
-    await migrateFavoriteItemIds(
-      entriesBox: entriesBox,
-      membershipsBox: membershipsBox,
-    );
+    await store().normalizeItemIds(membershipsBox);
 
     expect(entriesBox.keys, <String>['bvid:BV2']);
     expect(membershipsBox.keys, <String>['custom:1::bvid:BV2']);
@@ -113,13 +158,10 @@ void main() {
       _membership(collectionId: 'liked', itemId: 'bvid:BV3:cid:99'),
     );
 
-    await migrateFavoriteItemIds(
-      entriesBox: entriesBox,
-      membershipsBox: membershipsBox,
-    );
+    await store().normalizeItemIds(membershipsBox);
 
     expect(entriesBox.keys.toSet(), <String>{'bvid:BV3', 'bvid:BV3:cid:99'});
-    expect(entriesBox.get('bvid:BV3')?.pageTitle, '分P');
+    expect((await entriesBox.get('bvid:BV3'))?.pageTitle, '分P');
     expect(membershipsBox.keys.toSet(), <String>{
       'liked::bvid:BV3',
       'liked::bvid:BV3:cid:99',
@@ -140,10 +182,7 @@ void main() {
       _membership(collectionId: 'liked', itemId: 'bvid:BV4:cid:7'),
     );
 
-    final int changed = await migrateFavoriteItemIds(
-      entriesBox: entriesBox,
-      membershipsBox: membershipsBox,
-    );
+    final int changed = await store().normalizeItemIds(membershipsBox);
 
     expect(changed, 0);
     expect(entriesBox.keys, <String>['bvid:BV4:cid:7']);
@@ -157,20 +196,21 @@ void main() {
         _membership(collectionId: 'liked', itemId: 'BV5'),
       );
       final _FailurePoint failure = _FailurePoint(failurePoint);
-      final _InterruptibleBox<FavoriteEntry> interruptedEntries =
-          _InterruptibleBox(entriesBox, failure);
+      final _InterruptibleLazyBox<FavoriteEntry> interruptedEntries =
+          _InterruptibleLazyBox(entriesBox, failure);
+      await interruptedEntries.snapshot();
       final _InterruptibleBox<FavoriteMembership> interruptedMemberships =
           _InterruptibleBox(membershipsBox, failure);
 
       await expectLater(
-        migrateFavoriteItemIds(
-          entriesBox: interruptedEntries,
-          membershipsBox: interruptedMemberships,
-        ),
+        FavoriteEntryStore(
+          interruptedEntries,
+          identitiesBox,
+        ).normalizeItemIds(interruptedMemberships),
         throwsStateError,
       );
       for (final FavoriteMembership membership in membershipsBox.values) {
-        expect(entriesBox.get(membership.itemId), isNotNull);
+        expect(await entriesBox.get(membership.itemId), isNotNull);
       }
       for (final FavoriteMembership membership
           in interruptedMemberships.persisted.values) {
@@ -183,25 +223,16 @@ void main() {
       await membershipsBox.putAll(interruptedMemberships.persisted);
       await entriesBox.close();
       await membershipsBox.close();
-      entriesBox = await Hive.openBox<FavoriteEntry>(_entriesBoxName);
+      entriesBox = await Hive.openLazyBox<FavoriteEntry>(_entriesBoxName);
       membershipsBox = await Hive.openBox<FavoriteMembership>(
         _membershipsBoxName,
       );
-      await migrateFavoriteItemIds(
-        entriesBox: entriesBox,
-        membershipsBox: membershipsBox,
-      );
+      await store().normalizeItemIds(membershipsBox);
 
       expect(entriesBox.keys, <String>['bvid:BV5']);
       expect(membershipsBox.keys, <String>['liked::bvid:BV5']);
       expect(membershipsBox.values.single.itemId, 'bvid:BV5');
-      expect(
-        await migrateFavoriteItemIds(
-          entriesBox: entriesBox,
-          membershipsBox: membershipsBox,
-        ),
-        0,
-      );
+      expect(await store().normalizeItemIds(membershipsBox), 0);
     });
   }
 
@@ -211,10 +242,7 @@ void main() {
       _membership(collectionId: 'liked', itemId: 'aid:404'),
     );
 
-    final int changed = await migrateFavoriteItemIds(
-      entriesBox: entriesBox,
-      membershipsBox: membershipsBox,
-    );
+    final int changed = await store().normalizeItemIds(membershipsBox);
 
     expect(changed, 0);
     expect(membershipsBox.keys, <String>['liked::aid:404']);
@@ -231,6 +259,56 @@ class _FailurePoint {
       throw StateError('interrupted migration');
     }
   }
+}
+
+class _InterruptibleLazyBox<T> implements LazyBox<T> {
+  _InterruptibleLazyBox(this.box, this.failure);
+
+  final LazyBox<T> box;
+  final _FailurePoint failure;
+  Map<dynamic, T> persisted = <dynamic, T>{};
+  int reads = 0;
+
+  @override
+  int get length => box.length;
+
+  @override
+  Iterable<dynamic> get keys => box.keys;
+
+  @override
+  Future<T?> get(dynamic key, {T? defaultValue}) {
+    reads++;
+    return box.get(key, defaultValue: defaultValue);
+  }
+
+  @override
+  Future<void> putAll(Map<dynamic, T> entries) async {
+    failure.check();
+    await box.putAll(entries);
+  }
+
+  @override
+  Future<void> deleteAll(Iterable<dynamic> keys) async {
+    failure.check();
+    await box.deleteAll(keys);
+  }
+
+  Future<void> snapshot() async {
+    persisted = <dynamic, T>{
+      for (final dynamic key in keys)
+        if (await box.get(key) case final T entry) key: entry,
+    };
+  }
+
+  @override
+  Future<void> flush() async {
+    failure.check();
+    await box.flush();
+    await snapshot();
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _InterruptibleBox<T> implements Box<T> {
@@ -252,6 +330,12 @@ class _InterruptibleBox<T> implements Box<T> {
   @override
   T? get(dynamic key, {T? defaultValue}) =>
       box.get(key, defaultValue: defaultValue);
+
+  @override
+  Future<void> put(dynamic key, T value) async {
+    failure.check();
+    await box.put(key, value);
+  }
 
   @override
   Future<void> putAll(Map<dynamic, T> entries) async {

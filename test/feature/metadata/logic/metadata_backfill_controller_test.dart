@@ -48,8 +48,9 @@ void main() {
       Hive.registerAdapter(CollectionKindAdapter());
     }
     await Hive.openBox<FavoriteCollection>(favoriteCollectionsBoxName);
-    await Hive.openBox<FavoriteEntry>(favoriteEntriesBoxName);
+    await Hive.openLazyBox<FavoriteEntry>(favoriteEntriesBoxName);
     await Hive.openBox<FavoriteMembership>(favoriteMembershipsBoxName);
+    await Hive.openBox<List>(favoriteIdentitiesBoxName);
     metadataBox = await Hive.openLazyBox<Metadata>(metadataCacheBoxName);
   });
 
@@ -128,9 +129,8 @@ void main() {
   test(
     'cached chapters skip a plain title and take priority over a part title',
     () async {
-      final PlayableItem item = _item(
-        bvid: 'BVChapters',
-      ).copyWith(pageTitle: '晴天');
+      final PlayableItem item = _item(bvid: 'BVChapters')
+          .copyWith(pageTitle: '晴天');
       final ChapterCacheRepository cache = ChapterCacheRepository(
         Hive.box<String>(chapterCacheBoxName),
       );
@@ -178,12 +178,11 @@ void main() {
       final PlayableItem item = _item(bvid: 'BVNewChapters');
       container.read(metadataBackfillControllerProvider.notifier).enqueue(item);
       await started.future;
-      await ChapterCacheRepository(
-        Hive.box<String>(chapterCacheBoxName),
-      ).putChapters(item.contentId, const <PlaybackChapter>[
-        PlaybackChapter(start: Duration.zero, title: '第一首'),
-        PlaybackChapter(start: Duration(minutes: 3), title: '第二首'),
-      ]);
+      await ChapterCacheRepository(Hive.box<String>(chapterCacheBoxName))
+          .putChapters(item.contentId, const <PlaybackChapter>[
+            PlaybackChapter(start: Duration.zero, title: '第一首'),
+            PlaybackChapter(start: Duration(minutes: 3), title: '第二首'),
+          ]);
       response.complete(
         await _hitSearchRequest(
           server: MetingServer.netease,
@@ -338,7 +337,8 @@ ProviderContainer _container({
           collectionsBox: Hive.box<FavoriteCollection>(
             favoriteCollectionsBoxName,
           ),
-          entriesBox: Hive.box<FavoriteEntry>(favoriteEntriesBoxName),
+          entriesBox: Hive.lazyBox<FavoriteEntry>(favoriteEntriesBoxName),
+          identitiesBox: Hive.box<List>(favoriteIdentitiesBoxName),
           membershipsBox: Hive.box<FavoriteMembership>(
             favoriteMembershipsBoxName,
           ),

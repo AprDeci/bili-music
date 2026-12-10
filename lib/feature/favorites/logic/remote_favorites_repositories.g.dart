@@ -58,7 +58,7 @@ final class FavoritesRemoteCacheRepositoryProvider
 }
 
 String _$favoritesRemoteCacheRepositoryHash() =>
-    r'1910ecd61def78c37250d8378d1be5e48afdf02c';
+    r'e495351266d6810f9a3c69b7a8c6e0fb8345e65f';
 
 @ProviderFor(biliFavoritesRemoteRepository)
 final biliFavoritesRemoteRepositoryProvider =

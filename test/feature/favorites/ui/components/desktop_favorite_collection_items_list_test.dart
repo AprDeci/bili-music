@@ -8,8 +8,8 @@ import 'package:bilimusic/feature/player/logic/player_controller.dart';
 
 import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_entry.dart';
-import 'package:bilimusic/feature/favorites/domain/favorite_membership.dart';
 import 'package:bilimusic/feature/favorites/domain/favorites_state.dart';
+import 'package:bilimusic/feature/favorites/logic/favorite_collection_entries.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorite_collection_search_field.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorites_metadata_toolbar_buttons.dart';
@@ -82,22 +82,13 @@ void main() {
         overrides: [
           playerControllerProvider.overrideWith(_Player.new),
           statisticsTrackerProvider.overrideWithValue(tracker),
+          favoriteCollectionEntriesProvider(collection.id)
+              .overrideWith((ref) async => [entry]),
           favoritesControllerProvider.overrideWithValue(
-            FavoritesState(
-              collections: [collection],
-              entries: [entry],
-              memberships: [
-                FavoriteMembership.create(
-                  collectionId: collection.id,
-                  itemId: entry.itemId,
-                  addedAt: now,
-                ),
-              ],
-            ),
+            FavoritesState(collections: [collection]),
           ),
-          favoritesViewModeLogicProvider(
-            collection.id,
-          ).overrideWithValue(FavoriteListViewMode.video),
+          favoritesViewModeLogicProvider(collection.id)
+              .overrideWithValue(FavoriteListViewMode.video),
           metadataBackfillControllerProvider.overrideWithValue(
             const MetadataBackfillState(),
           ),
@@ -158,22 +149,13 @@ void main() {
           overrides: [
             playerControllerProvider.overrideWith(_Player.new),
             statisticsTrackerProvider.overrideWithValue(tracker),
+            favoriteCollectionEntriesProvider(collection.id)
+                .overrideWith((ref) async => [entry]),
             favoritesControllerProvider.overrideWithValue(
-              FavoritesState(
-                collections: [collection],
-                entries: [entry],
-                memberships: [
-                  FavoriteMembership.create(
-                    collectionId: collection.id,
-                    itemId: entry.itemId,
-                    addedAt: now,
-                  ),
-                ],
-              ),
+              FavoritesState(collections: [collection]),
             ),
-            favoritesViewModeLogicProvider(
-              collection.id,
-            ).overrideWithValue(FavoriteListViewMode.video),
+            favoritesViewModeLogicProvider(collection.id)
+                .overrideWithValue(FavoriteListViewMode.video),
             metadataBackfillControllerProvider.overrideWithValue(
               const MetadataBackfillState(),
             ),
@@ -242,9 +224,8 @@ void main() {
               playerControllerProvider.overrideWith(_Player.new),
               statisticsTrackerProvider.overrideWithValue(tracker),
               for (final FavoriteEntry item in items)
-                favoriteEntryMetadataProvider(
-                  item.contentId,
-                ).overrideWith((ref) async => null),
+                favoriteEntryMetadataProvider(item.contentId)
+                    .overrideWith((ref) async => null),
             ],
             child: MaterialApp(
               theme: theme,

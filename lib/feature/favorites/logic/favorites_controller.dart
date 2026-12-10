@@ -40,6 +40,7 @@ class FavoritesController extends _$FavoritesController {
   final Map<String, Future<RemoteCollectionSyncResult>> _collectionSyncs =
       <String, Future<RemoteCollectionSyncResult>>{};
   final Set<String> _pendingRemoteAdds = <String>{};
+  int _revision = 0;
 
   @override
   FavoritesState build() {
@@ -53,11 +54,8 @@ class FavoritesController extends _$FavoritesController {
     if (migratedItems > 0) {
       _logger.d('favorite item ids normalized: $migratedItems');
     }
-    final FavoritesState nextState = await _repository.initialize();
-    state = _mergeStates(
-      localState: nextState,
-      remoteState: _remoteCache.loadState(),
-    );
+    await _repository.initialize();
+    state = _loadState();
   }
 
   Future<void> reload() async {
@@ -774,7 +772,7 @@ class FavoritesController extends _$FavoritesController {
   }) async {
     final String itemId = item.stableId;
 
-    final FavoriteEntry? existingEntry = _entryByItemId(itemId);
+    final FavoriteEntry? existingEntry = await readEntry(itemId);
 
     await _repository.saveEntry(
       existingEntry?.copyWith(
@@ -839,7 +837,7 @@ class FavoritesController extends _$FavoritesController {
     if (remoteId == null) {
       return false;
     }
-    final FavoriteEntry? entry = _entryByItemId(itemId);
+    final FavoriteIdentity? entry = state.identityFor(itemId);
     if (entry == null) {
       return false;
     }
@@ -866,13 +864,9 @@ class FavoritesController extends _$FavoritesController {
     return null;
   }
 
-  FavoriteEntry? _entryByItemId(String itemId) {
-    for (final FavoriteEntry entry in state.entries) {
-      if (entry.itemId == itemId) {
-        return entry;
-      }
-    }
-    return null;
+  Future<FavoriteEntry?> readEntry(String itemId) async {
+    return await _remoteCache.readEntry(itemId) ??
+        await _repository.readEntry(itemId);
   }
 
   bool _resourceMatchesEntry(
@@ -887,35 +881,39 @@ class FavoritesController extends _$FavoritesController {
     String collectionId,
     Iterable<FavoriteRemoteResource> manifest,
   ) {
-    final List<FavoriteEntry> localEntries = state.itemsForCollection(
-      collectionId,
-    );
-    return manifest
-        .where(
-          (FavoriteRemoteResource resource) => !localEntries.any(
-            (FavoriteEntry entry) => _resourceMatchesEntry(resource, entry),
-          ),
-        )
-        .toList(growable: true);
+    final Set<int> aids = <int>{};
+    final Set<String> bvids = <String>{};
+    for (final FavoriteMembership membership in state.memberships) {
+      if (membership.collectionId != collectionId) continue;
+      final FavoriteIdentity? identity = state.identityFor(membership.itemId);
+      if (identity == null) continue;
+      aids.add(identity.aid);
+      bvids.add(identity.bvid);
+    }
+    return manifest.where((resource) {
+      return !(resource.aid > 0 && aids.contains(resource.aid)) &&
+          !(resource.bvid.isNotEmpty && bvids.contains(resource.bvid));
+    }).toList();
   }
 
   Set<String> _supportedItemIdsForReconcile({
     required String collectionId,
     required Iterable<FavoriteRemoteResource> manifest,
   }) {
-    final List<FavoriteRemoteResource> resources = manifest.toList(
-      growable: false,
-    );
-    final Set<String> supported = <String>{
-      for (final FavoriteRemoteResource resource in resources)
-        resource.stableId,
-    };
-    for (final FavoriteEntry entry in state.itemsForCollection(collectionId)) {
-      if (resources.any(
-        (FavoriteRemoteResource resource) =>
-            _resourceMatchesEntry(resource, entry),
-      )) {
-        supported.add(entry.itemId);
+    final Set<String> supported = <String>{};
+    final Set<int> aids = <int>{};
+    final Set<String> bvids = <String>{};
+    for (final FavoriteRemoteResource resource in manifest) {
+      supported.add(resource.stableId);
+      if (resource.aid > 0) aids.add(resource.aid);
+      if (resource.bvid.isNotEmpty) bvids.add(resource.bvid);
+    }
+    for (final FavoriteMembership membership in state.memberships) {
+      if (membership.collectionId != collectionId) continue;
+      final FavoriteIdentity? identity = state.identityFor(membership.itemId);
+      if (identity != null &&
+          (aids.contains(identity.aid) || bvids.contains(identity.bvid))) {
+        supported.add(membership.itemId);
       }
     }
     return supported;
@@ -931,8 +929,8 @@ class FavoritesController extends _$FavoritesController {
 
   FavoritesState _loadState() {
     return _mergeStates(
-      localState: _repository.loadState(),
-      remoteState: _remoteCache.loadState(),
+      localState: _repository.loadSummary(),
+      remoteState: _remoteCache.loadSummary(),
     );
   }
 
@@ -940,17 +938,16 @@ class FavoritesController extends _$FavoritesController {
     required FavoritesState localState,
     required FavoritesState remoteState,
   }) {
-    final Map<String, FavoriteEntry> entries = <String, FavoriteEntry>{
-      for (final FavoriteEntry entry in localState.entries) entry.itemId: entry,
-      for (final FavoriteEntry entry in remoteState.entries)
-        entry.itemId: entry,
-    };
     return FavoritesState(
+      revision: ++_revision,
+      identities: <String, FavoriteIdentity>{
+        ...localState.identities,
+        ...remoteState.identities,
+      },
       collections: <FavoriteCollection>[
         ...remoteState.collections,
         ...localState.collections,
       ],
-      entries: entries.values.toList(growable: false),
       memberships: <FavoriteMembership>[
         ...remoteState.memberships,
         ...localState.memberships,

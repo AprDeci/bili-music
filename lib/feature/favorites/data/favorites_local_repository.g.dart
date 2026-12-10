@@ -55,4 +55,4 @@ final class FavoritesLocalRepositoryProvider
 }
 
 String _$favoritesLocalRepositoryHash() =>
-    r'cc9af401af7b1959d17a56eee88902850aa37279';
+    r'acb8ba6152ee42174543b6fe44fb57f3943827dc';

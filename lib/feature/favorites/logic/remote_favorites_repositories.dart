@@ -16,7 +16,8 @@ FavoritesRemoteCacheRepository favoritesRemoteCacheRepository(Ref ref) {
     collectionsBox: Hive.box<FavoriteCollection>(
       remoteFavoriteCollectionsBoxName,
     ),
-    entriesBox: Hive.box<FavoriteEntry>(remoteFavoriteEntriesBoxName),
+    entriesBox: Hive.lazyBox<FavoriteEntry>(remoteFavoriteEntriesBoxName),
+    identitiesBox: Hive.box<List>(remoteFavoriteIdentitiesBoxName),
     membershipsBox: Hive.box<FavoriteMembership>(
       remoteFavoriteMembershipsBoxName,
     ),

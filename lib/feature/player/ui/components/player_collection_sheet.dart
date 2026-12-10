@@ -5,6 +5,7 @@ import 'package:bilimusic/common/util/toast_util.dart';
 import 'package:bilimusic/core/layout/app_layout.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
 import 'package:bilimusic/feature/favorites/domain/favorites_state.dart';
+import 'package:bilimusic/feature/favorites/logic/favorite_collection_entries.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:flutter/material.dart';
@@ -180,25 +181,31 @@ class _PlayerCollectionSheetState
                       );
 
                       final String coverUrl = collection.coverUrl?.trim() ?? '';
-                      return _CollectionTile(
-                        collection: collection,
-                        carStyle: widget.carStyle,
-                        coverUrl: coverUrl.isNotEmpty
-                            ? coverUrl
-                            : favoritesState
-                                  .itemsForCollection(collection.id)
-                                  .map((entry) => entry.coverUrl.trim())
-                                  .firstWhere(
-                                    (String url) => url.isNotEmpty,
-                                    orElse: () => '',
-                                  ),
-                        count: collection.isRemote
-                            ? collection.itemCount
-                            : count,
-                        addedItemCount: addedItemCount,
-                        totalItemCount: widget.items.length,
-                        onTap: () =>
-                            _handleCollectionTap(collection: collection),
+                      return Consumer(
+                        builder: (context, ref, _) => _CollectionTile(
+                          collection: collection,
+                          carStyle: widget.carStyle,
+                          coverUrl: coverUrl.isNotEmpty
+                              ? coverUrl
+                              : ref
+                                        .watch(
+                                          favoriteCollectionPreviewEntryProvider(
+                                            collection.id,
+                                            requireCover: true,
+                                          ),
+                                        )
+                                        .value
+                                        ?.coverUrl
+                                        .trim() ??
+                                    '',
+                          count: collection.isRemote
+                              ? collection.itemCount
+                              : count,
+                          addedItemCount: addedItemCount,
+                          totalItemCount: widget.items.length,
+                          onTap: () =>
+                              _handleCollectionTap(collection: collection),
+                        ),
                       );
                     },
                   ),

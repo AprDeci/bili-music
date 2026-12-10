@@ -410,7 +410,7 @@ class _FavoritesRepository implements FavoritesLocalRepository {
   );
 
   @override
-  FavoritesState loadState() => FavoritesState(collections: [collection]);
+  FavoritesState loadSummary() => FavoritesState(collections: [collection]);
 
   @override
   Future<void> saveCollection(FavoriteCollection collection) async {
@@ -423,7 +423,7 @@ class _FavoritesRepository implements FavoritesLocalRepository {
 
 class _NoRemoteFavorites implements FavoritesRemoteCacheRepository {
   @override
-  FavoritesState loadState() => const FavoritesState();
+  FavoritesState loadSummary() => const FavoritesState();
 
   @override
   noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

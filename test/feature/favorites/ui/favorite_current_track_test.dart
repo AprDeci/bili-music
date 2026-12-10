@@ -2,9 +2,9 @@ import 'package:bilimusic/common/components/selectable_auto_scroll_list_view.dar
 import 'package:bilimusic/core/layout/shell_content_insets.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_entry.dart';
-import 'package:bilimusic/feature/favorites/domain/favorite_membership.dart';
 import 'package:bilimusic/feature/favorites/domain/favorites_state.dart';
 import 'package:bilimusic/feature/favorites/logic/favorite_entry_metadata.dart';
+import 'package:bilimusic/feature/favorites/logic/favorite_collection_entries.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_view_mode_logic.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorite_current_track_overlay.dart';
@@ -105,9 +105,9 @@ void main() {
               .first;
           expect(tester.getSize(surface), const Size(30, 30));
           final Material material = tester.widget<Material>(surface);
-          final Color primary = Theme.of(
-            tester.element(button),
-          ).colorScheme.primary;
+          final Color primary = Theme.of(tester.element(button))
+              .colorScheme
+              .primary;
           expect(material.color, primary.withValues(alpha: 0.12));
           expect(material.elevation, 0);
           expect(tester.widget<HugeIcon>(icon).size, 18);
@@ -186,32 +186,21 @@ Future<_Player> _pumpPage(
       overrides: [
         playerControllerProvider.overrideWith(() => player),
         statisticsTrackerProvider.overrideWithValue(_Statistics()),
+        favoriteCollectionEntriesProvider(_collection.id)
+            .overrideWith((ref) async => _entries),
         favoritesControllerProvider.overrideWithValue(
-          FavoritesState(
-            collections: <FavoriteCollection>[_collection],
-            entries: _entries,
-            memberships: <FavoriteMembership>[
-              for (final FavoriteEntry entry in _entries)
-                FavoriteMembership.create(
-                  collectionId: _collection.id,
-                  itemId: entry.itemId,
-                  addedAt: _now,
-                ),
-            ],
-          ),
+          FavoritesState(collections: <FavoriteCollection>[_collection]),
         ),
         favoritesViewModeLogicProvider(_collection.id).overrideWithValue(mode),
         metadataBackfillControllerProvider.overrideWithValue(
           const MetadataBackfillState(),
         ),
         for (final FavoriteEntry entry in _entries)
-          itemIsCompilationProvider(
-            entry.toPlayableItem(),
-          ).overrideWithValue(false),
+          itemIsCompilationProvider(entry.toPlayableItem())
+              .overrideWithValue(false),
         for (final FavoriteEntry entry in _entries)
-          favoriteEntryMetadataProvider(
-            entry.contentId,
-          ).overrideWith((ref) async => null),
+          favoriteEntryMetadataProvider(entry.contentId)
+              .overrideWith((ref) async => null),
       ],
       child: MaterialApp(
         home: MediaQuery(

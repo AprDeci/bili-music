@@ -11,6 +11,7 @@ import 'package:hive_ce/hive.dart';
 
 const String remoteFavoriteCollectionsBoxName = 'remote_favorite_collections';
 const String remoteFavoriteEntriesBoxName = 'remote_favorite_entries';
+const String remoteFavoriteIdentitiesBoxName = 'remote_favorite_identities';
 const String remoteFavoriteMembershipsBoxName = 'remote_favorite_memberships';
 
 class FavoritesRemoteCacheRepository {
@@ -18,21 +19,19 @@ class FavoritesRemoteCacheRepository {
 
   FavoritesRemoteCacheRepository({
     required this.collectionsBox,
-    required this.entriesBox,
+    required LazyBox<FavoriteEntry> entriesBox,
+    required Box<List> identitiesBox,
     required this.membershipsBox,
     this.wastedResourceIdsBox,
-  });
+  }) : _entries = FavoriteEntryStore(entriesBox, identitiesBox);
 
   final Box<FavoriteCollection> collectionsBox;
-  final Box<FavoriteEntry> entriesBox;
+  final FavoriteEntryStore _entries;
   final Box<FavoriteMembership> membershipsBox;
   final Box<String>? wastedResourceIdsBox;
 
   Future<int> normalizeItemIds() {
-    return migrateFavoriteItemIds(
-      entriesBox: entriesBox,
-      membershipsBox: membershipsBox,
-    );
+    return _entries.normalizeItemIds(membershipsBox);
   }
 
   ({bool hasFullSnapshot, Set<String> ids}) loadWastedSnapshot(
@@ -86,7 +85,7 @@ class FavoritesRemoteCacheRepository {
     );
   }
 
-  FavoritesState loadState() {
+  FavoritesState loadSummary() {
     final List<FavoriteCollection> collections =
         collectionsBox.values
             .where((FavoriteCollection collection) => collection.isManagedByApp)
@@ -97,9 +96,16 @@ class FavoritesRemoteCacheRepository {
           );
     return FavoritesState(
       collections: collections,
-      entries: entriesBox.values.toList(growable: false),
+      identities: _entries.loadIdentities(),
       memberships: membershipsBox.values.toList(growable: false),
     );
+  }
+
+  Future<FavoriteEntry?> readEntry(String itemId) => _entries.readEntry(itemId);
+
+  Future<FavoritesState> loadState() async {
+    final List<FavoriteEntry> entries = await _entries.readAll();
+    return loadSummary().copyWith(entries: entries);
   }
 
   Future<void> bindCollection(FavoriteCollection collection) {
@@ -168,22 +174,40 @@ class FavoritesRemoteCacheRepository {
     final Map<String, FavoriteEntry> entryMap = <String, FavoriteEntry>{};
     final Map<String, FavoriteMembership> membershipMap =
         <String, FavoriteMembership>{};
+    final List<({FavoriteMembership membership, FavoriteIdentity identity})>
+    existingItems = [];
+    if (itemList.isNotEmpty) {
+      final List<FavoriteMembership> existingMemberships = membershipsBox.values
+          .where(
+            (FavoriteMembership item) => item.collectionId == collection.id,
+          )
+          .toList(growable: false);
+      for (final FavoriteMembership membership in existingMemberships) {
+        FavoriteIdentity? identity = _entries.identity(membership.itemId);
+        if (identity == null) {
+          final FavoriteEntry? entry = await readEntry(membership.itemId);
+          if (entry != null) {
+            identity = (aid: entry.aid, bvid: entry.bvid, page: entry.page);
+          }
+        }
+        if (identity != null) {
+          existingItems.add((membership: membership, identity: identity));
+        }
+      }
+    }
     for (final FavoriteEntry entry in itemList) {
       FavoriteMembership? existingMembership;
-      for (final FavoriteMembership membership in membershipsBox.values) {
-        if (membership.collectionId != collection.id) {
-          continue;
-        }
-        final FavoriteEntry? existingEntry = entriesBox.get(membership.itemId);
-        if (existingEntry != null &&
-            ((entry.aid > 0 && entry.aid == existingEntry.aid) ||
-                (entry.bvid.isNotEmpty && entry.bvid == existingEntry.bvid))) {
-          existingMembership = membership;
+      for (final item in existingItems) {
+        if ((entry.aid > 0 && entry.aid == item.identity.aid) ||
+            (entry.bvid.isNotEmpty && entry.bvid == item.identity.bvid)) {
+          existingMembership = item.membership;
           break;
         }
       }
       final String itemId = existingMembership?.itemId ?? entry.itemId;
-      final FavoriteEntry? existingEntry = entriesBox.get(itemId);
+      final FavoriteEntry? existingEntry = entry.cid == null
+          ? await readEntry(itemId)
+          : null;
       final bool preservePart =
           entry.cid == null && (existingEntry?.cid ?? 0) > 0;
       final FavoriteEntry storedEntry = entry.copyWith(
@@ -206,7 +230,7 @@ class FavoritesRemoteCacheRepository {
       membershipMap[membership.id] = membership;
     }
     await Future.wait(<Future<void>>[
-      entriesBox.putAll(entryMap),
+      _entries.putAll(entryMap),
       membershipsBox.putAll(membershipMap),
     ]);
   }
@@ -247,7 +271,7 @@ class FavoritesRemoteCacheRepository {
     required FavoriteEntry entry,
     required DateTime addedAt,
   }) async {
-    await entriesBox.put(entry.itemId, entry);
+    await _entries.putAll(<String, FavoriteEntry>{entry.itemId: entry});
     final FavoriteMembership membership = FavoriteMembership.create(
       collectionId: collectionId,
       itemId: entry.itemId,
@@ -309,12 +333,11 @@ class FavoritesRemoteCacheRepository {
     final Set<String> referencedIds = membershipsBox.values
         .map((FavoriteMembership membership) => membership.itemId)
         .toSet();
-    final List<String> orphanIds = entriesBox.keys
-        .whereType<String>()
+    final List<String> orphanIds = _entries.keys
         .where((String itemId) => !referencedIds.contains(itemId))
         .toList(growable: false);
     if (orphanIds.isNotEmpty) {
-      await entriesBox.deleteAll(orphanIds);
+      await _entries.deleteAll(orphanIds);
     }
   }
 }

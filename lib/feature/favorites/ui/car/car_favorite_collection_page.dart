@@ -8,6 +8,7 @@ import 'package:bilimusic/common/util/toast_util.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_entry.dart';
 import 'package:bilimusic/feature/favorites/domain/favorites_state.dart';
+import 'package:bilimusic/feature/favorites/logic/favorite_collection_entries.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/favorites/logic/favorite_entry_metadata.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_view_mode_logic.dart';
@@ -33,7 +34,7 @@ class _CarFavoriteCollectionPageState
     extends ConsumerState<CarFavoriteCollectionPage> {
   bool _syncing = false;
   bool _syncFailed = false;
-  int _requestId = 0;
+  int _routeRevision = 0;
   bool _selectionMode = false;
   bool _busy = false;
   bool _deleting = false;
@@ -43,20 +44,22 @@ class _CarFavoriteCollectionPageState
   @override
   void initState() {
     super.initState();
-    unawaited(Future<void>.microtask(_sync));
+    _scheduleSync();
   }
 
   @override
   void didUpdateWidget(covariant CarFavoriteCollectionPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.collectionId != widget.collectionId) {
-      _requestId++;
+      _routeRevision++;
       _syncing = false;
       _syncFailed = false;
+      _busy = false;
+      _deleting = false;
       _selectionMode = false;
       _selectedItemIds = <String>{};
       _operationError = null;
-      unawaited(Future<void>.microtask(_sync));
+      _scheduleSync();
     }
   }
 
@@ -69,6 +72,15 @@ class _CarFavoriteCollectionPageState
     return null;
   }
 
+  void _scheduleSync() {
+    final int routeRevision = _routeRevision;
+    unawaited(
+      Future<void>.microtask(() async {
+        if (mounted && routeRevision == _routeRevision) await _sync();
+      }),
+    );
+  }
+
   Future<void> _sync({bool force = false}) async {
     if (!mounted || _syncing || _busy) {
       return;
@@ -79,7 +91,7 @@ class _CarFavoriteCollectionPageState
     if (collection == null || !collection.isRemote) {
       return;
     }
-    final int requestId = ++_requestId;
+    final int routeRevision = _routeRevision;
     setState(() {
       _syncing = true;
       _syncFailed = false;
@@ -88,18 +100,18 @@ class _CarFavoriteCollectionPageState
       final RemoteCollectionSyncResult result = await ref
           .read(favoritesControllerProvider.notifier)
           .syncRemoteCollectionIfStale(collection.id, force: force);
-      if (mounted && requestId == _requestId) {
+      if (mounted && routeRevision == _routeRevision) {
         setState(
           () => _syncFailed = result == RemoteCollectionSyncResult.incomplete,
         );
       }
     } on Object catch (error) {
-      if (mounted && requestId == _requestId) {
+      if (mounted && routeRevision == _routeRevision) {
         setState(() => _syncFailed = true);
         LoginPrompt.handle(context, error, reason: '网络歌单需要重新登录');
       }
     } finally {
-      if (mounted && requestId == _requestId) {
+      if (mounted && routeRevision == _routeRevision) {
         setState(() => _syncing = false);
       }
     }
@@ -124,14 +136,16 @@ class _CarFavoriteCollectionPageState
     });
   }
 
-  Future<void> _play(FavoriteCollection collection, int index) async {
-    final List<PlayableItem> items = ref
-        .read(favoritesControllerProvider)
-        .itemsForCollection(collection.id)
-        .map((entry) => entry.toPlayableItem(collection: collection))
-        .toList(growable: false);
-    if (index < 0 || index >= items.length) return;
+  Future<void> _play(
+    FavoriteCollection collection,
+    List<FavoriteEntry> entries,
+    int index,
+  ) async {
+    final int routeRevision = _routeRevision;
     try {
+      final List<PlayableItem> items = entries
+          .map((entry) => entry.toPlayableItem(collection: collection))
+          .toList(growable: false);
       await PlayerUtil.playQueueAndOpenPlayer(
         context,
         ref,
@@ -140,7 +154,9 @@ class _CarFavoriteCollectionPageState
         sourceLabel: collection.name,
       );
     } on Object {
-      if (mounted) ToastUtil.show('播放失败，请重试');
+      if (mounted && routeRevision == _routeRevision) {
+        ToastUtil.show('播放失败，请重试');
+      }
     }
   }
 
@@ -149,6 +165,7 @@ class _CarFavoriteCollectionPageState
     List<FavoriteEntry> selected,
   ) async {
     if (_busy || selected.isEmpty) return;
+    final int routeRevision = _routeRevision;
     setState(() => _busy = true);
     try {
       final bool? added = await showPlayerCollectionItemsSheet(
@@ -158,11 +175,13 @@ class _CarFavoriteCollectionPageState
             .toList(growable: false),
         carStyle: true,
       );
-      if (mounted && widget.collectionId == collection.id && added == true) {
+      if (mounted && routeRevision == _routeRevision && added == true) {
         _setSelectionMode(false);
       }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted && routeRevision == _routeRevision) {
+        setState(() => _busy = false);
+      }
     }
   }
 
@@ -171,6 +190,7 @@ class _CarFavoriteCollectionPageState
     List<FavoriteEntry> selected,
   ) async {
     if (_busy || _syncing || selected.isEmpty) return;
+    final int routeRevision = _routeRevision;
     final FavoritesController controller = ref.read(
       favoritesControllerProvider.notifier,
     );
@@ -200,39 +220,43 @@ class _CarFavoriteCollectionPageState
           ],
         ),
       );
-      if (confirmed != true ||
-          !mounted ||
-          widget.collectionId != collection.id) {
+      if (confirmed != true || !mounted || routeRevision != _routeRevision) {
         return;
       }
       setState(() => _deleting = true);
-      int removedCount = 0;
+      final Set<String> remaining = selected
+          .map((entry) => entry.itemId)
+          .toSet();
       for (final FavoriteEntry entry in selected) {
         try {
           if (await controller.removeFromCollection(
             collectionId: collection.id,
             itemId: entry.itemId,
           )) {
-            removedCount++;
+            remaining.remove(entry.itemId);
           }
         } on Object catch (error) {
           if (mounted &&
+              routeRevision == _routeRevision &&
               LoginPrompt.handle(context, error, reason: '删除网络收藏需要重新登录')) {
             break;
           }
         }
       }
-      if (!mounted || widget.collectionId != collection.id) return;
-      final Set<String> remaining = ref
-          .read(favoritesControllerProvider)
-          .itemsForCollection(collection.id)
-          .map((entry) => entry.itemId)
-          .toSet();
+      if (!mounted || routeRevision != _routeRevision) return;
+      final int removedCount = selected.length - remaining.length;
+      if (remaining.isNotEmpty) {
+        final latest = await AsyncValue.guard(
+          () =>
+              ref.read(favoriteCollectionEntriesProvider(collection.id).future),
+        );
+        if (latest.value case final entries?) {
+          remaining.retainAll(entries.map((entry) => entry.itemId));
+        }
+      }
+      if (!mounted || routeRevision != _routeRevision) return;
       setState(() {
-        _selectedItemIds = selected
-            .map((entry) => entry.itemId)
-            .toSet()
-            .intersection(remaining);
+        _selectedItemIds = remaining;
         _selectionMode = _selectedItemIds.isNotEmpty;
         _operationError = _selectedItemIds.isEmpty
             ? null
@@ -240,7 +264,7 @@ class _CarFavoriteCollectionPageState
       });
       ToastUtil.show('已移除 $removedCount / ${selected.length} 项');
     } finally {
-      if (mounted) {
+      if (mounted && routeRevision == _routeRevision) {
         setState(() {
           _busy = false;
           _deleting = false;
@@ -311,14 +335,18 @@ class _CarFavoriteCollectionPageState
     ref.listen(favoritesControllerProvider, (previous, next) {
       if (_collection(next)?.isRemote == true &&
           (previous == null || _collection(previous) == null)) {
-        unawaited(Future<void>.microtask(_sync));
+        _scheduleSync();
       }
     });
     final FavoritesState state = ref.watch(favoritesControllerProvider);
     final FavoriteCollection? collection = _collection(state);
-    final List<FavoriteEntry> items = collection == null
-        ? const <FavoriteEntry>[]
-        : state.itemsForCollection(collection.id);
+    final entriesProvider = favoriteCollectionEntriesProvider(
+      widget.collectionId,
+    );
+    final AsyncValue<List<FavoriteEntry>> entries = collection == null
+        ? const AsyncData(<FavoriteEntry>[])
+        : ref.watch(entriesProvider);
+    final List<FavoriteEntry> items = entries.value ?? const <FavoriteEntry>[];
     final FavoriteListViewMode viewMode = collection == null
         ? FavoriteListViewMode.video
         : ref.watch(effectiveFavoritesViewModeProvider(collection.id));
@@ -344,9 +372,8 @@ class _CarFavoriteCollectionPageState
                           buttonSize: 56,
                           onPressed: () => ref
                               .read(
-                                favoritesViewModeLogicProvider(
-                                  collection.id,
-                                ).notifier,
+                                favoritesViewModeLogicProvider(collection.id)
+                                    .notifier,
                               )
                               .toggle(),
                         ),
@@ -407,6 +434,15 @@ class _CarFavoriteCollectionPageState
                     description: '歌单可能已被移除，请返回我的音乐。',
                     icon: Icons.folder_off_rounded,
                   )
+                : !entries.hasValue && entries.isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : !entries.hasValue && entries.hasError
+                ? StatusView(
+                    title: '加载歌单失败',
+                    icon: Icons.error_outline_rounded,
+                    iconColor: Theme.of(context).colorScheme.error,
+                    onRetry: () => ref.invalidate(entriesProvider),
+                  )
                 : _syncing && items.isEmpty
                 ? const Center(child: CircularProgressIndicator())
                 : _syncFailed && items.isEmpty
@@ -456,7 +492,7 @@ class _CarFavoriteCollectionPageState
                                     ? null
                                     : () => _selectionMode
                                           ? _toggleItem(entry.itemId)
-                                          : _play(collection, index),
+                                          : _play(collection, items, index),
                                 onLongPress: _busy
                                     ? null
                                     : () => _toggleItem(entry.itemId),

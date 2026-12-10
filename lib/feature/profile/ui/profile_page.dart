@@ -13,6 +13,7 @@ import 'package:bilimusic/feature/download/logic/download_controller.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_entry.dart';
 import 'package:bilimusic/feature/favorites/domain/favorites_state.dart';
+import 'package:bilimusic/feature/favorites/logic/favorite_collection_entries.dart';
 import 'package:bilimusic/feature/favorites/logic/favorite_entry_metadata.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/favorites/ui/components/collection_kind_dialog.dart';
@@ -129,12 +130,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           ),
           if (visibleCollections.isNotEmpty) const SizedBox(height: 14),
           ...visibleCollections.map((FavoriteCollection collection) {
-            final List<FavoriteEntry> items = favoritesState.itemsForCollection(
-              collection.id,
-            );
-            final FavoriteEntry? latestItem = items.isEmpty
-                ? null
-                : items.first;
+            final FavoriteEntry? latestItem = ref
+                .watch(favoriteCollectionPreviewEntryProvider(collection.id))
+                .value;
 
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -173,9 +171,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 label: Text(_showAllCollections ? '收起歌单' : '展开全部歌单'),
                 style: TextButton.styleFrom(
                   foregroundColor: const Color(0xFF7A8598),
-                  textStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
+                  textStyle: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w500),
                 ),
               ),
             ),

@@ -10,8 +10,9 @@ import 'package:bilimusic/feature/download/logic/download_controller.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_entry.dart';
 import 'package:bilimusic/feature/favorites/domain/favorites_state.dart';
-import 'package:bilimusic/feature/favorites/logic/favorite_entry_search.dart';
 import 'package:bilimusic/feature/favorites/domain/remote_collection_sync_state.dart';
+import 'package:bilimusic/feature/favorites/logic/favorite_collection_entries.dart';
+import 'package:bilimusic/feature/favorites/logic/favorite_entry_search.dart';
 import 'package:bilimusic/feature/favorites/logic/remote_collection_sync_controller.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_view_mode_logic.dart';
@@ -50,6 +51,7 @@ class _FavoriteCollectionPageState
   int _scrollRequest = 0;
   Set<String> _selectedItemIds = <String>{};
   bool _selectionMode = false;
+  int _selectionRevision = 0;
 
   @override
   void initState() {
@@ -66,6 +68,7 @@ class _FavoriteCollectionPageState
       _scrollRequest = 0;
       _selectedItemIds = <String>{};
       _selectionMode = false;
+      _selectionRevision++;
       _scheduleSync();
     }
   }
@@ -84,8 +87,9 @@ class _FavoriteCollectionPageState
   Future<void> _forceSync() => _triggerSync(force: true);
 
   void _scheduleSync() {
+    final String collectionId = widget.collectionId;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
+      if (!mounted || widget.collectionId != collectionId) {
         return;
       }
       unawaited(_triggerSync());
@@ -146,6 +150,7 @@ class _FavoriteCollectionPageState
   void _setSelectionMode(bool enabled) {
     setState(() {
       _selectionMode = enabled;
+      _selectionRevision++;
       if (!enabled) {
         _selectedItemIds = <String>{};
       }
@@ -153,7 +158,10 @@ class _FavoriteCollectionPageState
   }
 
   void _setSelectedItemIds(Set<String> itemIds) {
-    setState(() => _selectedItemIds = itemIds);
+    setState(() {
+      _selectedItemIds = itemIds;
+      _selectionRevision++;
+    });
   }
 
   List<FavoriteEntry> _selectedItems(List<FavoriteEntry> items) {
@@ -166,6 +174,7 @@ class _FavoriteCollectionPageState
     FavoriteCollection collection,
     List<FavoriteEntry> items,
   ) async {
+    final int selectionRevision = _selectionRevision;
     final List<PlayableItem> selectedItems = _selectedItems(items)
         .map(
           (FavoriteEntry item) => item.toPlayableItem(collection: collection),
@@ -179,7 +188,7 @@ class _FavoriteCollectionPageState
       context: context,
       items: selectedItems,
     );
-    if (added == true && mounted) {
+    if (added == true && mounted && selectionRevision == _selectionRevision) {
       _setSelectionMode(false);
     }
   }
@@ -188,6 +197,7 @@ class _FavoriteCollectionPageState
     FavoriteCollection collection,
     List<FavoriteEntry> items,
   ) async {
+    final int selectionRevision = _selectionRevision;
     final List<PlayableItem> selectedItems = _selectedItems(items)
         .map(
           (FavoriteEntry item) => item.toPlayableItem(collection: collection),
@@ -200,12 +210,12 @@ class _FavoriteCollectionPageState
       final int count = await ref
           .read(downloadControllerProvider.notifier)
           .downloadAll(selectedItems);
-      if (mounted) {
-        _setSelectionMode(false);
+      if (mounted && widget.collectionId == collection.id) {
+        if (selectionRevision == _selectionRevision) _setSelectionMode(false);
         ToastUtil.show(count > 0 ? '已加入 $count 首歌曲到下载队列' : '已下载或正在下载');
       }
     } on Object {
-      if (mounted) {
+      if (mounted && widget.collectionId == collection.id) {
         ToastUtil.show('加入下载队列失败，请重试');
       }
     }
@@ -215,6 +225,7 @@ class _FavoriteCollectionPageState
     required FavoriteCollection collection,
     required List<FavoriteEntry> items,
   }) async {
+    final int selectionRevision = _selectionRevision;
     final List<FavoriteEntry> selectedItems = _selectedItems(items);
     if (selectedItems.isEmpty) {
       return;
@@ -241,27 +252,30 @@ class _FavoriteCollectionPageState
         );
       },
     );
-    if (confirmed != true || !mounted) {
+    if (confirmed != true ||
+        !mounted ||
+        selectionRevision != _selectionRevision) {
       return;
     }
 
+    final FavoritesController controller = ref.read(
+      favoritesControllerProvider.notifier,
+    );
     int removedCount = 0;
     for (final FavoriteEntry item in selectedItems) {
-      final bool removed = await ref
-          .read(favoritesControllerProvider.notifier)
-          .removeFromCollection(
-            collectionId: collection.id,
-            itemId: item.itemId,
-          );
+      final bool removed = await controller.removeFromCollection(
+        collectionId: collection.id,
+        itemId: item.itemId,
+      );
       if (removed) {
         removedCount++;
       }
     }
 
-    if (!mounted) {
+    if (!mounted || widget.collectionId != collection.id) {
       return;
     }
-    _setSelectionMode(false);
+    if (selectionRevision == _selectionRevision) _setSelectionMode(false);
     ToastUtil.show(
       removedCount == selectedItems.length
           ? '已移除 $removedCount 项'
@@ -278,24 +292,20 @@ class _FavoriteCollectionPageState
     }
 
     final FavoriteCollection resolvedCollection = collection;
-    final List<FavoriteEntry> items = state.itemsForCollection(
+    final entriesProvider = favoriteCollectionEntriesProvider(
       resolvedCollection.id,
     );
+    final AsyncValue<List<FavoriteEntry>> entries = ref.watch(entriesProvider);
+    final List<FavoriteEntry> items = entries.value ?? const <FavoriteEntry>[];
     final List<FavoriteEntry> visibleItems = filterFavoriteEntries(
       items,
       _searchQuery,
     );
-    final List<PlayableItem> queueItems = visibleItems
-        .map(
-          (FavoriteEntry item) =>
-              item.toPlayableItem(collection: resolvedCollection),
-        )
-        .toList(growable: false);
     return _buildPage(
       collection: resolvedCollection,
       items: items,
       visibleItems: visibleItems,
-      queueItems: queueItems,
+      entries: entries,
     );
   }
 
@@ -319,7 +329,7 @@ class _FavoriteCollectionPageState
     required FavoriteCollection collection,
     required List<FavoriteEntry> items,
     required List<FavoriteEntry> visibleItems,
-    required List<PlayableItem> queueItems,
+    required AsyncValue<List<FavoriteEntry>> entries,
   }) {
     final bool showLikedTabs = collection.isLikedCollection;
 
@@ -353,11 +363,11 @@ class _FavoriteCollectionPageState
         body: showLikedTabs
             ? TabBarView(
                 children: <Widget>[
-                  _buildSongsBody(collection, items, visibleItems, queueItems),
+                  _buildSongsBody(collection, items, visibleItems, entries),
                   const FavoritedSeasonsList(),
                 ],
               )
-            : _buildSongsBody(collection, items, visibleItems, queueItems),
+            : _buildSongsBody(collection, items, visibleItems, entries),
       ),
     );
   }
@@ -366,7 +376,7 @@ class _FavoriteCollectionPageState
     FavoriteCollection collection,
     List<FavoriteEntry> items,
     List<FavoriteEntry> visibleItems,
-    List<PlayableItem> queueItems,
+    AsyncValue<List<FavoriteEntry>> entries,
   ) {
     return FavoriteCurrentTrackOverlay(
       items: items,
@@ -380,7 +390,7 @@ class _FavoriteCollectionPageState
               collection,
               items,
               visibleItems,
-              queueItems,
+              entries,
             ),
           ),
         ],
@@ -392,8 +402,20 @@ class _FavoriteCollectionPageState
     FavoriteCollection collection,
     List<FavoriteEntry> items,
     List<FavoriteEntry> visibleItems,
-    List<PlayableItem> queueItems,
+    AsyncValue<List<FavoriteEntry>> entries,
   ) {
+    if (!entries.hasValue && entries.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (!entries.hasValue && entries.hasError) {
+      return StatusView(
+        icon: Icons.error_outline_rounded,
+        iconColor: Theme.of(context).colorScheme.error,
+        title: '加载歌单失败',
+        onRetry: () =>
+            ref.invalidate(favoriteCollectionEntriesProvider(collection.id)),
+      );
+    }
     if (items.isEmpty && _syncState.hasFailed) {
       return StatusView(
         icon: Icons.wifi_off_rounded,
@@ -412,11 +434,11 @@ class _FavoriteCollectionPageState
     }
     return Column(
       children: <Widget>[
-        _buildItemsToolbar(collection, visibleItems, queueItems),
+        _buildItemsToolbar(collection, visibleItems),
         Expanded(
           child: visibleItems.isEmpty
               ? _buildSearchEmptyState(context, collection.isRemote)
-              : _buildItemsList(collection, visibleItems, queueItems),
+              : _buildItemsList(collection, visibleItems),
         ),
       ],
     );
@@ -425,7 +447,6 @@ class _FavoriteCollectionPageState
   Widget _buildItemsToolbar(
     FavoriteCollection collection,
     List<FavoriteEntry> visibleItems,
-    List<PlayableItem> queueItems,
   ) {
     if (_selectionMode) {
       return Padding(
@@ -473,7 +494,11 @@ class _FavoriteCollectionPageState
                   .toggle(),
             ),
             const SizedBox(width: 2),
-            MetadataBackfillButton(items: queueItems),
+            MetadataBackfillButton(
+              items: visibleItems.map(
+                (item) => item.toPlayableItem(collection: collection),
+              ),
+            ),
           ],
         ],
       ),
@@ -483,7 +508,6 @@ class _FavoriteCollectionPageState
   Widget _buildItemsList(
     FavoriteCollection collection,
     List<FavoriteEntry> visibleItems,
-    List<PlayableItem> queueItems,
   ) {
     return FavoriteCollectionItemsList(
       key: ValueKey<String>(collection.id),
@@ -502,7 +526,7 @@ class _FavoriteCollectionPageState
           context,
           ref,
           collection: collection,
-          queueItems: queueItems,
+          entries: visibleItems,
           item: item,
           index: itemIndex,
         );
@@ -512,7 +536,7 @@ class _FavoriteCollectionPageState
           context,
           ref,
           collection: collection,
-          queueItems: queueItems,
+          entries: visibleItems,
           item: item,
           index: itemIndex,
         );
@@ -581,10 +605,13 @@ class _FavoriteCollectionPageState
     BuildContext context,
     WidgetRef ref, {
     required FavoriteCollection collection,
-    required List<PlayableItem> queueItems,
+    required List<FavoriteEntry> entries,
     required FavoriteEntry item,
     required int index,
   }) async {
+    final List<PlayableItem> queueItems = entries
+        .map((entry) => entry.toPlayableItem(collection: collection))
+        .toList(growable: false);
     final PlayableItem playableItem = item.toPlayableItem(
       collection: collection,
     );
@@ -596,9 +623,7 @@ class _FavoriteCollectionPageState
     if (stableIndex >= 0) {
       index = stableIndex;
     }
-    if (queueItems.isEmpty || index < 0 || index >= queueItems.length) {
-      return;
-    }
+    if (index < 0 || index >= queueItems.length) return;
     FavoriteCollectionPage._logger.d(
       '[FavoriteDebug] tapPlay | collection=${collection.name}, '
       'index=$index, queueLength=${queueItems.length}, '
@@ -636,9 +661,9 @@ class _FavoriteCollectionPageState
       isScrollControlled: true,
       backgroundColor: colorScheme.surface,
       builder: (BuildContext sheetContext) {
-        final double bottomInset = MediaQuery.of(
-          sheetContext,
-        ).viewInsets.bottom;
+        final double bottomInset = MediaQuery.of(sheetContext)
+            .viewInsets
+            .bottom;
 
         return SafeArea(
           child: SingleChildScrollView(
@@ -848,9 +873,8 @@ class _FavoriteBatchActionBar extends StatelessWidget {
       children: <Widget>[
         Text(
           '已选 $selectedCount 项',
-          style: Theme.of(
-            context,
-          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.titleSmall
+              ?.copyWith(fontWeight: FontWeight.w700),
         ),
         TextButton(
           onPressed: onToggleAll,
