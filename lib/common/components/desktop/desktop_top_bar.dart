@@ -294,6 +294,7 @@ class _DesktopSearchField extends StatelessWidget {
         onTap: onTap,
         onChanged: onChanged,
         onSubmitted: onSubmitted,
+        suffixMode: OverlayVisibilityMode.always,
         onSuffixTap: onClear,
         placeholder: '搜索音乐',
         placeholderStyle: theme.textTheme.bodyMedium?.copyWith(
