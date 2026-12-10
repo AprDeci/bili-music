@@ -702,6 +702,39 @@ void main() {
       );
       expect(playButton, findsNothing);
     });
+
+    testWidgets('${variant.name} seeks within a later chapter after dragging', (
+      WidgetTester tester,
+    ) async {
+      const Duration trackDuration = Duration(seconds: 135);
+      final List<Duration> seeks = <Duration>[];
+      await _pumpPanel(
+        tester,
+        variant: variant,
+        position: const Duration(seconds: 122),
+        duration: trackDuration,
+        onSeek: seeks.add,
+      );
+      final ProviderContainer container = ProviderScope.containerOf(
+        tester.element(find.byType(PlayerLyricPanel)),
+      );
+      final _MetadataController metadata = container.read(
+        metadataControllerProvider.notifier,
+      ) as _MetadataController;
+      metadata.setLyricBaseOffset(-120000);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.drag(find.byType(LyricView), const Offset(0, -100));
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.tap(find.byIcon(Icons.play_arrow_rounded));
+
+      expect(seeks, hasLength(1));
+      expect(seeks.single, greaterThan(const Duration(seconds: 122)));
+      expect(seeks.single, lessThan(trackDuration));
+      expect(seeks.single.inMilliseconds % 1000, 500);
+    });
   }
 
   for (final PlayerLyricPanelVariant variant
@@ -949,6 +982,10 @@ class _MetadataController extends MetadataController {
         translatedLyric: '[00:01.000]翻译一\n[00:04.000]翻译二',
       ),
     ),
+  );
+
+  void setLyricBaseOffset(int milliseconds) => state = state.copyWith(
+    metadata: state.metadata!.copyWith(lyricBaseOffsetMs: milliseconds),
   );
 
   void clearLyrics() => state = MetadataState(stableId: _item.stableId);
