@@ -47,6 +47,8 @@ import 'package:bilimusic/feature/home/ui/car/car_home_page.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_display_info.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
+import 'package:bilimusic/feature/player/domain/player_style.dart';
+import 'package:bilimusic/feature/player/logic/display/player_style_logic.dart';
 import 'package:bilimusic/feature/player/domain/player_lyric_settings.dart';
 import 'package:bilimusic/feature/player/logic/lyrics/player_lyric_settings_logic.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_provider.dart';
@@ -723,6 +725,7 @@ void main() {
               ),
               favoritesControllerProvider.overrideWith(_Favorites.new),
               playerControllerProvider.overrideWith(_Player.new),
+              playerStyleLogicProvider.overrideWithValue(PlayerStyle.classic),
               playerDisplayProvider.overrideWithValue(
                 const PlayerDisplayInfo(title: '音乐'),
               ),

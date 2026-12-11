@@ -11,12 +11,14 @@ import 'package:bilimusic/feature/player/domain/player_display_info.dart';
 import 'package:bilimusic/feature/player/domain/player_lyric_settings.dart';
 import 'package:bilimusic/feature/player/domain/player_online_audience.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
+import 'package:bilimusic/feature/player/domain/player_style.dart';
 import 'package:bilimusic/feature/player/domain/playback_chapter.dart';
 import 'package:bilimusic/feature/player/logic/lyrics/desktop_lyrics_controller.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:bilimusic/feature/player/logic/display/player_cover_color_provider.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_settings_logic.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_source_logic.dart';
+import 'package:bilimusic/feature/player/logic/display/player_style_logic.dart';
 import 'package:bilimusic/feature/player/logic/lyrics/player_lyric_settings_logic.dart';
 import 'package:bilimusic/feature/player/logic/player_online_audience_controller.dart';
 import 'package:bilimusic/feature/player/ui/mini/mini_player_bar.dart';
@@ -35,6 +37,7 @@ import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_page.dart';
 import 'package:bilimusic/feature/player/ui/car/car_player_panel.dart';
 import 'package:bilimusic/feature/player/ui/desktop/desktop_player_bar.dart';
 import 'package:bilimusic/feature/player/ui/player_page.dart';
+import 'package:bilimusic/feature/player/ui/player_style_page.dart';
 import 'package:bilimusic/router/util/player_page_route.dart';
 import 'package:coverflow_carousel/coverflow_carousel.dart';
 import 'package:flutter/material.dart';
@@ -1601,6 +1604,36 @@ void main() {
     });
   }
 
+  testWidgets('player menu opens style preview and preserves playback', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await openPlayerRoute(tester);
+    final _FakePlayerController controller = container.read(
+      playerControllerProvider.notifier,
+    ) as _FakePlayerController;
+    final PlayerState playing = container
+        .read(playerControllerProvider)
+        .copyWith(isPlaying: true, position: const Duration(seconds: 35));
+    controller.show(playing);
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('playerMenuButton')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('播放器风格'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PlayerStylePage), findsOneWidget);
+    expect(find.text('经典'), findsOneWidget);
+    expect(find.text('使用中'), findsOneWidget);
+    expect(container.read(playerControllerProvider), playing);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(PlayerMainPage), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(container.read(playerControllerProvider), playing);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final Size size in <Size>[const Size(420, 900), const Size(320, 568)]) {
     testWidgets('player menu shows playback speed on the right at $size', (
       WidgetTester tester,
@@ -1831,6 +1864,7 @@ Future<ProviderContainer> _pumpPlayer(
           _FakeOnlineAudienceController.new,
         ),
         playerDisplaySettingsLogicProvider.overrideWithValue(true),
+        playerStyleLogicProvider.overrideWithValue(PlayerStyle.classic),
         desktopLyricsControllerProvider.overrideWithValue(false),
       ],
       child: MaterialApp(

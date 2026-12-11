@@ -155,6 +155,7 @@ flutter:
     - assets/icons/png/
     - assets/lottie/
     - assets/jieba/
+    - assets/player_styles/
 
   fonts:
     - family: BmIcons

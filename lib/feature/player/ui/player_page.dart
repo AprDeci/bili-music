@@ -7,12 +7,14 @@ import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_playback_speed.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
+import 'package:bilimusic/feature/player/domain/player_style.dart';
 import 'package:bilimusic/feature/player/domain/playback_chapter.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:bilimusic/feature/player/domain/player_display_info.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_provider.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_source_logic.dart';
 import 'package:bilimusic/feature/player/logic/display/player_cover_color_provider.dart';
+import 'package:bilimusic/feature/player/logic/display/player_style_logic.dart';
 import 'package:bilimusic/feature/player/ui/components/player_dynamic_backdrop.dart';
 import 'package:bilimusic/feature/player/ui/components/player_landscape_page.dart';
 import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_page.dart';
@@ -23,6 +25,7 @@ import 'package:bilimusic/feature/player/ui/components/player_meta_page.dart';
 import 'package:bilimusic/feature/player/ui/components/player_queue_sheet.dart';
 import 'package:bilimusic/feature/player/ui/components/player_top_bar.dart';
 import 'package:bilimusic/feature/player/ui/sleep_timer_page.dart';
+import 'package:bilimusic/router/util/player_style_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -108,7 +111,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
     final List<Color>? backdropPalette = ref
         .watch(mobilePlayerBackdropPaletteProvider)
         .value;
-    final Widget backdrop = Positioned.fill(
+    final Widget classicBackdrop = Positioned.fill(
       child: PlayerDynamicBackdrop(
         baseColor: backdropPalette?.firstOrNull ?? coverColor,
         transitionColor: backdropPalette?.skip(1).firstOrNull,
@@ -121,7 +124,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
         backgroundColor: colorScheme.surface,
         body: Stack(
           children: <Widget>[
-            backdrop,
+            classicBackdrop,
             SafeArea(
               child: PlayerLandscapePage(
                 state: state,
@@ -140,6 +143,41 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
       );
     }
 
+    final (Widget backdrop, Widget mainPage) = switch (ref.watch(
+      playerStyleLogicProvider,
+    )) {
+      PlayerStyle.classic => (
+        classicBackdrop,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: PlayerMainPage(
+            state: state,
+            item: item,
+            display: display,
+            commentCount: item?.replyCount,
+            canOpenJumpPanel: canOpenJumpPanel,
+            onPartTap: !canOpenJumpPanel
+                ? null
+                : () => _openJumpPanel(context, item, playerController),
+            onOpenCollectionSheet: item == null
+                ? null
+                : () => showPlayerCollectionSheet(context: context, item: item),
+            isFavorite: isFavorite,
+            onFavoriteToggle: item == null ? null : () => _toggleFavorite(item),
+            onToggleSource: _toggleDisplaySource,
+            onSeek: _seekFromProgressBar,
+            onToggleQueueMode: playerController.toggleQueueMode,
+            onBackward: playerController.skipToPrevious,
+            onTogglePlayback: playerController.togglePlayback,
+            onForward: playerController.skipToNext,
+            onOpenQueue: () =>
+                showPlayerQueueSheet(context: context, state: state),
+            onOpenComments: item == null ? null : () => _openComments(item),
+          ),
+        ),
+      ),
+    };
+
     return Scaffold(
       backgroundColor: colorScheme.surface,
       body: Stack(
@@ -155,9 +193,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                     PlayerTopBar(
                       currentPage: _currentPage,
                       onBack: () => Navigator.of(context).maybePop(),
-                      onOpenMenu: item == null
-                          ? null
-                          : () => _showPlayerMenu(item),
+                      onOpenMenu: () => _showPlayerMenu(item),
                     ),
                     const SizedBox(height: 18),
                     Expanded(
@@ -174,47 +210,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: PlayerMetaPage(state: state, item: item),
                           ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: PlayerMainPage(
-                              state: state,
-                              item: item,
-                              display: display,
-                              commentCount: item?.replyCount,
-                              canOpenJumpPanel: canOpenJumpPanel,
-                              onPartTap: !canOpenJumpPanel
-                                  ? null
-                                  : () => _openJumpPanel(
-                                      context,
-                                      item,
-                                      playerController,
-                                    ),
-                              onOpenCollectionSheet: item == null
-                                  ? null
-                                  : () => showPlayerCollectionSheet(
-                                      context: context,
-                                      item: item,
-                                    ),
-                              isFavorite: isFavorite,
-                              onFavoriteToggle: item == null
-                                  ? null
-                                  : () => _toggleFavorite(item),
-                              onToggleSource: _toggleDisplaySource,
-                              onSeek: _seekFromProgressBar,
-                              onToggleQueueMode:
-                                  playerController.toggleQueueMode,
-                              onBackward: playerController.skipToPrevious,
-                              onTogglePlayback: playerController.togglePlayback,
-                              onForward: playerController.skipToNext,
-                              onOpenQueue: () => showPlayerQueueSheet(
-                                context: context,
-                                state: state,
-                              ),
-                              onOpenComments: item == null
-                                  ? null
-                                  : () => _openComments(item),
-                            ),
-                          ),
+                          mainPage,
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 4),
                             child: PlayerLyricPage(
@@ -309,7 +305,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
     );
   }
 
-  Future<void> _showPlayerMenu(PlayableItem item) async {
+  Future<void> _showPlayerMenu(PlayableItem? item) async {
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -348,18 +344,28 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                   },
                 ),
                 const _PlayerVolumeTile(),
-                _PlayerDownloadTile(
-                  item: item,
-                  onDone: () => Navigator.of(context).pop(),
-                ),
                 ListTile(
-                  leading: const Icon(Icons.open_in_new_rounded),
-                  title: const Text('外部应用打开'),
+                  leading: const Icon(Icons.style_outlined),
+                  title: const Text('播放器风格'),
                   onTap: () {
                     Navigator.of(context).pop();
-                    _openInBrowser(item);
+                    openPlayerStylePage(this.context);
                   },
                 ),
+                if (item != null) ...<Widget>[
+                  _PlayerDownloadTile(
+                    item: item,
+                    onDone: () => Navigator.of(context).pop(),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.open_in_new_rounded),
+                    title: const Text('外部应用打开'),
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      _openInBrowser(item);
+                    },
+                  ),
+                ],
               ],
             ),
           ),
