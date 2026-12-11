@@ -105,15 +105,23 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
     final Color? coverColor = ref.watch(playerCoverColorControllerProvider);
+    final List<Color>? backdropPalette = ref
+        .watch(mobilePlayerBackdropPaletteProvider)
+        .value;
+    final Widget backdrop = Positioned.fill(
+      child: PlayerDynamicBackdrop(
+        baseColor: backdropPalette?.firstOrNull ?? coverColor,
+        transitionColor: backdropPalette?.skip(1).firstOrNull,
+        variant: PlayerBackdropVariant.mobile,
+      ),
+    );
 
     if (MediaQuery.orientationOf(context) == Orientation.landscape) {
       return Scaffold(
         backgroundColor: colorScheme.surface,
         body: Stack(
           children: <Widget>[
-            Positioned.fill(
-              child: PlayerDynamicBackdrop(baseColor: coverColor),
-            ),
+            backdrop,
             SafeArea(
               child: PlayerLandscapePage(
                 state: state,
@@ -136,7 +144,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
       backgroundColor: colorScheme.surface,
       body: Stack(
         children: <Widget>[
-          Positioned.fill(child: PlayerDynamicBackdrop(baseColor: coverColor)),
+          backdrop,
           SafeArea(
             child: Center(
               child: ConstrainedBox(

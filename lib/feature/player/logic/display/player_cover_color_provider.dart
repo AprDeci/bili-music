@@ -13,24 +13,41 @@ part 'player_cover_color_provider.g.dart';
 const int _paletteCacheExtent = 96;
 
 @riverpod
-Future<Color?> playerArtworkColor(Ref ref, String coverUrl) async {
-  if (coverUrl.trim().isEmpty) {
-    return null;
+Future<List<Color>> _playerArtworkPalette(Ref ref, String coverUrl) async {
+  if (coverUrl.isEmpty) {
+    return const <Color>[];
   }
   try {
-    final List<Color> colors = await FluidPaletteExtractor.extractColors(
+    return await FluidPaletteExtractor.extractColors(
       CachedNetworkImageProvider(
         coverUrl,
         cacheManager: CacheUtil.imageCacheManager,
         maxWidth: _paletteCacheExtent,
         maxHeight: _paletteCacheExtent,
       ),
-      count: 1,
+      count: 2,
     );
-    return colors.isEmpty ? null : colors.first;
   } on Object {
-    return null;
+    return const <Color>[];
   }
+}
+
+@riverpod
+Future<Color?> playerArtworkColor(Ref ref, String coverUrl) async {
+  final List<Color> colors = await ref.watch(
+    _playerArtworkPaletteProvider(coverUrl.trim()).future,
+  );
+  return colors.firstOrNull;
+}
+
+@riverpod
+Future<List<Color>> mobilePlayerBackdropPalette(Ref ref) {
+  final String coverUrl =
+      ref
+          .watch(playerDisplayProvider.select((display) => display.coverUrl))
+          ?.trim() ??
+      '';
+  return ref.watch(_playerArtworkPaletteProvider(coverUrl).future);
 }
 
 @Riverpod(keepAlive: true)

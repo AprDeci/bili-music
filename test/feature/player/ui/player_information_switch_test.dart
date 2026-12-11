@@ -85,85 +85,78 @@ void main() {
     return container;
   }
 
-  testWidgets(
-    'drag moves the entire page and springs back when cancelled',
-    (WidgetTester tester) async {
-      await openPlayerRoute(tester);
-      final Offset pageBefore = tester.getTopLeft(find.byType(PlayerPage));
-      final Offset topBefore = tester.getTopLeft(find.byType(PlayerTopBar));
-      final Offset coverBefore = tester.getTopLeft(
-        find.byType(PlayerArtworkFrame),
-      );
-      final TestGesture gesture = await tester.startGesture(
-        tester.getCenter(find.byType(PlayerMainPage)),
-      );
-      await gesture.moveBy(const Offset(0, 60));
-      await tester.pump();
+  testWidgets('drag moves the entire page and springs back when cancelled', (
+    WidgetTester tester,
+  ) async {
+    await openPlayerRoute(tester);
+    final Offset pageBefore = tester.getTopLeft(find.byType(PlayerPage));
+    final Offset topBefore = tester.getTopLeft(find.byType(PlayerTopBar));
+    final Offset coverBefore = tester.getTopLeft(
+      find.byType(PlayerArtworkFrame),
+    );
+    final TestGesture gesture = await tester.startGesture(
+      tester.getCenter(find.byType(PlayerMainPage)),
+    );
+    await gesture.moveBy(const Offset(0, 60));
+    await tester.pump();
 
-      expect(
-        tester.getTopLeft(find.byType(PlayerPage)).dy,
-        closeTo(pageBefore.dy + 60, 0.01),
-      );
-      expect(
-        tester.getTopLeft(find.byType(PlayerTopBar)).dy,
-        closeTo(topBefore.dy + 60, 0.01),
-      );
-      expect(
-        tester.getTopLeft(find.byType(PlayerArtworkFrame)).dy,
-        closeTo(coverBefore.dy + 60, 0.01),
-      );
-      expect(find.text('原页面'), findsOneWidget);
-      expect(
-        ModalRoute.of(tester.element(find.text('原页面')))!.offstage,
-        isFalse,
-      );
-      final NavigatorState navigator = tester.state(find.byType(Navigator));
-      expect(navigator.userGestureInProgress, isTrue);
+    expect(
+      tester.getTopLeft(find.byType(PlayerPage)).dy,
+      closeTo(pageBefore.dy + 60, 0.01),
+    );
+    expect(
+      tester.getTopLeft(find.byType(PlayerTopBar)).dy,
+      closeTo(topBefore.dy + 60, 0.01),
+    );
+    expect(
+      tester.getTopLeft(find.byType(PlayerArtworkFrame)).dy,
+      closeTo(coverBefore.dy + 60, 0.01),
+    );
+    expect(find.text('原页面'), findsOneWidget);
+    expect(ModalRoute.of(tester.element(find.text('原页面')))!.offstage, isFalse);
+    final NavigatorState navigator = tester.state(find.byType(Navigator));
+    expect(navigator.userGestureInProgress, isTrue);
 
-      await gesture.cancel();
-      await tester.pump(const Duration(milliseconds: 100));
-      final double returningY = tester.getTopLeft(find.byType(PlayerPage)).dy;
-      expect(returningY, inExclusiveRange(pageBefore.dy, pageBefore.dy + 60));
-      await tester.pumpAndSettle();
-      expect(tester.getTopLeft(find.byType(PlayerPage)), pageBefore);
-      expect(navigator.userGestureInProgress, isFalse);
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
-  );
+    await gesture.cancel();
+    await tester.pump(const Duration(milliseconds: 100));
+    final double returningY = tester.getTopLeft(find.byType(PlayerPage)).dy;
+    expect(returningY, inExclusiveRange(pageBefore.dy, pageBefore.dy + 60));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byType(PlayerPage)), pageBefore);
+    expect(navigator.userGestureInProgress, isFalse);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-  testWidgets(
-    'dismiss continues from dragged position without jumping',
-    (WidgetTester tester) async {
-      await openPlayerRoute(tester);
-      final TestGesture gesture = await tester.startGesture(
-        tester.getCenter(find.byType(PlayerMainPage)),
-      );
-      await gesture.moveBy(const Offset(0, 140));
-      await tester.pump();
-      final double draggedY = tester.getTopLeft(find.byType(PlayerPage)).dy;
-      expect(draggedY, closeTo(140, 0.01));
-      await gesture.up();
-      await tester.pump();
-      expect(
-        tester.getTopLeft(find.byType(PlayerPage)).dy,
-        closeTo(draggedY, 0.01),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(
-        tester.getTopLeft(find.byType(PlayerPage)).dy,
-        greaterThan(draggedY),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byType(PlayerPage), findsNothing);
-      expect(
-        tester
-            .state<NavigatorState>(find.byType(Navigator))
-            .userGestureInProgress,
-        isFalse,
-      );
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
-  );
+  testWidgets('dismiss continues from dragged position without jumping', (
+    WidgetTester tester,
+  ) async {
+    await openPlayerRoute(tester);
+    final TestGesture gesture = await tester.startGesture(
+      tester.getCenter(find.byType(PlayerMainPage)),
+    );
+    await gesture.moveBy(const Offset(0, 140));
+    await tester.pump();
+    final double draggedY = tester.getTopLeft(find.byType(PlayerPage)).dy;
+    expect(draggedY, closeTo(140, 0.01));
+    await gesture.up();
+    await tester.pump();
+    expect(
+      tester.getTopLeft(find.byType(PlayerPage)).dy,
+      closeTo(draggedY, 0.01),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(
+      tester.getTopLeft(find.byType(PlayerPage)).dy,
+      greaterThan(draggedY),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(PlayerPage), findsNothing);
+    expect(
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .userGestureInProgress,
+      isFalse,
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets(
     'rotation cancels an active drag and releases navigator gesture state',
@@ -187,90 +180,79 @@ void main() {
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 
-  testWidgets(
-    'Android does not move or dismiss the page on downward drag',
-    (WidgetTester tester) async {
-      final ProviderContainer container = await openPlayerRoute(tester);
-      final PlayerState playbackBefore = container.read(
-        playerControllerProvider,
-      );
-      final Offset pageBefore = tester.getTopLeft(find.byType(PlayerPage));
-      final NavigatorState navigator = tester.state(find.byType(Navigator));
-      final TestGesture gesture = await tester.startGesture(
-        tester.getCenter(find.byType(PlayerMainPage)),
-      );
-      await gesture.moveBy(const Offset(0, 180));
-      await tester.pump();
-      expect(tester.getTopLeft(find.byType(PlayerPage)), pageBefore);
-      expect(navigator.userGestureInProgress, isFalse);
-      await gesture.up();
-      await tester.pumpAndSettle();
-      expect(find.byType(PlayerPage), findsOneWidget);
-      expect(container.read(playerControllerProvider), playbackBefore);
-      await tester.dragFrom(
-        tester.getCenter(find.byType(PlayerMainPage)),
-        const Offset(-350, 0),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        tester.widget<PageView>(find.byType(PageView)).controller!.page,
-        2,
-      );
-      await tester.tap(find.byTooltip('收起播放页'));
-      await tester.pumpAndSettle();
-      expect(find.byType(PlayerPage), findsNothing);
-      expect(find.text('原页面'), findsOneWidget);
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.android),
-  );
+  testWidgets('Android does not move or dismiss the page on downward drag', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await openPlayerRoute(tester);
+    final PlayerState playbackBefore = container.read(playerControllerProvider);
+    final Offset pageBefore = tester.getTopLeft(find.byType(PlayerPage));
+    final NavigatorState navigator = tester.state(find.byType(Navigator));
+    final TestGesture gesture = await tester.startGesture(
+      tester.getCenter(find.byType(PlayerMainPage)),
+    );
+    await gesture.moveBy(const Offset(0, 180));
+    await tester.pump();
+    expect(tester.getTopLeft(find.byType(PlayerPage)), pageBefore);
+    expect(navigator.userGestureInProgress, isFalse);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(find.byType(PlayerPage), findsOneWidget);
+    expect(container.read(playerControllerProvider), playbackBefore);
+    await tester.dragFrom(
+      tester.getCenter(find.byType(PlayerMainPage)),
+      const Offset(-350, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.widget<PageView>(find.byType(PageView)).controller!.page, 2);
+    await tester.tap(find.byTooltip('收起播放页'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PlayerPage), findsNothing);
+    expect(find.text('原页面'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   for (final bool fling in <bool>[false, true]) {
-    testWidgets(
-      'main page downward drag closes player (fling: $fling)',
-      (WidgetTester tester) async {
-        final ProviderContainer container = await openPlayerRoute(tester);
-        final PlayerState before = container.read(playerControllerProvider);
-        final Offset start = tester.getCenter(find.byType(PlayerMainPage));
-        if (fling) {
-          await tester.flingFrom(start, const Offset(0, 65), 1000);
-        } else {
-          await tester.timedDragFrom(
-            start,
-            const Offset(0, 140),
-            const Duration(seconds: 1),
-          );
-        }
-        await tester.pumpAndSettle();
+    testWidgets('main page downward drag closes player (fling: $fling)', (
+      WidgetTester tester,
+    ) async {
+      final ProviderContainer container = await openPlayerRoute(tester);
+      final PlayerState before = container.read(playerControllerProvider);
+      final Offset start = tester.getCenter(find.byType(PlayerMainPage));
+      if (fling) {
+        await tester.flingFrom(start, const Offset(0, 65), 1000);
+      } else {
+        await tester.timedDragFrom(
+          start,
+          const Offset(0, 140),
+          const Duration(seconds: 1),
+        );
+      }
+      await tester.pumpAndSettle();
 
-        expect(find.byType(PlayerPage), findsNothing);
-        expect(find.text('原页面'), findsOneWidget);
-        expect(container.read(playerControllerProvider), before);
-      },
-      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
-    );
+      expect(find.byType(PlayerPage), findsNothing);
+      expect(find.text('原页面'), findsOneWidget);
+      expect(container.read(playerControllerProvider), before);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
   }
 
-  testWidgets(
-    'main page ignores small, upward and cancelled drags',
-    (WidgetTester tester) async {
-      await openPlayerRoute(tester);
-      final Offset start = tester.getCenter(find.byType(PlayerMainPage));
-      for (final Offset offset in <Offset>[
-        const Offset(0, 30),
-        const Offset(0, -140),
-      ]) {
-        await tester.timedDragFrom(start, offset, const Duration(seconds: 1));
-        await tester.pumpAndSettle();
-        expect(find.byType(PlayerPage), findsOneWidget);
-      }
-      final TestGesture gesture = await tester.startGesture(start);
-      await gesture.moveBy(const Offset(0, 140));
-      await gesture.cancel();
+  testWidgets('main page ignores small, upward and cancelled drags', (
+    WidgetTester tester,
+  ) async {
+    await openPlayerRoute(tester);
+    final Offset start = tester.getCenter(find.byType(PlayerMainPage));
+    for (final Offset offset in <Offset>[
+      const Offset(0, 30),
+      const Offset(0, -140),
+    ]) {
+      await tester.timedDragFrom(start, offset, const Duration(seconds: 1));
       await tester.pumpAndSettle();
       expect(find.byType(PlayerPage), findsOneWidget);
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
-  );
+    }
+    final TestGesture gesture = await tester.startGesture(start);
+    await gesture.moveBy(const Offset(0, 140));
+    await gesture.cancel();
+    await tester.pumpAndSettle();
+    expect(find.byType(PlayerPage), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   for (final double direction in <double>[-1, 1]) {
     testWidgets(
@@ -316,81 +298,72 @@ void main() {
     );
   }
 
-  testWidgets(
-    'main page horizontal swipe still opens lyrics',
-    (WidgetTester tester) async {
-      await openPlayerRoute(tester);
-      await tester.dragFrom(
-        tester.getCenter(find.byType(PlayerMainPage)),
-        const Offset(-350, 0),
-      );
-      await tester.pumpAndSettle();
+  testWidgets('main page horizontal swipe still opens lyrics', (
+    WidgetTester tester,
+  ) async {
+    await openPlayerRoute(tester);
+    await tester.dragFrom(
+      tester.getCenter(find.byType(PlayerMainPage)),
+      const Offset(-350, 0),
+    );
+    await tester.pumpAndSettle();
 
-      expect(find.byType(PlayerPage), findsOneWidget);
-      expect(
-        tester.widget<PageView>(find.byType(PageView)).controller!.page,
-        2,
-      );
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
-  );
+    expect(find.byType(PlayerPage), findsOneWidget);
+    expect(tester.widget<PageView>(find.byType(PageView)).controller!.page, 2);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-  testWidgets(
-    'progress drag does not become a downward dismiss',
-    (WidgetTester tester) async {
-      final ProviderContainer container = await openPlayerRoute(tester);
-      final Rect slider = tester.getRect(find.byType(Slider));
-      final TestGesture gesture = await tester.startGesture(
-        Offset(slider.left + 24, slider.center.dy),
-      );
-      await gesture.moveBy(const Offset(100, 0));
-      await tester.pump(const Duration(milliseconds: 100));
-      await gesture.moveBy(const Offset(0, 140));
-      await gesture.up();
-      await tester.pumpAndSettle();
+  testWidgets('progress drag does not become a downward dismiss', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await openPlayerRoute(tester);
+    final Rect slider = tester.getRect(find.byType(Slider));
+    final TestGesture gesture = await tester.startGesture(
+      Offset(slider.left + 24, slider.center.dy),
+    );
+    await gesture.moveBy(const Offset(100, 0));
+    await tester.pump(const Duration(milliseconds: 100));
+    await gesture.moveBy(const Offset(0, 140));
+    await gesture.up();
+    await tester.pumpAndSettle();
 
-      expect(find.byType(PlayerPage), findsOneWidget);
-      expect(
-        (container.read(playerControllerProvider.notifier)
-                as _FakePlayerController)
-            .progressSeeks,
-        isNotEmpty,
-      );
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
-  );
+    expect(find.byType(PlayerPage), findsOneWidget);
+    expect(
+      (container.read(
+        playerControllerProvider.notifier,
+      ) as _FakePlayerController).progressSeeks,
+      isNotEmpty,
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-  testWidgets(
-    'compact main page scrolls back without dismissing player',
-    (WidgetTester tester) async {
-      await openPlayerRoute(
-        tester,
-        size: const Size(320, 568),
-        textScaler: TextScaler.linear(2),
-      );
-      final Finder scrollView = find.descendant(
-        of: find.byType(PlayerMainPage),
-        matching: find.byType(SingleChildScrollView),
-      );
-      final ScrollController controller = tester
-          .widget<SingleChildScrollView>(scrollView)
-          .controller!;
-      expect(controller.position.maxScrollExtent, greaterThan(0));
-      controller.jumpTo(controller.position.maxScrollExtent);
-      await tester.pump();
-      final double before = controller.offset;
-      await tester.timedDragFrom(
-        tester.getCenter(find.byType(PlayerMainPage)),
-        const Offset(0, 140),
-        const Duration(seconds: 1),
-      );
-      await tester.pumpAndSettle();
+  testWidgets('compact main page scrolls back without dismissing player', (
+    WidgetTester tester,
+  ) async {
+    await openPlayerRoute(
+      tester,
+      size: const Size(320, 568),
+      textScaler: TextScaler.linear(2),
+    );
+    final Finder scrollView = find.descendant(
+      of: find.byType(PlayerMainPage),
+      matching: find.byType(SingleChildScrollView),
+    );
+    final ScrollController controller = tester
+        .widget<SingleChildScrollView>(scrollView)
+        .controller!;
+    expect(controller.position.maxScrollExtent, greaterThan(0));
+    controller.jumpTo(controller.position.maxScrollExtent);
+    await tester.pump();
+    final double before = controller.offset;
+    await tester.timedDragFrom(
+      tester.getCenter(find.byType(PlayerMainPage)),
+      const Offset(0, 140),
+      const Duration(seconds: 1),
+    );
+    await tester.pumpAndSettle();
 
-      expect(find.byType(PlayerPage), findsOneWidget);
-      expect(controller.offset, lessThan(before));
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
-  );
+    expect(find.byType(PlayerPage), findsOneWidget);
+    expect(controller.offset, lessThan(before));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   for (final double textScale in <double>[1, 2]) {
     testWidgets(
@@ -580,12 +553,12 @@ void main() {
     'late metadata updates both players and next item resets the switch',
     (WidgetTester tester) async {
       final ProviderContainer container = await _pumpPlayer(tester, null);
-      final _FakeMetadataController metadataController =
-          container.read(metadataControllerProvider.notifier)
-              as _FakeMetadataController;
-      final _FakePlayerController playerController =
-          container.read(playerControllerProvider.notifier)
-              as _FakePlayerController;
+      final _FakeMetadataController metadataController = container.read(
+        metadataControllerProvider.notifier,
+      ) as _FakeMetadataController;
+      final _FakePlayerController playerController = container.read(
+        playerControllerProvider.notifier,
+      ) as _FakePlayerController;
       final Completer<Metadata> result = Completer<Metadata>();
       final Future<void> pendingMetadata = metadataController.receive(
         result.future,
@@ -847,6 +820,7 @@ void main() {
   testWidgets(
     'landscape places artwork beside active lyrics above shared controls',
     (WidgetTester tester) async {
+      final Completer<List<Color>> backdropPalette = Completer<List<Color>>();
       final ProviderContainer container = await _pumpPlayer(
         tester,
         _metadata.copyWith(
@@ -854,6 +828,7 @@ void main() {
         ),
         size: const Size(900, 420),
         home: const PlayerPage(initialItem: _item),
+        backdropPalette: backdropPalette.future,
       );
 
       expect(find.byType(PlayerLandscapePage), findsOneWidget);
@@ -868,9 +843,9 @@ void main() {
         tester.getSize(find.byType(PlayerDynamicBackdrop)),
         const Size(900, 420),
       );
-      final _FakeCoverColorController coverColor =
-          container.read(playerCoverColorControllerProvider.notifier)
-              as _FakeCoverColorController;
+      final _FakeCoverColorController coverColor = container.read(
+        playerCoverColorControllerProvider.notifier,
+      ) as _FakeCoverColorController;
       for (final Color color in <Color>[Colors.blue, Colors.orange]) {
         coverColor.show(color);
         await tester.pumpAndSettle();
@@ -881,6 +856,12 @@ void main() {
           color,
         );
       }
+      backdropPalette.complete(<Color>[Colors.blue, Colors.pink]);
+      await tester.pumpAndSettle();
+      final PlayerDynamicBackdrop backdrop = tester
+          .widget<PlayerDynamicBackdrop>(find.byType(PlayerDynamicBackdrop));
+      expect(backdrop.baseColor, Colors.blue);
+      expect(backdrop.transitionColor, Colors.pink);
       expect(find.byType(PageView), findsNothing);
       expect(find.text('Song title'), findsNothing);
       expect(find.text('Song artist'), findsNothing);
@@ -996,9 +977,9 @@ void main() {
       size: const Size(900, 420),
       home: const PlayerPage(initialItem: _item),
     );
-    final _FakePlayerController player =
-        container.read(playerControllerProvider.notifier)
-            as _FakePlayerController;
+    final _FakePlayerController player = container.read(
+      playerControllerProvider.notifier,
+    ) as _FakePlayerController;
     final PlayableItem next = _item.copyWith(bvid: 'next', title: 'Next song');
     player.show(
       container
@@ -1064,9 +1045,9 @@ void main() {
         padding: const EdgeInsets.fromLTRB(44, 8, 20, 16),
         home: const PlayerPage(initialItem: _item),
       );
-      final _FakePlayerController player =
-          container.read(playerControllerProvider.notifier)
-              as _FakePlayerController;
+      final _FakePlayerController player = container.read(
+        playerControllerProvider.notifier,
+      ) as _FakePlayerController;
       final PlayableItem previous = _item.copyWith(bvid: 'previous');
       player.show(
         container
@@ -1213,9 +1194,9 @@ void main() {
       size: const Size(900, 420),
       home: const PlayerPage(initialItem: _item),
     );
-    final _FakePlayerController player =
-        container.read(playerControllerProvider.notifier)
-            as _FakePlayerController;
+    final _FakePlayerController player = container.read(
+      playerControllerProvider.notifier,
+    ) as _FakePlayerController;
     player.show(
       container
           .read(playerControllerProvider)
@@ -1246,9 +1227,9 @@ void main() {
       size: const Size(900, 420),
       home: const PlayerPage(initialItem: _item),
     );
-    final _FakePlayerController player =
-        container.read(playerControllerProvider.notifier)
-            as _FakePlayerController;
+    final _FakePlayerController player = container.read(
+      playerControllerProvider.notifier,
+    ) as _FakePlayerController;
     final PlayableItem next = _item.copyWith(bvid: 'next', title: 'Next song');
     player.show(
       container
@@ -1284,9 +1265,9 @@ void main() {
       size: const Size(900, 420),
       home: const PlayerPage(initialItem: _item),
     );
-    final _FakeLyricSettingsLogic settings =
-        container.read(playerLyricSettingsLogicProvider.notifier)
-            as _FakeLyricSettingsLogic;
+    final _FakeLyricSettingsLogic settings = container.read(
+      playerLyricSettingsLogicProvider.notifier,
+    ) as _FakeLyricSettingsLogic;
     for (final double padding in <double>[0, 24, 36]) {
       settings.show(PlayerLyricSettings(horizontalPadding: padding));
       await tester.pump();
@@ -1362,9 +1343,9 @@ void main() {
       size: const Size(900, 420),
       home: const PlayerPage(initialItem: _item),
     );
-    final _FakePlayerController player =
-        container.read(playerControllerProvider.notifier)
-            as _FakePlayerController;
+    final _FakePlayerController player = container.read(
+      playerControllerProvider.notifier,
+    ) as _FakePlayerController;
     player.show(
       container
           .read(playerControllerProvider)
@@ -1462,9 +1443,9 @@ void main() {
         _metadata,
         home: const PlayerPage(initialItem: _item),
       );
-      final _FakePlayerController player =
-          container.read(playerControllerProvider.notifier)
-              as _FakePlayerController;
+      final _FakePlayerController player = container.read(
+        playerControllerProvider.notifier,
+      ) as _FakePlayerController;
       final PlayerState playing = container
           .read(playerControllerProvider)
           .copyWith(
@@ -1605,13 +1586,13 @@ void main() {
         home: const PlayerPage(),
       );
       if (status == 'error') {
-        (container.read(metadataControllerProvider.notifier)
-                as _FakeMetadataController)
-            .fail('歌词查询失败，请重试');
+        (container.read(
+          metadataControllerProvider.notifier,
+        ) as _FakeMetadataController).fail('歌词查询失败，请重试');
       } else if (status == 'empty') {
-        (container.read(playerControllerProvider.notifier)
-                as _FakePlayerController)
-            .show(const PlayerState());
+        (container.read(
+          playerControllerProvider.notifier,
+        ) as _FakePlayerController).show(const PlayerState());
       }
       await tester.pump();
       expect(find.byType(PlayerLandscapePage), findsOneWidget);
@@ -1663,9 +1644,9 @@ void main() {
         size: size,
         home: const PlayerPage(),
       );
-      final _FakePlayerController controller =
-          container.read(playerControllerProvider.notifier)
-              as _FakePlayerController;
+      final _FakePlayerController controller = container.read(
+        playerControllerProvider.notifier,
+      ) as _FakePlayerController;
       controller.show(
         container.read(playerControllerProvider).copyWith(volume: 0.25),
       );
@@ -1736,9 +1717,9 @@ void main() {
           body: isCar ? const CarPlayerControls() : const DesktopPlayerBar(),
         ),
       );
-      final _FakePlayerController controller =
-          container.read(playerControllerProvider.notifier)
-              as _FakePlayerController;
+      final _FakePlayerController controller = container.read(
+        playerControllerProvider.notifier,
+      ) as _FakePlayerController;
       controller.show(
         container
             .read(playerControllerProvider)
@@ -1822,6 +1803,7 @@ Future<ProviderContainer> _pumpPlayer(
   EdgeInsets padding = EdgeInsets.zero,
   TextScaler textScaler = TextScaler.noScaling,
   ThemeData? theme,
+  Future<List<Color>>? backdropPalette,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -1838,6 +1820,10 @@ Future<ProviderContainer> _pumpPlayer(
         playerCoverColorControllerProvider.overrideWith(
           _FakeCoverColorController.new,
         ),
+        if (backdropPalette != null)
+          mobilePlayerBackdropPaletteProvider.overrideWith(
+            (Ref ref) => backdropPalette,
+          ),
         playerLyricSettingsLogicProvider.overrideWith(
           _FakeLyricSettingsLogic.new,
         ),
