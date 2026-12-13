@@ -43,10 +43,10 @@ void main() {
     final ProviderContainer container = ProviderContainer.test();
     await container
         .read(playerStyleLogicProvider.notifier)
-        .setStyle(PlayerStyle.classic);
-    expect(prefs.get(HiveKeys.playerStyle), 'classic');
+        .setStyle(PlayerStyle.immersiveCover);
+    expect(prefs.get(HiveKeys.playerStyle), 'immersive_cover');
     final ProviderContainer reopened = ProviderContainer.test();
-    expect(reopened.read(playerStyleLogicProvider), PlayerStyle.classic);
+    expect(reopened.read(playerStyleLogicProvider), PlayerStyle.immersiveCover);
   });
 
   testWidgets('player settings opens a vertical two-column style grid', (
@@ -76,6 +76,13 @@ void main() {
     final Finder label = find.text('经典');
     final Finder button = find.widgetWithText(FilledButton, '使用中');
     expect(preview, findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (Widget widget) =>
+            widget is Image && widget.semanticLabel == '沉浸式封面风格预览',
+      ),
+      findsOneWidget,
+    );
     expect(
       tester.getBottomLeft(preview).dy,
       lessThan(tester.getTopLeft(label).dy),

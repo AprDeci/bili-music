@@ -1,5 +1,6 @@
 import 'package:bilimusic/feature/favorites/ui/components/favorite_like_button.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class PlayerTrackHeader extends StatelessWidget {
   const PlayerTrackHeader({
@@ -10,6 +11,11 @@ class PlayerTrackHeader extends StatelessWidget {
     required this.isFavorite,
     required this.onFavoriteToggle,
     this.onSubtitleTap,
+    this.titleSize = 22,
+    this.subtitleSize = 14,
+    this.subtitleOpacity = 0.62,
+    this.titleGap = 8,
+    this.favoriteIconSize = 28,
   });
 
   final String title;
@@ -18,6 +24,11 @@ class PlayerTrackHeader extends StatelessWidget {
   final bool isFavorite;
   final VoidCallback? onFavoriteToggle;
   final VoidCallback? onSubtitleTap;
+  final double titleSize;
+  final double subtitleSize;
+  final double subtitleOpacity;
+  final double titleGap;
+  final double favoriteIconSize;
 
   @override
   Widget build(BuildContext context) {
@@ -37,12 +48,12 @@ class PlayerTrackHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   color: colorScheme.onSurface,
-                  fontSize: 22,
+                  fontSize: titleSize,
                   fontWeight: FontWeight.w600,
                   height: 1.15,
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: titleGap),
               InkWell(
                 onTap: onSubtitleTap,
                 borderRadius: BorderRadius.circular(8),
@@ -51,9 +62,11 @@ class PlayerTrackHeader extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyLarge?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: 0.62),
+                    color: colorScheme.onSurface.withValues(
+                      alpha: subtitleOpacity,
+                    ),
                     fontWeight: FontWeight.w500,
-                    fontSize: 14,
+                    fontSize: subtitleSize,
                     height: 1.35,
                   ),
                 ),
@@ -64,6 +77,7 @@ class PlayerTrackHeader extends StatelessWidget {
         const SizedBox(width: 16),
         FavoriteLikeIconButton(
           isLiked: isFavorite,
+          iconSize: favoriteIconSize,
           isEnabled: isFavoriteEnabled,
           onPressed: onFavoriteToggle,
         ),
@@ -151,4 +165,13 @@ class PlayerBadge extends StatelessWidget {
       ),
     );
   }
+}
+
+VoidCallback? playerArtistTap(BuildContext context, int? ownerMid) {
+  if (ownerMid == null || ownerMid <= 0) return null;
+  return () {
+    final GoRouter router = GoRouter.of(context);
+    Navigator.of(context).pop();
+    router.push('/up/$ownerMid');
+  };
 }

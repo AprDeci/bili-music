@@ -31,13 +31,17 @@ import 'package:bilimusic/feature/player/ui/components/player_dynamic_backdrop.d
 import 'package:bilimusic/feature/player/ui/components/player_landscape_page.dart';
 import 'package:bilimusic/feature/player/ui/components/player_landscape_controls.dart';
 import 'package:bilimusic/feature/player/ui/components/player_main_page.dart';
+import 'package:bilimusic/feature/player/ui/components/player_meta_page.dart';
 import 'package:bilimusic/feature/player/ui/components/player_shared.dart';
 import 'package:bilimusic/feature/player/ui/components/player_top_bar.dart';
+import 'package:bilimusic/feature/player/ui/components/player_tool_bar.dart';
 import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_page.dart';
 import 'package:bilimusic/feature/player/ui/car/car_player_panel.dart';
 import 'package:bilimusic/feature/player/ui/desktop/desktop_player_bar.dart';
 import 'package:bilimusic/feature/player/ui/player_page.dart';
 import 'package:bilimusic/feature/player/ui/player_style_page.dart';
+import 'package:bilimusic/feature/player/ui/styles/classic_player_view.dart';
+import 'package:bilimusic/feature/player/ui/styles/immersive_player_view.dart';
 import 'package:bilimusic/router/util/player_page_route.dart';
 import 'package:coverflow_carousel/coverflow_carousel.dart';
 import 'package:flutter/material.dart';
@@ -1604,7 +1608,7 @@ void main() {
     });
   }
 
-  testWidgets('player menu opens style preview and preserves playback', (
+  testWidgets('switching the whole portrait style preserves playback', (
     WidgetTester tester,
   ) async {
     final ProviderContainer container = await openPlayerRoute(tester);
@@ -1616,21 +1620,85 @@ void main() {
         .copyWith(isPlaying: true, position: const Duration(seconds: 35));
     controller.show(playing);
     await tester.pump();
+    expect(find.byType(ClassicPlayerView), findsOneWidget);
+    expect(find.byType(PlayerToolBar), findsOneWidget);
+
+    Future<void> switchStyle() async {
+      await tester.tap(find.byKey(const Key('playerMenuButton')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('播放器风格'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PlayerStylePage), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, '使用'));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(container.read(playerControllerProvider), playing);
+    }
+
+    await switchStyle();
+    expect(find.byType(ImmersivePlayerView), findsOneWidget);
+    expect(find.byType(ClassicPlayerView), findsNothing);
+    expect(find.byType(ImmersivePlayerBackdrop), findsOneWidget);
+    expect(find.byType(PlayerToolBar), findsNothing);
+    final Rect cover = tester.getRect(find.byType(PlayerArtworkFrame));
+    final Rect header = tester.getRect(find.byType(PlayerTrackHeader));
+    final Size viewport = tester.view.physicalSize;
+    expect(cover.topLeft, Offset.zero);
+    expect(cover.width, viewport.width);
+    expect(cover.height, closeTo(viewport.height * 0.55, 1));
+    expect(header.top, greaterThanOrEqualTo(cover.bottom));
+    expect(
+      find.widgetWithIcon(FilledButton, Icons.pause_rounded),
+      findsNothing,
+    );
+
     await tester.tap(find.byKey(const Key('playerMenuButton')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('播放器风格'));
+    expect(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(PlayerToolBar),
+      ),
+      findsOneWidget,
+    );
+    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
     await tester.pumpAndSettle();
 
-    expect(find.byType(PlayerStylePage), findsOneWidget);
-    expect(find.text('经典'), findsOneWidget);
-    expect(find.text('使用中'), findsOneWidget);
-    expect(container.read(playerControllerProvider), playing);
-
-    await tester.pageBack();
+    final PageController pager = tester
+        .widget<PageView>(find.byType(PageView))
+        .controller!;
+    pager.jumpToPage(0);
     await tester.pumpAndSettle();
-    expect(find.byType(PlayerMainPage), findsOneWidget);
-    expect(find.byType(BottomSheet), findsNothing);
-    expect(container.read(playerControllerProvider), playing);
+    expect(find.byType(PlayerMetaPage), findsOneWidget);
+    expect(find.byKey(const Key('immersiveArtworkFade')), findsNothing);
+    pager.jumpToPage(2);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<PlayerLyricPage>(find.byType(PlayerLyricPage)).isActive,
+      isTrue,
+    );
+    await switchStyle();
+    expect(find.byType(ClassicPlayerView), findsOneWidget);
+    expect(
+      tester.widget<PlayerLyricPage>(find.byType(PlayerLyricPage)).isActive,
+      isTrue,
+    );
+
+    await container
+        .read(playerStyleLogicProvider.notifier)
+        .setStyle(PlayerStyle.immersiveCover);
+    tester.view.physicalSize = const Size(320, 568);
+    await tester.pumpAndSettle();
+    pager.jumpToPage(1);
+    await tester.pumpAndSettle();
+    final Finder pause = find.byTooltip('暂停');
+    expect(pause.hitTestable(), findsOneWidget);
+    await tester.tap(pause);
+    await tester.pumpAndSettle();
+    expect(controller.togglePlaybackCalls, 1);
+    expect(container.read(playerControllerProvider).isPlaying, isFalse);
     expect(tester.takeException(), isNull);
   });
 
@@ -1864,7 +1932,7 @@ Future<ProviderContainer> _pumpPlayer(
           _FakeOnlineAudienceController.new,
         ),
         playerDisplaySettingsLogicProvider.overrideWithValue(true),
-        playerStyleLogicProvider.overrideWithValue(PlayerStyle.classic),
+        playerStyleLogicProvider.overrideWith(_FakePlayerStyle.new),
         desktopLyricsControllerProvider.overrideWithValue(false),
       ],
       child: MaterialApp(
@@ -2068,4 +2136,12 @@ class _FakeLyricSettingsLogic extends PlayerLyricSettingsLogic {
 class _FakeOnlineAudienceController extends PlayerOnlineAudienceController {
   @override
   PlayerOnlineAudience? build() => null;
+}
+
+class _FakePlayerStyle extends PlayerStyleLogic {
+  @override
+  PlayerStyle build() => PlayerStyle.classic;
+
+  @override
+  Future<void> setStyle(PlayerStyle style) async => state = style;
 }

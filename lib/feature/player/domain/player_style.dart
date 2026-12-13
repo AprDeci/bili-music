@@ -1,5 +1,6 @@
 enum PlayerStyle {
-  classic('classic');
+  classic('classic'),
+  immersiveCover('immersive_cover');
 
   const PlayerStyle(this.id);
 

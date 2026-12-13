@@ -63,6 +63,10 @@ class _PlayerStylePageState extends ConsumerState<PlayerStylePage> {
   }) {
     final (String label, String preview) = switch (style) {
       PlayerStyle.classic => ('经典', 'assets/player_styles/classic.webp'),
+      PlayerStyle.immersiveCover => (
+        '沉浸式封面',
+        'assets/player_styles/immersive_cover.webp',
+      ),
     };
     return Column(
       children: <Widget>[

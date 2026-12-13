@@ -7,7 +7,6 @@ import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_playback_speed.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
-import 'package:bilimusic/feature/player/domain/player_style.dart';
 import 'package:bilimusic/feature/player/domain/playback_chapter.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:bilimusic/feature/player/domain/player_display_info.dart';
@@ -17,14 +16,12 @@ import 'package:bilimusic/feature/player/logic/display/player_cover_color_provid
 import 'package:bilimusic/feature/player/logic/display/player_style_logic.dart';
 import 'package:bilimusic/feature/player/ui/components/player_dynamic_backdrop.dart';
 import 'package:bilimusic/feature/player/ui/components/player_landscape_page.dart';
-import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_page.dart';
-import 'package:bilimusic/feature/player/ui/components/player_main_page.dart';
 import 'package:bilimusic/feature/player/ui/components/player_jump_selector.dart';
 import 'package:bilimusic/feature/player/ui/components/player_collection_sheet.dart';
-import 'package:bilimusic/feature/player/ui/components/player_meta_page.dart';
 import 'package:bilimusic/feature/player/ui/components/player_queue_sheet.dart';
-import 'package:bilimusic/feature/player/ui/components/player_top_bar.dart';
 import 'package:bilimusic/feature/player/ui/sleep_timer_page.dart';
+import 'package:bilimusic/feature/player/ui/styles/player_portrait_layout.dart';
+import 'package:bilimusic/feature/player/ui/styles/player_style_view.dart';
 import 'package:bilimusic/router/util/player_style_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -104,27 +101,24 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
     final bool canOpenJumpPanel =
         item != null && (availableParts.length > 1 || chapters.length > 1);
     final bool isFavorite = item != null ? favoritesState.isLiked(item) : false;
-    final bool isLyricPageActive = _currentPage == 2;
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
     final Color? coverColor = ref.watch(playerCoverColorControllerProvider);
     final List<Color>? backdropPalette = ref
         .watch(mobilePlayerBackdropPaletteProvider)
         .value;
-    final Widget classicBackdrop = Positioned.fill(
-      child: PlayerDynamicBackdrop(
-        baseColor: backdropPalette?.firstOrNull ?? coverColor,
-        transitionColor: backdropPalette?.skip(1).firstOrNull,
-        variant: PlayerBackdropVariant.mobile,
-      ),
-    );
-
     if (MediaQuery.orientationOf(context) == Orientation.landscape) {
       return Scaffold(
         backgroundColor: colorScheme.surface,
         body: Stack(
           children: <Widget>[
-            classicBackdrop,
+            Positioned.fill(
+              child: PlayerDynamicBackdrop(
+                baseColor: backdropPalette?.firstOrNull ?? coverColor,
+                transitionColor: backdropPalette?.skip(1).firstOrNull,
+                variant: PlayerBackdropVariant.mobile,
+              ),
+            ),
             SafeArea(
               child: PlayerLandscapePage(
                 state: state,
@@ -143,94 +137,39 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
       );
     }
 
-    final (Widget backdrop, Widget mainPage) = switch (ref.watch(
-      playerStyleLogicProvider,
-    )) {
-      PlayerStyle.classic => (
-        classicBackdrop,
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: PlayerMainPage(
-            state: state,
-            item: item,
-            display: display,
-            commentCount: item?.replyCount,
-            canOpenJumpPanel: canOpenJumpPanel,
-            onPartTap: !canOpenJumpPanel
-                ? null
-                : () => _openJumpPanel(context, item, playerController),
-            onOpenCollectionSheet: item == null
-                ? null
-                : () => showPlayerCollectionSheet(context: context, item: item),
-            isFavorite: isFavorite,
-            onFavoriteToggle: item == null ? null : () => _toggleFavorite(item),
-            onToggleSource: _toggleDisplaySource,
-            onSeek: _seekFromProgressBar,
-            onToggleQueueMode: playerController.toggleQueueMode,
-            onBackward: playerController.skipToPrevious,
-            onTogglePlayback: playerController.togglePlayback,
-            onForward: playerController.skipToNext,
-            onOpenQueue: () =>
-                showPlayerQueueSheet(context: context, state: state),
-            onOpenComments: item == null ? null : () => _openComments(item),
-          ),
-        ),
-      ),
-    };
+    final PlayerPortraitData data = (
+      state: state,
+      item: item,
+      display: display,
+      coverColor: coverColor,
+      backdropPalette: backdropPalette,
+      isFavorite: isFavorite,
+      onFavoriteToggle: item == null ? null : () => _toggleFavorite(item),
+      onToggleSource: _toggleDisplaySource,
+      onSeek: _seekFromProgressBar,
+      onSeekLyrics: playerController.seek,
+      onToggleQueueMode: playerController.toggleQueueMode,
+      onBackward: playerController.skipToPrevious,
+      onTogglePlayback: playerController.togglePlayback,
+      onForward: playerController.skipToNext,
+      onOpenQueue: () => showPlayerQueueSheet(context: context, state: state),
+      onPartTap: !canOpenJumpPanel
+          ? null
+          : () => _openJumpPanel(context, item, playerController),
+      onOpenCollectionSheet: item == null
+          ? null
+          : () => showPlayerCollectionSheet(context: context, item: item),
+      onOpenComments: item == null ? null : () => _openComments(item),
+      onOpenMenu: ({WidgetBuilder? leading}) =>
+          _showPlayerMenu(item, leading: leading),
+    );
 
-    return Scaffold(
-      backgroundColor: colorScheme.surface,
-      body: Stack(
-        children: <Widget>[
-          backdrop,
-          SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
-
-                child: Column(
-                  children: <Widget>[
-                    PlayerTopBar(
-                      currentPage: _currentPage,
-                      onBack: () => Navigator.of(context).maybePop(),
-                      onOpenMenu: () => _showPlayerMenu(item),
-                    ),
-                    const SizedBox(height: 18),
-                    Expanded(
-                      child: PageView(
-                        key: const PageStorageKey<String>('playerPages'),
-                        controller: _pageController,
-                        onPageChanged: (int index) {
-                          setState(() {
-                            _currentPage = index;
-                          });
-                        },
-                        children: <Widget>[
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: PlayerMetaPage(state: state, item: item),
-                          ),
-                          mainPage,
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: PlayerLyricPage(
-                              state: state,
-                              item: item,
-                              isActive: isLyricPageActive,
-                              onSeek: playerController.seek,
-                              activeColor: coverColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+    return PlayerStyleView(
+      style: ref.watch(playerStyleLogicProvider),
+      data: data,
+      controller: _pageController,
+      currentPage: _currentPage,
+      onPageChanged: (int index) => setState(() => _currentPage = index),
     );
   }
 
@@ -305,7 +244,10 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
     );
   }
 
-  Future<void> _showPlayerMenu(PlayableItem? item) async {
+  Future<void> _showPlayerMenu(
+    PlayableItem? item, {
+    WidgetBuilder? leading,
+  }) async {
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -316,6 +258,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
             child: ListView(
               shrinkWrap: true,
               children: <Widget>[
+                if (leading != null) leading(context),
                 ListTile(
                   key: const Key('sleepTimerMenuEntry'),
                   leading: const Icon(Icons.timer_outlined),

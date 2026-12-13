@@ -8,8 +8,17 @@ class PlayerTopBar extends StatelessWidget {
     required this.currentPage,
     required this.onBack,
     required this.onOpenMenu,
+    this.padding = EdgeInsets.zero,
+    this.menuIcon = const HugeIcon(
+      icon: HugeIcons.strokeRoundedMenu01,
+      size: 20,
+    ),
   });
 
+  static const double height = 48;
+
+  final EdgeInsetsGeometry padding;
+  final Widget menuIcon;
   final int currentPage;
   final VoidCallback onBack;
   final VoidCallback? onOpenMenu;
@@ -17,23 +26,29 @@ class PlayerTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 48,
-      child: Row(
-        children: <Widget>[
-          IconButton(
-            onPressed: onBack,
-            tooltip: '收起播放页',
-            icon: const Icon(Icons.keyboard_arrow_down_rounded),
-          ),
-          Expanded(
-            child: Center(child: PlayerPageIndicator(currentPage: currentPage)),
-          ),
-          IconButton(
-            key: const Key('playerMenuButton'),
-            onPressed: onOpenMenu,
-            icon: const HugeIcon(icon: HugeIcons.strokeRoundedMenu01, size: 20),
-          ),
-        ],
+      height: height,
+      child: Padding(
+        padding: padding,
+        child: Row(
+          children: <Widget>[
+            IconButton(
+              onPressed: onBack,
+              tooltip: '收起播放页',
+              icon: const Icon(Icons.keyboard_arrow_down_rounded),
+            ),
+            Expanded(
+              child: Center(
+                child: PlayerPageIndicator(currentPage: currentPage),
+              ),
+            ),
+            IconButton(
+              key: const Key('playerMenuButton'),
+              onPressed: onOpenMenu,
+              tooltip: '更多播放选项',
+              icon: menuIcon,
+            ),
+          ],
+        ),
       ),
     );
   }

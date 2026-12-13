@@ -51,6 +51,8 @@ class PlayerProgressSection extends StatefulWidget {
     this.inlineTimeWidth,
     this.maxTrackWidth,
     this.sliderTheme,
+    this.trackEdgeInset,
+    this.timeLabelStyle,
   });
 
   final Duration position;
@@ -61,6 +63,8 @@ class PlayerProgressSection extends StatefulWidget {
   final double? inlineTimeWidth;
   final double? maxTrackWidth;
   final SliderThemeData? sliderTheme;
+  final double? trackEdgeInset;
+  final TextStyle? timeLabelStyle;
 
   @override
   State<PlayerProgressSection> createState() => _PlayerProgressSectionState();
@@ -111,17 +115,20 @@ class _PlayerProgressSectionState extends State<PlayerProgressSection> {
       milliseconds: (total.inMilliseconds * visualProgress).round(),
     );
     final double? inlineTimeWidth = widget.inlineTimeWidth;
-    final double edgeInset = inlineTimeWidth == null ? 3 : 10;
-    final TextStyle? labelStyle = inlineTimeWidth == null
-        ? theme.textTheme.labelMedium?.copyWith(
-            color: colorScheme.onSurface.withValues(alpha: 0.55),
-            fontWeight: FontWeight.w700,
-            fontSize: 8,
-          )
-        : theme.textTheme.labelSmall?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w600,
-          );
+    final double edgeInset =
+        widget.trackEdgeInset ?? (inlineTimeWidth == null ? 3 : 10);
+    final TextStyle? labelStyle =
+        widget.timeLabelStyle ??
+        (inlineTimeWidth == null
+            ? theme.textTheme.labelMedium?.copyWith(
+                color: colorScheme.onSurface.withValues(alpha: 0.55),
+                fontWeight: FontWeight.w700,
+                fontSize: 8,
+              )
+            : theme.textTheme.labelSmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ));
     final Widget elapsed = Text(
       formatPlayerDuration(visualPosition),
       style: labelStyle,

@@ -1,8 +1,38 @@
 import 'package:bilimusic/feature/player/ui/components/player_dynamic_backdrop.dart';
+import 'package:bilimusic/feature/player/ui/styles/immersive_player_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('immersive backdrop keeps the cover hue and a readable tone', (
+    WidgetTester tester,
+  ) async {
+    for (final Color seed in <Color>[
+      const Color(0xFFC75169),
+      const Color(0xFF53759B),
+      const Color(0xFF444444),
+      Colors.yellow,
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(home: ImmersivePlayerBackdrop(baseColor: seed)),
+      );
+      await tester.pumpAndSettle();
+      final DecoratedBox box = tester.widget<DecoratedBox>(
+        find.descendant(
+          of: find.byType(ImmersivePlayerBackdrop),
+          matching: find.byType(DecoratedBox),
+        ),
+      );
+      final BoxDecoration decoration = box.decoration as BoxDecoration;
+      final Color bottom = (decoration.gradient! as LinearGradient).colors.last;
+      expect(bottom.computeLuminance(), lessThanOrEqualTo(0.18));
+      expect(
+        HSLColor.fromColor(bottom).hue,
+        closeTo(HSLColor.fromColor(seed).hue, 1),
+      );
+    }
+  });
+
   testWidgets(
     'mobile backdrop keeps cover color up top and fades toward controls',
     (WidgetTester tester) async {
