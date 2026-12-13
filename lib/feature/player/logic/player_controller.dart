@@ -401,6 +401,7 @@ class PlayerController extends Notifier<PlayerState>
     }
 
     state = state.copyWith(
+      isLoading: false,
       isPlaying: false,
       isBuffering: false,
       isReady: false,
@@ -1345,15 +1346,14 @@ class PlayerController extends Notifier<PlayerState>
       bufferedPosition: state.bufferedPosition,
       queueIndex: state.hasActiveQueueIndex ? state.currentQueueIndex : null,
       speed: state.speed,
-      processingState:
-          processingState ??
-          (state.isLoading
-              ? AudioProcessingState.loading
-              : state.isBuffering
-              ? AudioProcessingState.buffering
-              : state.isReady
-              ? AudioProcessingState.ready
-              : AudioProcessingState.idle),
+      processingState: state.isLoading
+          ? AudioProcessingState.loading
+          : processingState ??
+                (state.isBuffering
+                    ? AudioProcessingState.buffering
+                    : state.isReady
+                    ? AudioProcessingState.ready
+                    : AudioProcessingState.idle),
     );
     WindowsTaskbarThumbnailToolbar.instance.publish(
       isPlaying: state.isPlaying,

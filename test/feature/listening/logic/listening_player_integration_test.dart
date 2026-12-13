@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:audio_service/audio_service.dart';
 import 'package:bilimusic/common/domain/collection_kind.dart';
 import 'package:bilimusic/core/bili/session/bili_session.dart';
 import 'package:bilimusic/core/bili/session/bili_session_controller.dart';
@@ -239,9 +240,32 @@ void main() {
         );
         addTearDown(subscription.close);
 
+        final Completer<void> openingNext = Completer<void>();
+        final Completer<void> releaseNext = Completer<void>();
+        engine.beforeOpen = () async {
+          openingNext.complete();
+          await releaseNext.future;
+        };
+        final handler = container.read(appAudioHandlerProvider);
+        final mediaStates = <AudioProcessingState>[];
+        final mediaSubscription = handler.playbackState.listen(
+          (snapshot) => mediaStates.add(snapshot.processingState),
+        );
+        addTearDown(mediaSubscription.cancel);
         engine.complete();
+        try {
+          await openingNext.future.timeout(const Duration(seconds: 2));
+          expect(
+            handler.playbackState.value.processingState,
+            AudioProcessingState.loading,
+          );
+          expect(mediaStates, isNot(contains(AudioProcessingState.idle)));
+        } finally {
+          engine.beforeOpen = null;
+          releaseNext.complete();
+        }
         await advanced.future.timeout(const Duration(seconds: 2));
-        await Future<void>.delayed(Duration.zero);
+        expect(mediaStates, isNot(contains(AudioProcessingState.idle)));
         await listening.flush();
 
         final ListeningProgress completed = read(_chapter)!;
@@ -268,6 +292,10 @@ void main() {
         engine.emitPosition(const Duration(seconds: 16));
         await Future<void>.delayed(Duration.zero);
         await player.stop();
+        expect(
+          handler.playbackState.value.processingState,
+          AudioProcessingState.idle,
+        );
         await listening.flush();
 
         expect(read(_chapter), completed);
@@ -434,6 +462,7 @@ class _AudioEngine implements PlayerAudioEngine {
   final bool blockFirstOpen;
   final Completer<void> openStarted = Completer<void>();
   final Completer<void> firstOpen = Completer<void>();
+  Future<void> Function()? beforeOpen;
   final StreamController<Duration> _positions =
       StreamController<Duration>.broadcast();
   final StreamController<PlayerEngineState> _states =
@@ -490,6 +519,7 @@ class _AudioEngine implements PlayerAudioEngine {
       openStarted.complete();
       await firstOpen.future;
     }
+    await beforeOpen?.call();
     processingState = PlayerEngineProcessingState.ready;
     _emitState();
     return _duration;

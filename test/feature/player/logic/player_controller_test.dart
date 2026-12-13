@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:audio_service/audio_service.dart';
 import 'package:bilimusic/common/domain/collection_kind.dart';
 import 'package:bilimusic/core/bili/session/bili_session.dart';
 import 'package:bilimusic/core/bili/session/bili_session_controller.dart';
@@ -182,6 +183,14 @@ void main() {
           await player.setQueue(<PlayableItem>[_second], autoplay: false);
       }
       final PlayerState latest = container.read(playerControllerProvider);
+      final AppAudioHandler handler = container.read(appAudioHandlerProvider);
+      if (cancellation == 'stop') {
+        expect(latest.isLoading, isFalse);
+        expect(
+          handler.playbackState.value.processingState,
+          AudioProcessingState.idle,
+        );
+      }
       final List<String> sources = List<String>.of(engine.sources);
       cache.firstSourceLookup.complete(File('stale.audio'));
       await loading;
