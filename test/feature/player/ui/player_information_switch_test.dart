@@ -21,27 +21,27 @@ import 'package:bilimusic/feature/player/logic/display/player_display_source_log
 import 'package:bilimusic/feature/player/logic/display/player_style_logic.dart';
 import 'package:bilimusic/feature/player/logic/lyrics/player_lyric_settings_logic.dart';
 import 'package:bilimusic/feature/player/logic/player_online_audience_controller.dart';
+import 'package:bilimusic/feature/player/ui/car/car_player_panel.dart';
+import 'package:bilimusic/feature/player/ui/components/player_artwork.dart';
+import 'package:bilimusic/feature/player/ui/components/player_controls.dart';
+import 'package:bilimusic/feature/player/ui/components/player_dynamic_backdrop.dart';
+import 'package:bilimusic/feature/player/ui/desktop/desktop_player_bar.dart';
+import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_page.dart';
 import 'package:bilimusic/feature/player/ui/mini/mini_player_bar.dart';
 import 'package:bilimusic/feature/player/ui/mini/mini_player_content.dart';
 import 'package:bilimusic/feature/player/ui/mini/mini_player_glass_bar.dart';
-import 'package:bilimusic/feature/player/ui/components/player_artwork.dart';
-import 'package:bilimusic/feature/player/ui/components/player_cover_browser_page.dart';
-import 'package:bilimusic/feature/player/ui/components/player_controls.dart';
-import 'package:bilimusic/feature/player/ui/components/player_dynamic_backdrop.dart';
-import 'package:bilimusic/feature/player/ui/components/player_landscape_page.dart';
-import 'package:bilimusic/feature/player/ui/components/player_landscape_controls.dart';
-import 'package:bilimusic/feature/player/ui/components/player_main_page.dart';
-import 'package:bilimusic/feature/player/ui/components/player_meta_page.dart';
-import 'package:bilimusic/feature/player/ui/components/player_shared.dart';
-import 'package:bilimusic/feature/player/ui/components/player_top_bar.dart';
-import 'package:bilimusic/feature/player/ui/components/player_tool_bar.dart';
-import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_page.dart';
-import 'package:bilimusic/feature/player/ui/car/car_player_panel.dart';
-import 'package:bilimusic/feature/player/ui/desktop/desktop_player_bar.dart';
-import 'package:bilimusic/feature/player/ui/player_page.dart';
-import 'package:bilimusic/feature/player/ui/player_style_page.dart';
-import 'package:bilimusic/feature/player/ui/styles/classic_player_view.dart';
-import 'package:bilimusic/feature/player/ui/styles/immersive_player_view.dart';
+import 'package:bilimusic/feature/player/ui/mobile/landscape/player_cover_browser_page.dart';
+import 'package:bilimusic/feature/player/ui/mobile/landscape/player_landscape_controls.dart';
+import 'package:bilimusic/feature/player/ui/mobile/landscape/player_landscape_page.dart';
+import 'package:bilimusic/feature/player/ui/mobile/player_page.dart';
+import 'package:bilimusic/feature/player/ui/mobile/player_style_page.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/classic_player_main_page.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/classic_player_view.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/immersive_player_view.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/player_meta_page.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/player_shared.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/player_tool_bar.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/player_top_bar.dart';
 import 'package:bilimusic/router/util/player_page_route.dart';
 import 'package:coverflow_carousel/coverflow_carousel.dart';
 import 'package:flutter/material.dart';
@@ -102,7 +102,7 @@ void main() {
       find.byType(PlayerArtworkFrame),
     );
     final TestGesture gesture = await tester.startGesture(
-      tester.getCenter(find.byType(PlayerMainPage)),
+      tester.getCenter(find.byType(ClassicPlayerMainPage)),
     );
     await gesture.moveBy(const Offset(0, 60));
     await tester.pump();
@@ -138,7 +138,7 @@ void main() {
   ) async {
     await openPlayerRoute(tester);
     final TestGesture gesture = await tester.startGesture(
-      tester.getCenter(find.byType(PlayerMainPage)),
+      tester.getCenter(find.byType(ClassicPlayerMainPage)),
     );
     await gesture.moveBy(const Offset(0, 140));
     await tester.pump();
@@ -171,7 +171,7 @@ void main() {
       await openPlayerRoute(tester);
       final NavigatorState navigator = tester.state(find.byType(Navigator));
       final TestGesture gesture = await tester.startGesture(
-        tester.getCenter(find.byType(PlayerMainPage)),
+        tester.getCenter(find.byType(ClassicPlayerMainPage)),
       );
       await gesture.moveBy(const Offset(0, 60));
       await tester.pump();
@@ -195,7 +195,7 @@ void main() {
     final Offset pageBefore = tester.getTopLeft(find.byType(PlayerPage));
     final NavigatorState navigator = tester.state(find.byType(Navigator));
     final TestGesture gesture = await tester.startGesture(
-      tester.getCenter(find.byType(PlayerMainPage)),
+      tester.getCenter(find.byType(ClassicPlayerMainPage)),
     );
     await gesture.moveBy(const Offset(0, 180));
     await tester.pump();
@@ -206,7 +206,7 @@ void main() {
     expect(find.byType(PlayerPage), findsOneWidget);
     expect(container.read(playerControllerProvider), playbackBefore);
     await tester.dragFrom(
-      tester.getCenter(find.byType(PlayerMainPage)),
+      tester.getCenter(find.byType(ClassicPlayerMainPage)),
       const Offset(-350, 0),
     );
     await tester.pumpAndSettle();
@@ -223,7 +223,7 @@ void main() {
     ) async {
       final ProviderContainer container = await openPlayerRoute(tester);
       final PlayerState before = container.read(playerControllerProvider);
-      final Offset start = tester.getCenter(find.byType(PlayerMainPage));
+      final Offset start = tester.getCenter(find.byType(ClassicPlayerMainPage));
       if (fling) {
         await tester.flingFrom(start, const Offset(0, 65), 1000);
       } else {
@@ -245,7 +245,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await openPlayerRoute(tester);
-    final Offset start = tester.getCenter(find.byType(PlayerMainPage));
+    final Offset start = tester.getCenter(find.byType(ClassicPlayerMainPage));
     for (final Offset offset in <Offset>[
       const Offset(0, 30),
       const Offset(0, -140),
@@ -273,7 +273,7 @@ void main() {
           find.byType(PlayerArtworkFrame),
         );
         final TestGesture gesture = await tester.startGesture(
-          tester.getCenter(find.byType(PlayerMainPage)),
+          tester.getCenter(find.byType(ClassicPlayerMainPage)),
         );
         await gesture.moveBy(Offset(12 * direction, 40));
         await tester.pump();
@@ -295,7 +295,7 @@ void main() {
         expect(tester.getTopLeft(find.byType(PlayerPage)).dy, 0);
         expect(controller.page, 1);
         await tester.dragFrom(
-          tester.getCenter(find.byType(PlayerMainPage)),
+          tester.getCenter(find.byType(ClassicPlayerMainPage)),
           const Offset(-350, 0),
         );
         await tester.pumpAndSettle();
@@ -310,7 +310,7 @@ void main() {
   ) async {
     await openPlayerRoute(tester);
     await tester.dragFrom(
-      tester.getCenter(find.byType(PlayerMainPage)),
+      tester.getCenter(find.byType(ClassicPlayerMainPage)),
       const Offset(-350, 0),
     );
     await tester.pumpAndSettle();
@@ -351,7 +351,7 @@ void main() {
       textScaler: TextScaler.linear(2),
     );
     final Finder scrollView = find.descendant(
-      of: find.byType(PlayerMainPage),
+      of: find.byType(ClassicPlayerMainPage),
       matching: find.byType(SingleChildScrollView),
     );
     final ScrollController controller = tester
@@ -362,7 +362,7 @@ void main() {
     await tester.pump();
     final double before = controller.offset;
     await tester.timedDragFrom(
-      tester.getCenter(find.byType(PlayerMainPage)),
+      tester.getCenter(find.byType(ClassicPlayerMainPage)),
       const Offset(0, 140),
       const Duration(seconds: 1),
     );
@@ -525,7 +525,7 @@ void main() {
       expect(_metadata.albumArtUrl, isNull);
       expect(
         tester
-            .widget<PlayerMainPage>(find.byType(PlayerMainPage))
+            .widget<ClassicPlayerMainPage>(find.byType(ClassicPlayerMainPage))
             .display
             .canToggleSource,
         isTrue,
@@ -574,7 +574,7 @@ void main() {
       _expectInformation(tester, _item.title, _item.author, opensUp: true);
       expect(
         tester
-            .widget<PlayerMainPage>(find.byType(PlayerMainPage))
+            .widget<ClassicPlayerMainPage>(find.byType(ClassicPlayerMainPage))
             .display
             .canToggleSource,
         isFalse,
@@ -614,7 +614,7 @@ void main() {
       );
       expect(
         tester
-            .widget<PlayerMainPage>(find.byType(PlayerMainPage))
+            .widget<ClassicPlayerMainPage>(find.byType(ClassicPlayerMainPage))
             .display
             .canToggleSource,
         isFalse,
@@ -631,7 +631,7 @@ void main() {
       );
       expect(
         tester
-            .widget<PlayerMainPage>(find.byType(PlayerMainPage))
+            .widget<ClassicPlayerMainPage>(find.byType(ClassicPlayerMainPage))
             .display
             .canToggleSource,
         isFalse,
@@ -955,7 +955,7 @@ void main() {
       );
       tester.view.physicalSize = const Size(420, 900);
       await tester.pumpAndSettle();
-      expect(find.byType(PlayerMainPage), findsOneWidget);
+      expect(find.byType(ClassicPlayerMainPage), findsOneWidget);
       expect(
         tester
             .widget<ClipRRect>(
@@ -1467,7 +1467,7 @@ void main() {
           );
       player.show(playing);
       await tester.pump();
-      expect(find.byType(PlayerMainPage), findsOneWidget);
+      expect(find.byType(ClassicPlayerMainPage), findsOneWidget);
       expect(find.byType(PlayerTrackHeader), findsOneWidget);
       expect(find.byType(PlayerTopBar), findsOneWidget);
       expect(find.byType(PlayerDynamicBackdrop), findsOneWidget);

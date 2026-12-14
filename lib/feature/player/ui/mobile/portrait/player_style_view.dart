@@ -1,7 +1,7 @@
 import 'package:bilimusic/feature/player/domain/player_style.dart';
-import 'package:bilimusic/feature/player/ui/styles/classic_player_view.dart';
-import 'package:bilimusic/feature/player/ui/styles/immersive_player_view.dart';
-import 'package:bilimusic/feature/player/ui/styles/player_portrait_layout.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/classic_player_view.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/immersive_player_view.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/player_portrait_layout.dart';
 import 'package:flutter/material.dart';
 
 class PlayerStyleView extends StatelessWidget {

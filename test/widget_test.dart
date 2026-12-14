@@ -15,7 +15,7 @@ import 'package:bilimusic/feature/player/logic/lyrics/player_lyric_settings_logi
 import 'package:bilimusic/feature/player/logic/sleep_timer_controller.dart';
 import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_panel.dart';
 import 'package:bilimusic/feature/player/ui/desktop/desktop_player_page.dart';
-import 'package:bilimusic/feature/player/ui/player_page.dart';
+import 'package:bilimusic/feature/player/ui/mobile/player_page.dart';
 import 'package:bilimusic/feature/player/ui/sleep_timer_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

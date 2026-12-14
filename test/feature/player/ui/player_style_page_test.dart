@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:bilimusic/core/hive/hive_keys.dart';
 import 'package:bilimusic/feature/player/domain/player_style.dart';
 import 'package:bilimusic/feature/player/logic/display/player_style_logic.dart';
-import 'package:bilimusic/feature/player/ui/player_style_page.dart';
+import 'package:bilimusic/feature/player/ui/mobile/player_style_page.dart';
 import 'package:bilimusic/feature/setting/ui/player_settings_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

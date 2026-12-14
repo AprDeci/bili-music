@@ -1,9 +1,9 @@
 import 'package:bilimusic/feature/player/ui/components/player_dynamic_backdrop.dart';
-import 'package:bilimusic/feature/player/ui/components/player_main_page.dart';
-import 'package:bilimusic/feature/player/ui/components/player_meta_page.dart';
-import 'package:bilimusic/feature/player/ui/components/player_top_bar.dart';
 import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_page.dart';
-import 'package:bilimusic/feature/player/ui/styles/player_portrait_layout.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/classic_player_main_page.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/player_meta_page.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/player_portrait_layout.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/player_top_bar.dart';
 import 'package:flutter/material.dart';
 
 class ClassicPlayerView extends StatelessWidget {
@@ -43,7 +43,7 @@ class ClassicPlayerView extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: PlayerMainPage(
+          child: ClassicPlayerMainPage(
             state: data.state,
             item: data.item,
             display: data.display,

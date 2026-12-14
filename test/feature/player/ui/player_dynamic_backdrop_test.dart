@@ -1,5 +1,5 @@
 import 'package:bilimusic/feature/player/ui/components/player_dynamic_backdrop.dart';
-import 'package:bilimusic/feature/player/ui/styles/immersive_player_view.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/immersive_player_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

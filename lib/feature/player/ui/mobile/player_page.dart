@@ -15,13 +15,13 @@ import 'package:bilimusic/feature/player/logic/display/player_display_source_log
 import 'package:bilimusic/feature/player/logic/display/player_cover_color_provider.dart';
 import 'package:bilimusic/feature/player/logic/display/player_style_logic.dart';
 import 'package:bilimusic/feature/player/ui/components/player_dynamic_backdrop.dart';
-import 'package:bilimusic/feature/player/ui/components/player_landscape_page.dart';
 import 'package:bilimusic/feature/player/ui/components/player_jump_selector.dart';
 import 'package:bilimusic/feature/player/ui/components/player_collection_sheet.dart';
 import 'package:bilimusic/feature/player/ui/components/player_queue_sheet.dart';
+import 'package:bilimusic/feature/player/ui/mobile/landscape/player_landscape_page.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/player_portrait_layout.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/player_style_view.dart';
 import 'package:bilimusic/feature/player/ui/sleep_timer_page.dart';
-import 'package:bilimusic/feature/player/ui/styles/player_portrait_layout.dart';
-import 'package:bilimusic/feature/player/ui/styles/player_style_view.dart';
 import 'package:bilimusic/router/util/player_style_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

@@ -5,14 +5,14 @@ import 'package:bilimusic/feature/player/domain/player_state.dart';
 import 'package:bilimusic/feature/player/logic/player_online_audience_controller.dart';
 import 'package:bilimusic/feature/player/ui/components/player_artwork.dart';
 import 'package:bilimusic/feature/player/ui/components/player_controls.dart';
-import 'package:bilimusic/feature/player/ui/components/player_main_scroll.dart';
-import 'package:bilimusic/feature/player/ui/components/player_shared.dart';
-import 'package:bilimusic/feature/player/ui/components/player_tool_bar.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/player_main_scroll.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/player_shared.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/player_tool_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class PlayerMainPage extends ConsumerStatefulWidget {
-  const PlayerMainPage({
+class ClassicPlayerMainPage extends ConsumerStatefulWidget {
+  const ClassicPlayerMainPage({
     super.key,
     required this.state,
     required this.item,
@@ -52,10 +52,11 @@ class PlayerMainPage extends ConsumerStatefulWidget {
   final VoidCallback? onOpenComments;
 
   @override
-  ConsumerState<PlayerMainPage> createState() => _PlayerMainPageState();
+  ConsumerState<ClassicPlayerMainPage> createState() =>
+      _ClassicPlayerMainPageState();
 }
 
-class _PlayerMainPageState extends ConsumerState<PlayerMainPage> {
+class _ClassicPlayerMainPageState extends ConsumerState<ClassicPlayerMainPage> {
   @override
   Widget build(BuildContext context) {
     final MediaQueryData mediaQuery = MediaQuery.of(context);
