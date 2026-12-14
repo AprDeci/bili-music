@@ -1,20 +1,25 @@
+import 'package:bilimusic/feature/player/logic/display/immersive_player_palette.dart';
 import 'package:bilimusic/feature/player/ui/components/player_dynamic_backdrop.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/immersive_player_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('immersive backdrop keeps the cover hue and a readable tone', (
+  testWidgets('immersive backdrop keeps ambient color near the artwork edge', (
     WidgetTester tester,
   ) async {
-    for (final Color seed in <Color>[
-      const Color(0xFFC75169),
-      const Color(0xFF53759B),
-      const Color(0xFF444444),
-      Colors.yellow,
-    ]) {
+    const ImmersivePlayerPalette palette = (
+      edge: Color(0xFF0D151D),
+      ambient: Color(0xFF132B3C),
+    );
+    for (final double artworkFraction in <double>[0.48, 0.55]) {
       await tester.pumpWidget(
-        MaterialApp(home: ImmersivePlayerBackdrop(baseColor: seed)),
+        MaterialApp(
+          home: ImmersivePlayerBackdrop(
+            palette: palette,
+            artworkFraction: artworkFraction,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
       final DecoratedBox box = tester.widget<DecoratedBox>(
@@ -23,13 +28,14 @@ void main() {
           matching: find.byType(DecoratedBox),
         ),
       );
-      final BoxDecoration decoration = box.decoration as BoxDecoration;
-      final Color bottom = (decoration.gradient! as LinearGradient).colors.last;
-      expect(bottom.computeLuminance(), lessThanOrEqualTo(0.18));
+      final LinearGradient gradient =
+          (box.decoration as BoxDecoration).gradient! as LinearGradient;
+      expect(gradient.colors.first, palette.edge);
       expect(
-        HSLColor.fromColor(bottom).hue,
-        closeTo(HSLColor.fromColor(seed).hue, 1),
+        gradient.stops![gradient.colors.indexOf(palette.ambient)],
+        artworkFraction,
       );
+      expect(gradient.colors.last, palette.edge);
     }
   });
 

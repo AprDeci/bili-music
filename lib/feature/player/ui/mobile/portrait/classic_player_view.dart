@@ -1,3 +1,4 @@
+import 'package:bilimusic/feature/player/logic/display/player_cover_color_provider.dart';
 import 'package:bilimusic/feature/player/ui/components/player_dynamic_backdrop.dart';
 import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_page.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/classic_player_main_page.dart';
@@ -5,8 +6,9 @@ import 'package:bilimusic/feature/player/ui/mobile/portrait/player_meta_page.dar
 import 'package:bilimusic/feature/player/ui/mobile/portrait/player_portrait_layout.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/player_top_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class ClassicPlayerView extends StatelessWidget {
+class ClassicPlayerView extends ConsumerWidget {
   const ClassicPlayerView({
     super.key,
     required this.data,
@@ -21,11 +23,14 @@ class ClassicPlayerView extends StatelessWidget {
   final ValueChanged<int> onPageChanged;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final List<Color>? palette = ref
+        .watch(mobilePlayerBackdropPaletteProvider)
+        .value;
     return PlayerPortraitLayout(
       background: PlayerDynamicBackdrop(
-        baseColor: data.backdropPalette?.firstOrNull ?? data.coverColor,
-        transitionColor: data.backdropPalette?.skip(1).firstOrNull,
+        baseColor: palette?.firstOrNull ?? data.coverColor,
+        transitionColor: palette?.skip(1).firstOrNull,
         variant: PlayerBackdropVariant.mobile,
       ),
       topBar: PlayerTopBar(

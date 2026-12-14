@@ -1,5 +1,8 @@
+import 'dart:ui' as ui;
+
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_display_info.dart';
+import 'package:bilimusic/feature/player/logic/display/immersive_player_palette.dart';
 import 'package:bilimusic/feature/player/ui/components/player_artwork.dart';
 import 'package:bilimusic/feature/player/ui/components/player_controls.dart';
 import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_page.dart';
@@ -13,8 +16,9 @@ import 'package:bilimusic/feature/player/ui/mobile/portrait/player_tool_bar.dart
 import 'package:bilimusic/feature/player/ui/mobile/portrait/player_top_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class ImmersivePlayerView extends StatelessWidget {
+class ImmersivePlayerView extends ConsumerWidget {
   const ImmersivePlayerView({
     super.key,
     required this.data,
@@ -31,13 +35,27 @@ class ImmersivePlayerView extends StatelessWidget {
   final ValueChanged<int> onPageChanged;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final MediaQueryData media = MediaQuery.of(context);
     final bool isCompact = media.size.height < 600;
-    final double artworkHeight = media.size.height * (isCompact ? 0.48 : 0.55);
+    final double artworkFraction = isCompact ? 0.48 : 0.55;
+    final double artworkHeight = media.size.height * artworkFraction;
     final double artworkSpace =
         (artworkHeight - media.padding.top - PlayerTopBar.height - _topBarGap)
             .clamp(0.0, artworkHeight);
+    final String coverUrl = data.display.coverUrl?.trim() ?? '';
+    final ImmersivePlayerPalette palette =
+        coverUrl.isEmpty || artworkHeight <= 0
+        ? fallbackImmersivePlayerPalette
+        : ref
+                  .watch(
+                    immersivePlayerPaletteProvider(
+                      coverUrl,
+                      media.size.width / artworkHeight,
+                    ),
+                  )
+                  .value ??
+              fallbackImmersivePlayerPalette;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
@@ -52,7 +70,8 @@ class ImmersivePlayerView extends StatelessWidget {
             fit: StackFit.expand,
             children: <Widget>[
               ImmersivePlayerBackdrop(
-                baseColor: data.backdropPalette?.firstOrNull ?? data.coverColor,
+                palette: palette,
+                artworkFraction: artworkFraction,
               ),
               if (currentPage == 1)
                 Positioned(
@@ -60,9 +79,7 @@ class ImmersivePlayerView extends StatelessWidget {
                   left: 0,
                   right: 0,
                   height: artworkHeight,
-                  child: _ImmersiveArtwork(
-                    coverUrl: data.display.coverUrl ?? '',
-                  ),
+                  child: _ImmersiveArtwork(coverUrl: coverUrl),
                 ),
             ],
           ),
@@ -187,25 +204,17 @@ class ImmersivePlayerView extends StatelessWidget {
 }
 
 class ImmersivePlayerBackdrop extends StatelessWidget {
-  const ImmersivePlayerBackdrop({super.key, required this.baseColor});
+  const ImmersivePlayerBackdrop({
+    super.key,
+    required this.palette,
+    required this.artworkFraction,
+  });
 
-  final Color? baseColor;
+  final ImmersivePlayerPalette palette;
+  final double artworkFraction;
 
   @override
   Widget build(BuildContext context) {
-    final HSLColor seed = HSLColor.fromColor(
-      baseColor ?? const Color(0xFF41454C),
-    );
-    final HSLColor tone = seed.withSaturation(seed.saturation.clamp(0.0, 0.52));
-    final double lightness = seed.lightness.clamp(0.24, 0.42);
-    Color readableTone(double lightness) {
-      final Color color = tone.withLightness(lightness).toColor();
-      final double luminance = color.computeLuminance();
-      return luminance <= 0.18
-          ? color
-          : Color.lerp(Colors.black, color, 0.18 / luminance)!;
-    }
-
     return IgnorePointer(
       child: RepaintBoundary(
         child: AnimatedContainer(
@@ -216,11 +225,12 @@ class ImmersivePlayerBackdrop extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: <Color>[
-                readableTone(lightness * 0.76),
-                readableTone(lightness * 0.94),
-                readableTone(lightness),
+                palette.edge,
+                palette.edge,
+                palette.ambient,
+                palette.edge,
               ],
-              stops: const <double>[0, 0.58, 1],
+              stops: <double>[0, artworkFraction * 0.60, artworkFraction, 1],
             ),
           ),
         ),
@@ -232,10 +242,17 @@ class ImmersivePlayerBackdrop extends StatelessWidget {
 class _ImmersiveArtwork extends StatelessWidget {
   const _ImmersiveArtwork({required this.coverUrl});
 
+  static const double _blurStart = 0.60;
+
   final String coverUrl;
 
   @override
   Widget build(BuildContext context) {
+    final Widget artwork = PlayerArtworkFrame(
+      coverUrl: coverUrl,
+      borderRadius: 0,
+      fallback: const SizedBox.shrink(),
+    );
     return RepaintBoundary(
       child: ShaderMask(
         key: const Key('immersiveArtworkFade'),
@@ -246,20 +263,41 @@ class _ImmersiveArtwork extends StatelessWidget {
           colors: <Color>[
             Colors.white,
             Colors.white,
-            Color(0xDFFFFFFF),
+            Color(0xA8FFFFFF),
             Colors.transparent,
           ],
-          stops: <double>[0, 0.51, 0.68, 1],
+          stops: <double>[0, 0.68, 0.84, 1],
         ).createShader(bounds),
         child: Hero(
           tag: 'artwork',
           child: Stack(
             fit: StackFit.expand,
             children: <Widget>[
-              PlayerArtworkFrame(
-                coverUrl: coverUrl,
-                borderRadius: 0,
-                fallback: const SizedBox.shrink(),
+              if (coverUrl.isNotEmpty)
+                ClipRect(
+                  clipper: const _ArtworkBlurClipper(_blurStart),
+                  child: ImageFiltered(
+                    imageFilter: ui.ImageFilter.blur(
+                      sigmaX: 14,
+                      sigmaY: 14,
+                      tileMode: TileMode.clamp,
+                    ),
+                    child: artwork,
+                  ),
+                ),
+              ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (Rect bounds) => const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: <Color>[
+                    Colors.white,
+                    Colors.white,
+                    Colors.transparent,
+                  ],
+                  stops: <double>[0, _blurStart, 0.89],
+                ).createShader(bounds),
+                child: artwork,
               ),
               const DecoratedBox(
                 decoration: BoxDecoration(
@@ -269,7 +307,7 @@ class _ImmersiveArtwork extends StatelessWidget {
                     colors: <Color>[
                       Color(0xA6000000),
                       Color(0x61000000),
-                      Color(0x0E000000),
+                      Colors.transparent,
                     ],
                     stops: <double>[0, 0.22, 0.5],
                   ),
@@ -281,4 +319,18 @@ class _ImmersiveArtwork extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ArtworkBlurClipper extends CustomClipper<Rect> {
+  const _ArtworkBlurClipper(this.start);
+
+  final double start;
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(0, size.height * start, size.width, size.height);
+
+  @override
+  bool shouldReclip(_ArtworkBlurClipper oldClipper) =>
+      start != oldClipper.start;
 }

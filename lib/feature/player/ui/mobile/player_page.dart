@@ -104,10 +104,10 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
     final Color? coverColor = ref.watch(playerCoverColorControllerProvider);
-    final List<Color>? backdropPalette = ref
-        .watch(mobilePlayerBackdropPaletteProvider)
-        .value;
     if (MediaQuery.orientationOf(context) == Orientation.landscape) {
+      final List<Color>? backdropPalette = ref
+          .watch(mobilePlayerBackdropPaletteProvider)
+          .value;
       return Scaffold(
         backgroundColor: colorScheme.surface,
         body: Stack(
@@ -142,7 +142,6 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
       item: item,
       display: display,
       coverColor: coverColor,
-      backdropPalette: backdropPalette,
       isFavorite: isFavorite,
       onFavoriteToggle: item == null ? null : () => _toggleFavorite(item),
       onToggleSource: _toggleDisplaySource,

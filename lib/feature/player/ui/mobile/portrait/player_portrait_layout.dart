@@ -8,7 +8,6 @@ typedef PlayerPortraitData = ({
   PlayableItem? item,
   PlayerDisplayInfo display,
   Color? coverColor,
-  List<Color>? backdropPalette,
   bool isFavorite,
   VoidCallback? onFavoriteToggle,
   VoidCallback onToggleSource,
