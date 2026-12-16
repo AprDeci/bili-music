@@ -1680,12 +1680,28 @@ void main() {
     final PageController pager = tester
         .widget<PageView>(find.byType(PageView))
         .controller!;
+    final Finder artwork = find.byKey(const Key('immersiveArtworkFade'));
+    final Element original = tester.element(artwork);
+    ImageFiltered blur() => tester.widget<ImageFiltered>(
+      find.byKey(const Key('immersivePageBlur')),
+    );
+    expect(blur().enabled, isFalse);
+    pager.jumpTo(pager.position.viewportDimension * 0.75);
+    await tester.pump();
+    expect(blur().enabled, isTrue);
+    final partialBlur = blur().imageFilter;
     pager.jumpToPage(0);
     await tester.pumpAndSettle();
     expect(find.byType(PlayerMetaPage), findsOneWidget);
-    expect(find.byKey(const Key('immersiveArtworkFade')), findsNothing);
+    expect(tester.element(artwork), same(original));
+    expect(blur().imageFilter, isNot(partialBlur));
     pager.jumpToPage(2);
     await tester.pumpAndSettle();
+    expect(tester.element(artwork), same(original));
+    expect(blur().enabled, isTrue);
+    expect(find.byType(PlayerTrackHeader), findsNothing);
+    expect(tester.getRect(find.byType(PlayerLyricPage)).left, header.left);
+    expect(find.byTooltip('暂停').hitTestable(), findsOneWidget);
     expect(
       tester.widget<PlayerLyricPage>(find.byType(PlayerLyricPage)).isActive,
       isTrue,

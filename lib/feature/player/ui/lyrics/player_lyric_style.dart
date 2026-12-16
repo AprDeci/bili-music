@@ -7,15 +7,17 @@ LyricPreset buildPlayerLyricPreset({
   required PlayerLyricSettings settings,
   Color? activeColor,
   bool reduceMotion = false,
+  bool immersive = false,
 }) {
-  final ColorScheme colors = activeColor == null
+  final ColorScheme colors = activeColor == null || immersive
       ? theme.colorScheme
       : ColorScheme.fromSeed(
           seedColor: activeColor,
           brightness: theme.brightness,
         );
   final Color highlightColor = switch (settings.colorMode) {
-    PlayerLyricColorMode.cover => colors.primary,
+    PlayerLyricColorMode.cover =>
+      immersive ? activeColor ?? Colors.white : colors.primary,
     PlayerLyricColorMode.theme => theme.colorScheme.primary,
     PlayerLyricColorMode.custom => Color(settings.customColor),
   };
@@ -23,7 +25,7 @@ LyricPreset buildPlayerLyricPreset({
       ? PlayerLyricMotion.off
       : settings.motion;
   const LyricPreset base = LyricPresets.appleMusic;
-  return base.copyWith(
+  final LyricPreset preset = base.copyWith(
     textStyle: base.textStyle.copyWith(
       fontSize: 30 * settings.fontScale,
       color: colors.onSurface.withValues(alpha: settings.textOpacity),
@@ -117,6 +119,51 @@ LyricPreset buildPlayerLyricPreset({
     distanceBlur: motion == PlayerLyricMotion.full
         ? base.distanceBlur
         : const LyricDistanceBlur(),
+  );
+  if (!immersive) return preset;
+
+  const defaults = PlayerLyricSettings();
+  final Color inactive = Colors.white.withValues(alpha: settings.textOpacity);
+  final Color current = settings.activeTextColor == null
+      ? highlightColor
+      : Color(settings.activeTextColor!);
+  final double translationSize =
+      settings.translationFontSize ?? 18 * settings.fontScale;
+  return preset.copyWith(
+    padding: settings.horizontalPadding == defaults.horizontalPadding
+        ? EdgeInsets.zero
+        : preset.padding,
+    layoutMode: LyricLayoutMode.dualStyle,
+    textStyle: preset.textStyle.copyWith(
+      fontSize: 20 * settings.fontScale,
+      fontWeight: FontWeight.w400,
+      color: inactive,
+    ),
+    activeTextStyle: TextStyle(
+      fontSize: settings.activeFontSize ?? 25 * settings.fontScale,
+      fontWeight: FontWeight.values[settings.activeFontWeight ~/ 100 - 1],
+      color: current.withValues(alpha: settings.activeTextOpacity ?? 1),
+    ),
+    translationTextStyle: preset.translationTextStyle.copyWith(
+      fontSize: translationSize,
+      fontWeight: FontWeight.w400,
+      color: inactive,
+    ),
+    activeTranslationTextStyle: TextStyle(
+      fontSize: settings.activeTranslationFontSize ?? translationSize,
+      fontWeight: FontWeight.w400,
+      color: Colors.white,
+    ),
+    activeAnchor: _buildAnchor(
+      settings.activeAnchorUnit,
+      settings.activeAnchorUnit == PlayerLyricAnchorUnit.fraction &&
+              settings.activeAnchorPosition == defaults.activeAnchorPosition
+          ? 0.22
+          : settings.activeAnchorPosition,
+      settings.activeAnchorTarget,
+    ),
+    edgeFade: const LyricEdgeFade.fraction(top: 0.14, bottom: 0.45),
+    distanceBlur: const LyricDistanceBlur(),
   );
 }
 

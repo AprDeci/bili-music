@@ -6,6 +6,20 @@ import 'package:flutter/painting.dart' show HSLColor;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('active lyrics stay white on neutral or nearly black covers', () {
+    for (final Color edge in const <Color>[
+      Color(0xFF000000),
+      Color(0xFF100208),
+      Color(0xFF555555),
+    ]) {
+      expect(_sample((x, y) => edge).lyricActiveColor, const Color(0xFFFFFFFF));
+    }
+    expect(
+      fallbackImmersivePlayerPalette.lyricActiveColor,
+      const Color(0xFFFFFFFF),
+    );
+  });
+
   test('black artwork stays dark even with a large gold logo and caption', () {
     final ImmersivePlayerPalette palette = _sample((int x, int y) {
       final bool logo = x >= 13 && x < 83 && y >= 9 && y < 69;
@@ -50,6 +64,10 @@ void main() {
     expect(palette.edge.r, closeTo(0x6D / 255, 0.05));
     expect(palette.edge.g, closeTo(0x17 / 255, 0.04));
     expect(palette.edge.b, closeTo(0x16 / 255, 0.04));
+    final Color active = palette.lyricActiveColor;
+    expect(active.r, 1);
+    expect(active.g, closeTo(0x77 / 255, 0.02));
+    expect(active.b, closeTo(0x79 / 255, 0.02));
   });
 
   test('pale cyan artwork stays cyan beneath the playback controls', () {
@@ -67,6 +85,10 @@ void main() {
     final HSLColor bottom = HSLColor.fromColor(palette.edge);
     expect(bottom.hue, closeTo(HSLColor.fromColor(sky).hue, 7));
     expect(bottom.saturation, greaterThan(0.30));
+    final HSLColor active = HSLColor.fromColor(palette.lyricActiveColor);
+    expect(active.hue, closeTo(bottom.hue, 1));
+    expect(active.lightness, closeTo(0.85, 0.02));
+    expect(active.saturation, greaterThan(0.9));
     expect(palette.edge.r, closeTo(0x67 / 255, 0.04));
     expect(palette.edge.g, closeTo(0xB0 / 255, 0.04));
     expect(palette.edge.b, closeTo(0xBE / 255, 0.04));

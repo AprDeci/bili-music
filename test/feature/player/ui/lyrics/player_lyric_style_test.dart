@@ -5,6 +5,19 @@ import 'package:flutter_lyric/flutter_lyric.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('immersive lyrics accent only the current original line', () {
+    const Color coral = Color(0xFFFF7779);
+    final LyricPreset preset = buildPlayerLyricPreset(
+      theme: ThemeData.dark(),
+      settings: const PlayerLyricSettings(),
+      activeColor: coral,
+      immersive: true,
+    );
+    expect(preset.activeTextStyle.color, coral);
+    expect(preset.activeTranslationTextStyle.color, Colors.white);
+    expect(preset.textStyle.color, Colors.white.withValues(alpha: 0.6));
+  });
+
   for (final Brightness brightness in Brightness.values) {
     test('theme and custom highlights retain readable text in $brightness', () {
       final ThemeData theme = ThemeData(

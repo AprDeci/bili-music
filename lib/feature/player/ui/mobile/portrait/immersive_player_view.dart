@@ -40,6 +40,9 @@ class ImmersivePlayerView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final MediaQueryData media = MediaQuery.of(context);
     final bool isCompact = media.size.height < 600;
+    final EdgeInsets pageInset = EdgeInsets.symmetric(
+      horizontal: (media.size.width * 0.077).clamp(20.0, 32.0),
+    );
     final double artworkFraction = isCompact ? 0.48 : 0.55;
     final double artworkHeight = media.size.height * artworkFraction;
     final double artworkSpace =
@@ -71,14 +74,46 @@ class ImmersivePlayerView extends ConsumerWidget {
               colorScheme: const ColorScheme.dark(onSurface: Colors.white),
             ),
         child: PlayerPortraitLayout(
-          background: Stack(
-            fit: StackFit.expand,
-            children: <Widget>[
-              ImmersivePlayerBackdrop(
-                palette: palette,
-                artworkFraction: artworkFraction,
-              ),
-              if (currentPage == 1)
+          background: AnimatedBuilder(
+            animation: controller,
+            builder: (context, child) {
+              final double page =
+                  controller.hasClients && controller.positions.length == 1
+                  ? controller.page ?? currentPage.toDouble()
+                  : currentPage.toDouble();
+              final double distance = (page - 1).abs().clamp(0.0, 1.0);
+              final double sigma = distance * 18;
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  ImageFiltered(
+                    key: const Key('immersivePageBlur'),
+                    enabled: distance > 0,
+                    imageFilter: ui.ImageFilter.blur(
+                      sigmaX: sigma,
+                      sigmaY: sigma,
+                      tileMode: TileMode.clamp,
+                    ),
+                    child: child,
+                  ),
+                  if (distance > 0)
+                    ColoredBox(
+                      color: Colors.black.withValues(
+                        alpha:
+                            distance *
+                            (0.20 + 0.32 * palette.edge.computeLuminance()),
+                      ),
+                    ),
+                ],
+              );
+            },
+            child: Stack(
+              fit: StackFit.expand,
+              children: <Widget>[
+                ImmersivePlayerBackdrop(
+                  palette: palette,
+                  artworkFraction: artworkFraction,
+                ),
                 Positioned(
                   top: 0,
                   left: 0,
@@ -86,7 +121,8 @@ class ImmersivePlayerView extends ConsumerWidget {
                   height: artworkHeight,
                   child: _ImmersiveArtwork(coverUrl: coverUrl),
                 ),
-            ],
+              ],
+            ),
           ),
           topBar: PlayerTopBar(
             currentPage: currentPage,
@@ -106,19 +142,25 @@ class ImmersivePlayerView extends ConsumerWidget {
               child: PlayerMetaPage(state: data.state, item: data.item),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: (media.size.width * 0.077).clamp(20.0, 32.0),
-              ),
+              padding: pageInset,
               child: _buildMainPage(context, artworkSpace, isCompact),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              padding: pageInset,
               child: PlayerLyricPage(
                 state: data.state,
                 item: data.item,
                 isActive: currentPage == 2,
                 onSeek: data.onSeekLyrics,
-                activeColor: data.coverColor,
+                immersive: true,
+                activeColor: palette.lyricActiveColor,
+                playbackIconColor: Color.alphaBlend(
+                  Colors.black26,
+                  palette.edge,
+                ),
+                onTogglePlayback: data.state.hasQueue && !data.state.isLoading
+                    ? data.onTogglePlayback
+                    : null,
               ),
             ),
           ],
@@ -127,52 +169,59 @@ class ImmersivePlayerView extends ConsumerWidget {
     );
   }
 
+  Widget _buildHeader(BuildContext context) {
+    final PlayerDisplayInfo display = data.display;
+    final String title = display.title ?? '还没有选择播放内容';
+    const double size = 24;
+    return PlayerTrackHeader(
+      title: title,
+      subtitle: display.stableId == null
+          ? '从搜索页选一条视频或音频后，这里会显示当前播放信息。'
+          : display.artist ?? '',
+      titleWidget: SizedBox(
+        height: MediaQuery.textScalerOf(context).scale(size) * 1.6,
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: PingPongMarqueePlus(
+            text: title,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: size,
+              fontWeight: FontWeight.w600,
+              height: 1.2,
+            ),
+          ),
+        ),
+      ),
+      fullWidthSubtitle: true,
+      subtitleSize: 16,
+      subtitleOpacity: 1,
+      titleGap: 2,
+      favoriteIconSize: 32,
+      isFavoriteEnabled: data.item != null,
+      isFavorite: data.isFavorite,
+      onFavoriteToggle: data.onFavoriteToggle,
+      onSubtitleTap: playerArtistTap(context, display.artistUpMid),
+    );
+  }
+
   Widget _buildMainPage(
     BuildContext context,
     double artworkSpace,
     bool isCompact,
   ) {
-    final PlayerDisplayInfo display = data.display;
-    final String title = display.title ?? '还没有选择播放内容';
     return PlayerMainScroll(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           GestureDetector(
-            onDoubleTap: display.canToggleSource ? data.onToggleSource : null,
+            onDoubleTap: data.display.canToggleSource
+                ? data.onToggleSource
+                : null,
             behavior: HitTestBehavior.opaque,
             child: SizedBox(height: artworkSpace),
           ),
-          PlayerTrackHeader(
-            title: title,
-            subtitle: display.stableId == null
-                ? '从搜索页选一条视频或音频后，这里会显示当前播放信息。'
-                : display.artist ?? '',
-            titleWidget: SizedBox(
-              height: MediaQuery.textScalerOf(context).scale(24) * 1.6,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: PingPongMarqueePlus(
-                  text: title,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w600,
-                    height: 1.2,
-                  ),
-                ),
-              ),
-            ),
-            fullWidthSubtitle: true,
-            subtitleSize: 16,
-            subtitleOpacity: 1,
-            titleGap: 2,
-            favoriteIconSize: 32,
-            isFavoriteEnabled: data.item != null,
-            isFavorite: data.isFavorite,
-            onFavoriteToggle: data.onFavoriteToggle,
-            onSubtitleTap: playerArtistTap(context, display.artistUpMid),
-          ),
+          _buildHeader(context),
           if (!isCompact) const SizedBox(height: 8),
           PlayerLyricPreview(item: data.item),
           const Spacer(),

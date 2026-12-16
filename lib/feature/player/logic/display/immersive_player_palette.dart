@@ -11,6 +11,19 @@ part 'immersive_player_palette.g.dart';
 
 typedef ImmersivePlayerPalette = ({Color edge, Color ambient});
 
+extension ImmersiveLyricColor on ImmersivePlayerPalette {
+  Color get lyricActiveColor {
+    final HSLColor tone = HSLColor.fromColor(edge);
+    if (tone.saturation < 0.15 || tone.lightness < 0.08) {
+      return const Color(0xFFFFFFFF);
+    }
+    return tone
+        .withSaturation(1)
+        .withLightness(0.65 + tone.lightness / 3)
+        .toColor();
+  }
+}
+
 const ImmersivePlayerPalette fallbackImmersivePlayerPalette = (
   edge: Color(0xFF535E68),
   ambient: Color(0xFF626B74),
