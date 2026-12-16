@@ -134,7 +134,11 @@ class ImmersivePlayerView extends ConsumerWidget {
         pages: <Widget>[
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: PlayerMetaPage(state: data.state, item: data.item),
+            child: PlayerMetaPage(
+              state: data.state,
+              item: data.item,
+              activeColor: palette.lyricActiveColor,
+            ),
           ),
           Padding(
             padding: pageInset,

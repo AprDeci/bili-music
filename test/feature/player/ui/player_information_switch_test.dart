@@ -1706,6 +1706,9 @@ void main() {
     pager.jumpToPage(0);
     await tester.pumpAndSettle();
     expect(find.byType(PlayerMetaPage), findsOneWidget);
+    final Color metaColor = tester
+        .widget<PlayerMetaSheet>(find.byType(PlayerMetaSheet))
+        .activeColor;
     expect(tester.element(artwork), same(original));
     expect(blur().imageFilter, isNot(partialBlur));
     pager.jumpToPage(2);
@@ -1714,6 +1717,10 @@ void main() {
     expect(blur().enabled, isTrue);
     expect(find.byType(PlayerTrackHeader), findsNothing);
     expect(tester.getRect(find.byType(PlayerLyricPage)).left, header.left);
+    expect(
+      tester.widget<PlayerLyricPage>(find.byType(PlayerLyricPage)).activeColor,
+      metaColor,
+    );
     expect(find.byTooltip('暂停').hitTestable(), findsOneWidget);
     expect(
       tester.widget<PlayerLyricPage>(find.byType(PlayerLyricPage)).isActive,
