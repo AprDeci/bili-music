@@ -125,7 +125,7 @@ LyricPreset buildPlayerLyricPreset({
   const defaults = PlayerLyricSettings();
   final Color inactive = Colors.white.withValues(alpha: settings.textOpacity);
   final Color current = settings.activeTextColor == null
-      ? highlightColor
+      ? Colors.white
       : Color(settings.activeTextColor!);
   final double translationSize =
       settings.translationFontSize ?? 18 * settings.fontScale;
@@ -142,7 +142,9 @@ LyricPreset buildPlayerLyricPreset({
     activeTextStyle: TextStyle(
       fontSize: settings.activeFontSize ?? 25 * settings.fontScale,
       fontWeight: FontWeight.values[settings.activeFontWeight ~/ 100 - 1],
-      color: current.withValues(alpha: settings.activeTextOpacity ?? 1),
+      color: current.withValues(
+        alpha: settings.activeTextOpacity ?? settings.textOpacity,
+      ),
     ),
     translationTextStyle: preset.translationTextStyle.copyWith(
       fontSize: translationSize,

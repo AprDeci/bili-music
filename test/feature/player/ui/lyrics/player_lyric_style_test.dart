@@ -5,18 +5,21 @@ import 'package:flutter_lyric/flutter_lyric.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('immersive lyrics accent only the current original line', () {
-    const Color coral = Color(0xFFFF7779);
-    final LyricPreset preset = buildPlayerLyricPreset(
-      theme: ThemeData.dark(),
-      settings: const PlayerLyricSettings(),
-      activeColor: coral,
-      immersive: true,
-    );
-    expect(preset.activeTextStyle.color, coral);
-    expect(preset.activeTranslationTextStyle.color, Colors.white);
-    expect(preset.textStyle.color, Colors.white.withValues(alpha: 0.6));
-  });
+  for (final accent in [const Color(0xFFFF7779), Colors.white]) {
+    test('immersive lyrics keep unsung words distinct from $accent', () {
+      final LyricPreset preset = buildPlayerLyricPreset(
+        theme: ThemeData.dark(),
+        settings: const PlayerLyricSettings(),
+        activeColor: accent,
+        immersive: true,
+      );
+      expect(preset.highlight.color, accent);
+      expect(preset.activeTextStyle.color, preset.textStyle.color);
+      expect(preset.activeTextStyle.color, isNot(preset.highlight.color));
+      expect(preset.activeTranslationTextStyle.color, Colors.white);
+      expect(preset.textStyle.color, Colors.white.withValues(alpha: 0.6));
+    });
+  }
 
   for (final Brightness brightness in Brightness.values) {
     test('theme and custom highlights retain readable text in $brightness', () {
