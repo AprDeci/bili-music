@@ -12,6 +12,8 @@ class PlayerTrackHeader extends StatelessWidget {
     required this.onFavoriteToggle,
     this.onSubtitleTap,
     this.titleSize = 22,
+    this.titleWidget,
+    this.fullWidthSubtitle = false,
     this.subtitleSize = 14,
     this.subtitleOpacity = 0.62,
     this.titleGap = 8,
@@ -25,6 +27,8 @@ class PlayerTrackHeader extends StatelessWidget {
   final VoidCallback? onFavoriteToggle;
   final VoidCallback? onSubtitleTap;
   final double titleSize;
+  final Widget? titleWidget;
+  final bool fullWidthSubtitle;
   final double subtitleSize;
   final double subtitleOpacity;
   final double titleGap;
@@ -35,42 +39,41 @@ class PlayerTrackHeader extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
 
-    return Row(
+    final Widget artist = InkWell(
+      onTap: onSubtitleTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Text(
+        subtitle,
+        maxLines: fullWidthSubtitle ? 1 : 2,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.bodyLarge?.copyWith(
+          color: colorScheme.onSurface.withValues(alpha: subtitleOpacity),
+          fontWeight: FontWeight.w500,
+          fontSize: subtitleSize,
+          height: 1.35,
+        ),
+      ),
+    );
+    final Widget row = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  color: colorScheme.onSurface,
-                  fontSize: titleSize,
-                  fontWeight: FontWeight.w600,
-                  height: 1.15,
-                ),
-              ),
-              SizedBox(height: titleGap),
-              InkWell(
-                onTap: onSubtitleTap,
-                borderRadius: BorderRadius.circular(8),
-                child: Text(
-                  subtitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: colorScheme.onSurface.withValues(
-                      alpha: subtitleOpacity,
+              titleWidget ??
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: colorScheme.onSurface,
+                      fontSize: titleSize,
+                      fontWeight: FontWeight.w600,
+                      height: 1.15,
                     ),
-                    fontWeight: FontWeight.w500,
-                    fontSize: subtitleSize,
-                    height: 1.35,
                   ),
-                ),
-              ),
+              if (!fullWidthSubtitle) ...[SizedBox(height: titleGap), artist],
             ],
           ),
         ),
@@ -81,6 +84,15 @@ class PlayerTrackHeader extends StatelessWidget {
           isEnabled: isFavoriteEnabled,
           onPressed: onFavoriteToggle,
         ),
+      ],
+    );
+    if (!fullWidthSubtitle) return row;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        row,
+        SizedBox(height: titleGap),
+        artist,
       ],
     );
   }

@@ -93,7 +93,7 @@ class _PlayerLyricPreviewState extends ConsumerState<PlayerLyricPreview> {
       ..setPosition(position);
     final int index = _controller.activeLineIndex ?? 0;
     final TextStyle? style = Theme.of(context).textTheme.bodyMedium
-        ?.copyWith(fontSize: 15, height: 1.45);
+        ?.copyWith(fontSize: 16, height: 1.8);
 
     Widget line(int index, Color color) => Text(
       lines[index].text.trim().replaceAll('\n', ' '),
@@ -108,8 +108,8 @@ class _PlayerLyricPreviewState extends ConsumerState<PlayerLyricPreview> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          line(index, Colors.white70),
-          if (index + 1 < lines.length) line(index + 1, Colors.white54),
+          line(index, Colors.white),
+          if (index + 1 < lines.length) line(index + 1, Colors.white38),
         ],
       ),
     );

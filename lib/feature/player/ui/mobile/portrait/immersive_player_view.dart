@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:bilimusic/common/components/desktop/pingpong_marquee_plus.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_display_info.dart';
 import 'package:bilimusic/feature/player/logic/display/immersive_artwork_url.dart';
@@ -65,7 +66,10 @@ class ImmersivePlayerView extends ConsumerWidget {
         systemNavigationBarContrastEnforced: false,
       ),
       child: Theme(
-        data: ThemeData.dark(useMaterial3: Theme.of(context).useMaterial3),
+        data: ThemeData.dark(useMaterial3: Theme.of(context).useMaterial3)
+            .copyWith(
+              colorScheme: const ColorScheme.dark(onSurface: Colors.white),
+            ),
         child: PlayerPortraitLayout(
           background: Stack(
             fit: StackFit.expand,
@@ -129,6 +133,7 @@ class ImmersivePlayerView extends ConsumerWidget {
     bool isCompact,
   ) {
     final PlayerDisplayInfo display = data.display;
+    final String title = display.title ?? '还没有选择播放内容';
     return PlayerMainScroll(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -139,20 +144,36 @@ class ImmersivePlayerView extends ConsumerWidget {
             child: SizedBox(height: artworkSpace),
           ),
           PlayerTrackHeader(
-            title: display.title ?? '还没有选择播放内容',
+            title: title,
             subtitle: display.stableId == null
                 ? '从搜索页选一条视频或音频后，这里会显示当前播放信息。'
                 : display.artist ?? '',
-            titleSize: 25,
+            titleWidget: SizedBox(
+              height: MediaQuery.textScalerOf(context).scale(24) * 1.6,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: PingPongMarqueePlus(
+                  text: title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w600,
+                    height: 1.2,
+                  ),
+                ),
+              ),
+            ),
+            fullWidthSubtitle: true,
             subtitleSize: 16,
-            subtitleOpacity: 0.92,
-            titleGap: 12,
+            subtitleOpacity: 1,
+            titleGap: 2,
             favoriteIconSize: 32,
             isFavoriteEnabled: data.item != null,
             isFavorite: data.isFavorite,
             onFavoriteToggle: data.onFavoriteToggle,
             onSubtitleTap: playerArtistTap(context, display.artistUpMid),
           ),
+          if (!isCompact) const SizedBox(height: 8),
           PlayerLyricPreview(item: data.item),
           const Spacer(),
           PlayerPlaybackStatusChip(state: data.state),
@@ -163,7 +184,7 @@ class ImmersivePlayerView extends ConsumerWidget {
               onChanged: data.onSeek,
             ),
           ),
-          SizedBox(height: isCompact ? 8 : 20),
+          SizedBox(height: isCompact ? 8 : 14),
           RepaintBoundary(
             child: ImmersivePlayerTransportControls(
               state: data.state,
@@ -174,7 +195,7 @@ class ImmersivePlayerView extends ConsumerWidget {
               onOpenQueue: data.onOpenQueue,
             ),
           ),
-          SizedBox(height: isCompact ? 12 : 28),
+          const SizedBox(height: 12),
         ],
       ),
     );
