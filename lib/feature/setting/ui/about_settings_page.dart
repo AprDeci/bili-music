@@ -1,4 +1,4 @@
-import 'package:bilimusic/feature/setting/ui/settings_group.dart';
+import 'package:bilimusic/common/components/settings_group.dart';
 import 'package:bilimusic/feature/updater/logic/update_checker.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
