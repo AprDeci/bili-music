@@ -56,6 +56,15 @@ void main() {
     final DropdownButton<int> weight = tester.widget(
       find.byKey(const Key('lyricActiveFontWeight')),
     );
+    final Rect selector = tester.getRect(
+      find.byKey(const Key('lyricActiveFontWeight')),
+    );
+    expect(selector.width, lessThanOrEqualTo(148));
+    expect(selector.height, greaterThanOrEqualTo(48));
+    expect(
+      weight.menuWidth,
+      lessThan(tester.getRect(find.byType(LyricView)).width),
+    );
     expect(weight.items!.map((DropdownMenuItem<int> item) => item.value), <int>[
       400,
       500,
@@ -183,7 +192,8 @@ void main() {
     await _close(tester);
     await _open(tester);
     expect(container.read(playerLyricSettingsLogicProvider), saved);
-    expect(find.text('当前句大小 · 44 px'), findsOneWidget);
+    expect(find.text('当前句大小'), findsOneWidget);
+    expect(find.text('44 px'), findsOneWidget);
     expect(_preview(tester).preset!, savedPreview);
     for (final (key, value, _, _) in edits) {
       await _reveal(tester, find.byKey(Key(key)));
@@ -617,7 +627,8 @@ void main() {
     await tester.pump();
     expect(find.text('歌词外观保存失败，请重试'), findsOneWidget);
     expect(container.read(playerLyricSettingsLogicProvider), saved);
-    expect(find.text('当前句大小 · 44 px'), findsOneWidget);
+    expect(find.text('当前句大小'), findsOneWidget);
+    expect(find.text('44 px'), findsOneWidget);
     expect(_preview(tester).preset!.textStyle.fontSize, 36);
     expect(_activeTextStyle(tester).fontSize, 44);
     expect(_slider(tester, 'lyricActiveFontSize').value, 44);
@@ -657,6 +668,36 @@ void main() {
       const PlayerLyricSettings(),
     );
     expect(_preview(tester).preset!.textStyle.fontSize, 30);
+  });
+
+  testWidgets('groups controls into separate cards on compact screens', (
+    tester,
+  ) async {
+    await _pumpHost(tester, _SettingsLogic(), size: const Size(320, 568));
+    await _open(tester);
+    Finder card(String key) =>
+        find.ancestor(of: find.byKey(Key(key)), matching: find.byType(Card));
+    expect(
+      tester.element(card('lyricActiveFontSize')),
+      same(tester.element(card('lyricActiveFontWeight'))),
+    );
+    expect(
+      tester.element(card('lyricTextOpacity')),
+      isNot(same(tester.element(card('lyricActiveFontSize')))),
+    );
+    await _tap(tester, find.text('布局'));
+    await _reveal(tester, find.byKey(const Key('lyricSelectionAnchorTarget')));
+    expect(
+      tester.element(card('lyricActiveAnchorTarget')),
+      isNot(same(tester.element(card('lyricSelectionAnchorTarget')))),
+    );
+    await _tap(tester, find.text('配色与动效'));
+    expect(
+      tester.element(card('lyricColorMode')),
+      isNot(same(tester.element(card('lyricMotion')))),
+    );
+    expect(tester.takeException(), isNull);
+    await _close(tester);
   });
 
   testWidgets('keeps preview and scrollable tabs usable on a narrow screen', (
