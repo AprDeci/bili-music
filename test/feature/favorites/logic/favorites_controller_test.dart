@@ -10,6 +10,7 @@ import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_entry.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_membership.dart';
 import 'package:bilimusic/feature/favorites/domain/favorites_state.dart';
+import 'package:bilimusic/feature/favorites/logic/favorite_collection_entries.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/favorites/logic/remote_favorites_repositories.dart';
 import 'package:bilimusic/feature/metadata/logic/metadata_backfill_controller.dart';
@@ -73,6 +74,51 @@ void main() {
   });
 
   tearDown(() => container.dispose());
+
+  test(
+    'reads only the opened collection and disposes it when unobserved',
+    () async {
+      final entry = FavoriteEntry.fromPlayableItem(item, now: now);
+      final other = FavoriteEntry.fromPlayableItem(
+        item.copyWith(aid: 2, bvid: 'BV2'),
+        now: now,
+      );
+      local.state = local.state.copyWith(
+        entries: [entry, other],
+        memberships: [
+          FavoriteMembership.create(
+            collectionId: 'local',
+            itemId: entry.itemId,
+          ),
+          FavoriteMembership.create(
+            collectionId: FavoriteCollection.likedCollectionId,
+            itemId: other.itemId,
+          ),
+        ],
+      );
+      await controller.reload();
+      final summary = container.read(favoritesControllerProvider);
+      expect(summary.entries, isEmpty);
+      expect(summary.isLikedVideoPage(aid: 2, bvid: 'BV2', page: 1), isTrue);
+      expect(local.entryReads, isEmpty);
+
+      final provider = favoriteCollectionEntriesProvider('local');
+      final listener = container.listen(provider, (_, _) {});
+      expect(await container.read(provider.future), [entry]);
+      expect(local.entryReads, [entry.itemId]);
+
+      await local.saveEntry(entry.copyWith(title: 'Updated title'));
+      await controller.reload();
+      expect(
+        (await container.read(provider.future)).single.title,
+        'Updated title',
+      );
+      listener.close();
+      await container.pump();
+      expect(container.read(provider.exists), isFalse);
+      expect(container.read(favoritesControllerProvider.exists), isTrue);
+    },
+  );
 
   for (final CollectionKind kind in CollectionKind.values) {
     test(
@@ -212,9 +258,9 @@ void main() {
         ),
         isTrue,
       );
-      final _NoopMetadataBackfill metadata =
-          container.read(metadataBackfillControllerProvider.notifier)
-              as _NoopMetadataBackfill;
+      final _NoopMetadataBackfill metadata = container.read(
+        metadataBackfillControllerProvider.notifier,
+      ) as _NoopMetadataBackfill;
       expect(metadata.enqueued, isEmpty);
     },
   );
@@ -230,9 +276,9 @@ void main() {
         collectionId: 'local',
         item: spokenSource,
       );
-      final _NoopMetadataBackfill metadata =
-          container.read(metadataBackfillControllerProvider.notifier)
-              as _NoopMetadataBackfill;
+      final _NoopMetadataBackfill metadata = container.read(
+        metadataBackfillControllerProvider.notifier,
+      ) as _NoopMetadataBackfill;
       expect(metadata.enqueued.single.kind, CollectionKind.music);
       expect(metadata.enqueued.single.collectionId, 'local');
     },
@@ -345,9 +391,22 @@ class _MemoryLocalRepository implements FavoritesLocalRepository {
 
   FavoritesState state;
   final List<FavoriteCollection> savedCollections = <FavoriteCollection>[];
+  final List<String> entryReads = <String>[];
 
   @override
-  FavoritesState loadState() => state;
+  FavoritesState loadSummary() => state.copyWith(
+    entries: const [],
+    identities: {
+      for (final entry in state.entries)
+        entry.itemId: (aid: entry.aid, bvid: entry.bvid, page: entry.page),
+    },
+  );
+
+  @override
+  Future<FavoriteEntry?> readEntry(String itemId) async {
+    entryReads.add(itemId);
+    return state.entries.where((entry) => entry.itemId == itemId).firstOrNull;
+  }
 
   @override
   Future<void> saveCollection(FavoriteCollection collection) async {
@@ -392,7 +451,17 @@ class _MemoryRemoteCache implements FavoritesRemoteCacheRepository {
   final List<FavoriteCollection> boundCollections = <FavoriteCollection>[];
 
   @override
-  FavoritesState loadState() => state;
+  FavoritesState loadSummary() => state.copyWith(
+    entries: const [],
+    identities: {
+      for (final entry in state.entries)
+        entry.itemId: (aid: entry.aid, bvid: entry.bvid, page: entry.page),
+    },
+  );
+
+  @override
+  Future<FavoriteEntry?> readEntry(String itemId) async =>
+      state.entries.where((entry) => entry.itemId == itemId).firstOrNull;
 
   @override
   Future<void> bindCollection(FavoriteCollection collection) async {

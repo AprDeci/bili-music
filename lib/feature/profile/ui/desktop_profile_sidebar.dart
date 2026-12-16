@@ -15,6 +15,7 @@ import 'package:bilimusic/feature/download/logic/download_controller.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_entry.dart';
 import 'package:bilimusic/feature/favorites/domain/favorites_state.dart';
+import 'package:bilimusic/feature/favorites/logic/favorite_collection_entries.dart';
 import 'package:bilimusic/feature/favorites/logic/favorite_entry_metadata.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/favorites/ui/components/collection_kind_dialog.dart';
@@ -217,20 +218,25 @@ class _DesktopProfileSidebarState extends ConsumerState<DesktopProfileSidebar> {
                     itemBuilder: (BuildContext context, int index) {
                       final FavoriteCollection collection =
                           visibleCollections[index];
-                      final List<FavoriteEntry> items = favoritesState
-                          .itemsForCollection(collection.id);
-                      final FavoriteEntry? latestItem = items.isEmpty
-                          ? null
-                          : items.first;
-
                       return _SidebarListItem(
-                        leading: _SidebarPlaylistCover(
-                          coverUrl: ref.watch(
-                            favoriteEntryCoverUrlProvider(
-                              collection.id,
-                              latestItem,
-                            ),
-                          ),
+                        leading: Consumer(
+                          builder: (context, ref, _) {
+                            final FavoriteEntry? latestItem = ref
+                                .watch(
+                                  favoriteCollectionPreviewEntryProvider(
+                                    collection.id,
+                                  ),
+                                )
+                                .value;
+                            return _SidebarPlaylistCover(
+                              coverUrl: ref.watch(
+                                favoriteEntryCoverUrlProvider(
+                                  collection.id,
+                                  latestItem,
+                                ),
+                              ),
+                            );
+                          },
                         ),
                         title: collection.name,
                         count: favoritesState.itemCountForCollection(

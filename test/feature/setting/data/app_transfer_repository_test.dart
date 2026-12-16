@@ -19,7 +19,7 @@ import 'package:hive_ce/hive.dart';
 void main() {
   late Directory tempDirectory;
   late Box<FavoriteCollection> collectionsBox;
-  late Box<FavoriteEntry> entriesBox;
+  late LazyBox<FavoriteEntry> entriesBox;
   late Box<FavoriteMembership> membershipsBox;
   late Box<String> prefsBox;
   late FavoritesLocalRepository favoritesRepository;
@@ -48,7 +48,7 @@ void main() {
     collectionsBox = await Hive.openBox<FavoriteCollection>(
       favoriteCollectionsBoxName,
     );
-    entriesBox = await Hive.openBox<FavoriteEntry>(favoriteEntriesBoxName);
+    entriesBox = await Hive.openLazyBox<FavoriteEntry>(favoriteEntriesBoxName);
     membershipsBox = await Hive.openBox<FavoriteMembership>(
       favoriteMembershipsBoxName,
     );
@@ -56,12 +56,14 @@ void main() {
     favoritesRepository = FavoritesLocalRepository(
       collectionsBox: collectionsBox,
       entriesBox: entriesBox,
+      identitiesBox: await Hive.openBox<List>(favoriteIdentitiesBoxName),
       membershipsBox: membershipsBox,
     );
     transferRepository = AppTransferRepository(
       favoritesRepository: favoritesRepository,
       settingsStore: AppSettingsStore(prefsBox),
     );
+    await favoritesRepository.normalizeItemIds();
     await favoritesRepository.initialize();
   });
 
@@ -73,6 +75,7 @@ void main() {
     await Hive.deleteBoxFromDisk(favoriteCollectionsBoxName);
     await Hive.deleteBoxFromDisk(favoriteEntriesBoxName);
     await Hive.deleteBoxFromDisk(favoriteMembershipsBoxName);
+    await Hive.deleteBoxFromDisk(favoriteIdentitiesBoxName);
     await Hive.deleteBoxFromDisk(HiveBoxNames.prefs);
     await Hive.close();
     await tempDirectory.delete(recursive: true);
@@ -100,9 +103,8 @@ void main() {
     );
     await favoritesRepository.saveAll(
       collections: <FavoriteCollection>[
-        FavoriteCollection.liked(
-          now: now,
-        ).copyWith(kind: CollectionKind.spoken),
+        FavoriteCollection.liked(now: now)
+            .copyWith(kind: CollectionKind.spoken),
         spoken,
       ],
       entries: const <FavoriteEntry>[],
@@ -129,7 +131,7 @@ void main() {
       selectedCollectionIds: <String>{spoken.id},
       importSettings: false,
     );
-    final FavoritesState imported = favoritesRepository.loadState();
+    final FavoritesState imported = await favoritesRepository.loadState();
     expect(imported.likedCollection.kind, CollectionKind.spoken);
     expect(
       imported.collections
@@ -293,7 +295,13 @@ void main() {
         importSettings: false,
       );
 
-      final FavoritesState result = favoritesRepository.loadState();
+      final FavoritesState result = await favoritesRepository.loadState();
+      final FavoritesState summary = favoritesRepository.loadSummary();
+      expect(summary.entries, isEmpty);
+      expect(
+        summary.identities.keys,
+        unorderedEquals(result.entries.map((entry) => entry.itemId)),
+      );
 
       expect(
         result.itemCountForCollection(FavoriteCollection.likedCollectionId),

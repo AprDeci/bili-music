@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:bilimusic/feature/download/logic/download_controller.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_entry.dart';
-import 'package:bilimusic/feature/favorites/domain/favorite_membership.dart';
 import 'package:bilimusic/feature/favorites/domain/favorites_state.dart';
+import 'package:bilimusic/feature/favorites/logic/favorite_collection_entries.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_view_mode_logic.dart';
 import 'package:bilimusic/feature/favorites/ui/desktop/desktop_favorite_collection_page.dart';
@@ -81,23 +81,13 @@ void main() {
               overrides: [
                 playerControllerProvider.overrideWith(_Player.new),
                 statisticsTrackerProvider.overrideWithValue(tracker),
+                favoriteCollectionEntriesProvider(collection.id)
+                    .overrideWith((ref) async => entries),
                 favoritesControllerProvider.overrideWithValue(
-                  FavoritesState(
-                    collections: [collection],
-                    entries: entries,
-                    memberships: <FavoriteMembership>[
-                      for (final entry in entries)
-                        FavoriteMembership.create(
-                          collectionId: collection.id,
-                          itemId: entry.itemId,
-                          addedAt: now,
-                        ),
-                    ],
-                  ),
+                  FavoritesState(collections: [collection]),
                 ),
-                favoritesViewModeLogicProvider(
-                  collection.id,
-                ).overrideWithValue(FavoriteListViewMode.video),
+                favoritesViewModeLogicProvider(collection.id)
+                    .overrideWithValue(FavoriteListViewMode.video),
                 metadataBackfillControllerProvider.overrideWithValue(
                   const MetadataBackfillState(),
                 ),

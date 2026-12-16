@@ -5,6 +5,7 @@ import 'package:bilimusic/common/components/status_view.dart';
 import 'package:bilimusic/core/bili/session/bili_session_controller.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
 import 'package:bilimusic/feature/favorites/domain/favorites_state.dart';
+import 'package:bilimusic/feature/favorites/logic/favorite_collection_entries.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/common/components/car/car_content_widgets.dart';
 import 'package:bilimusic/feature/profile/ui/components/add_collection_dialog.dart';
@@ -208,20 +209,26 @@ class _CarProfilePageState extends ConsumerState<CarProfilePage> {
                 ? collection.itemCount
                 : favorites.itemCountForCollection(collection.id);
             final String? cover = collection.coverUrl;
-            return CarContentCard(
-              title: collection.name,
-              subtitle: '$count ${collection.isSpoken ? '集' : '首歌曲'}',
-              icon: collection.isRemote
-                  ? Icons.cloud_queue_rounded
-                  : Icons.queue_music_rounded,
-              coverUrl: cover?.isNotEmpty ?? false
-                  ? cover
-                  : favorites
-                        .itemsForCollection(collection.id)
-                        .firstOrNull
-                        ?.coverUrl,
-              onTap: () => context.push(
-                '/profile/favorites/${Uri.encodeComponent(collection.id)}',
+            return Consumer(
+              builder: (context, ref, _) => CarContentCard(
+                title: collection.name,
+                subtitle: '$count ${collection.isSpoken ? '集' : '首歌曲'}',
+                icon: collection.isRemote
+                    ? Icons.cloud_queue_rounded
+                    : Icons.queue_music_rounded,
+                coverUrl: cover?.isNotEmpty ?? false
+                    ? cover
+                    : ref
+                          .watch(
+                            favoriteCollectionPreviewEntryProvider(
+                              collection.id,
+                            ),
+                          )
+                          .value
+                          ?.coverUrl,
+                onTap: () => context.push(
+                  '/profile/favorites/${Uri.encodeComponent(collection.id)}',
+                ),
               ),
             );
           },

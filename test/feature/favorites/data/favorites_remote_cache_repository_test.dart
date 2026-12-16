@@ -21,7 +21,7 @@ import 'package:hive_ce/hive.dart';
 void main() {
   late Directory tempDirectory;
   late Box<FavoriteCollection> collectionsBox;
-  late Box<FavoriteEntry> entriesBox;
+  late LazyBox<FavoriteEntry> entriesBox;
   late Box<FavoriteMembership> membershipsBox;
   late Box<String> wastedResourceIdsBox;
   late FavoritesRemoteCacheRepository repository;
@@ -46,12 +46,13 @@ void main() {
       Hive.registerAdapter(FavoriteMembershipAdapter());
     }
     collectionsBox = await Hive.openBox<FavoriteCollection>('collections');
-    entriesBox = await Hive.openBox<FavoriteEntry>('entries');
+    entriesBox = await Hive.openLazyBox<FavoriteEntry>('entries');
     membershipsBox = await Hive.openBox<FavoriteMembership>('memberships');
     wastedResourceIdsBox = await Hive.openBox<String>('wasted');
     repository = FavoritesRemoteCacheRepository(
       collectionsBox: collectionsBox,
       entriesBox: entriesBox,
+      identitiesBox: await Hive.openBox<List>('identities'),
       membershipsBox: membershipsBox,
       wastedResourceIdsBox: wastedResourceIdsBox,
     );
@@ -94,10 +95,10 @@ void main() {
       kind: CollectionKind.spoken,
     );
     await repository.deleteCollection(remote.id);
-    expect(repository.loadState().collections, isEmpty);
+    expect(repository.loadSummary().collections, isEmpty);
     await repository.bindCollection(remote);
     expect(
-      repository.loadState().collections.single.kind,
+      repository.loadSummary().collections.single.kind,
       CollectionKind.music,
     );
   });
@@ -157,14 +158,16 @@ void main() {
         ),
         isNotNull,
       );
-      expect(entriesBox.get('aid:2'), isNotNull);
+      expect(await repository.readEntry('aid:2'), isNotNull);
+      expect(repository.loadSummary().identities, contains('aid:2'));
 
       await repository.reconcileCollection(
         collectionId: second.id,
         supportedItemIds: <String>{},
       );
 
-      expect(entriesBox.get('aid:2'), isNull);
+      expect(await repository.readEntry('aid:2'), isNull);
+      expect(repository.loadSummary().identities, isNot(contains('aid:2')));
     },
   );
 
@@ -221,7 +224,10 @@ void main() {
       ],
     );
 
-    final FavoriteEntry stored = entriesBox.values.single;
+    final FavoritesState summary = repository.loadSummary();
+    expect(summary.entries, isEmpty);
+    expect(summary.identities[resolved.itemId], (aid: 1, bvid: 'BV1', page: 2));
+    final FavoriteEntry stored = (await repository.loadState()).entries.single;
     expect(stored.itemId, resolved.itemId);
     expect(stored.toPlayableItem().stableId, stored.itemId);
     expect(stored.cid, 10);
@@ -270,14 +276,13 @@ void main() {
         RemoteCollectionSyncResult.completed,
       );
       expect(
-        container
-            .read(favoritesControllerProvider)
+        (await repository.loadState())
             .itemsForCollection(collection.id)
             .single
             .itemId,
         saved.itemId,
       );
-      expect(entriesBox.get(saved.itemId), isNotNull);
+      expect(await repository.readEntry(saved.itemId), isNotNull);
     });
   }
 
@@ -302,18 +307,16 @@ void main() {
     () async {
       final DateTime olderCreatedAt = DateTime(2024);
       final DateTime newerCreatedAt = DateTime(2025);
-      final FavoriteCollection older = _collection(
-        'remote:older',
-      ).copyWith(createdAt: olderCreatedAt, updatedAt: DateTime(2026));
-      final FavoriteCollection newer = _collection(
-        'remote:newer',
-      ).copyWith(createdAt: newerCreatedAt, updatedAt: DateTime(2024));
+      final FavoriteCollection older = _collection('remote:older')
+          .copyWith(createdAt: olderCreatedAt, updatedAt: DateTime(2026));
+      final FavoriteCollection newer = _collection('remote:newer')
+          .copyWith(createdAt: newerCreatedAt, updatedAt: DateTime(2024));
 
       await repository.upsertCollection(older);
       await repository.upsertCollection(newer);
 
       expect(
-        repository.loadState().collections.map(
+        repository.loadSummary().collections.map(
           (FavoriteCollection value) => value.id,
         ),
         <String>['remote:newer', 'remote:older'],
@@ -325,7 +328,7 @@ void main() {
       );
 
       expect(
-        repository.loadState().collections.map(
+        repository.loadSummary().collections.map(
           (FavoriteCollection value) => value.id,
         ),
         <String>['remote:newer', 'remote:older'],
@@ -336,7 +339,7 @@ void main() {
 
 class _EmptyLocal implements FavoritesLocalRepository {
   @override
-  FavoritesState loadState() => const FavoritesState();
+  FavoritesState loadSummary() => const FavoritesState();
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

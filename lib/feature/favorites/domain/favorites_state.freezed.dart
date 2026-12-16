@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$FavoritesState {
 
- List<FavoriteCollection> get collections; List<FavoriteEntry> get entries; List<FavoriteMembership> get memberships;
+ List<FavoriteCollection> get collections; List<FavoriteEntry> get entries; List<FavoriteMembership> get memberships; Map<String, FavoriteIdentity> get identities; int get revision;
 /// Create a copy of FavoritesState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $FavoritesStateCopyWith<FavoritesState> get copyWith => _$FavoritesStateCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as FavoritesState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FavoritesState&&const DeepCollectionEquality().equals(other.collections, _this.collections)&&const DeepCollectionEquality().equals(other.entries, _this.entries)&&const DeepCollectionEquality().equals(other.memberships, _this.memberships));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FavoritesState&&const DeepCollectionEquality().equals(other.collections, _this.collections)&&const DeepCollectionEquality().equals(other.entries, _this.entries)&&const DeepCollectionEquality().equals(other.memberships, _this.memberships)&&const DeepCollectionEquality().equals(other.identities, _this.identities)&&(identical(other.revision, _this.revision) || other.revision == _this.revision));
 }
 
 
 @override
 int get hashCode {
   final _this = this as FavoritesState;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.collections),const DeepCollectionEquality().hash(_this.entries),const DeepCollectionEquality().hash(_this.memberships));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.collections),const DeepCollectionEquality().hash(_this.entries),const DeepCollectionEquality().hash(_this.memberships),const DeepCollectionEquality().hash(_this.identities),_this.revision);
 }
 
 @override
 String toString() {
   final _this = this as FavoritesState;
-  return 'FavoritesState(collections: ${_this.collections}, entries: ${_this.entries}, memberships: ${_this.memberships})';
+  return 'FavoritesState(collections: ${_this.collections}, entries: ${_this.entries}, memberships: ${_this.memberships}, identities: ${_this.identities}, revision: ${_this.revision})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $FavoritesStateCopyWith<$Res>  {
   factory $FavoritesStateCopyWith(FavoritesState value, $Res Function(FavoritesState) _then) = _$FavoritesStateCopyWithImpl;
 @useResult
 $Res call({
- List<FavoriteCollection> collections, List<FavoriteEntry> entries, List<FavoriteMembership> memberships
+ List<FavoriteCollection> collections, List<FavoriteEntry> entries, List<FavoriteMembership> memberships, Map<String, FavoriteIdentity> identities, int revision
 });
 
 
@@ -68,12 +68,14 @@ class _$FavoritesStateCopyWithImpl<$Res>
 
 /// Create a copy of FavoritesState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? collections = null,Object? entries = null,Object? memberships = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? collections = null,Object? entries = null,Object? memberships = null,Object? identities = null,Object? revision = null,}) {
   return _then(FavoritesState(
 collections: null == collections ? _self.collections : collections // ignore: cast_nullable_to_non_nullable
 as List<FavoriteCollection>,entries: null == entries ? _self.entries : entries // ignore: cast_nullable_to_non_nullable
 as List<FavoriteEntry>,memberships: null == memberships ? _self.memberships : memberships // ignore: cast_nullable_to_non_nullable
-as List<FavoriteMembership>,
+as List<FavoriteMembership>,identities: null == identities ? _self.identities : identities // ignore: cast_nullable_to_non_nullable
+as Map<String, FavoriteIdentity>,revision: null == revision ? _self.revision : revision // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
@@ -158,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<FavoriteCollection> collections,  List<FavoriteEntry> entries,  List<FavoriteMembership> memberships)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<FavoriteCollection> collections,  List<FavoriteEntry> entries,  List<FavoriteMembership> memberships,  Map<String, FavoriteIdentity> identities,  int revision)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FavoritesState() when $default != null:
-return $default(_that.collections,_that.entries,_that.memberships);case _:
+return $default(_that.collections,_that.entries,_that.memberships,_that.identities,_that.revision);case _:
   return orElse();
 
 }
@@ -179,10 +181,10 @@ return $default(_that.collections,_that.entries,_that.memberships);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<FavoriteCollection> collections,  List<FavoriteEntry> entries,  List<FavoriteMembership> memberships)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<FavoriteCollection> collections,  List<FavoriteEntry> entries,  List<FavoriteMembership> memberships,  Map<String, FavoriteIdentity> identities,  int revision)  $default,) {final _that = this;
 switch (_that) {
 case _FavoritesState():
-return $default(_that.collections,_that.entries,_that.memberships);case _:
+return $default(_that.collections,_that.entries,_that.memberships,_that.identities,_that.revision);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +201,10 @@ return $default(_that.collections,_that.entries,_that.memberships);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<FavoriteCollection> collections,  List<FavoriteEntry> entries,  List<FavoriteMembership> memberships)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<FavoriteCollection> collections,  List<FavoriteEntry> entries,  List<FavoriteMembership> memberships,  Map<String, FavoriteIdentity> identities,  int revision)?  $default,) {final _that = this;
 switch (_that) {
 case _FavoritesState() when $default != null:
-return $default(_that.collections,_that.entries,_that.memberships);case _:
+return $default(_that.collections,_that.entries,_that.memberships,_that.identities,_that.revision);case _:
   return null;
 
 }
@@ -214,7 +216,7 @@ return $default(_that.collections,_that.entries,_that.memberships);case _:
 
 
 class _FavoritesState extends FavoritesState {
-  const _FavoritesState({ List<FavoriteCollection> collections = const <FavoriteCollection>[],  List<FavoriteEntry> entries = const <FavoriteEntry>[],  List<FavoriteMembership> memberships = const <FavoriteMembership>[]}): _collections = collections,_entries = entries,_memberships = memberships,super._();
+  const _FavoritesState({ List<FavoriteCollection> collections = const <FavoriteCollection>[],  List<FavoriteEntry> entries = const <FavoriteEntry>[],  List<FavoriteMembership> memberships = const <FavoriteMembership>[],  Map<String, FavoriteIdentity> identities = const <String, FavoriteIdentity>{}, this.revision = 0}): _collections = collections,_entries = entries,_memberships = memberships,_identities = identities,super._();
   
 
  final  List<FavoriteCollection> _collections;
@@ -238,6 +240,14 @@ class _FavoritesState extends FavoritesState {
   return EqualUnmodifiableListView(_memberships);
 }
 
+ final  Map<String, FavoriteIdentity> _identities;
+@override@JsonKey() Map<String, FavoriteIdentity> get identities {
+  if (_identities is EqualUnmodifiableMapView) return _identities;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_identities);
+}
+
+@override@JsonKey() final  int revision;
 
 /// Create a copy of FavoritesState
 /// with the given fields replaced by the non-null parameter values.
@@ -249,18 +259,18 @@ _$FavoritesStateCopyWith<_FavoritesState> get copyWith => __$FavoritesStateCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FavoritesState&&const DeepCollectionEquality().equals(other.collections, _collections)&&const DeepCollectionEquality().equals(other.entries, _entries)&&const DeepCollectionEquality().equals(other.memberships, _memberships));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FavoritesState&&const DeepCollectionEquality().equals(other.collections, _collections)&&const DeepCollectionEquality().equals(other.entries, _entries)&&const DeepCollectionEquality().equals(other.memberships, _memberships)&&const DeepCollectionEquality().equals(other.identities, _identities)&&(identical(other.revision, revision) || other.revision == revision));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_collections),const DeepCollectionEquality().hash(_entries),const DeepCollectionEquality().hash(_memberships));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_collections),const DeepCollectionEquality().hash(_entries),const DeepCollectionEquality().hash(_memberships),const DeepCollectionEquality().hash(_identities),revision);
 }
 
 @override
 String toString() {
-    return 'FavoritesState(collections: $collections, entries: $entries, memberships: $memberships)';
+    return 'FavoritesState(collections: $collections, entries: $entries, memberships: $memberships, identities: $identities, revision: $revision)';
 }
 
 
@@ -271,7 +281,7 @@ abstract mixin class _$FavoritesStateCopyWith<$Res> implements $FavoritesStateCo
   factory _$FavoritesStateCopyWith(_FavoritesState value, $Res Function(_FavoritesState) _then) = __$FavoritesStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<FavoriteCollection> collections, List<FavoriteEntry> entries, List<FavoriteMembership> memberships
+ List<FavoriteCollection> collections, List<FavoriteEntry> entries, List<FavoriteMembership> memberships, Map<String, FavoriteIdentity> identities, int revision
 });
 
 
@@ -288,12 +298,14 @@ class __$FavoritesStateCopyWithImpl<$Res>
 
 /// Create a copy of FavoritesState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? collections = null,Object? entries = null,Object? memberships = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? collections = null,Object? entries = null,Object? memberships = null,Object? identities = null,Object? revision = null,}) {
   return _then(_FavoritesState(
 collections: null == collections ? _self._collections : collections // ignore: cast_nullable_to_non_nullable
 as List<FavoriteCollection>,entries: null == entries ? _self._entries : entries // ignore: cast_nullable_to_non_nullable
 as List<FavoriteEntry>,memberships: null == memberships ? _self._memberships : memberships // ignore: cast_nullable_to_non_nullable
-as List<FavoriteMembership>,
+as List<FavoriteMembership>,identities: null == identities ? _self._identities : identities // ignore: cast_nullable_to_non_nullable
+as Map<String, FavoriteIdentity>,revision: null == revision ? _self.revision : revision // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

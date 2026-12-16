@@ -6,6 +6,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'favorites_state.freezed.dart';
 
+typedef FavoriteIdentity = ({int aid, String bvid, int? page});
+
 @freezed
 abstract class FavoritesState with _$FavoritesState {
   const FavoritesState._();
@@ -14,6 +16,9 @@ abstract class FavoritesState with _$FavoritesState {
     @Default(<FavoriteCollection>[]) List<FavoriteCollection> collections,
     @Default(<FavoriteEntry>[]) List<FavoriteEntry> entries,
     @Default(<FavoriteMembership>[]) List<FavoriteMembership> memberships,
+    @Default(<String, FavoriteIdentity>{})
+    Map<String, FavoriteIdentity> identities,
+    @Default(0) int revision,
   }) = _FavoritesState;
 
   FavoriteCollection get likedCollection {
@@ -47,21 +52,12 @@ abstract class FavoritesState with _$FavoritesState {
     }
 
     final Set<String> likedIds = likedItemIds;
-    for (final FavoriteEntry entry in entries) {
-      if (!likedIds.contains(entry.itemId)) {
-        continue;
-      }
-      final bool sameVideo = bvid.isNotEmpty
-          ? entry.bvid == bvid
-          : entry.aid == aid;
-      if (!sameVideo) {
-        continue;
-      }
-      if (entry.page == page) {
-        return true;
-      }
-    }
-    return false;
+    return likedIds.any((String itemId) {
+      final FavoriteIdentity? identity = identityFor(itemId);
+      return identity != null &&
+          (bvid.isNotEmpty ? identity.bvid == bvid : identity.aid == aid) &&
+          identity.page == page;
+    });
   }
 
   bool hasCollection(String collectionId) {
@@ -90,11 +86,13 @@ abstract class FavoritesState with _$FavoritesState {
           collection.id == collectionId && collection.isRemote,
     );
     if (isRemote) {
-      return itemsForCollection(collectionId).any(
-        (FavoriteEntry entry) =>
-            (item.aid > 0 && item.aid == entry.aid) ||
-            (item.bvid.isNotEmpty && item.bvid == entry.bvid),
-      );
+      return memberships.any((FavoriteMembership membership) {
+        if (membership.collectionId != collectionId) return false;
+        final FavoriteIdentity? identity = identityFor(membership.itemId);
+        return identity != null &&
+            ((item.aid > 0 && item.aid == identity.aid) ||
+                (item.bvid.isNotEmpty && item.bvid == identity.bvid));
+      });
     }
     return isItemInCollection(
       collectionId: collectionId,
@@ -102,24 +100,30 @@ abstract class FavoritesState with _$FavoritesState {
     );
   }
 
+  FavoriteIdentity? identityFor(String itemId) {
+    final FavoriteIdentity? identity = identities[itemId];
+    if (identity != null) return identity;
+    for (final FavoriteEntry entry in entries) {
+      if (entry.itemId == itemId) {
+        return (aid: entry.aid, bvid: entry.bvid, page: entry.page);
+      }
+    }
+    return null;
+  }
+
   List<FavoriteCollection> collectionsForItem(PlayableItem item) {
-    final Set<String> itemIds = entries
-        .where(
-          (FavoriteEntry entry) => item.matchesContent(
-            aid: entry.aid,
-            bvid: entry.bvid,
-            page: entry.page,
-          ),
-        )
-        .map((FavoriteEntry entry) => entry.itemId)
-        .toSet();
-    final Set<String> collectionIds = memberships
-        .where(
-          (FavoriteMembership membership) =>
-              itemIds.contains(membership.itemId),
-        )
-        .map((FavoriteMembership membership) => membership.collectionId)
-        .toSet();
+    final Set<String> collectionIds = <String>{};
+    for (final FavoriteMembership membership in memberships) {
+      final FavoriteIdentity? identity = identityFor(membership.itemId);
+      if (identity != null &&
+          item.matchesContent(
+            aid: identity.aid,
+            bvid: identity.bvid,
+            page: identity.page,
+          )) {
+        collectionIds.add(membership.collectionId);
+      }
+    }
 
     return collections
         .where(
@@ -135,23 +139,18 @@ abstract class FavoritesState with _$FavoritesState {
     }).length;
   }
 
+  List<FavoriteMembership> membershipsForCollection(String collectionId) {
+    return memberships
+        .where((membership) => membership.collectionId == collectionId)
+        .toList()
+      ..sort((a, b) => b.addedAt.compareTo(a.addedAt));
+  }
+
   List<FavoriteEntry> itemsForCollection(String collectionId) {
     final Map<String, FavoriteEntry> entryMap = <String, FavoriteEntry>{
       for (final FavoriteEntry entry in entries) entry.itemId: entry,
     };
-    final List<FavoriteMembership> sortedMemberships =
-        memberships
-            .where(
-              (FavoriteMembership membership) =>
-                  membership.collectionId == collectionId,
-            )
-            .toList()
-          ..sort(
-            (FavoriteMembership a, FavoriteMembership b) =>
-                b.addedAt.compareTo(a.addedAt),
-          );
-
-    return sortedMemberships
+    return membershipsForCollection(collectionId)
         .map((FavoriteMembership membership) => entryMap[membership.itemId])
         .whereType<FavoriteEntry>()
         .toList(growable: false);

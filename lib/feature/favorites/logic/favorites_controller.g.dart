@@ -42,7 +42,7 @@ final class FavoritesControllerProvider
 }
 
 String _$favoritesControllerHash() =>
-    r'd0b87c69166efc2c5c22a9eb9b9188ae47980725';
+    r'02dbfc280e1bc1ad2a8a2f528ab20008fefc7203';
 
 abstract class _$FavoritesController extends $Notifier<FavoritesState> {
   FavoritesState build();

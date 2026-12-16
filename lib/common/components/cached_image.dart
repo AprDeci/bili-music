@@ -1,5 +1,6 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:bilimusic/core/cache/cache_util.dart';
+import 'package:bilimusic/core/layout/app_layout.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 class CommonCachedImage extends StatelessWidget {
@@ -25,6 +26,7 @@ class CommonCachedImage extends StatelessWidget {
   });
 
   static const int _defaultMinCacheExtent = 240;
+  static const int _minDesktopThumbnailCacheExtent = 48;
   static const int _minThumbnailCacheExtent = 96;
   static const int _defaultMaxCacheExtent = 720;
 
@@ -58,7 +60,9 @@ class CommonCachedImage extends StatelessWidget {
     final int? thumbnailExtent = _resolveCacheExtent(
       thumbnailHeight,
       devicePixelRatio,
-      minimum: _minThumbnailCacheExtent,
+      minimum: AppLayout.isDesktopPlatform
+          ? _minDesktopThumbnailCacheExtent
+          : _minThumbnailCacheExtent,
     );
 
     Widget child;
