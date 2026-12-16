@@ -14,11 +14,13 @@ class PlayerArtworkFrame extends StatelessWidget {
     required this.coverUrl,
     this.borderRadius = 8,
     this.fallback = const PlayerArtworkFallback(),
+    this.errorFallback,
   });
 
   final String coverUrl;
   final double borderRadius;
   final Widget fallback;
+  final Widget? errorFallback;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +39,7 @@ class PlayerArtworkFrame extends StatelessWidget {
                 imageUrl: coverUrl,
                 fit: BoxFit.cover,
                 placeholder: fallback,
-                errorWidget: fallback,
+                errorWidget: errorFallback ?? fallback,
               ),
             ],
           ),

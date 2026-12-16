@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_display_info.dart';
+import 'package:bilimusic/feature/player/logic/display/immersive_artwork_url.dart';
 import 'package:bilimusic/feature/player/logic/display/immersive_player_palette.dart';
 import 'package:bilimusic/feature/player/ui/components/player_artwork.dart';
 import 'package:bilimusic/feature/player/ui/components/player_controls.dart';
@@ -230,7 +231,7 @@ class ImmersivePlayerBackdrop extends StatelessWidget {
                 palette.ambient,
                 palette.edge,
               ],
-              stops: <double>[0, artworkFraction * 0.60, artworkFraction, 1],
+              stops: <double>[0, artworkFraction * 0.60, artworkFraction, 0.93],
             ),
           ),
         ),
@@ -242,80 +243,111 @@ class ImmersivePlayerBackdrop extends StatelessWidget {
 class _ImmersiveArtwork extends StatelessWidget {
   const _ImmersiveArtwork({required this.coverUrl});
 
-  static const double _blurStart = 0.60;
+  static const double _blurStart = 0.77;
 
   final String coverUrl;
 
   @override
   Widget build(BuildContext context) {
+    final String artworkUrl = resolveImmersiveArtworkUrl(coverUrl);
     final Widget artwork = PlayerArtworkFrame(
-      coverUrl: coverUrl,
+      coverUrl: artworkUrl,
       borderRadius: 0,
       fallback: const SizedBox.shrink(),
+      errorFallback: artworkUrl == coverUrl
+          ? null
+          : PlayerArtworkFrame(
+              coverUrl: coverUrl,
+              borderRadius: 0,
+              fallback: const SizedBox.shrink(),
+            ),
     );
     return RepaintBoundary(
-      child: ShaderMask(
-        key: const Key('immersiveArtworkFade'),
-        blendMode: BlendMode.dstIn,
-        shaderCallback: (Rect bounds) => const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: <Color>[
-            Colors.white,
-            Colors.white,
-            Color(0xA8FFFFFF),
-            Colors.transparent,
-          ],
-          stops: <double>[0, 0.68, 0.84, 1],
-        ).createShader(bounds),
-        child: Hero(
-          tag: 'artwork',
-          child: Stack(
-            fit: StackFit.expand,
-            children: <Widget>[
-              if (coverUrl.isNotEmpty)
-                ClipRect(
-                  clipper: const _ArtworkBlurClipper(_blurStart),
+      child: Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          if (coverUrl.isNotEmpty)
+            Transform.scale(
+              scaleY: 1.22,
+              alignment: Alignment.topCenter,
+              child: ClipRect(
+                clipper: const _ArtworkBlurClipper(0.55),
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (bounds) => const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Color(0x65FFFFFF),
+                      Colors.transparent,
+                    ],
+                    stops: [0.55, 0.78, 1],
+                  ).createShader(bounds),
                   child: ImageFiltered(
                     imageFilter: ui.ImageFilter.blur(
-                      sigmaX: 14,
-                      sigmaY: 14,
+                      sigmaX: 24,
+                      sigmaY: 24,
                       tileMode: TileMode.clamp,
                     ),
                     child: artwork,
                   ),
                 ),
-              ShaderMask(
-                blendMode: BlendMode.dstIn,
-                shaderCallback: (Rect bounds) => const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: <Color>[
-                    Colors.white,
-                    Colors.white,
-                    Colors.transparent,
-                  ],
-                  stops: <double>[0, _blurStart, 0.89],
-                ).createShader(bounds),
-                child: artwork,
               ),
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: <Color>[
-                      Color(0xA6000000),
-                      Color(0x61000000),
-                      Colors.transparent,
-                    ],
-                    stops: <double>[0, 0.22, 0.5],
+            ),
+          ShaderMask(
+            key: const Key('immersiveArtworkFade'),
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (Rect bounds) => const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[
+                Colors.white,
+                Colors.white,
+                Color(0x70FFFFFF),
+                Colors.transparent,
+              ],
+              stops: <double>[0, 0.69, 0.81, 1],
+            ).createShader(bounds),
+            child: Hero(
+              tag: 'artwork',
+              child: Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  ShaderMask(
+                    blendMode: BlendMode.dstIn,
+                    shaderCallback: (Rect bounds) => const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: <Color>[
+                        Colors.white,
+                        Colors.white,
+                        Colors.transparent,
+                      ],
+                      stops: <double>[0, _blurStart, 0.96],
+                    ).createShader(bounds),
+                    child: artwork,
                   ),
-                ),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: <Color>[
+                          Color(0x40000000),
+                          Color(0x20000000),
+                          Colors.transparent,
+                        ],
+                        stops: <double>[0, 0.12, 0.24],
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
