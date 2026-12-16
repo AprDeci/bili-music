@@ -40,7 +40,7 @@ class PlayerSettingsPage extends ConsumerWidget {
             SettingsGroup(
               children: <Widget>[
                 SettingsTile(
-                  icon: HugeIcons.strokeRoundedScanImage,
+                  icon: HugeIcons.strokeRoundedTurntable,
                   title: '播放器风格',
                   onTap: () => openPlayerStylePage(context),
                 ),

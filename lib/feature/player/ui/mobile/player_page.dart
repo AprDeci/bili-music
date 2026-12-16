@@ -26,6 +26,7 @@ import 'package:bilimusic/router/util/player_style_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class PlayerPage extends ConsumerStatefulWidget {
@@ -287,7 +288,9 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                 ),
                 const _PlayerVolumeTile(),
                 ListTile(
-                  leading: const Icon(Icons.style_outlined),
+                  leading: const HugeIcon(
+                    icon: HugeIcons.strokeRoundedTurntable,
+                  ),
                   title: const Text('播放器风格'),
                   onTap: () {
                     Navigator.of(context).pop();
