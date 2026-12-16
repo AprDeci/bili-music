@@ -123,7 +123,6 @@ class ImmersivePlayerView extends ConsumerWidget {
           foregroundColor: Colors.white,
           currentPage: currentPage,
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          menuIcon: const Icon(Icons.more_vert_rounded),
           onBack: () => Navigator.of(context).maybePop(),
           onOpenMenu: () => data.onOpenMenu(
             leading: data.item == null ? null : _buildMenuLeading,
