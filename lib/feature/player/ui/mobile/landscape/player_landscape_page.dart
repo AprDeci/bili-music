@@ -6,10 +6,10 @@ import 'package:bilimusic/feature/player/domain/player_state.dart';
 import 'package:bilimusic/feature/player/logic/lyrics/player_lyric_settings_logic.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:bilimusic/feature/player/ui/components/player_artwork.dart';
-import 'package:bilimusic/feature/player/ui/components/player_cover_browser_page.dart';
 import 'package:bilimusic/feature/player/ui/components/player_controls.dart';
-import 'package:bilimusic/feature/player/ui/components/player_landscape_controls.dart';
 import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_page.dart';
+import 'package:bilimusic/feature/player/ui/mobile/landscape/player_cover_browser_page.dart';
+import 'package:bilimusic/feature/player/ui/mobile/landscape/player_landscape_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

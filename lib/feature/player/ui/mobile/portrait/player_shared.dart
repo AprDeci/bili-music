@@ -1,5 +1,6 @@
 import 'package:bilimusic/feature/favorites/ui/components/favorite_like_button.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class PlayerTrackHeader extends StatelessWidget {
   const PlayerTrackHeader({
@@ -10,6 +11,14 @@ class PlayerTrackHeader extends StatelessWidget {
     required this.isFavorite,
     required this.onFavoriteToggle,
     this.onSubtitleTap,
+    this.titleSize = 22,
+    this.titleWidget,
+    this.fullWidthSubtitle = false,
+    this.subtitleSize = 14,
+    this.subtitleOpacity = 0.62,
+    this.titleGap = 8,
+    this.favoriteIconSize = 28,
+    this.foregroundColor,
   });
 
   final String title;
@@ -18,55 +27,75 @@ class PlayerTrackHeader extends StatelessWidget {
   final bool isFavorite;
   final VoidCallback? onFavoriteToggle;
   final VoidCallback? onSubtitleTap;
+  final double titleSize;
+  final Widget? titleWidget;
+  final bool fullWidthSubtitle;
+  final double subtitleSize;
+  final double subtitleOpacity;
+  final double titleGap;
+  final double favoriteIconSize;
+  final Color? foregroundColor;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final ColorScheme colorScheme = theme.colorScheme;
+    final Color foreground = foregroundColor ?? theme.colorScheme.onSurface;
 
-    return Row(
+    final Widget artist = InkWell(
+      onTap: onSubtitleTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Text(
+        subtitle,
+        maxLines: fullWidthSubtitle ? 1 : 2,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.bodyLarge?.copyWith(
+          color: foreground.withValues(alpha: subtitleOpacity),
+          fontWeight: FontWeight.w500,
+          fontSize: subtitleSize,
+          height: 1.35,
+        ),
+      ),
+    );
+    final Widget row = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  color: colorScheme.onSurface,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w600,
-                  height: 1.15,
-                ),
-              ),
-              const SizedBox(height: 8),
-              InkWell(
-                onTap: onSubtitleTap,
-                borderRadius: BorderRadius.circular(8),
-                child: Text(
-                  subtitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: 0.62),
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
-                    height: 1.35,
+              titleWidget ??
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: foreground,
+                      fontSize: titleSize,
+                      fontWeight: FontWeight.w600,
+                      height: 1.15,
+                    ),
                   ),
-                ),
-              ),
+              if (!fullWidthSubtitle) ...[SizedBox(height: titleGap), artist],
             ],
           ),
         ),
         const SizedBox(width: 16),
         FavoriteLikeIconButton(
+          foregroundColor: foreground,
           isLiked: isFavorite,
+          iconSize: favoriteIconSize,
           isEnabled: isFavoriteEnabled,
           onPressed: onFavoriteToggle,
         ),
+      ],
+    );
+    if (!fullWidthSubtitle) return row;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        row,
+        SizedBox(height: titleGap),
+        artist,
       ],
     );
   }
@@ -151,4 +180,13 @@ class PlayerBadge extends StatelessWidget {
       ),
     );
   }
+}
+
+VoidCallback? playerArtistTap(BuildContext context, int? ownerMid) {
+  if (ownerMid == null || ownerMid <= 0) return null;
+  return () {
+    final GoRouter router = GoRouter.of(context);
+    Navigator.of(context).pop();
+    router.push('/up/$ownerMid');
+  };
 }

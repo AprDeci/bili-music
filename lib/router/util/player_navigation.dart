@@ -1,8 +1,8 @@
 import 'package:bilimusic/common/logger.dart';
 import 'package:bilimusic/core/layout/app_layout.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
-import 'package:bilimusic/feature/player/ui/player_page.dart';
 import 'package:bilimusic/feature/player/ui/car/car_player_page.dart';
+import 'package:bilimusic/feature/player/ui/mobile/player_page.dart';
 import 'package:bilimusic/router/car_ui_page.dart';
 import 'package:bilimusic/router/util/player_page_route.dart';
 import 'package:flutter/foundation.dart';

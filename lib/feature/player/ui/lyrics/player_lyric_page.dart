@@ -29,6 +29,9 @@ class PlayerLyricPage extends ConsumerWidget {
     required this.onSeek,
     this.activeColor,
     this.showToolbar = true,
+    this.immersive = false,
+    this.onTogglePlayback,
+    this.playbackIconColor,
   });
 
   final PlayerState state;
@@ -37,6 +40,9 @@ class PlayerLyricPage extends ConsumerWidget {
   final ValueChanged<Duration> onSeek;
   final Color? activeColor;
   final bool showToolbar;
+  final bool immersive;
+  final VoidCallback? onTogglePlayback;
+  final Color? playbackIconColor;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -52,6 +58,7 @@ class PlayerLyricPage extends ConsumerWidget {
         subtitles.stableId == item?.stableId && subtitles.usesSubtitles;
     final Widget content = _PlayerLyricPanelHost(
       baseState: state,
+      immersive: immersive,
       item: item,
       isActive: isActive,
       onSeek: onSeek,
@@ -61,10 +68,47 @@ class PlayerLyricPage extends ConsumerWidget {
     if (item == null || !showToolbar) {
       return content;
     }
+    final Widget toolbar = PlayerLyricToolbar(
+      item: item!,
+      activeColor: activeColor,
+      immersive: immersive,
+    );
     return Column(
       children: <Widget>[
         Expanded(child: content),
-        PlayerLyricToolbar(item: item!, activeColor: activeColor),
+        if (!immersive)
+          toolbar
+        else
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 12, bottom: 6),
+              child: Row(
+                children: [
+                  Expanded(child: toolbar),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    tooltip: state.isPlaying ? '暂停' : '播放',
+                    onPressed: state.hasQueue && !state.isLoading
+                        ? onTogglePlayback
+                        : null,
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: playbackIconColor ?? Colors.black87,
+                      minimumSize: const Size.square(50),
+                      shape: const CircleBorder(),
+                    ),
+                    iconSize: 32,
+                    icon: Icon(
+                      state.isPlaying
+                          ? Icons.pause_rounded
+                          : Icons.play_arrow_rounded,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -76,11 +120,13 @@ class PlayerLyricToolbar extends ConsumerWidget {
     required this.item,
     this.activeColor,
     this.carMode = false,
+    this.immersive = false,
   });
 
   final PlayableItem item;
   final Color? activeColor;
   final bool carMode;
+  final bool immersive;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -114,10 +160,17 @@ class PlayerLyricToolbar extends ConsumerWidget {
 
     return _PlayerLyricToolbar(
       carMode: carMode,
-      horizontalPadding: carMode ? 17 : horizontalPadding,
-      activeColor: ColorUtil.getAllShades(
-        activeColor ?? Theme.of(context).colorScheme.primary,
-      )[600]!,
+      immersive: immersive,
+      horizontalPadding: immersive
+          ? 0
+          : carMode
+          ? 17
+          : horizontalPadding,
+      activeColor: immersive
+          ? Colors.white70
+          : ColorUtil.getAllShades(
+              activeColor ?? Theme.of(context).colorScheme.primary,
+            )[600]!,
       onSearch: isSpoken
           ? null
           : () {
@@ -164,6 +217,7 @@ class PlayerLyricToolbar extends ConsumerWidget {
 class _PlayerLyricPanelHost extends ConsumerWidget {
   const _PlayerLyricPanelHost({
     required this.baseState,
+    required this.immersive,
     required this.item,
     required this.isActive,
     required this.onSeek,
@@ -172,6 +226,7 @@ class _PlayerLyricPanelHost extends ConsumerWidget {
   });
 
   final PlayerState baseState;
+  final bool immersive;
   final PlayableItem? item;
   final bool isActive;
   final ValueChanged<Duration> onSeek;
@@ -196,6 +251,7 @@ class _PlayerLyricPanelHost extends ConsumerWidget {
           );
 
     return PlayerLyricPanel(
+      immersive: immersive,
       state: baseState.copyWith(
         position: progress.position,
         duration: progress.duration,
@@ -211,6 +267,7 @@ class _PlayerLyricPanelHost extends ConsumerWidget {
 
 class _PlayerLyricToolbar extends StatelessWidget {
   const _PlayerLyricToolbar({
+    required this.immersive,
     required this.activeColor,
     required this.horizontalPadding,
     this.carMode = false,
@@ -223,6 +280,7 @@ class _PlayerLyricToolbar extends StatelessWidget {
   });
 
   final Color activeColor;
+  final bool immersive;
   final double horizontalPadding;
   final bool carMode;
   final VoidCallback? onSearch;
@@ -243,7 +301,7 @@ class _PlayerLyricToolbar extends StatelessWidget {
           horizontalPadding,
           0,
           horizontalPadding,
-          4,
+          immersive ? 0 : 4,
         ),
         child: IconButtonTheme(
           data: IconButtonThemeData(
@@ -260,7 +318,7 @@ class _PlayerLyricToolbar extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
-                spacing: 20,
+                spacing: immersive ? 5 : 20,
                 children: <Widget>[
                   if (onSearch != null)
                     IconButton(

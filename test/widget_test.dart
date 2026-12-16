@@ -5,15 +5,17 @@ import 'package:bilimusic/feature/metadata/logic/metadata_controller.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_lyric_settings.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
+import 'package:bilimusic/feature/player/domain/player_style.dart';
 import 'package:bilimusic/feature/player/logic/lyrics/desktop_lyrics_controller.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:bilimusic/feature/player/logic/display/player_cover_color_provider.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_settings_logic.dart';
+import 'package:bilimusic/feature/player/logic/display/player_style_logic.dart';
 import 'package:bilimusic/feature/player/logic/lyrics/player_lyric_settings_logic.dart';
 import 'package:bilimusic/feature/player/logic/sleep_timer_controller.dart';
 import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_panel.dart';
 import 'package:bilimusic/feature/player/ui/desktop/desktop_player_page.dart';
-import 'package:bilimusic/feature/player/ui/player_page.dart';
+import 'package:bilimusic/feature/player/ui/mobile/player_page.dart';
 import 'package:bilimusic/feature/player/ui/sleep_timer_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,6 +67,7 @@ void main() {
               _FakeLyricSettingsLogic.new,
             ),
             playerDisplaySettingsLogicProvider.overrideWithValue(true),
+            playerStyleLogicProvider.overrideWithValue(PlayerStyle.classic),
             desktopLyricsControllerProvider.overrideWithValue(false),
           ],
           child: const MaterialApp(
@@ -117,6 +120,7 @@ void main() {
             _FakeLyricSettingsLogic.new,
           ),
           playerDisplaySettingsLogicProvider.overrideWithValue(true),
+          playerStyleLogicProvider.overrideWithValue(PlayerStyle.classic),
         ],
         child: const MaterialApp(home: PlayerPage(initialItem: _testItem)),
       ),
@@ -162,9 +166,9 @@ void main() {
     final ProviderContainer container = ProviderScope.containerOf(
       tester.element(find.byType(PlayerPage)),
     );
-    final _FakeCoverColorController colors =
-        container.read(playerCoverColorControllerProvider.notifier)
-            as _FakeCoverColorController;
+    final _FakeCoverColorController colors = container.read(
+      playerCoverColorControllerProvider.notifier,
+    ) as _FakeCoverColorController;
     for (final Color color in <Color>[Colors.cyan, Colors.red]) {
       colors.setColor(color);
       await tester.pumpAndSettle();
@@ -199,6 +203,7 @@ void main() {
             _FakeLyricSettingsLogic.new,
           ),
           playerDisplaySettingsLogicProvider.overrideWithValue(true),
+          playerStyleLogicProvider.overrideWithValue(PlayerStyle.classic),
         ],
         child: MaterialApp(home: PlayerPage(initialItem: item)),
       ),
@@ -236,6 +241,7 @@ void main() {
             _FakeLyricSettingsLogic.new,
           ),
           playerDisplaySettingsLogicProvider.overrideWithValue(true),
+          playerStyleLogicProvider.overrideWithValue(PlayerStyle.classic),
         ],
         child: MaterialApp(home: PlayerPage(initialItem: item)),
       ),
@@ -277,6 +283,7 @@ void main() {
             _FakeLyricSettingsLogic.new,
           ),
           playerDisplaySettingsLogicProvider.overrideWithValue(true),
+          playerStyleLogicProvider.overrideWithValue(PlayerStyle.classic),
         ],
         child: const MaterialApp(home: PlayerPage(initialItem: _testItem)),
       ),

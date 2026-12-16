@@ -1,10 +1,10 @@
+import 'package:bilimusic/common/components/settings_group.dart';
 import 'package:bilimusic/common/util/color_util.dart';
 import 'package:bilimusic/common/util/format_util.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
 import 'package:bilimusic/core/cache/cache_util.dart';
 import 'package:bilimusic/feature/player/domain/audio_cache_limit.dart';
 import 'package:bilimusic/feature/player/logic/playback/audio_cache_provider.dart';
-import 'package:bilimusic/feature/setting/ui/settings_group.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';

@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 
-enum PlayerBackdropVariant { mobile, desktop }
+enum PlayerBackdropVariant { mobile, desktop, preview }
 
 class PlayerDynamicBackdrop extends StatelessWidget {
   const PlayerDynamicBackdrop({
     super.key,
     required this.baseColor,
-    this.variant = PlayerBackdropVariant.mobile,
+    this.transitionColor,
+    this.variant = PlayerBackdropVariant.preview,
   });
 
   final Color? baseColor;
+  final Color? transitionColor;
   final PlayerBackdropVariant variant;
 
   static const Duration _colorTransitionDuration = Duration(milliseconds: 1000);
@@ -18,12 +20,15 @@ class PlayerDynamicBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
-    final Color resolvedBaseColor = baseColor ?? colorScheme.primary;
-    final _BackdropColors colors = _BackdropColors.from(
-      baseColor: resolvedBaseColor,
-      colorScheme: colorScheme,
-      brightness: theme.brightness,
-    );
+    final Color? coverColor = baseColor;
+    final _BackdropColors colors =
+        variant == PlayerBackdropVariant.mobile && coverColor != null
+        ? _BackdropColors.mobile(coverColor, transitionColor, colorScheme)
+        : _BackdropColors.from(
+            baseColor: coverColor ?? colorScheme.primary,
+            colorScheme: colorScheme,
+            brightness: theme.brightness,
+          );
 
     return IgnorePointer(
       child: RepaintBoundary(
@@ -193,6 +198,52 @@ class _BackdropColors {
       bottom: Color.lerp(a.bottom, b.bottom, t) ?? b.bottom,
       glow: Color.lerp(a.glow, b.glow, t) ?? b.glow,
       accent: Color.lerp(a.accent, b.accent, t) ?? b.accent,
+    );
+  }
+
+  factory _BackdropColors.mobile(
+    Color coverColor,
+    Color? transitionColor,
+    ColorScheme colors,
+  ) {
+    final bool isDark = colors.brightness == Brightness.dark;
+    final HSLColor seed = HSLColor.fromColor(coverColor);
+    final double depth =
+        (1 - seed.lightness) * (seed.saturation * 2).clamp(0.0, 1.0);
+    Color tone(HSLColor hue, double saturation, double lightness) => hue
+        .withSaturation(hue.saturation.clamp(0.0, saturation))
+        .withLightness(lightness)
+        .toColor();
+
+    final double middleLightness = isDark
+        ? 0.27 - 0.05 * depth
+        : 0.92 - 0.08 * depth;
+    final Color middle = tone(seed, 0.40, middleLightness);
+    final Color glow = tone(seed, 0.54, isDark ? 0.26 : 0.78 - 0.08 * depth);
+    return _BackdropColors(
+      top: _blend(
+        tone(seed, 0.62, isDark ? 0.32 - 0.08 * depth : 0.92 - 0.13 * depth),
+        colors.surface,
+        0.08,
+      ),
+      center: _blend(
+        transitionColor == null
+            ? middle
+            : _blend(
+                middle,
+                tone(
+                  HSLColor.fromColor(transitionColor),
+                  0.32,
+                  middleLightness,
+                ),
+                0.55,
+              ),
+        colors.surface,
+        0.16,
+      ),
+      bottom: colors.surface,
+      glow: glow,
+      accent: glow,
     );
   }
 

@@ -895,7 +895,12 @@ Future<void> _pumpPanel(
           body: Stack(
             fit: StackFit.expand,
             children: <Widget>[
-              PlayerDynamicBackdrop(baseColor: activeColor),
+              PlayerDynamicBackdrop(
+                baseColor: activeColor,
+                variant: variant == PlayerLyricPanelVariant.desktop
+                    ? PlayerBackdropVariant.desktop
+                    : PlayerBackdropVariant.mobile,
+              ),
               Center(
                 child: SizedBox(
                   width: 400,

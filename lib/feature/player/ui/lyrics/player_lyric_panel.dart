@@ -32,6 +32,7 @@ class PlayerLyricPanel extends ConsumerStatefulWidget {
     this.activeColor,
     this.variant = PlayerLyricPanelVariant.mobile,
     this.showTranslation = true,
+    this.immersive = false,
   });
 
   final PlayerState state;
@@ -41,6 +42,7 @@ class PlayerLyricPanel extends ConsumerStatefulWidget {
   final Color? activeColor;
   final PlayerLyricPanelVariant variant;
   final bool showTranslation;
+  final bool immersive;
 
   @override
   ConsumerState<PlayerLyricPanel> createState() => _PlayerLyricPanelState();
@@ -348,6 +350,7 @@ class _PlayerLyricPanelState extends ConsumerState<PlayerLyricPanel> {
       theme: Theme.of(context),
       settings: ref.watch(playerLyricSettingsLogicProvider),
       activeColor: widget.activeColor,
+      immersive: widget.immersive,
       reduceMotion: MediaQuery.disableAnimationsOf(context),
     ).copyWith(selectionForegroundBuilder: _buildSelectionForeground);
     if (!useSubtitles) return preset;

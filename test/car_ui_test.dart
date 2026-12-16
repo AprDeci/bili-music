@@ -9,9 +9,9 @@ import 'package:bilimusic/feature/player/domain/audio_stream_info.dart';
 import 'package:bilimusic/core/layout/app_layout.dart';
 import 'package:bilimusic/feature/player/logic/lyrics/desktop_lyrics_controller.dart';
 import 'package:bilimusic/feature/player/ui/desktop/desktop_player_page.dart';
-import 'package:bilimusic/feature/player/ui/player_page.dart';
 import 'package:bilimusic/feature/player/ui/mini/mini_player_bar.dart';
 import 'package:bilimusic/feature/player/ui/mini/mini_player_glass_bar.dart';
+import 'package:bilimusic/feature/player/ui/mobile/player_page.dart';
 import 'package:bilimusic/router/util/player_navigation.dart';
 import 'package:bilimusic/router/util/mobile_branch_navigator_keys.dart';
 import 'package:bilimusic/router/routers.dart';
@@ -47,6 +47,8 @@ import 'package:bilimusic/feature/home/ui/car/car_home_page.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_display_info.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
+import 'package:bilimusic/feature/player/domain/player_style.dart';
+import 'package:bilimusic/feature/player/logic/display/player_style_logic.dart';
 import 'package:bilimusic/feature/player/domain/player_lyric_settings.dart';
 import 'package:bilimusic/feature/player/logic/lyrics/player_lyric_settings_logic.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_provider.dart';
@@ -723,6 +725,7 @@ void main() {
               ),
               favoritesControllerProvider.overrideWith(_Favorites.new),
               playerControllerProvider.overrideWith(_Player.new),
+              playerStyleLogicProvider.overrideWithValue(PlayerStyle.classic),
               playerDisplayProvider.overrideWithValue(
                 const PlayerDisplayInfo(title: '音乐'),
               ),

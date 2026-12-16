@@ -1,4 +1,6 @@
+import 'package:bilimusic/common/components/settings_group.dart';
 import 'package:bilimusic/common/util/platform_util.dart';
+import 'package:bilimusic/core/layout/app_layout.dart';
 import 'package:bilimusic/feature/meting/domain/meting_server.dart';
 import 'package:bilimusic/feature/meting/domain/meting_source_preference.dart';
 import 'package:bilimusic/feature/meting/domain/meting_source_rule.dart';
@@ -9,7 +11,7 @@ import 'package:bilimusic/feature/player/logic/playback/player_audio_quality_pre
 import 'package:bilimusic/feature/player/logic/display/player_display_settings_logic.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:bilimusic/feature/player/logic/playback/player_settings_logic.dart';
-import 'package:bilimusic/feature/setting/ui/settings_group.dart';
+import 'package:bilimusic/router/util/player_style_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
@@ -33,6 +35,17 @@ class PlayerSettingsPage extends ConsumerWidget {
       appBar: AppBar(title: const Text('播放器设置')),
       body: SettingsList(
         children: <Widget>[
+          if (!AppLayout.isDesktopPlatform &&
+              AppLayoutScope.of(context) != AppLayout.car)
+            SettingsGroup(
+              children: <Widget>[
+                SettingsTile(
+                  icon: HugeIcons.strokeRoundedTurntable,
+                  title: '播放器风格',
+                  onTap: () => openPlayerStylePage(context),
+                ),
+              ],
+            ),
           SettingsGroup(
             title: '播放与音质',
             children: <Widget>[

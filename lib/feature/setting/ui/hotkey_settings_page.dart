@@ -1,8 +1,8 @@
+import 'package:bilimusic/common/components/settings_group.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
 import 'package:bilimusic/feature/setting/domain/hotkey_action.dart';
 import 'package:bilimusic/feature/setting/domain/hotkey_binding.dart';
 import 'package:bilimusic/feature/setting/logic/hotkey_settings_logic.dart';
-import 'package:bilimusic/feature/setting/ui/settings_group.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';

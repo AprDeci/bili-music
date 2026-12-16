@@ -7,14 +7,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class PlayerMetaPage extends ConsumerWidget {
-  const PlayerMetaPage({super.key, required this.state, required this.item});
+  const PlayerMetaPage({
+    super.key,
+    required this.state,
+    required this.item,
+    this.activeColor,
+  });
 
   final PlayerState state;
   final PlayableItem? item;
+  final Color? activeColor;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final Color activeColor =
+        this.activeColor ??
         ref.watch(playerCoverColorControllerProvider) ??
         Theme.of(context).colorScheme.primary;
 

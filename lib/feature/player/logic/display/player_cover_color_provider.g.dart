@@ -9,6 +9,82 @@ part of 'player_cover_color_provider.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
+@ProviderFor(_playerArtworkPalette)
+final _playerArtworkPaletteProvider = _PlayerArtworkPaletteFamily._();
+
+final class _PlayerArtworkPaletteProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Color>>,
+          List<Color>,
+          FutureOr<List<Color>>
+        >
+    with $FutureModifier<List<Color>>, $FutureProvider<List<Color>> {
+  _PlayerArtworkPaletteProvider._({
+    required _PlayerArtworkPaletteFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'_playerArtworkPaletteProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$_playerArtworkPaletteHash();
+
+  @override
+  String toString() {
+    return r'_playerArtworkPaletteProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<Color>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<Color>> create(Ref ref) {
+    final argument = this.argument as String;
+    return _playerArtworkPalette(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is _PlayerArtworkPaletteProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$_playerArtworkPaletteHash() =>
+    r'ff447e0ba6f8a7c98409f8b58f8f2f662cdf3242';
+
+final class _PlayerArtworkPaletteFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<Color>>, String> {
+  _PlayerArtworkPaletteFamily._()
+    : super(
+        retry: null,
+        name: r'_playerArtworkPaletteProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  _PlayerArtworkPaletteProvider call(String coverUrl) =>
+      _PlayerArtworkPaletteProvider._(argument: coverUrl, from: this);
+
+  @override
+  String toString() => r'_playerArtworkPaletteProvider';
+}
+
 @ProviderFor(playerArtworkColor)
 final playerArtworkColorProvider = PlayerArtworkColorFamily._();
 
@@ -59,7 +135,7 @@ final class PlayerArtworkColorProvider
 }
 
 String _$playerArtworkColorHash() =>
-    r'ffca33ca88edb5f8a602fdabfdea5ce551766459';
+    r'9bfd59fdd2052de4f84af1d168b1fa37e67e09ac';
 
 final class PlayerArtworkColorFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<Color?>, String> {
@@ -78,6 +154,47 @@ final class PlayerArtworkColorFamily extends $Family
   @override
   String toString() => r'playerArtworkColorProvider';
 }
+
+@ProviderFor(mobilePlayerBackdropPalette)
+final mobilePlayerBackdropPaletteProvider =
+    MobilePlayerBackdropPaletteProvider._();
+
+final class MobilePlayerBackdropPaletteProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Color>>,
+          List<Color>,
+          FutureOr<List<Color>>
+        >
+    with $FutureModifier<List<Color>>, $FutureProvider<List<Color>> {
+  MobilePlayerBackdropPaletteProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'mobilePlayerBackdropPaletteProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$mobilePlayerBackdropPaletteHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<Color>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<Color>> create(Ref ref) {
+    return mobilePlayerBackdropPalette(ref);
+  }
+}
+
+String _$mobilePlayerBackdropPaletteHash() =>
+    r'fb247d893f96e6ddd96803ad54880b2302522576';
 
 @ProviderFor(PlayerCoverColorController)
 final playerCoverColorControllerProvider =

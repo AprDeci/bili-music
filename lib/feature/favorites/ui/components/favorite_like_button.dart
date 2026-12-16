@@ -10,6 +10,7 @@ class FavoriteLikeIconButton extends StatelessWidget {
     required this.onPressed,
     this.isEnabled = true,
     this.iconSize = 28,
+    this.foregroundColor,
     this.tooltip = '我喜欢',
   });
 
@@ -17,21 +18,21 @@ class FavoriteLikeIconButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool isEnabled;
   final double iconSize;
+  final Color? foregroundColor;
   final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final Color foreground =
+        foregroundColor ?? Theme.of(context).colorScheme.onSurface;
     final VoidCallback? effectiveOnPressed = isEnabled ? onPressed : null;
     final Widget button = IconButton(
       onPressed: effectiveOnPressed,
       icon: Icon(
         isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
       ),
-      color: isLiked
-          ? favoriteLikeColor
-          : colorScheme.onSurface.withValues(alpha: 0.55),
-      disabledColor: colorScheme.onSurface.withValues(alpha: 0.28),
+      color: isLiked ? favoriteLikeColor : foreground.withValues(alpha: 0.55),
+      disabledColor: foreground.withValues(alpha: 0.28),
       iconSize: iconSize,
     );
 

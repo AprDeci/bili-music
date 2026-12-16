@@ -1,8 +1,8 @@
+import 'package:bilimusic/common/components/settings_group.dart';
 import 'package:bilimusic/common/util/format_util.dart';
 import 'package:bilimusic/common/util/platform_util.dart';
 import 'package:bilimusic/core/cache/cache_util.dart';
 import 'package:bilimusic/core/layout/app_layout.dart';
-import 'package:bilimusic/feature/setting/ui/settings_group.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
