@@ -86,9 +86,11 @@ class ImmersivePlayerTransportControls extends StatelessWidget {
       VoidCallback? onPressed, {
       double size = 26,
       Color color = Colors.white,
+      AlignmentGeometry alignment = Alignment.center,
     }) => Expanded(
       child: IconButton(
         onPressed: onPressed,
+        alignment: alignment,
         tooltip: tooltip,
         icon: icon,
         iconSize: size,
@@ -105,12 +107,14 @@ class ImmersivePlayerTransportControls extends StatelessWidget {
           '播放模式',
           state.hasQueue ? onToggleQueueMode : null,
           color: secondary,
+          alignment: AlignmentDirectional.centerStart,
         ),
         action(
           const Icon(Icons.fast_rewind_rounded),
           '上一首',
           canGoPrevious ? onBackward : null,
           size: 42,
+          alignment: const AlignmentDirectional(-0.8, 0),
         ),
         action(
           Icon(
@@ -125,12 +129,14 @@ class ImmersivePlayerTransportControls extends StatelessWidget {
           '下一首',
           canGoNext ? onForward : null,
           size: 42,
+          alignment: const AlignmentDirectional(0.8, 0),
         ),
         action(
           const Icon(Icons.queue_music_rounded),
           '播放队列',
           state.hasQueue ? onOpenQueue : null,
           color: secondary,
+          alignment: AlignmentDirectional.centerEnd,
         ),
       ],
     );

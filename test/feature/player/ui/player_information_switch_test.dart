@@ -1642,6 +1642,17 @@ void main() {
     expect(find.byType(ClassicPlayerView), findsNothing);
     expect(find.byType(ImmersivePlayerBackdrop), findsOneWidget);
     expect(find.byType(PlayerToolBar), findsNothing);
+    final Rect track = tester.getRect(find.byType(Slider));
+    Rect iconRect(String tooltip) {
+      final IconButton button = tester.widget<IconButton>(
+        find.byWidgetPredicate((w) => w is IconButton && w.tooltip == tooltip),
+      );
+      return tester.getRect(find.byWidget(button.icon));
+    }
+
+    expect(iconRect('播放模式').left, closeTo(track.left, 1));
+    expect(iconRect('播放队列').right, closeTo(track.right, 1));
+    expect(iconRect('暂停').center.dx, closeTo(track.center.dx, 1));
     final Rect cover = tester.getRect(find.byType(PlayerArtworkFrame));
     final Rect header = tester.getRect(find.byType(PlayerTrackHeader));
     final Size viewport = tester.view.physicalSize;
