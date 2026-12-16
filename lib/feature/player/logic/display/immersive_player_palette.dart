@@ -12,8 +12,8 @@ part 'immersive_player_palette.g.dart';
 typedef ImmersivePlayerPalette = ({Color edge, Color ambient});
 
 const ImmersivePlayerPalette fallbackImmersivePlayerPalette = (
-  edge: Color(0xFF080808),
-  ambient: Color(0xFF141414),
+  edge: Color(0xFF535E68),
+  ambient: Color(0xFF626B74),
 );
 
 @riverpod
@@ -97,88 +97,49 @@ ImmersivePlayerPalette sampleImmersivePlayerPalette(
     Offset.zero & imageSize,
   );
 
-  const int grid = 24;
-  final _WeightedColor edges = _WeightedColor();
-  final _WeightedColor shadows = _WeightedColor();
-  for (int row = 0; row < grid; row++) {
+  const int grid = 23;
+  final List<int> reds = [];
+  final List<int> greens = [];
+  final List<int> blues = [];
+  for (int row = grid - 6; row < grid; row++) {
     final int y = (crop.top + crop.height * (row + 0.5) / grid).floor();
     for (int column = 0; column < grid; column++) {
-      final bool bottom = row >= grid - 4;
-      final bool side = column < 3 || column >= grid - 3;
-      if (!bottom && (!side || row < grid ~/ 3)) continue;
-
       final int x = (crop.left + crop.width * (column + 0.5) / grid).floor();
       final int offset = (y * width + x) * 4;
-      final int red = rgba.getUint8(offset);
-      final int green = rgba.getUint8(offset + 1);
-      final int blue = rgba.getUint8(offset + 2);
-      final int weight = bottom ? 2 : 1;
-      edges.add(red, green, blue, weight);
-      if (red < 48 && green < 48 && blue < 48) {
-        shadows.add(red, green, blue, weight);
-      }
+      if (rgba.getUint8(offset + 3) < 128) continue;
+      reds.add(rgba.getUint8(offset));
+      greens.add(rgba.getUint8(offset + 1));
+      blues.add(rgba.getUint8(offset + 2));
     }
   }
 
-  final bool mostlyDark = shadows.weight >= edges.weight * 0.55;
-  final Color edge = mostlyDark ? shadows.average : edges.average;
-  final Color seed = mostlyDark ? Color.lerp(edge, edges.average, 0.15)! : edge;
-  final HSLColor tone = HSLColor.fromColor(seed);
-  final HSLColor backdropTone = tone.withSaturation(
-    tone.saturation.clamp(0.0, mostlyDark ? 0.18 : 0.68),
-  );
-  final double ambientLightness = mostlyDark
-      ? (tone.lightness * 0.55).clamp(0.05, 0.11)
-      : _readableLightness(
-          backdropTone,
-          (tone.lightness * 0.74).clamp(0.06, 0.27),
-        );
-
-  return (
-    edge: mostlyDark
-        ? edge
-        : backdropTone.withLightness(ambientLightness * 0.94).toColor(),
-    ambient: backdropTone.withLightness(ambientLightness).toColor(),
-  );
-}
-
-double _readableLightness(HSLColor tone, double lightness) {
-  const double maxLuminance = 0.105;
-  if (tone.withLightness(lightness).toColor().computeLuminance() <=
-      maxLuminance) {
-    return lightness;
+  if (reds.isEmpty) return fallbackImmersivePlayerPalette;
+  int median(List<int> values) {
+    values.sort();
+    final int mid = values.length ~/ 2;
+    return (values[mid] + values[(values.length - 1) ~/ 2]) ~/ 2;
   }
 
-  double low = 0;
-  double high = lightness;
-  for (int i = 0; i < 8; i++) {
-    final double mid = (low + high) / 2;
-    if (tone.withLightness(mid).toColor().computeLuminance() <= maxLuminance) {
-      low = mid;
-    } else {
-      high = mid;
-    }
-  }
-  return low;
-}
-
-class _WeightedColor {
-  int weight = 0;
-  int _red = 0;
-  int _green = 0;
-  int _blue = 0;
-
-  void add(int red, int green, int blue, int weight) {
-    this.weight += weight;
-    _red += red * weight;
-    _green += green * weight;
-    _blue += blue * weight;
-  }
-
-  Color get average => Color.fromARGB(
+  final Color sample = Color.fromARGB(
     255,
-    (_red / weight).round(),
-    (_green / weight).round(),
-    (_blue / weight).round(),
+    median(reds),
+    median(greens),
+    median(blues),
   );
+  return _backdropFromEdge(HSLColor.fromColor(sample));
+}
+
+ImmersivePlayerPalette _backdropFromEdge(HSLColor tone) {
+  final double saturation = (tone.saturation * 1.28).clamp(0.0, 0.66);
+  final double lightness = (tone.lightness * (1 - 0.27 * tone.lightness)).clamp(
+    0.0,
+    0.34 + tone.saturation.clamp(0.0, 0.24),
+  );
+  final HSLColor edge = tone
+      .withSaturation(saturation)
+      .withLightness(lightness);
+  final HSLColor ambient = edge
+      .withSaturation(saturation * 0.62)
+      .withLightness(lightness * 0.80 + 0.07);
+  return (edge: edge.toColor(), ambient: ambient.toColor());
 }

@@ -36,29 +36,60 @@ void main() {
       expect(base.hue, closeTo(HSLColor.fromColor(background).hue, 3));
       expect(base.saturation, greaterThan(0.3));
       expect(base.lightness, greaterThan(ambient.lightness * 0.8));
-      for (final Color color in <Color>[palette.edge, palette.ambient]) {
-        final double contrast = 1.05 / (color.computeLuminance() + 0.05);
-        expect(contrast, greaterThanOrEqualTo(6.7));
-      }
+      expect(base.lightness, greaterThan(0.40));
     }
   });
 
   test('red lower edge stays vivid against cooler side colors', () {
     final ImmersivePlayerPalette palette = _sample((int x, int y) {
-      if (y >= 78) return const Color(0xFFB11825);
+      if (y >= 78) return const Color(0xFF751415);
       if (x < 12 || x >= 84) return const Color(0xFF4878A5);
       return const Color(0xFFAC7E69);
     });
 
-    expect(palette.edge.r, greaterThan(0.34));
-    expect(palette.edge.r - palette.edge.b, greaterThan(0.13));
+    expect(palette.edge.r, closeTo(0x6D / 255, 0.05));
+    expect(palette.edge.g, closeTo(0x17 / 255, 0.04));
+    expect(palette.edge.b, closeTo(0x16 / 255, 0.04));
+  });
+
+  test('pale cyan artwork stays cyan beneath the playback controls', () {
+    const Color sky = Color(0xFFA0C5CD);
+    final ImmersivePlayerPalette palette = _sample((int x, int y) {
+      if (x >= 28 && x < 68 && y >= 42 && y < 64) {
+        return const Color(0xFFF5F9F9);
+      }
+      if (x >= 40 && x < 56 && y >= 80 && y < 94) {
+        return const Color(0xFF7D8E87);
+      }
+      return sky;
+    });
+
+    final HSLColor bottom = HSLColor.fromColor(palette.edge);
+    expect(bottom.hue, closeTo(HSLColor.fromColor(sky).hue, 7));
+    expect(bottom.saturation, greaterThan(0.30));
+    expect(palette.edge.r, closeTo(0x67 / 255, 0.04));
+    expect(palette.edge.g, closeTo(0xB0 / 255, 0.04));
+    expect(palette.edge.b, closeTo(0xBE / 255, 0.04));
+    expect(palette.edge.computeLuminance(), inInclusiveRange(0.30, 0.42));
+    expect(
+      palette.edge.computeLuminance(),
+      greaterThan(palette.ambient.computeLuminance()),
+    );
+  });
+
+  test('white artwork does not trigger the light color boost', () {
+    final ImmersivePlayerPalette palette = _sample(
+      (int x, int y) => const Color(0xFFF5F5F5),
+    );
+
+    expect(palette.edge.computeLuminance(), lessThan(0.105));
   });
 
   test(
     'samples the visible center crop rather than the source image edges',
     () {
       Color cover(int x, int y) =>
-          x < 24 || x >= 72 ? const Color(0xFFEFBA28) : const Color(0xFF295FA3);
+          x < 27 || x >= 69 ? const Color(0xFFEFBA28) : const Color(0xFF295FA3);
 
       final ImmersivePlayerPalette portrait = _sample(cover, aspectRatio: 0.5);
       final ImmersivePlayerPalette square = _sample(cover);
