@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -25,6 +26,7 @@ class PingPongMarqueePlus extends StatefulWidget {
 class _PingPongMarqueePlusState extends State<PingPongMarqueePlus>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  Timer? _pause;
 
   int _generation = 0;
   bool _isForward = true;
@@ -56,6 +58,7 @@ class _PingPongMarqueePlusState extends State<PingPongMarqueePlus>
   @override
   void dispose() {
     _generation++;
+    _pause?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -129,56 +132,54 @@ class _PingPongMarqueePlusState extends State<PingPongMarqueePlus>
 
   void _startLoop() {
     final int generation = _generation;
+    _pause?.cancel();
 
     if (_maxOffset <= 0 || widget.speed <= 0) {
       return;
     }
 
-    _runLoop(generation);
+    _pause = Timer(widget.pauseDuration, () => _animate(generation));
   }
 
-  Future<void> _runLoop(int generation) async {
-    while (mounted && generation == _generation) {
-      await Future<void>.delayed(widget.pauseDuration);
-
-      if (!mounted || generation != _generation) {
-        return;
-      }
-
-      if (_maxOffset <= 0 || widget.speed <= 0) {
-        return;
-      }
-
-      final double target = _isForward ? -_maxOffset : 0;
-      final double distance = (target - _controller.value).abs();
-      if (distance <= 0) {
-        _isForward = !_isForward;
-        continue;
-      }
-
-      await _controller.animateTo(
-        target,
-        duration: Duration(
-          milliseconds: (distance / widget.speed * 1000).round(),
-        ),
-        curve: Curves.linear,
-      );
-
-      if (!mounted || generation != _generation) {
-        return;
-      }
-
-      _isForward = !_isForward;
+  Future<void> _animate(int generation) async {
+    if (!mounted || generation != _generation) {
+      return;
     }
+
+    if (_maxOffset <= 0 || widget.speed <= 0) {
+      return;
+    }
+
+    final double target = _isForward ? -_maxOffset : 0;
+    final double distance = (target - _controller.value).abs();
+    if (distance <= 0) {
+      _isForward = !_isForward;
+      _startLoop();
+      return;
+    }
+
+    await _controller.animateTo(
+      target,
+      duration: Duration(
+        milliseconds: (distance / widget.speed * 1000).round(),
+      ),
+      curve: Curves.linear,
+    );
+
+    if (!mounted || generation != _generation) {
+      return;
+    }
+
+    _isForward = !_isForward;
+    _startLoop();
   }
 
   @override
   Widget build(BuildContext context) {
     final TextStyle effectiveStyle =
         widget.style ??
-        DefaultTextStyle.of(
-          context,
-        ).style.copyWith(fontSize: 16, color: Colors.white);
+        DefaultTextStyle.of(context).style
+            .copyWith(fontSize: 16, color: Colors.white);
     final TextDirection textDirection = Directionality.of(context);
     final TextScaler textScaler = MediaQuery.textScalerOf(context);
 
