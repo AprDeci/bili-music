@@ -1,5 +1,4 @@
 import 'package:bilimusic/common/components/queue_mode_icon.dart';
-import 'package:bilimusic/core/theme/theme_colors.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
 import 'package:bilimusic/feature/player/logic/player_progress_provider.dart';
 import 'package:bilimusic/feature/player/logic/utils/player_progress_ui_helpers.dart';
@@ -24,7 +23,7 @@ class ImmersivePlayerProgressHost extends ConsumerWidget {
       state,
     );
     final ThemeData theme = Theme.of(context);
-    final Color neutralColor = neutralColorOf(context);
+    const Color neutralColor = Colors.white;
 
     return PlayerProgressSection(
       key: ValueKey<String?>(state.currentItem?.stableId),
@@ -35,7 +34,7 @@ class ImmersivePlayerProgressHost extends ConsumerWidget {
       onChanged: onChanged,
       trackEdgeInset: 0,
       timeLabelStyle: theme.textTheme.labelMedium?.copyWith(
-        color: theme.colorScheme.onSurface.withValues(alpha: 0.76),
+        color: neutralColor.withValues(alpha: 0.76),
         fontWeight: FontWeight.w400,
         fontSize: 12,
       ),

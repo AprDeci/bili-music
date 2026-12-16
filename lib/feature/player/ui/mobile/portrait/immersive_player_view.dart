@@ -68,103 +68,95 @@ class ImmersivePlayerView extends ConsumerWidget {
         systemNavigationBarColor: Colors.transparent,
         systemNavigationBarContrastEnforced: false,
       ),
-      child: Theme(
-        data: ThemeData.dark(useMaterial3: Theme.of(context).useMaterial3)
-            .copyWith(
-              colorScheme: const ColorScheme.dark(onSurface: Colors.white),
-            ),
-        child: PlayerPortraitLayout(
-          background: AnimatedBuilder(
-            animation: controller,
-            builder: (context, child) {
-              final double page =
-                  controller.hasClients && controller.positions.length == 1
-                  ? controller.page ?? currentPage.toDouble()
-                  : currentPage.toDouble();
-              final double distance = (page - 1).abs().clamp(0.0, 1.0);
-              final double sigma = distance * 18;
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  ImageFiltered(
-                    key: const Key('immersivePageBlur'),
-                    enabled: distance > 0,
-                    imageFilter: ui.ImageFilter.blur(
-                      sigmaX: sigma,
-                      sigmaY: sigma,
-                      tileMode: TileMode.clamp,
-                    ),
-                    child: child,
-                  ),
-                  if (distance > 0)
-                    ColoredBox(
-                      color: Colors.black.withValues(
-                        alpha:
-                            distance *
-                            (0.20 + 0.32 * palette.edge.computeLuminance()),
-                      ),
-                    ),
-                ],
-              );
-            },
-            child: Stack(
+      child: PlayerPortraitLayout(
+        background: AnimatedBuilder(
+          animation: controller,
+          builder: (context, child) {
+            final double page =
+                controller.hasClients && controller.positions.length == 1
+                ? controller.page ?? currentPage.toDouble()
+                : currentPage.toDouble();
+            final double distance = (page - 1).abs().clamp(0.0, 1.0);
+            final double sigma = distance * 18;
+            return Stack(
               fit: StackFit.expand,
-              children: <Widget>[
-                ImmersivePlayerBackdrop(
-                  palette: palette,
-                  artworkFraction: artworkFraction,
+              children: [
+                ImageFiltered(
+                  key: const Key('immersivePageBlur'),
+                  enabled: distance > 0,
+                  imageFilter: ui.ImageFilter.blur(
+                    sigmaX: sigma,
+                    sigmaY: sigma,
+                    tileMode: TileMode.clamp,
+                  ),
+                  child: child,
                 ),
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: artworkHeight,
-                  child: _ImmersiveArtwork(coverUrl: coverUrl),
-                ),
+                if (distance > 0)
+                  ColoredBox(
+                    color: Colors.black.withValues(
+                      alpha:
+                          distance *
+                          (0.20 + 0.32 * palette.edge.computeLuminance()),
+                    ),
+                  ),
               ],
-            ),
-          ),
-          topBar: PlayerTopBar(
-            currentPage: currentPage,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            menuIcon: const Icon(Icons.more_vert_rounded),
-            onBack: () => Navigator.of(context).maybePop(),
-            onOpenMenu: () => data.onOpenMenu(
-              leading: data.item == null ? null : _buildMenuLeading,
-            ),
-          ),
-          topBarGap: _topBarGap,
-          controller: controller,
-          onPageChanged: onPageChanged,
-          pages: <Widget>[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: PlayerMetaPage(state: data.state, item: data.item),
-            ),
-            Padding(
-              padding: pageInset,
-              child: _buildMainPage(context, artworkSpace, isCompact),
-            ),
-            Padding(
-              padding: pageInset,
-              child: PlayerLyricPage(
-                state: data.state,
-                item: data.item,
-                isActive: currentPage == 2,
-                onSeek: data.onSeekLyrics,
-                immersive: true,
-                activeColor: palette.lyricActiveColor,
-                playbackIconColor: Color.alphaBlend(
-                  Colors.black26,
-                  palette.edge,
-                ),
-                onTogglePlayback: data.state.hasQueue && !data.state.isLoading
-                    ? data.onTogglePlayback
-                    : null,
+            );
+          },
+          child: Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              ImmersivePlayerBackdrop(
+                palette: palette,
+                artworkFraction: artworkFraction,
               ),
-            ),
-          ],
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: artworkHeight,
+                child: _ImmersiveArtwork(coverUrl: coverUrl),
+              ),
+            ],
+          ),
         ),
+        topBar: PlayerTopBar(
+          foregroundColor: Colors.white,
+          currentPage: currentPage,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          menuIcon: const Icon(Icons.more_vert_rounded),
+          onBack: () => Navigator.of(context).maybePop(),
+          onOpenMenu: () => data.onOpenMenu(
+            leading: data.item == null ? null : _buildMenuLeading,
+          ),
+        ),
+        topBarGap: _topBarGap,
+        controller: controller,
+        onPageChanged: onPageChanged,
+        pages: <Widget>[
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: PlayerMetaPage(state: data.state, item: data.item),
+          ),
+          Padding(
+            padding: pageInset,
+            child: _buildMainPage(context, artworkSpace, isCompact),
+          ),
+          Padding(
+            padding: pageInset,
+            child: PlayerLyricPage(
+              state: data.state,
+              item: data.item,
+              isActive: currentPage == 2,
+              onSeek: data.onSeekLyrics,
+              immersive: true,
+              activeColor: palette.lyricActiveColor,
+              playbackIconColor: Color.alphaBlend(Colors.black26, palette.edge),
+              onTogglePlayback: data.state.hasQueue && !data.state.isLoading
+                  ? data.onTogglePlayback
+                  : null,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -174,6 +166,7 @@ class ImmersivePlayerView extends ConsumerWidget {
     final String title = display.title ?? '还没有选择播放内容';
     const double size = 24;
     return PlayerTrackHeader(
+      foregroundColor: Colors.white,
       title: title,
       subtitle: display.stableId == null
           ? '从搜索页选一条视频或音频后，这里会显示当前播放信息。'

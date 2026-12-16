@@ -395,6 +395,7 @@ void main() {
     expect(container.read(playerLyricSettingsLogicProvider), saved);
     expect(_preview(tester).preset!, savedPreview);
     await _tap(tester, find.text('布局'));
+    expect(_preview(tester).preset!, savedPreview);
     for (final (String key, double value) in <(String, double)>[
       ('lyricLineSpacing', 36),
       ('lyricHorizontalPadding', 40),
@@ -559,7 +560,9 @@ void main() {
         const LyricScrollAnimation.none(),
       );
 
+      final LyricPreset preview = _preview(tester).preset!;
       await _tap(tester, find.text('配色与动效'));
+      expect(_preview(tester).preset, preview);
       await _tap(tester, find.text('恢复默认'));
       expect(
         container.read(playerLyricSettingsLogicProvider),

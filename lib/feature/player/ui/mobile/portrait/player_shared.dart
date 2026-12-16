@@ -18,6 +18,7 @@ class PlayerTrackHeader extends StatelessWidget {
     this.subtitleOpacity = 0.62,
     this.titleGap = 8,
     this.favoriteIconSize = 28,
+    this.foregroundColor,
   });
 
   final String title;
@@ -33,11 +34,12 @@ class PlayerTrackHeader extends StatelessWidget {
   final double subtitleOpacity;
   final double titleGap;
   final double favoriteIconSize;
+  final Color? foregroundColor;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final ColorScheme colorScheme = theme.colorScheme;
+    final Color foreground = foregroundColor ?? theme.colorScheme.onSurface;
 
     final Widget artist = InkWell(
       onTap: onSubtitleTap,
@@ -47,7 +49,7 @@ class PlayerTrackHeader extends StatelessWidget {
         maxLines: fullWidthSubtitle ? 1 : 2,
         overflow: TextOverflow.ellipsis,
         style: theme.textTheme.bodyLarge?.copyWith(
-          color: colorScheme.onSurface.withValues(alpha: subtitleOpacity),
+          color: foreground.withValues(alpha: subtitleOpacity),
           fontWeight: FontWeight.w500,
           fontSize: subtitleSize,
           height: 1.35,
@@ -67,7 +69,7 @@ class PlayerTrackHeader extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.headlineSmall?.copyWith(
-                      color: colorScheme.onSurface,
+                      color: foreground,
                       fontSize: titleSize,
                       fontWeight: FontWeight.w600,
                       height: 1.15,
@@ -79,6 +81,7 @@ class PlayerTrackHeader extends StatelessWidget {
         ),
         const SizedBox(width: 16),
         FavoriteLikeIconButton(
+          foregroundColor: foreground,
           isLiked: isFavorite,
           iconSize: favoriteIconSize,
           isEnabled: isFavoriteEnabled,

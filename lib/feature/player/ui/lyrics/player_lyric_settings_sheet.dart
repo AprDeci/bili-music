@@ -60,14 +60,12 @@ class _PlayerLyricSettingsPanelState
     _previewController = LyricController()
       ..load(
         '[00:00.000]听见音乐的颜色\n'
-        '[00:04.000]让每一句歌词都在此刻的旋律里刚刚好\n'
-        '[00:08.000]跟随此刻的旋律',
+        '[00:04.000]跟随此刻的旋律',
         translation:
             '[00:00.000]Hear the colors of music\n'
-            '[00:04.000]Every line finds its place in the melody\n'
-            '[00:08.000]Follow the melody',
+            '[00:04.000]Follow the melody',
       )
-      ..setPosition(const Duration(seconds: 6));
+      ..setPosition(const Duration(seconds: 2));
   }
 
   @override
@@ -105,11 +103,11 @@ class _PlayerLyricSettingsPanelState
           builder: (BuildContext context, BoxConstraints constraints) => Column(
             children: <Widget>[
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 8, 8),
+                padding: const EdgeInsets.fromLTRB(16, 0, 8, 4),
                 child: Row(
                   children: <Widget>[
                     Expanded(
-                      child: Text('歌词外观', style: theme.textTheme.titleLarge),
+                      child: Text('歌词外观', style: theme.textTheme.titleMedium),
                     ),
                     TextButton(
                       onPressed: _saving
@@ -131,21 +129,17 @@ class _PlayerLyricSettingsPanelState
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
                     child: SizedBox(
-                      height: (constraints.maxHeight * 0.24).clamp(64, 180),
+                      height: (constraints.maxHeight * 0.18).clamp(108, 120),
                       child: Stack(
                         fit: StackFit.expand,
                         children: <Widget>[
                           PlayerDynamicBackdrop(baseColor: widget.activeColor),
-                          LyricView(
-                            controller: _previewController,
-                            preset: buildPlayerLyricPreset(
-                              theme: theme,
-                              settings: _draft,
-                              activeColor: widget.activeColor,
-                              reduceMotion: MediaQuery.disableAnimationsOf(
-                                context,
-                              ),
-                            ).copyWith(interactive: false),
+                          Positioned(
+                            top: -6,
+                            bottom: 6,
+                            left: 0,
+                            right: 0,
+                            child: _buildPreview(context),
                           ),
                         ],
                       ),
@@ -175,6 +169,16 @@ class _PlayerLyricSettingsPanelState
         ),
       ),
     );
+  }
+
+  Widget _buildPreview(BuildContext context) {
+    final preset = buildPlayerLyricPreset(
+      theme: Theme.of(context),
+      settings: _draft,
+      activeColor: widget.activeColor,
+      reduceMotion: MediaQuery.disableAnimationsOf(context),
+    ).copyWith(interactive: false);
+    return LyricView(controller: _previewController, preset: preset);
   }
 
   Widget _list(String key, List<Widget> children) => ListView(

@@ -1642,6 +1642,19 @@ void main() {
     expect(find.byType(ClassicPlayerView), findsNothing);
     expect(find.byType(ImmersivePlayerBackdrop), findsOneWidget);
     expect(find.byType(PlayerToolBar), findsNothing);
+    final Finder menu = find.byKey(const Key('playerMenuButton'));
+    expect(tester.widget<IconButton>(menu).color, Colors.white);
+    expect(
+      Theme.of(tester.element(menu)).colorScheme,
+      Theme.of(tester.element(find.byType(ImmersivePlayerView))).colorScheme,
+    );
+    expect(
+      tester
+          .widget<PlayerProgressSection>(find.byType(PlayerProgressSection))
+          .timeLabelStyle
+          ?.color,
+      Colors.white.withValues(alpha: 0.76),
+    );
     final Rect track = tester.getRect(find.byType(Slider));
     Rect iconRect(String tooltip) {
       final IconButton button = tester.widget<IconButton>(

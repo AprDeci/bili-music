@@ -8,6 +8,7 @@ class PlayerTopBar extends StatelessWidget {
     required this.currentPage,
     required this.onBack,
     required this.onOpenMenu,
+    this.foregroundColor,
     this.padding = EdgeInsets.zero,
     this.menuIcon = const HugeIcon(
       icon: HugeIcons.strokeRoundedMenu01,
@@ -19,6 +20,7 @@ class PlayerTopBar extends StatelessWidget {
 
   final EdgeInsetsGeometry padding;
   final Widget menuIcon;
+  final Color? foregroundColor;
   final int currentPage;
   final VoidCallback onBack;
   final VoidCallback? onOpenMenu;
@@ -33,17 +35,22 @@ class PlayerTopBar extends StatelessWidget {
           children: <Widget>[
             IconButton(
               onPressed: onBack,
+              color: foregroundColor,
               tooltip: '收起播放页',
               icon: const Icon(Icons.keyboard_arrow_down_rounded),
             ),
             Expanded(
               child: Center(
-                child: PlayerPageIndicator(currentPage: currentPage),
+                child: PlayerPageIndicator(
+                  currentPage: currentPage,
+                  foregroundColor: foregroundColor,
+                ),
               ),
             ),
             IconButton(
               key: const Key('playerMenuButton'),
               onPressed: onOpenMenu,
+              color: foregroundColor,
               tooltip: '更多播放选项',
               icon: menuIcon,
             ),
@@ -59,14 +66,16 @@ class PlayerPageIndicator extends StatelessWidget {
     super.key,
     required this.currentPage,
     this.pageCount = 3,
+    this.foregroundColor,
   });
 
   final int currentPage;
   final int pageCount;
+  final Color? foregroundColor;
 
   @override
   Widget build(BuildContext context) {
-    final neutralColor = neutralColorOf(context);
+    final neutralColor = foregroundColor ?? neutralColorOf(context);
 
     return Row(
       mainAxisSize: MainAxisSize.min,
