@@ -251,6 +251,12 @@ void main() {
     final Rect previewBounds = tester.getRect(find.byType(LyricView));
     await _tap(tester, find.text('布局'));
 
+    final double rowCenter = tester.getRect(find.text('显示方式')).center.dy;
+    expect(tester.getRect(find.text('多行列表')).center.dy, closeTo(rowCenter, 1));
+    expect(
+      tester.getRect(find.byIcon(Icons.unfold_more_rounded).first).center.dy,
+      closeTo(rowCenter, 1),
+    );
     await _choose(tester, find.byKey(const Key('lyricDisplayMode')), '仅当前句');
     expect(
       container.read(playerLyricSettingsLogicProvider).displayMode,

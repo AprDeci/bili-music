@@ -557,7 +557,6 @@ class _PlayerLyricSettingsPanelState
                   key: Key(key),
                   value: value,
                   isExpanded: true,
-                  itemHeight: null,
                   menuWidth: 192,
                   underline: const SizedBox.shrink(),
                   icon: const Padding(
