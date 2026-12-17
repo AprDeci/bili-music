@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:bilimusic/common/components/cached_image.dart';
+import 'package:bilimusic/feature/player/domain/player_assets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
@@ -153,13 +154,13 @@ class _VinylRecordState extends State<VinylRecord>
                       ),
                     ),
                     Image.asset(
-                      'assets/player_styles/vinyl_crystal_texture.png',
+                      PlayerAssets.crystalVinylTexture.path,
+                      excludeFromSemantics: true,
                       cacheWidth: pixels <= 768
                           ? 768
                           : pixels <= 1280
                           ? 1280
                           : null,
-                      excludeFromSemantics: true,
                     ),
                     Center(
                       child: ClipOval(

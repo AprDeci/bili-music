@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:bilimusic/common/components/cached_image.dart';
+import 'package:bilimusic/feature/player/domain/player_assets.dart';
 import 'package:flutter/material.dart';
 
 class VinylBackdrop extends StatelessWidget {
@@ -91,9 +92,9 @@ class VinylBackdrop extends StatelessWidget {
                           fit: StackFit.expand,
                           children: <Widget>[
                             Image.asset(
-                              'assets/player_styles/vinyl.png',
-                              cacheWidth: preview ? 256 : null,
+                              PlayerAssets.vinylTexture.path,
                               excludeFromSemantics: true,
+                              cacheWidth: preview ? 256 : null,
                             ),
                             Center(
                               child: ClipOval(
