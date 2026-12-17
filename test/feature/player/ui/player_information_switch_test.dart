@@ -528,6 +528,7 @@ void main() {
       expect(
         tester
             .widget<ClassicPlayerMainPage>(find.byType(ClassicPlayerMainPage))
+            .data
             .display
             .canToggleSource,
         isTrue,
@@ -577,6 +578,7 @@ void main() {
       expect(
         tester
             .widget<ClassicPlayerMainPage>(find.byType(ClassicPlayerMainPage))
+            .data
             .display
             .canToggleSource,
         isFalse,
@@ -617,6 +619,7 @@ void main() {
       expect(
         tester
             .widget<ClassicPlayerMainPage>(find.byType(ClassicPlayerMainPage))
+            .data
             .display
             .canToggleSource,
         isFalse,
@@ -634,6 +637,7 @@ void main() {
       expect(
         tester
             .widget<ClassicPlayerMainPage>(find.byType(ClassicPlayerMainPage))
+            .data
             .display
             .canToggleSource,
         isFalse,
@@ -727,7 +731,7 @@ void main() {
       );
       expect(
         controls.bottom,
-        lessThanOrEqualTo(size.height - padding.bottom - 32),
+        size.height - padding.bottom - (size.height == 568 ? 8 : 14),
       );
       expect(
         controls.top,
@@ -1654,6 +1658,44 @@ void main() {
     expect(glow(), paused);
   });
 
+  testWidgets('vinyl keeps controls still while loading and reports errors', (
+    tester,
+  ) async {
+    final container = await _pumpPlayer(
+      tester,
+      _metadata,
+      size: const Size(320, 568),
+      home: const PlayerPage(initialItem: _item),
+    );
+    await container
+        .read(playerStyleLogicProvider.notifier)
+        .setStyle(PlayerStyle.vinyl);
+    await tester.pump();
+    final controller = container.read(
+      playerControllerProvider.notifier,
+    ) as _FakePlayerController;
+    final state = container.read(playerControllerProvider);
+    final controls = find.byType(PlayerTransportControls);
+    final initial = tester.getRect(controls);
+    for (final hint in [
+      PlayerStatusHint.resolvingAudio,
+      PlayerStatusHint.connectingStream,
+      PlayerStatusHint.loadingCache,
+      PlayerStatusHint.buffering,
+      null,
+    ]) {
+      controller.show(state.copyWith(statusHint: hint));
+      await tester.pump();
+      expect(find.byType(PlayerPlaybackStatusChip), findsNothing);
+      expect(tester.getRect(controls), initial);
+    }
+    controller.show(
+      state.copyWith(statusHint: PlayerStatusHint.error, errorMessage: '播放失败'),
+    );
+    await tester.pump();
+    expect(find.text('播放失败'), findsOneWidget);
+  });
+
   testWidgets('vinyl clips the record at the page edge during a swipe', (
     tester,
   ) async {
@@ -1687,8 +1729,14 @@ void main() {
     );
   });
 
-  for (final size in [const Size(393, 852), const Size(320, 568)]) {
-    testWidgets('vinyl keeps controls visible at $size', (tester) async {
+  for (final size in [
+    const Size(393, 852),
+    const Size(375, 667),
+    const Size(320, 568),
+  ]) {
+    testWidgets('classic matches vinyl control positions at $size', (
+      tester,
+    ) async {
       final container = await _pumpPlayer(
         tester,
         null,
@@ -1698,12 +1746,24 @@ void main() {
             : const EdgeInsets.only(top: 20),
         home: const PlayerPage(initialItem: _item),
       );
+      List<Rect> controls() => [
+        tester.getRect(find.byType(PlayerToolBar)),
+        tester.getRect(find.byType(PlayerProgressHost)),
+        tester.getRect(find.byType(PlayerTransportControls)),
+      ];
+      await container
+          .read(playerStyleLogicProvider.notifier)
+          .setStyle(PlayerStyle.classic);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      final classic = controls();
       await container
           .read(playerStyleLogicProvider.notifier)
           .setStyle(PlayerStyle.vinyl);
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       final disc = tester.getRect(find.byType(VinylRecord));
+      expect(controls(), classic);
       expect(disc.width, lessThanOrEqualTo(size.width * .95 + .01));
       expect(disc.center.dx, lessThan(size.width / 2));
       expect(find.byType(VinylTonearm), findsOneWidget);

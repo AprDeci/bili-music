@@ -3,14 +3,13 @@ import 'dart:math' as math;
 import 'package:bilimusic/feature/player/logic/display/vinyl_color.dart';
 import 'package:bilimusic/feature/player/logic/player_progress_provider.dart';
 import 'package:bilimusic/feature/player/logic/utils/player_progress_ui_helpers.dart';
-import 'package:bilimusic/feature/player/ui/components/player_controls.dart';
 import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_page.dart';
 import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_preview.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/player_bottom_controls.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/player_main_scroll.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/player_meta_page.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/player_portrait_layout.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/player_shared.dart';
-import 'package:bilimusic/feature/player/ui/mobile/portrait/player_tool_bar.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/player_top_bar.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/vinyl/vinyl_record.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/vinyl/vinyl_tonearm.dart';
@@ -210,7 +209,7 @@ class _VinylMainState extends State<_VinylMain> {
         final margin = compact ? 16.0 : box.maxWidth * .075;
         final diameter = math.min(
           box.maxWidth * .95,
-          math.max(150.0, box.maxHeight - (compact ? 274 : 334)),
+          math.max(150.0, box.maxHeight - (compact ? 279 : 334)),
         );
         return PlayerMainScroll(
           child: Column(
@@ -295,38 +294,14 @@ class _VinylMainState extends State<_VinylMain> {
                 ),
               ),
               const Spacer(),
-              PlayerPlaybackStatusChip(state: data.state),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: PlayerToolBar(
-                  state: data.state,
-                  item: data.item,
-                  commentCount: data.item?.replyCount,
-                  canOpenJumpPanel: data.onPartTap != null,
-                  onPartTap: data.onPartTap,
-                  onOpenCollectionSheet: data.onOpenCollectionSheet,
-                  onOpenComments: data.onOpenComments,
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: margin),
-                child: PlayerProgressHost(
-                  state: data.state,
-                  onChanged: data.onSeek,
-                  onPreview: (value) => _preview.value = value,
-                ),
-              ),
-              SizedBox(height: compact ? 2 : 6),
-              PlayerTransportControls(
-                state: data.state,
+              PlayerBottomControls(
+                data: data,
+                compact: compact,
+                margin: margin,
+                showLoadingStatus: false,
                 playColor: widget.color,
-                onToggleQueueMode: data.onToggleQueueMode,
-                onBackward: data.onBackward,
-                onTogglePlayback: data.onTogglePlayback,
-                onForward: data.onForward,
-                onOpenQueue: data.onOpenQueue,
+                onPreview: (value) => _preview.value = value,
               ),
-              SizedBox(height: compact ? 8 : 14),
             ],
           ),
         );

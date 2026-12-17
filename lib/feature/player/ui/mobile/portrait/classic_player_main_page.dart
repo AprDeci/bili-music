@@ -1,68 +1,23 @@
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_display_info.dart';
 import 'package:bilimusic/feature/player/domain/player_online_audience.dart';
-import 'package:bilimusic/feature/player/domain/player_state.dart';
 import 'package:bilimusic/feature/player/logic/player_online_audience_controller.dart';
 import 'package:bilimusic/feature/player/ui/components/player_artwork.dart';
-import 'package:bilimusic/feature/player/ui/components/player_controls.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/player_bottom_controls.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/player_main_scroll.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/player_portrait_layout.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/player_shared.dart';
-import 'package:bilimusic/feature/player/ui/mobile/portrait/player_tool_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class ClassicPlayerMainPage extends ConsumerStatefulWidget {
-  const ClassicPlayerMainPage({
-    super.key,
-    required this.state,
-    required this.item,
-    required this.display,
-    required this.commentCount,
-    required this.canOpenJumpPanel,
-    required this.onPartTap,
-    required this.onOpenCollectionSheet,
-    required this.isFavorite,
-    required this.onFavoriteToggle,
-    required this.onToggleSource,
-    required this.onSeek,
-    required this.onToggleQueueMode,
-    required this.onBackward,
-    required this.onTogglePlayback,
-    required this.onForward,
-    required this.onOpenQueue,
-    required this.onOpenComments,
-  });
+class ClassicPlayerMainPage extends ConsumerWidget {
+  const ClassicPlayerMainPage({super.key, required this.data});
 
-  final PlayerState state;
-  final PlayableItem? item;
-  final PlayerDisplayInfo display;
-  final int? commentCount;
-  final bool canOpenJumpPanel;
-  final VoidCallback? onPartTap;
-  final VoidCallback? onOpenCollectionSheet;
-  final bool isFavorite;
-  final VoidCallback? onFavoriteToggle;
-  final VoidCallback onToggleSource;
-  final ValueChanged<double> onSeek;
-  final VoidCallback onToggleQueueMode;
-  final VoidCallback onBackward;
-  final VoidCallback onTogglePlayback;
-  final VoidCallback onForward;
-  final VoidCallback onOpenQueue;
-  final VoidCallback? onOpenComments;
+  final PlayerPortraitData data;
 
   @override
-  ConsumerState<ClassicPlayerMainPage> createState() =>
-      _ClassicPlayerMainPageState();
-}
-
-class _ClassicPlayerMainPageState extends ConsumerState<ClassicPlayerMainPage> {
-  @override
-  Widget build(BuildContext context) {
-    final MediaQueryData mediaQuery = MediaQuery.of(context);
-    final Size screenSize = mediaQuery.size;
-    final bool isCompact = screenSize.height < 600;
-    final double artworkSize = playerArtworkSize(screenSize);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final artworkSize = playerArtworkSize(MediaQuery.sizeOf(context));
     final AsyncValue<PlayerOnlineAudience?> onlineAudienceAsync = ref.watch(
       playerOnlineAudienceControllerProvider,
     );
@@ -74,74 +29,39 @@ class _ClassicPlayerMainPageState extends ConsumerState<ClassicPlayerMainPage> {
         ? null
         : _buildAudienceLabel(onlineAudience);
 
-    return PlayerMainScroll(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          _RepaintSection(
-            child: _PlayerHeroAndTitle(
-              artworkSize: artworkSize,
-              isCompact: isCompact,
-              item: widget.item,
-              display: widget.display,
-              isFavorite: widget.isFavorite,
-              onlineAudienceLabel: onlineAudienceLabel,
-              onFavoriteToggle: widget.onFavoriteToggle,
-              onToggleSource: widget.onToggleSource,
-            ),
-          ),
-          const Spacer(),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              _RepaintSection(
-                child: _PlayerStatusAndTools(
-                  state: widget.state,
-                  item: widget.item,
-                  commentCount: widget.commentCount,
-                  canOpenJumpPanel: widget.canOpenJumpPanel,
-                  onPartTap: widget.onPartTap,
-                  onOpenCollectionSheet: widget.onOpenCollectionSheet,
-                  onOpenComments: widget.onOpenComments,
+    return LayoutBuilder(
+      builder: (context, box) {
+        final compact = box.maxHeight < 600;
+        return PlayerMainScroll(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+                child: RepaintBoundary(
+                  child: _PlayerHeroAndTitle(
+                    artworkSize: artworkSize,
+                    isCompact: compact,
+                    item: data.item,
+                    display: data.display,
+                    isFavorite: data.isFavorite,
+                    onlineAudienceLabel: onlineAudienceLabel,
+                    onFavoriteToggle: data.onFavoriteToggle,
+                    onToggleSource: data.onToggleSource,
+                  ),
                 ),
               ),
-              SizedBox(height: isCompact ? 6 : 10),
-              _RepaintSection(
-                child: PlayerProgressHost(
-                  state: widget.state,
-                  onChanged: widget.onSeek,
-                ),
-              ),
-              SizedBox(height: isCompact ? 6 : 10),
-              _RepaintSection(
-                child: PlayerTransportControls(
-                  state: widget.state,
-                  onToggleQueueMode: widget.onToggleQueueMode,
-                  onBackward: widget.onBackward,
-                  onTogglePlayback: widget.onTogglePlayback,
-                  onForward: widget.onForward,
-                  onOpenQueue: widget.onOpenQueue,
-                ),
+              const Spacer(),
+              PlayerBottomControls(
+                data: data,
+                compact: compact,
+                margin: compact ? 16 : box.maxWidth * .075,
               ),
             ],
           ),
-          SizedBox(
-            height: isCompact || mediaQuery.padding.bottom > 0 ? 40 : 50,
-          ),
-        ],
-      ),
+        );
+      },
     );
-  }
-}
-
-class _RepaintSection extends StatelessWidget {
-  const _RepaintSection({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return RepaintBoundary(child: child);
   }
 }
 
@@ -204,46 +124,6 @@ class _PlayerHeroAndTitle extends StatelessWidget {
           const SizedBox(height: 12),
           Row(children: <Widget>[PlayerBadge(label: onlineAudienceLabel!)]),
         ],
-      ],
-    );
-  }
-}
-
-class _PlayerStatusAndTools extends StatelessWidget {
-  const _PlayerStatusAndTools({
-    required this.state,
-    required this.item,
-    required this.commentCount,
-    required this.canOpenJumpPanel,
-    required this.onPartTap,
-    required this.onOpenCollectionSheet,
-    required this.onOpenComments,
-  });
-
-  final PlayerState state;
-  final PlayableItem? item;
-  final int? commentCount;
-  final bool canOpenJumpPanel;
-  final VoidCallback? onPartTap;
-  final VoidCallback? onOpenCollectionSheet;
-  final VoidCallback? onOpenComments;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        PlayerPlaybackStatusChip(state: state),
-        if (state.statusHint != null) const SizedBox(height: 12),
-        PlayerToolBar(
-          state: state,
-          item: item,
-          commentCount: commentCount,
-          canOpenJumpPanel: canOpenJumpPanel,
-          onPartTap: onPartTap,
-          onOpenCollectionSheet: onOpenCollectionSheet,
-          onOpenComments: onOpenComments,
-        ),
       ],
     );
   }
