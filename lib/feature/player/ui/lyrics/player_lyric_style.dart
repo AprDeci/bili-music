@@ -8,6 +8,7 @@ LyricPreset buildPlayerLyricPreset({
   Color? activeColor,
   bool reduceMotion = false,
   bool immersive = false,
+  bool vinyl = false,
 }) {
   final ColorScheme colors = activeColor == null || immersive
       ? theme.colorScheme
@@ -120,9 +121,34 @@ LyricPreset buildPlayerLyricPreset({
         ? base.distanceBlur
         : const LyricDistanceBlur(),
   );
+  const defaults = PlayerLyricSettings();
+  if (vinyl) {
+    return preset.copyWith(
+      padding: settings.horizontalPadding == defaults.horizontalPadding
+          ? EdgeInsets.zero
+          : preset.padding,
+      textStyle: preset.textStyle.copyWith(
+        fontSize: 18 * settings.fontScale,
+        fontWeight: FontWeight.w400,
+      ),
+      lineSpacing: settings.lineSpacing == defaults.lineSpacing
+          ? 10
+          : settings.lineSpacing,
+      activeAnchor:
+          settings.activeAnchorUnit == PlayerLyricAnchorUnit.fraction &&
+              settings.activeAnchorPosition == defaults.activeAnchorPosition
+          ? _buildAnchor(
+              PlayerLyricAnchorUnit.pixels,
+              22 * settings.fontScale,
+              settings.activeAnchorTarget,
+            )
+          : preset.activeAnchor,
+      edgeFade: const LyricEdgeFade.fraction(top: 0.025, bottom: 0.48),
+      distanceBlur: const LyricDistanceBlur(),
+    );
+  }
   if (!immersive) return preset;
 
-  const defaults = PlayerLyricSettings();
   final Color inactive = Colors.white.withValues(alpha: settings.textOpacity);
   final Color current = settings.activeTextColor == null
       ? Colors.white

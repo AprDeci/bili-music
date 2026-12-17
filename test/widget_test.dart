@@ -1,3 +1,5 @@
+import 'package:bilimusic/core/hive/hive_keys.dart';
+import 'package:bilimusic/core/settings/app_settings_store.dart';
 import 'package:bilimusic/feature/favorites/domain/favorites_state.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/metadata/domain/metadata_state.dart';
@@ -40,10 +42,24 @@ const PlayableItem _testItem = PlayableItem(
   description: '这是一段测试简介。',
 );
 
+class _StyleStore extends Fake implements AppSettingsStore {
+  final values = <String, String>{};
+
+  @override
+  String readString(String key, {required String defaultValue}) =>
+      values[key] ?? defaultValue;
+
+  @override
+  Future<void> writeString(String key, String value) async {
+    values[key] = value;
+  }
+}
+
 void main() {
   testWidgets(
-    'desktop lyric appearance button follows offset and opens settings',
+    'desktop player opens the style panel and lyric appearance settings',
     (tester) async {
+      final store = _StyleStore();
       tester.view.physicalSize = const Size(1440, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -51,6 +67,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            appSettingsStoreProvider.overrideWithValue(store),
             favoritesControllerProvider.overrideWith(
               _FakeFavoritesController.new,
             ),
@@ -76,6 +93,46 @@ void main() {
         ),
       );
       await tester.pump();
+      final style = find.byTooltip('播放器风格');
+      expect(
+        tester
+            .widget<HugeIcon>(
+              find.descendant(of: style, matching: find.byType(HugeIcon)),
+            )
+            .icon,
+        HugeIcons.strokeRoundedTurntable,
+      );
+      await tester.tap(style);
+      await tester.pumpAndSettle();
+      expect(find.text('经典'), findsOneWidget);
+      expect(tester.getCenter(find.text('播放器风格')).dx, greaterThan(720));
+      await tester.tapAt(const Offset(100, 200));
+      await tester.pumpAndSettle();
+      expect(find.text('经典'), findsNothing);
+      await tester.tap(style);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('彩胶'));
+      await tester.pumpAndSettle();
+      expect(store.values, {HiveKeys.desktopPlayerStyle: 'vinyl'});
+      final lyrics = find.byType(PlayerLyricPanel);
+      expect(
+        tester.widget<PlayerLyricPanel>(lyrics).variant,
+        PlayerLyricPanelVariant.vinyl,
+      );
+      tester.view.physicalSize = const Size(1049, 690);
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(lyrics).dx, closeTo(108, 1));
+      expect(tester.getTopLeft(lyrics).dy, closeTo(214, 20));
+      await tester.tap(style);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('经典'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<PlayerLyricPanel>(lyrics).variant,
+        PlayerLyricPanelVariant.desktop,
+      );
+      tester.view.physicalSize = const Size(1440, 900);
+      await tester.pumpAndSettle();
       final Finder appearance = find.byTooltip('歌词外观');
       expect(
         tester.getCenter(appearance).dy,

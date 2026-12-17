@@ -20,7 +20,13 @@ import 'package:flutter_lyric/flutter_lyric.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-enum PlayerLyricPanelVariant { mobile, desktop }
+enum PlayerLyricPanelVariant {
+  mobile,
+  desktop,
+  vinyl;
+
+  bool get isDesktop => this != mobile;
+}
 
 class PlayerLyricPanel extends ConsumerStatefulWidget {
   const PlayerLyricPanel({
@@ -59,7 +65,7 @@ class _PlayerLyricPanelState extends ConsumerState<PlayerLyricPanel> {
   String? _loadedTranslationLyrics;
   List<BiliSubtitleLine>? _loadedSubtitleLines;
 
-  bool get _isDesktop => widget.variant == PlayerLyricPanelVariant.desktop;
+  bool get _isDesktop => widget.variant.isDesktop;
 
   @override
   void initState() {
@@ -198,7 +204,7 @@ class _PlayerLyricPanelState extends ConsumerState<PlayerLyricPanel> {
     if (useSubtitles || metadataState.hasLyrics) {
       final Widget lyrics = Padding(
         key: ValueKey<String>('lyrics-$itemKey'),
-        padding: _isDesktop
+        padding: widget.variant == PlayerLyricPanelVariant.desktop
             ? const EdgeInsets.symmetric(horizontal: 30)
             : EdgeInsets.zero,
         child: TickerMode(
@@ -351,6 +357,7 @@ class _PlayerLyricPanelState extends ConsumerState<PlayerLyricPanel> {
       settings: ref.watch(playerLyricSettingsLogicProvider),
       activeColor: widget.activeColor,
       immersive: widget.immersive,
+      vinyl: widget.variant == PlayerLyricPanelVariant.vinyl,
       reduceMotion: MediaQuery.disableAnimationsOf(context),
     ).copyWith(selectionForegroundBuilder: _buildSelectionForeground);
     if (!useSubtitles) return preset;
@@ -462,12 +469,38 @@ class _PlayerLyricPanelStatus extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
 
-  bool get _isDesktop => variant == PlayerLyricPanelVariant.desktop;
+  bool get _isDesktop => variant.isDesktop;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
+
+    if (variant == PlayerLyricPanelVariant.vinyl && !isLoading && !goSetting) {
+      return Align(
+        alignment: Alignment.topLeft,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(top: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                title,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w400,
+                  color: colorScheme.onSurface.withValues(alpha: 0.6),
+                ),
+              ),
+              if (actionLabel != null && onAction != null) ...<Widget>[
+                Text(message),
+                TextButton(onPressed: onAction, child: Text(actionLabel!)),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
 
     final Widget content = Column(
       mainAxisSize: MainAxisSize.min,
@@ -560,7 +593,7 @@ class _PlayerLyricSelectionProgress extends StatelessWidget {
   final LyricSelectionDetails details;
   final PlayerLyricPanelVariant variant;
 
-  bool get _isDesktop => variant == PlayerLyricPanelVariant.desktop;
+  bool get _isDesktop => variant.isDesktop;
 
   @override
   Widget build(BuildContext context) {

@@ -1,3 +1,5 @@
+enum DesktopPlayerStyle { classic, vinyl }
+
 enum PlayerStyle {
   classic('classic'),
   immersiveCover('immersive_cover');

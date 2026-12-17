@@ -18,6 +18,9 @@ import 'package:bilimusic/feature/metadata/ui/components/lyric_search_sheet.dart
 import 'package:bilimusic/feature/player/domain/audio_stream_info.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
+import 'package:bilimusic/feature/player/domain/player_style.dart';
+import 'package:bilimusic/feature/player/logic/display/player_style_logic.dart';
+import 'package:bilimusic/feature/player/ui/desktop/components/vinyl_backdrop.dart';
 import 'package:bilimusic/feature/player/domain/player_subtitle_state.dart';
 import 'package:bilimusic/feature/player/logic/lyrics/player_subtitle_controller.dart';
 import 'package:bilimusic/feature/player/logic/lyrics/desktop_lyrics_controller.dart';
@@ -28,6 +31,7 @@ import 'package:bilimusic/feature/player/domain/player_display_info.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_provider.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_source_logic.dart';
 import 'package:bilimusic/feature/player/ui/desktop/components/play_pause_button.dart';
+import 'package:bilimusic/feature/player/ui/desktop/components/player_style_panel.dart';
 import 'package:bilimusic/feature/player/ui/desktop/components/quality_attach.dart';
 import 'package:bilimusic/feature/player/ui/desktop/components/queue_mode_attach.dart';
 import 'package:bilimusic/feature/player/ui/components/player_collection_sheet.dart';
@@ -133,7 +137,14 @@ class _DesktopPlayerPageState extends ConsumerState<DesktopPlayerPage> {
         : false;
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
     final Color? coverColor = ref.watch(playerCoverColorControllerProvider);
+    final vinyl =
+        ref.watch(desktopPlayerStyleLogicProvider) == DesktopPlayerStyle.vinyl;
+    final activeColor = vinyl
+        ? _vinylAccent(coverColor, colorScheme)
+        : coverColor;
     final PlayerDisplayInfo display = ref.watch(playerDisplayProvider);
+    void toggleSource() =>
+        ref.read(playerDisplaySourceLogicProvider.notifier).toggle();
     final bool isDesktopLyricsEnabled = ref.watch(
       desktopLyricsControllerProvider,
     );
@@ -144,10 +155,21 @@ class _DesktopPlayerPageState extends ConsumerState<DesktopPlayerPage> {
         child: Stack(
           children: <Widget>[
             Positioned.fill(
-              child: PlayerDynamicBackdrop(
-                baseColor: coverColor,
-                variant: PlayerBackdropVariant.desktop,
-              ),
+              child: vinyl
+                  ? GestureDetector(
+                      onDoubleTap: display.canToggleSource
+                          ? toggleSource
+                          : null,
+                      child: VinylBackdrop(
+                        color: coverColor,
+                        coverUrl: display.coverUrl ?? '',
+                        playing: state.isPlaying,
+                      ),
+                    )
+                  : PlayerDynamicBackdrop(
+                      baseColor: coverColor,
+                      variant: PlayerBackdropVariant.desktop,
+                    ),
             ),
             Positioned(
               bottom: 80,
@@ -172,7 +194,7 @@ class _DesktopPlayerPageState extends ConsumerState<DesktopPlayerPage> {
                     ? null
                     : () => showLyricOffsetSheet(context),
                 onAppearance: () =>
-                    showPlayerLyricSettings(context, activeColor: coverColor),
+                    showPlayerLyricSettings(context, activeColor: activeColor),
                 toggleTranslation: canToggleTranslation
                     ? () async {
                         try {
@@ -202,20 +224,18 @@ class _DesktopPlayerPageState extends ConsumerState<DesktopPlayerPage> {
                 ),
                 Expanded(
                   child: _DesktopPlayerHeroSection(
+                    vinyl: vinyl,
                     state: state,
                     item: item,
                     display: display,
                     onSeek: controller.seek,
-                    activeColor: coverColor,
+                    activeColor: activeColor,
                     showTranslation: showTranslation && !usesSubtitles,
-                    onToggleSource: () {
-                      ref
-                          .read(playerDisplaySourceLogicProvider.notifier)
-                          .toggle();
-                    },
+                    onToggleSource: toggleSource,
                   ),
                 ),
                 _DesktopPlayerControlDeck(
+                  accent: vinyl ? activeColor : null,
                   state: state,
                   item: item,
                   isFavorite: isFavorite,
@@ -431,8 +451,22 @@ class _DesktopPlayerTopBarState extends State<_DesktopPlayerTopBar> {
   }
 }
 
+Color _vinylAccent(Color? color, ColorScheme scheme) {
+  if (color == null) return scheme.primary;
+  final hsl = HSLColor.fromColor(color);
+  if (hsl.saturation < .14 || hsl.lightness < .04 || hsl.lightness > .96) {
+    return scheme.primary;
+  }
+  final dark = scheme.brightness == Brightness.dark;
+  return hsl
+      .withSaturation(hsl.saturation.clamp(.66, .88))
+      .withLightness(dark ? .7 : .49)
+      .toColor();
+}
+
 class _DesktopPlayerHeroSection extends StatelessWidget {
   const _DesktopPlayerHeroSection({
+    required this.vinyl,
     required this.state,
     required this.item,
     required this.display,
@@ -448,12 +482,61 @@ class _DesktopPlayerHeroSection extends StatelessWidget {
   final ValueChanged<Duration> onSeek;
   final bool showTranslation;
   final VoidCallback onToggleSource;
+  final bool vinyl;
   final Color? activeColor;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
+        final lyrics = PlayerLyricPanel(
+          state: state,
+          item: item,
+          isActive: true,
+          onSeek: onSeek,
+          activeColor: activeColor,
+          variant: vinyl
+              ? PlayerLyricPanelVariant.vinyl
+              : PlayerLyricPanelVariant.desktop,
+          showTranslation: showTranslation,
+        );
+        if (vinyl) {
+          final theme = Theme.of(context);
+          final height = constraints.maxHeight;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              constraints.maxWidth * .103,
+              height * .08,
+              constraints.maxWidth * .435,
+              height * .115,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  display.title ?? item?.title ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Text(
+                  display.artist ?? item?.author ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontSize: 15,
+                    color: theme.colorScheme.onSurface.withValues(alpha: .7),
+                  ),
+                ),
+                SizedBox(height: height * .105),
+                Expanded(child: lyrics),
+              ],
+            ),
+          );
+        }
         final double artworkSize = (constraints.maxHeight * 0.4).clamp(
           250.0,
           360.0,
@@ -492,18 +575,7 @@ class _DesktopPlayerHeroSection extends StatelessWidget {
                       Expanded(
                         child: Align(
                           alignment: Alignment.center,
-                          child: SizedBox(
-                            height: 360,
-                            child: PlayerLyricPanel(
-                              state: state,
-                              item: item,
-                              isActive: true,
-                              onSeek: onSeek,
-                              activeColor: activeColor,
-                              variant: PlayerLyricPanelVariant.desktop,
-                              showTranslation: showTranslation,
-                            ),
-                          ),
+                          child: SizedBox(height: 360, child: lyrics),
                         ),
                       ),
                     ],
@@ -641,6 +713,7 @@ class _DesktopArtwork extends StatelessWidget {
 
 class _DesktopPlayerControlDeck extends StatelessWidget {
   const _DesktopPlayerControlDeck({
+    this.accent,
     required this.state,
     required this.item,
     required this.isFavorite,
@@ -664,6 +737,7 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
   final PlayerState state;
   final PlayableItem? item;
   final bool isFavorite;
+  final Color? accent;
   final VoidCallback? onFavoriteToggle;
   final VoidCallback? onOpenComments;
   final VoidCallback? onOpenCollectionSheet;
@@ -693,7 +767,7 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
         state.audioStream?.availableQualities ?? const <AudioQualityOption>[];
 
     return SizedBox(
-      height: 84,
+      height: desktopControlDeckHeight,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(26, 0, 26, 10),
         child: Column(
@@ -764,10 +838,19 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                               onPressed: canTogglePlayback
                                   ? onTogglePlayback
                                   : null,
-                              backgroundColor: colorScheme.primary,
-                              disabledBackgroundColor: colorScheme.primary
-                                  .withValues(alpha: 0.32),
-                              foregroundColor: colorScheme.onPrimary,
+                              backgroundColor: accent ?? colorScheme.primary,
+                              disabledBackgroundColor:
+                                  (accent ?? colorScheme.primary).withValues(
+                                    alpha: 0.32,
+                                  ),
+                              foregroundColor: accent == null
+                                  ? colorScheme.onPrimary
+                                  : ThemeData.estimateBrightnessForColor(
+                                          accent!,
+                                        ) ==
+                                        Brightness.dark
+                                  ? Colors.white
+                                  : Colors.black87,
                             ),
                             const SizedBox(width: 14),
                             BarIconButton(
@@ -821,8 +904,16 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                   SizedBox(
                     width: 200,
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
+                        BarIconButton(
+                          icon: const HugeIcon(
+                            icon: HugeIcons.strokeRoundedTurntable,
+                            size: 22,
+                          ),
+                          tooltip: '播放器风格',
+                          onPressed: () => showDesktopPlayerStylePanel(context),
+                        ),
                         if (PlatformUtil.isDesktopLyricsSupported) ...[
                           BarIconButton(
                             iconSize: 28,
@@ -834,12 +925,10 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                             onPressed: onDesktopLyricsToggle,
                           ),
                         ],
-                        const SizedBox(width: 16),
                         DesktopQualityAttach(
                           qualities: qualities,
                           onSelected: onSelectQuality,
                         ),
-                        const SizedBox(width: 16),
                         BadgedIconButton(
                           noBadgeIcon: const HugeIcon(
                             icon: HugeIcons.strokeRoundedListVideo,
@@ -858,7 +947,6 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                           tooltip: '选择分 P',
                           onPressed: onPartTap,
                         ),
-                        const SizedBox(width: 16),
                         BarIconButton(
                           icon: HugeIcon(
                             icon: HugeIcons.strokeRoundedListMusic,
