@@ -114,6 +114,7 @@ class _VinylPlayerViewState extends ConsumerState<VinylPlayerView> {
             item: data.item,
             isActive: currentPage == 2,
             onSeek: data.onSeekLyrics,
+            onTogglePlayback: data.onTogglePlayback,
             activeColor: color,
           ),
         ),

@@ -1682,6 +1682,56 @@ void main() {
     });
   }
 
+  for (final style in PlayerStyle.values) {
+    testWidgets('$style lyrics toggle playback on a small screen', (
+      tester,
+    ) async {
+      final container = await _pumpPlayer(
+        tester,
+        null,
+        size: const Size(320, 568),
+        home: const PlayerPage(initialItem: _item),
+      );
+      await container.read(playerStyleLogicProvider.notifier).setStyle(style);
+      await tester.pump();
+      tester.widget<PageView>(find.byType(PageView)).controller!.jumpToPage(2);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      final playing = container.read(playerControllerProvider).isPlaying;
+      final button = find.descendant(
+        of: find.byType(PlayerLyricPage),
+        matching: find.byTooltip(playing ? '暂停' : '播放'),
+      );
+      expect(tester.getCenter(button).dx, greaterThan(240));
+      expect(tester.getCenter(button).dy, greaterThan(480));
+      final lyrics = tester.widget<PlayerLyricPage>(
+        find.byType(PlayerLyricPage),
+      );
+      final playback = tester.widget<LyricPlaybackButton>(
+        find.byType(LyricPlaybackButton),
+      );
+      if (style == PlayerStyle.immersiveCover) {
+        expect(lyrics.playbackButtonBuilder, isNotNull);
+        expect(playback.backgroundColor, Colors.white);
+        expect(playback.foregroundColor, isNotNull);
+      } else {
+        expect(lyrics.playbackButtonBuilder, isNull);
+        expect(
+          playback.backgroundColor,
+          lyrics.activeColor ??
+              Theme.of(tester.element(button)).colorScheme.primary,
+        );
+      }
+      await tester.tap(button);
+      await tester.pump();
+      expect(container.read(playerControllerProvider).isPlaying, !playing);
+      expect(
+        find.byTooltip(playing ? '播放' : '暂停').hitTestable(),
+        findsOneWidget,
+      );
+    });
+  }
+
   testWidgets('switching the whole portrait style preserves playback', (
     WidgetTester tester,
   ) async {

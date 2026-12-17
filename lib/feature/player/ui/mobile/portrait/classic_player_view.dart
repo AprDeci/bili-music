@@ -75,6 +75,7 @@ class ClassicPlayerView extends ConsumerWidget {
             item: data.item,
             isActive: currentPage == 2,
             onSeek: data.onSeekLyrics,
+            onTogglePlayback: data.onTogglePlayback,
             activeColor: data.coverColor,
           ),
         ),
