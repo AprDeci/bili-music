@@ -536,7 +536,10 @@ void main() {
         final LyricPreset preset = tester
             .widget<LyricView>(find.byType(LyricView))
             .preset!;
-        expect(preset.textStyle.fontSize, 45);
+        expect(
+          preset.textStyle.fontSize,
+          variant == PlayerLyricPanelVariant.vinyl ? 27 : 45,
+        );
         expect(preset.translationTextStyle.fontSize, 24);
         expect(preset.lineSpacing, 40);
         expect(preset.textAlign, TextAlign.center);
@@ -623,7 +626,7 @@ void main() {
               .preset!
               .textStyle
               .fontSize,
-          30,
+          variant == PlayerLyricPanelVariant.vinyl ? 18 : 30,
         );
       },
     );
@@ -637,23 +640,30 @@ void main() {
       await _pumpPanel(tester, variant: variant, onSeek: seeks.add);
       final LyricView view = tester.widget<LyricView>(find.byType(LyricView));
       const LyricPreset base = LyricPresets.appleMusic;
-      expect(
-        view.preset!.copyWith(
-          textStyle: base.textStyle,
-          translationTextStyle: base.translationTextStyle,
-          activeTranslationTextStyle: base.activeTranslationTextStyle,
-          highlight: base.highlight,
-          countdown: base.countdown,
-          clearSelectedTextColor: true,
-          clearSelectedTranslationTextColor: true,
-          clearSelectionForegroundBuilder: true,
-        ),
-        base,
-      );
-      expect(
-        view.preset!.textStyle.copyWith(color: base.textStyle.color),
-        base.textStyle.copyWith(fontSize: 30),
-      );
+      if (variant == PlayerLyricPanelVariant.vinyl) {
+        expect(view.preset!.textStyle.fontSize, 18);
+        expect(view.preset!.lineSpacing, 10);
+        expect(view.preset!.padding, EdgeInsets.zero);
+        expect(view.preset!.activeAnchor.resolve(500), 22);
+      } else {
+        expect(
+          view.preset!.copyWith(
+            textStyle: base.textStyle,
+            translationTextStyle: base.translationTextStyle,
+            activeTranslationTextStyle: base.activeTranslationTextStyle,
+            highlight: base.highlight,
+            countdown: base.countdown,
+            clearSelectedTextColor: true,
+            clearSelectedTranslationTextColor: true,
+            clearSelectionForegroundBuilder: true,
+          ),
+          base,
+        );
+        expect(
+          view.preset!.textStyle.copyWith(color: base.textStyle.color),
+          base.textStyle.copyWith(fontSize: 30),
+        );
+      }
       expect(
         view.preset!.translationTextStyle.copyWith(
           color: base.translationTextStyle.color,
@@ -671,8 +681,7 @@ void main() {
       await tester.tapAt(
         Offset(
           viewport.center.dx,
-          viewport.top +
-              LyricPresets.appleMusic.activeAnchor.resolve(viewport.height),
+          viewport.top + view.preset!.activeAnchor.resolve(viewport.height),
         ),
       );
       await tester.pump(const Duration(seconds: 1));

@@ -1,3 +1,4 @@
+import 'package:bilimusic/feature/player/domain/player_assets.dart';
 import 'package:bilimusic/feature/player/domain/player_style.dart';
 import 'package:bilimusic/feature/player/logic/display/player_style_logic.dart';
 import 'package:flutter/material.dart';
@@ -61,11 +62,12 @@ class _PlayerStylePageState extends ConsumerState<PlayerStylePage> {
     PlayerStyle style, {
     required bool selected,
   }) {
-    final (String label, String preview) = switch (style) {
-      PlayerStyle.classic => ('经典', 'assets/player_styles/classic.webp'),
+    final (label, preview) = switch (style) {
+      PlayerStyle.classic => ('经典', PlayerAssets.classicPreview),
+      PlayerStyle.vinyl => ('彩胶', PlayerAssets.vinylPreview),
       PlayerStyle.immersiveCover => (
         '沉浸式封面',
-        'assets/player_styles/immersive_cover.webp',
+        PlayerAssets.immersiveCoverPreview,
       ),
     };
     return Column(
@@ -74,7 +76,7 @@ class _PlayerStylePageState extends ConsumerState<PlayerStylePage> {
           child: Center(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(18),
-              child: Image.asset(preview, semanticLabel: '$label风格预览'),
+              child: Image.asset(preview.path, semanticLabel: '$label风格预览'),
             ),
           ),
         ),
@@ -85,6 +87,7 @@ class _PlayerStylePageState extends ConsumerState<PlayerStylePage> {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         FilledButton.tonal(
+          key: ValueKey(style),
           onPressed: selected || _saving ? null : () => _apply(style),
           child: Text(selected ? '使用中' : '使用'),
         ),

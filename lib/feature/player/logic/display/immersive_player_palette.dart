@@ -39,6 +39,19 @@ Future<ImmersivePlayerPalette> immersivePlayerPalette(
     return fallbackImmersivePlayerPalette;
   }
 
+  return await sampleCoverFrame(
+        coverUrl,
+        (pixels, width, height) =>
+            sampleImmersivePlayerPalette(pixels, width, height, aspectRatio),
+      ) ??
+      fallbackImmersivePlayerPalette;
+}
+
+Future<T?> sampleCoverFrame<T>(
+  String coverUrl,
+  T? Function(ByteData, int, int) sample,
+) async {
+  if (coverUrl.isEmpty) return null;
   try {
     final ImageInfo frame = await _loadPaletteFrame(coverUrl);
     try {
@@ -46,19 +59,12 @@ Future<ImmersivePlayerPalette> immersivePlayerPalette(
       final ByteData? pixels = await image.toByteData(
         format: ui.ImageByteFormat.rawRgba,
       );
-      return pixels == null
-          ? fallbackImmersivePlayerPalette
-          : sampleImmersivePlayerPalette(
-              pixels,
-              image.width,
-              image.height,
-              aspectRatio,
-            );
+      return pixels == null ? null : sample(pixels, image.width, image.height);
     } finally {
       frame.dispose();
     }
   } on Object {
-    return fallbackImmersivePlayerPalette;
+    return null;
   }
 }
 

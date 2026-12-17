@@ -18,6 +18,7 @@ class HiveKeys {
   static const String playerUseMetadataCover = 'player.use_metadata_cover';
   static const String playerLyricSettings = 'player.lyric_settings';
   static const String playerStyle = 'player.style';
+  static const String desktopPlayerStyle = 'desktop.player.style';
   static const String playerVolume = 'player.volume';
   static const String playerAudioCacheIndex = 'player.audio_cache_index';
   static const String playerAudioCacheLimit = 'player.audio_cache_limit';

@@ -153,10 +153,17 @@ class ImmersivePlayerView extends ConsumerWidget {
               onSeek: data.onSeekLyrics,
               immersive: true,
               activeColor: palette.lyricActiveColor,
-              playbackIconColor: Color.alphaBlend(Colors.black26, palette.edge),
-              onTogglePlayback: data.state.hasQueue && !data.state.isLoading
-                  ? data.onTogglePlayback
-                  : null,
+              playbackButtonBuilder: (context, playing, onPressed, color) =>
+                  LyricPlaybackButton(
+                    isPlaying: playing,
+                    onPressed: onPressed,
+                    backgroundColor: Colors.white,
+                    foregroundColor: Color.alphaBlend(
+                      Colors.black26,
+                      palette.edge,
+                    ),
+                  ),
+              onTogglePlayback: data.onTogglePlayback,
             ),
           ),
         ],

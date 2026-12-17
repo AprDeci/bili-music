@@ -20,6 +20,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+typedef LyricPlaybackButtonBuilder = Widget Function(
+  BuildContext context,
+  bool isPlaying,
+  VoidCallback? onPressed,
+  Color activeColor,
+);
+
 class PlayerLyricPage extends ConsumerWidget {
   const PlayerLyricPage({
     super.key,
@@ -31,7 +38,7 @@ class PlayerLyricPage extends ConsumerWidget {
     this.showToolbar = true,
     this.immersive = false,
     this.onTogglePlayback,
-    this.playbackIconColor,
+    this.playbackButtonBuilder,
   });
 
   final PlayerState state;
@@ -42,7 +49,7 @@ class PlayerLyricPage extends ConsumerWidget {
   final bool showToolbar;
   final bool immersive;
   final VoidCallback? onTogglePlayback;
-  final Color? playbackIconColor;
+  final LyricPlaybackButtonBuilder? playbackButtonBuilder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -73,43 +80,76 @@ class PlayerLyricPage extends ConsumerWidget {
       activeColor: activeColor,
       immersive: immersive,
     );
+    final color = activeColor ?? Theme.of(context).colorScheme.primary;
+    final onPressed = state.hasQueue && !state.isLoading
+        ? onTogglePlayback
+        : null;
     return Column(
       children: <Widget>[
         Expanded(child: content),
-        if (!immersive)
-          toolbar
-        else
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 12, bottom: 6),
-              child: Row(
-                children: [
-                  Expanded(child: toolbar),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    tooltip: state.isPlaying ? '暂停' : '播放',
-                    onPressed: state.hasQueue && !state.isLoading
-                        ? onTogglePlayback
-                        : null,
-                    style: IconButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: playbackIconColor ?? Colors.black87,
-                      minimumSize: const Size.square(50),
-                      shape: const CircleBorder(),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.only(
+              top: 12,
+              right: immersive ? 0 : 12,
+              bottom: 6,
+            ),
+            child: Row(
+              children: [
+                Expanded(child: toolbar),
+                const SizedBox(width: 8),
+                playbackButtonBuilder?.call(
+                      context,
+                      state.isPlaying,
+                      onPressed,
+                      color,
+                    ) ??
+                    LyricPlaybackButton(
+                      isPlaying: state.isPlaying,
+                      onPressed: onPressed,
+                      backgroundColor: color,
                     ),
-                    iconSize: 32,
-                    icon: Icon(
-                      state.isPlaying
-                          ? Icons.pause_rounded
-                          : Icons.play_arrow_rounded,
-                    ),
-                  ),
-                ],
-              ),
+              ],
             ),
           ),
+        ),
       ],
+    );
+  }
+}
+
+class LyricPlaybackButton extends StatelessWidget {
+  const LyricPlaybackButton({
+    super.key,
+    required this.isPlaying,
+    required this.onPressed,
+    required this.backgroundColor,
+    this.foregroundColor,
+  });
+
+  final bool isPlaying;
+  final VoidCallback? onPressed;
+  final Color backgroundColor;
+  final Color? foregroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: isPlaying ? '暂停' : '播放',
+      onPressed: onPressed,
+      style: IconButton.styleFrom(
+        backgroundColor: backgroundColor,
+        foregroundColor:
+            foregroundColor ??
+            (backgroundColor.computeLuminance() > 0.18
+                ? Colors.black
+                : Colors.white),
+        minimumSize: const Size.square(50),
+        shape: const CircleBorder(),
+      ),
+      iconSize: 32,
+      icon: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
     );
   }
 }
@@ -318,7 +358,7 @@ class _PlayerLyricToolbar extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
-                spacing: immersive ? 5 : 20,
+                spacing: carMode ? 20 : 5,
                 children: <Widget>[
                   if (onSearch != null)
                     IconButton(
