@@ -101,11 +101,13 @@ class _VinylPlayerViewState extends ConsumerState<VinylPlayerView> {
             activeColor: color,
           ),
         ),
-        _VinylMain(
-          data: data,
-          color: color,
-          active: currentPage == 1,
-          angle: _angle,
+        ClipRect(
+          child: _VinylMain(
+            data: data,
+            color: color,
+            active: currentPage == 1,
+            angle: _angle,
+          ),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 18, 4, 0),

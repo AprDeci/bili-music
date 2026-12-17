@@ -1654,6 +1654,39 @@ void main() {
     expect(glow(), paused);
   });
 
+  testWidgets('vinyl clips the record at the page edge during a swipe', (
+    tester,
+  ) async {
+    const size = Size(393, 852);
+    final container = await _pumpPlayer(
+      tester,
+      null,
+      size: size,
+      home: const PlayerPage(initialItem: _item),
+    );
+    await container
+        .read(playerStyleLogicProvider.notifier)
+        .setStyle(PlayerStyle.vinyl);
+    await tester.pump();
+    final controller = tester
+        .widget<PageView>(find.byType(PageView))
+        .controller!;
+    controller.jumpTo(size.width * .65);
+    await tester.pump();
+    final pageEdge = size.width - controller.offset;
+    final record = find.byType(VinylRecord);
+    expect(tester.getRect(record).left, lessThan(pageEdge));
+    final clips = find.ancestor(of: record, matching: find.byType(ClipRect));
+    expect(
+      clips.evaluate().any((element) {
+        final clip = element.widget as ClipRect;
+        return clip.clipBehavior != Clip.none &&
+            (tester.getRect(find.byWidget(clip)).left - pageEdge).abs() < .01;
+      }),
+      isTrue,
+    );
+  });
+
   for (final size in [const Size(393, 852), const Size(320, 568)]) {
     testWidgets('vinyl keeps controls visible at $size', (tester) async {
       final container = await _pumpPlayer(
