@@ -42,7 +42,7 @@ packages:
     source: hosted
     version: "2.3.0"
   archive:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: archive
       sha256: "2fda90592c0afd219c5e285618a98da835cd10df38372666093d25dfe457a2d0"
@@ -314,6 +314,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.8"
+  cryptography_plus:
+    dependency: transitive
+    description:
+      name: cryptography_plus
+      sha256: "34db787df4f4740a39474b6fb0a610aa6dc13a5b5b68754b4787a79939ac0454"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.7.1"
   cupertino_icons:
     dependency: "direct main"
     description:
@@ -362,6 +370,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.0.8"
+  desktop_updater:
+    dependency: "direct main"
+    description:
+      name: desktop_updater
+      sha256: e8d727e1211061e0a4b9fe55934b2fb65ede045bcee19b77578ffa09d3d5b17f
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.2.14"
   dio:
     dependency: "direct main"
     description:

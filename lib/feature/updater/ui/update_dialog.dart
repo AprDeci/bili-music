@@ -1,8 +1,57 @@
 import 'package:bilimusic/common/util/format_util.dart';
+import 'package:bilimusic/feature/updater/data/update_repository.dart';
 import 'package:bilimusic/feature/updater/domain/update_release.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 enum UpdateDialogAction { later, openReleasePage, downloadAndInstall }
+
+Future<bool?> confirmWindowsRestart(BuildContext context) => showDialog<bool>(
+  context: context,
+  builder: (context) => AlertDialog(
+    title: const Text('更新已就绪'),
+    content: const Text('重启 BiliMusic 将中断当前播放。也可以稍后在「关于」中安装。'),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context, false),
+        child: const Text('稍后'),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.pop(context, true),
+        child: const Text('立即重启'),
+      ),
+    ],
+  ),
+);
+
+Future<void> showWindowsUpdateError(
+  BuildContext context,
+  String message,
+) async {
+  final open = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('更新失败'),
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('关闭'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('前往发布页'),
+        ),
+      ],
+    ),
+  );
+  if (open == true) {
+    await launchUrl(
+      Uri.parse(UpdateRepository.releaseListUrl),
+      mode: LaunchMode.externalApplication,
+    );
+  }
+}
 
 /// 发现新版本时的弹窗；返回用户选择的动作，点击遮罩关闭时返回 null。
 Future<UpdateDialogAction?> showUpdateDialog(

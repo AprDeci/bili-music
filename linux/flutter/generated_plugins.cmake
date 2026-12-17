@@ -4,6 +4,7 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   desktop_lyrics
+  desktop_updater
   media_kit_libs_linux
   url_launcher_linux
   webview_all_linux

@@ -15,8 +15,22 @@ jobs:
   release:
     name: Create release
     runs-on: ubuntu-latest
+    outputs:
+      signed_windows: ${{ steps.updater.outputs.enabled }}
 
     steps:
+      - name: Check Windows update configuration
+        id: updater
+        if: github.repository == 'AprDeci/bili-music' && vars.WINDOWS_UPDATES_ENABLED == 'true'
+        env:
+          CONFIGURED: ${{ secrets.WINDOWS_UPDATE_X64_BUNDLE != '' && secrets.WINDOWS_UPDATE_ARM64_BUNDLE != '' && secrets.WINDOWS_UPDATE_PASSPHRASE != '' }}
+        run: |
+          if [[ "$CONFIGURED" == true && "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo 'enabled=true' >> "$GITHUB_OUTPUT"
+          else
+            echo '::warning::Skipping signed Windows updates: missing secrets or non-stable tag.'
+          fi
+
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
@@ -197,7 +211,9 @@ jobs:
         run: flutter pub get
 
       - name: Build Windows
-        run: flutter build windows --release
+        env:
+          SIGNED_UPDATES: ${{ needs.release.outputs.signed_windows }}
+        run: python tool/windows_update/release.py build x64
 
       - name: Setup Inno Setup
         run: choco install innosetup --no-progress -y
@@ -205,8 +221,18 @@ jobs:
       - name: Build Windows Installer
         shell: pwsh
         run: |
-          $env:APP_VERSION = "${{ github.ref_name }}"
+          $env:APP_VERSION = $env:GITHUB_REF_NAME
           iscc scripts/bilimusic.iss
+
+      - name: Stage x64 installer for signing
+        if: needs.release.outputs.signed_windows == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-inno-x64
+          path: build/artifacts/bilimusic-*-windows-setup.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
 
       - name: Upload Windows release asset
         uses: softprops/action-gh-release@v2
@@ -238,7 +264,9 @@ jobs:
         run: flutter pub get
 
       - name: Build Windows (ARM64)
-        run: flutter build windows --release
+        env:
+          SIGNED_UPDATES: ${{ needs.release.outputs.signed_windows }}
+        run: python tool/windows_update/release.py build arm64
 
       - name: Patch libmpv with ARM64 build
         shell: pwsh
@@ -261,8 +289,18 @@ jobs:
       - name: Build Windows ARM64 Installer
         shell: pwsh
         run: |
-          $env:APP_VERSION = "${{ github.ref_name }}"
+          $env:APP_VERSION = $env:GITHUB_REF_NAME
           iscc scripts/bilimusic-arm64.iss
+
+      - name: Stage ARM64 installer for signing
+        if: needs.release.outputs.signed_windows == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-inno-arm64
+          path: build/artifacts/bilimusic-*-windows-arm64-setup.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
 
       - name: Upload Windows ARM64 release asset
         uses: softprops/action-gh-release@v2
@@ -271,6 +309,52 @@ jobs:
           files: build/artifacts/bilimusic-*-windows-arm64-setup.exe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  publish-windows-updates:
+    name: Sign and publish Windows updates
+    needs: [release, build-windows, build-windows-arm64]
+    if: needs.release.outputs.signed_windows == 'true'
+    runs-on: ubuntu-latest
+    concurrency: windows-updates
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - run: flutter pub get --enforce-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: windows-inno-*
+          merge-multiple: true
+          path: build/artifacts
+      - name: Prepare metadata branch
+        run: |
+          branch=$(git ls-remote --heads origin refs/heads/windows-updates)
+          if [[ -n "$branch" ]]; then
+            git fetch --depth=1 origin refs/heads/windows-updates
+            git worktree add --detach build/feed FETCH_HEAD
+          else
+            git worktree add --orphan -b windows-updates build/feed
+          fi
+      - name: Sign both Windows feeds
+        env:
+          WINDOWS_UPDATE_X64_BUNDLE: ${{ secrets.WINDOWS_UPDATE_X64_BUNDLE }}
+          WINDOWS_UPDATE_ARM64_BUNDLE: ${{ secrets.WINDOWS_UPDATE_ARM64_BUNDLE }}
+          WINDOWS_UPDATE_PASSPHRASE: ${{ secrets.WINDOWS_UPDATE_PASSPHRASE }}
+        run: python3 tool/windows_update/release.py sign
+      - name: Upload signed update payloads
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: build/artifacts/*-update.zip
+          fail_on_unmatched_files: true
+      - name: Publish both feeds atomically
+        working-directory: build/feed
+        run: |
+          git add -- x64 arm64
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Windows updates $GITHUB_REF_NAME"
+          git push origin HEAD:refs/heads/windows-updates
 
   build-linux-appimage:
     name: Build Linux AppImage

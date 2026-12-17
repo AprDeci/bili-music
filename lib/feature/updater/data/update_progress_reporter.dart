@@ -53,7 +53,11 @@ class UpdateProgressReporter {
     }
 
     final String label = percent <= 0 ? '开始下载' : '正在下载更新 $percent%';
-    ToastUtil.showProgress(host == null ? label : '$label（$host）');
+    try {
+      await ToastUtil.showProgress(host == null ? label : '$label（$host）');
+    } on Object catch (error) {
+      _logger.w('report toast progress failed: $error');
+    }
   }
 
   Future<void> finish() async {

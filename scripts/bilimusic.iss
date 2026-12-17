@@ -39,6 +39,27 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Flags: nowait skipifnotsilent; Check: IsAppUpdate
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
+
+[Code]
+function IsAppUpdate: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:BILIMUSICUPDATE|0}') = '1');
+end;
+
+function InitializeSetup: Boolean;
+var
+  Attempt: Integer;
+begin
+  Result := True;
+  if not IsAppUpdate then Exit;
+  for Attempt := 1 to 300 do
+  begin
+    if not CheckForMutexes('bilimusic_app_mutex') then Exit;
+    Sleep(100);
+  end;
+  Result := False;
+end;

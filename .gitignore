@@ -45,7 +45,9 @@ app.*.map.json
 /android/app/release
 
 
-docs/
+/docs/*
+!/docs/windows-updates.md
+*.dukey
 apr-release-key.jks
 .tool-versions
 .mindfs/

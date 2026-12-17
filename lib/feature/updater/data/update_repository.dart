@@ -73,9 +73,10 @@ class UpdateRepository {
       title: (json['name'] as String? ?? '').trim(),
       body: (json['body'] as String? ?? '').trim(),
       htmlUrl: htmlUrl.isEmpty ? releaseListUrl : htmlUrl,
-      assets: asListOfMaps(
-        json['assets'],
-      ).map(_parseAsset).nonNulls.toList(growable: false),
+      assets: asListOfMaps(json['assets'])
+          .map(_parseAsset)
+          .nonNulls
+          .toList(growable: false),
     );
   }
 
@@ -213,6 +214,7 @@ class UpdateRepository {
     required void Function(String url) onMirrorSelected,
     required void Function(int received, int total) onProgress,
     Directory? directory,
+    CancelToken? cancellation,
   }) async {
     final Directory targetDirectory =
         directory ?? await getTemporaryDirectory();
@@ -233,8 +235,12 @@ class UpdateRepository {
 
     Object? lastError;
     for (final String url in candidates) {
+      if (cancellation?.isCancelled == true) {
+        throw const UpdateDownloadException('已取消下载');
+      }
       onMirrorSelected(url);
       final CancelToken cancelToken = CancelToken();
+      cancellation?.whenCancel.then((_) => cancelToken.cancel());
       final Timer deadline = Timer(candidateTimeout, () {
         cancelToken.cancel('下载超时，切换下一个地址');
       });
@@ -246,7 +252,13 @@ class UpdateRepository {
           url,
           file.path,
           cancelToken: cancelToken,
-          onReceiveProgress: onProgress,
+          onReceiveProgress: (int received, int total) {
+            if (asset.sizeBytes > 0 && received > asset.sizeBytes) {
+              cancelToken.cancel('下载内容超出安装包大小');
+              return;
+            }
+            onProgress(received, total);
+          },
           options: Options(
             receiveTimeout: downloadIdleTimeout,
             headers: <String, dynamic>{'Accept': 'application/octet-stream'},

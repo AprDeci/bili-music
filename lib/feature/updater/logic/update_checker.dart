@@ -3,8 +3,10 @@ import 'package:bilimusic/common/util/platform_util.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
 import 'package:bilimusic/feature/updater/data/update_dismissed_store.dart';
 import 'package:bilimusic/feature/updater/data/update_repository.dart';
+import 'package:bilimusic/feature/updater/data/windows_update_service.dart';
 import 'package:bilimusic/feature/updater/domain/update_release.dart';
 import 'package:bilimusic/feature/updater/domain/update_version.dart';
+import 'package:bilimusic/feature/updater/domain/updater_state.dart';
 import 'package:bilimusic/feature/updater/logic/updater_controller.dart';
 import 'package:bilimusic/feature/updater/ui/update_dialog.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +14,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// 检查更新：拉最新 release → 版本比较 → 弹窗 → Android 走应用内下载安装，其他平台打开 release 页。
 class UpdateChecker {
   UpdateChecker._();
 
@@ -21,6 +22,7 @@ class UpdateChecker {
 
   static const Duration startupCheckDelay = Duration(milliseconds: 600);
   static bool _startupCheckScheduled = false;
+  static bool _checkingWindows = false;
 
   @visibleForTesting
   static Future<void> Function()? debugStartupCheckRunner;
@@ -68,7 +70,37 @@ class UpdateChecker {
       listen: false,
     );
 
+    final WindowsUpdateService? windows = PlatformUtil.isWindows
+        ? container.read(windowsUpdateServiceProvider)
+        : null;
+    final signed = windows?.isEnabled == true;
+    if (signed) {
+      if (_checkingWindows) {
+        _toastIfManual(manual, '正在检查更新');
+        return;
+      }
+      final state = container.read(updaterControllerProvider);
+      if (state.isBusy) {
+        if (manual) {
+          if (state.phase == UpdatePhase.downloading) {
+            _toastIfManual(manual, '更新正在后台下载');
+          } else if (state.phase == UpdatePhase.readyToInstall) {
+            await _promptRestart(context, container);
+          }
+        }
+        return;
+      }
+      _checkingWindows = true;
+    }
+
     try {
+      if (signed) {
+        try {
+          await windows!.recover();
+        } on UpdateDownloadException catch (error) {
+          ToastUtil.show(error.message);
+        }
+      }
       final PackageInfo packageInfo = await PackageInfo.fromPlatform();
       final UpdateVersion? currentVersion = UpdateVersion.tryParse(
         packageInfo.version,
@@ -78,9 +110,13 @@ class UpdateChecker {
         return;
       }
 
-      final UpdateRelease release = await container
-          .read(updateRepositoryProvider)
-          .fetchLatestRelease();
+      final UpdateRelease? release = signed
+          ? await _signedRelease(windows!, container)
+          : await container.read(updateRepositoryProvider).fetchLatestRelease();
+      if (release == null) {
+        _toastIfManual(manual, '当前已是最新版本');
+        return;
+      }
       final UpdateVersion? latestVersion = UpdateVersion.tryParse(
         release.tagName,
       );
@@ -103,7 +139,9 @@ class UpdateChecker {
         return;
       }
 
-      final UpdateAsset? installAsset = _resolveInstallAsset(release);
+      final UpdateAsset? installAsset = signed
+          ? release.assets.single
+          : _resolveInstallAsset(release);
       final UpdateDialogAction? action = await showUpdateDialog(
         context,
         currentVersion: currentVersion.displayValue,
@@ -115,7 +153,9 @@ class UpdateChecker {
         return;
       }
 
-      await _dismissedStore.save(release.tagName);
+      if (!signed || action == UpdateDialogAction.later) {
+        await _dismissedStore.save(release.tagName);
+      }
 
       switch (action) {
         case UpdateDialogAction.later:
@@ -126,7 +166,19 @@ class UpdateChecker {
             mode: LaunchMode.externalApplication,
           );
         case UpdateDialogAction.downloadAndInstall:
-          if (installAsset != null) {
+          if (signed && installAsset != null) {
+            final task = container
+                .read(updaterControllerProvider.notifier)
+                .downloadWindows(installAsset);
+            await task;
+            if (!context.mounted) return;
+            final result = container.read(updaterControllerProvider);
+            if (result.phase == UpdatePhase.readyToInstall) {
+              await _promptRestart(context, container);
+            } else if (result.phase == UpdatePhase.failed) {
+              await showWindowsUpdateError(context, result.errorMessage!);
+            }
+          } else if (installAsset != null) {
             await container
                 .read(updaterControllerProvider.notifier)
                 .downloadAndInstall(installAsset);
@@ -134,7 +186,49 @@ class UpdateChecker {
       }
     } on Object catch (error, stackTrace) {
       _logger.e('checkAndPrompt failed', error, stackTrace);
-      _toastIfManual(manual, '检查更新失败');
+      if (signed && manual && context.mounted) {
+        await showWindowsUpdateError(context, '无法验证更新信息，请稍后重试或前往发布页手动下载。');
+      } else {
+        _toastIfManual(manual, '检查更新失败');
+      }
+    } finally {
+      if (signed) _checkingWindows = false;
+    }
+  }
+
+  static Future<UpdateRelease?> _signedRelease(
+    WindowsUpdateService service,
+    ProviderContainer container,
+  ) async {
+    final release = await service.check();
+    if (release == null || release.body.isNotEmpty) return release;
+    try {
+      final notes = await container
+          .read(updateRepositoryProvider)
+          .fetchLatestRelease()
+          .timeout(const Duration(seconds: 3));
+      if (UpdateVersion.tryParse(notes.tagName)?.displayValue ==
+          UpdateVersion.tryParse(release.tagName)?.displayValue) {
+        return release.copyWith(body: notes.body);
+      }
+    } on Object catch (error) {
+      _logger.w('Release notes unavailable: $error');
+    }
+    return release;
+  }
+
+  static Future<void> _promptRestart(
+    BuildContext context,
+    ProviderContainer container,
+  ) async {
+    if (await confirmWindowsRestart(context) != true || !context.mounted) {
+      return;
+    }
+    await container.read(updaterControllerProvider.notifier).installWindows();
+    if (!context.mounted) return;
+    final state = container.read(updaterControllerProvider);
+    if (state.phase == UpdatePhase.failed) {
+      await showWindowsUpdateError(context, state.errorMessage!);
     }
   }
 

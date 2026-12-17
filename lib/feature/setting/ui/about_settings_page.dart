@@ -1,6 +1,10 @@
 import 'package:bilimusic/common/components/settings_group.dart';
+import 'package:bilimusic/common/util/platform_util.dart';
+import 'package:bilimusic/feature/updater/domain/updater_state.dart';
 import 'package:bilimusic/feature/updater/logic/update_checker.dart';
+import 'package:bilimusic/feature/updater/logic/updater_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -35,11 +39,35 @@ class AboutSettingsPage extends StatelessWidget {
                   );
                 },
               ),
-              SettingsTile(
-                icon: HugeIcons.strokeRoundedSystemUpdate01,
-                title: '检查更新',
-                onTap: () =>
-                    UpdateChecker.checkAndPrompt(context, manual: true),
+              Consumer(
+                builder: (context, ref, _) {
+                  final signed =
+                      PlatformUtil.isWindows &&
+                      ref.watch(windowsUpdateServiceProvider).isEnabled;
+                  final state = signed
+                      ? ref.watch(updaterControllerProvider)
+                      : const UpdaterState();
+                  return SettingsTile(
+                    icon: HugeIcons.strokeRoundedSystemUpdate01,
+                    title: switch (state.phase) {
+                      UpdatePhase.downloading => '取消下载更新',
+                      UpdatePhase.readyToInstall => '重启并更新',
+                      UpdatePhase.installing => '正在安装更新',
+                      _ => '检查更新',
+                    },
+                    value: state.phase == UpdatePhase.downloading
+                        ? '${state.percent}%'
+                        : null,
+                    onTap: state.phase == UpdatePhase.downloading
+                        ? ref
+                              .read(updaterControllerProvider.notifier)
+                              .cancelWindowsDownload
+                        : () => UpdateChecker.checkAndPrompt(
+                            context,
+                            manual: true,
+                          ),
+                  );
+                },
               ),
             ],
           ),

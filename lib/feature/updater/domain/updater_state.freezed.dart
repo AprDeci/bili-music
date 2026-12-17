@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$UpdaterState {
 
- UpdatePhase get phase; int get totalBytes; String? get mirrorHost;
+ UpdatePhase get phase; int get totalBytes; int get receivedBytes; String? get errorMessage; String? get mirrorHost;
 /// Create a copy of UpdaterState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $UpdaterStateCopyWith<UpdaterState> get copyWith => _$UpdaterStateCopyWithImpl<U
 @override
 bool operator ==(Object other) {
   final _this = this as UpdaterState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdaterState&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&(identical(other.totalBytes, _this.totalBytes) || other.totalBytes == _this.totalBytes)&&(identical(other.mirrorHost, _this.mirrorHost) || other.mirrorHost == _this.mirrorHost));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdaterState&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&(identical(other.totalBytes, _this.totalBytes) || other.totalBytes == _this.totalBytes)&&(identical(other.receivedBytes, _this.receivedBytes) || other.receivedBytes == _this.receivedBytes)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage)&&(identical(other.mirrorHost, _this.mirrorHost) || other.mirrorHost == _this.mirrorHost));
 }
 
 
 @override
 int get hashCode {
   final _this = this as UpdaterState;
-  return Object.hash(runtimeType,_this.phase,_this.totalBytes,_this.mirrorHost);
+  return Object.hash(runtimeType,_this.phase,_this.totalBytes,_this.receivedBytes,_this.errorMessage,_this.mirrorHost);
 }
 
 @override
 String toString() {
   final _this = this as UpdaterState;
-  return 'UpdaterState(phase: ${_this.phase}, totalBytes: ${_this.totalBytes}, mirrorHost: ${_this.mirrorHost})';
+  return 'UpdaterState(phase: ${_this.phase}, totalBytes: ${_this.totalBytes}, receivedBytes: ${_this.receivedBytes}, errorMessage: ${_this.errorMessage}, mirrorHost: ${_this.mirrorHost})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $UpdaterStateCopyWith<$Res>  {
   factory $UpdaterStateCopyWith(UpdaterState value, $Res Function(UpdaterState) _then) = _$UpdaterStateCopyWithImpl;
 @useResult
 $Res call({
- UpdatePhase phase, int totalBytes, String? mirrorHost
+ UpdatePhase phase, int totalBytes, int receivedBytes, String? errorMessage, String? mirrorHost
 });
 
 
@@ -68,11 +68,13 @@ class _$UpdaterStateCopyWithImpl<$Res>
 
 /// Create a copy of UpdaterState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? totalBytes = null,Object? mirrorHost = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? totalBytes = null,Object? receivedBytes = null,Object? errorMessage = freezed,Object? mirrorHost = freezed,}) {
   return _then(UpdaterState(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as UpdatePhase,totalBytes: null == totalBytes ? _self.totalBytes : totalBytes // ignore: cast_nullable_to_non_nullable
-as int,mirrorHost: freezed == mirrorHost ? _self.mirrorHost : mirrorHost // ignore: cast_nullable_to_non_nullable
+as int,receivedBytes: null == receivedBytes ? _self.receivedBytes : receivedBytes // ignore: cast_nullable_to_non_nullable
+as int,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String?,mirrorHost: freezed == mirrorHost ? _self.mirrorHost : mirrorHost // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -158,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( UpdatePhase phase,  int totalBytes,  String? mirrorHost)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( UpdatePhase phase,  int totalBytes,  int receivedBytes,  String? errorMessage,  String? mirrorHost)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UpdaterState() when $default != null:
-return $default(_that.phase,_that.totalBytes,_that.mirrorHost);case _:
+return $default(_that.phase,_that.totalBytes,_that.receivedBytes,_that.errorMessage,_that.mirrorHost);case _:
   return orElse();
 
 }
@@ -179,10 +181,10 @@ return $default(_that.phase,_that.totalBytes,_that.mirrorHost);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( UpdatePhase phase,  int totalBytes,  String? mirrorHost)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( UpdatePhase phase,  int totalBytes,  int receivedBytes,  String? errorMessage,  String? mirrorHost)  $default,) {final _that = this;
 switch (_that) {
 case _UpdaterState():
-return $default(_that.phase,_that.totalBytes,_that.mirrorHost);case _:
+return $default(_that.phase,_that.totalBytes,_that.receivedBytes,_that.errorMessage,_that.mirrorHost);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +201,10 @@ return $default(_that.phase,_that.totalBytes,_that.mirrorHost);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( UpdatePhase phase,  int totalBytes,  String? mirrorHost)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( UpdatePhase phase,  int totalBytes,  int receivedBytes,  String? errorMessage,  String? mirrorHost)?  $default,) {final _that = this;
 switch (_that) {
 case _UpdaterState() when $default != null:
-return $default(_that.phase,_that.totalBytes,_that.mirrorHost);case _:
+return $default(_that.phase,_that.totalBytes,_that.receivedBytes,_that.errorMessage,_that.mirrorHost);case _:
   return null;
 
 }
@@ -214,11 +216,13 @@ return $default(_that.phase,_that.totalBytes,_that.mirrorHost);case _:
 
 
 class _UpdaterState extends UpdaterState {
-  const _UpdaterState({this.phase = UpdatePhase.idle, this.totalBytes = 0, this.mirrorHost}): super._();
+  const _UpdaterState({this.phase = UpdatePhase.idle, this.totalBytes = 0, this.receivedBytes = 0, this.errorMessage, this.mirrorHost}): super._();
   
 
 @override@JsonKey() final  UpdatePhase phase;
 @override@JsonKey() final  int totalBytes;
+@override@JsonKey() final  int receivedBytes;
+@override final  String? errorMessage;
 @override final  String? mirrorHost;
 
 /// Create a copy of UpdaterState
@@ -231,18 +235,18 @@ _$UpdaterStateCopyWith<_UpdaterState> get copyWith => __$UpdaterStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdaterState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.totalBytes, totalBytes) || other.totalBytes == totalBytes)&&(identical(other.mirrorHost, mirrorHost) || other.mirrorHost == mirrorHost));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdaterState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.totalBytes, totalBytes) || other.totalBytes == totalBytes)&&(identical(other.receivedBytes, receivedBytes) || other.receivedBytes == receivedBytes)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.mirrorHost, mirrorHost) || other.mirrorHost == mirrorHost));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,phase,totalBytes,mirrorHost);
+    return Object.hash(runtimeType,phase,totalBytes,receivedBytes,errorMessage,mirrorHost);
 }
 
 @override
 String toString() {
-    return 'UpdaterState(phase: $phase, totalBytes: $totalBytes, mirrorHost: $mirrorHost)';
+    return 'UpdaterState(phase: $phase, totalBytes: $totalBytes, receivedBytes: $receivedBytes, errorMessage: $errorMessage, mirrorHost: $mirrorHost)';
 }
 
 
@@ -253,7 +257,7 @@ abstract mixin class _$UpdaterStateCopyWith<$Res> implements $UpdaterStateCopyWi
   factory _$UpdaterStateCopyWith(_UpdaterState value, $Res Function(_UpdaterState) _then) = __$UpdaterStateCopyWithImpl;
 @override @useResult
 $Res call({
- UpdatePhase phase, int totalBytes, String? mirrorHost
+ UpdatePhase phase, int totalBytes, int receivedBytes, String? errorMessage, String? mirrorHost
 });
 
 
@@ -270,11 +274,13 @@ class __$UpdaterStateCopyWithImpl<$Res>
 
 /// Create a copy of UpdaterState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? phase = null,Object? totalBytes = null,Object? mirrorHost = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? phase = null,Object? totalBytes = null,Object? receivedBytes = null,Object? errorMessage = freezed,Object? mirrorHost = freezed,}) {
   return _then(_UpdaterState(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as UpdatePhase,totalBytes: null == totalBytes ? _self.totalBytes : totalBytes // ignore: cast_nullable_to_non_nullable
-as int,mirrorHost: freezed == mirrorHost ? _self.mirrorHost : mirrorHost // ignore: cast_nullable_to_non_nullable
+as int,receivedBytes: null == receivedBytes ? _self.receivedBytes : receivedBytes // ignore: cast_nullable_to_non_nullable
+as int,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String?,mirrorHost: freezed == mirrorHost ? _self.mirrorHost : mirrorHost // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

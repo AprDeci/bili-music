@@ -3,9 +3,11 @@ import 'dart:io';
 
 import 'package:bilimusic/common/logger.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
+import 'package:bilimusic/core/window/desktop_app_lifecycle.dart';
 import 'package:bilimusic/feature/updater/data/update_installer.dart';
 import 'package:bilimusic/feature/updater/data/update_progress_reporter.dart';
 import 'package:bilimusic/feature/updater/data/update_repository.dart';
+import 'package:bilimusic/feature/updater/data/windows_update_service.dart';
 import 'package:bilimusic/feature/updater/domain/update_release.dart';
 import 'package:bilimusic/feature/updater/domain/updater_state.dart';
 import 'package:flutter/foundation.dart';
@@ -15,6 +17,13 @@ part 'updater_controller.g.dart';
 
 @riverpod
 UpdateRepository updateRepository(Ref ref) => UpdateRepository();
+
+@Riverpod(keepAlive: true)
+WindowsUpdateService windowsUpdateService(Ref ref) {
+  final service = WindowsUpdateService();
+  ref.onDispose(service.dispose);
+  return service;
+}
 
 @Riverpod(keepAlive: true)
 class UpdaterController extends _$UpdaterController {
@@ -27,6 +36,70 @@ class UpdaterController extends _$UpdaterController {
 
   @override
   UpdaterState build() => const UpdaterState();
+
+  Future<void> downloadWindows(UpdateAsset asset) async {
+    if (state.isBusy) return;
+    final service = ref.read(windowsUpdateServiceProvider);
+    final progress = UpdateProgressReporter();
+    _resetProgressThrottle();
+    state = UpdaterState(
+      phase: UpdatePhase.downloading,
+      totalBytes: asset.sizeBytes,
+      mirrorHost: Uri.tryParse(asset.downloadUrl)?.host,
+    );
+    try {
+      await progress.prepare();
+      if (!ref.mounted) return;
+      final ready = await service.download(
+        expectedAsset: asset,
+        onMirrorSelected: (url) {
+          if (ref.mounted) _notifyMirrorSelected(url, progress);
+        },
+        onProgress: (received, total) {
+          if (ref.mounted) _notifyProgress(received, total, progress);
+        },
+      );
+      if (!ref.mounted) return;
+      state = ready
+          ? state.copyWith(
+              phase: UpdatePhase.readyToInstall,
+              receivedBytes: state.totalBytes,
+            )
+          : const UpdaterState();
+    } on Object catch (error) {
+      _windowsFailure(error);
+    } finally {
+      await progress.finish();
+    }
+  }
+
+  void cancelWindowsDownload() {
+    if (state.phase == UpdatePhase.downloading) {
+      ref.read(windowsUpdateServiceProvider).cancel();
+    }
+  }
+
+  Future<void> installWindows() async {
+    if (state.phase != UpdatePhase.readyToInstall) return;
+    state = state.copyWith(phase: UpdatePhase.installing);
+    try {
+      await ref.read(windowsUpdateServiceProvider).install();
+      await DesktopAppLifecycle.current?.requestExit();
+    } on Object catch (error) {
+      _windowsFailure(error);
+    }
+  }
+
+  void _windowsFailure(Object error) {
+    _logger.e('Windows update failed', error);
+    if (!ref.mounted) return;
+    state = UpdaterState(
+      phase: UpdatePhase.failed,
+      errorMessage: error is UpdateDownloadException
+          ? error.message
+          : '更新失败，请重试或手动安装',
+    );
+  }
 
   /// 探测镜像、后台下载、校验并在完成后调起平台安装程序。
   Future<void> downloadAndInstall(UpdateAsset asset) => _download(
@@ -138,6 +211,7 @@ class UpdaterController extends _$UpdaterController {
 
     _lastReportAt = now;
     _lastReportPercent = percent;
+    state = state.copyWith(receivedBytes: received, totalBytes: effectiveTotal);
     unawaited(progress.report(percent, state.mirrorHost));
   }
 

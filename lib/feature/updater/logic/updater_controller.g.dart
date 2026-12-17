@@ -55,6 +55,54 @@ final class UpdateRepositoryProvider
 
 String _$updateRepositoryHash() => r'05b71cb2350adba654aaa331de6db3af4e82d6f4';
 
+@ProviderFor(windowsUpdateService)
+final windowsUpdateServiceProvider = WindowsUpdateServiceProvider._();
+
+final class WindowsUpdateServiceProvider
+    extends
+        $FunctionalProvider<
+          WindowsUpdateService,
+          WindowsUpdateService,
+          WindowsUpdateService
+        >
+    with $Provider<WindowsUpdateService> {
+  WindowsUpdateServiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'windowsUpdateServiceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$windowsUpdateServiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<WindowsUpdateService> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  WindowsUpdateService create(Ref ref) {
+    return windowsUpdateService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(WindowsUpdateService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<WindowsUpdateService>(value),
+    );
+  }
+}
+
+String _$windowsUpdateServiceHash() =>
+    r'a730b0ab8d58a30a2a4bd1eb6b71dfdb9193cc57';
+
 @ProviderFor(UpdaterController)
 final updaterControllerProvider = UpdaterControllerProvider._();
 
@@ -87,7 +135,7 @@ final class UpdaterControllerProvider
   }
 }
 
-String _$updaterControllerHash() => r'69f4de83e5858e17d593e56ba70223fc47882982';
+String _$updaterControllerHash() => r'd42a00811830d1cbacd8a9dc67a27c1771c80cb5';
 
 abstract class _$UpdaterController extends $Notifier<UpdaterState> {
   UpdaterState build();

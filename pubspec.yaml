@@ -103,6 +103,8 @@ dependencies:
   adaptive_palette: ^3.1.0
   audio_service_win: ^0.0.3
   desktop_lyrics: ^0.0.8
+  desktop_updater: 3.2.14
+  archive: ^4.7.1
   flutter_local_notifications: ^23.0.4
 
 
