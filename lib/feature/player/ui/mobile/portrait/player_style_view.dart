@@ -2,6 +2,7 @@ import 'package:bilimusic/feature/player/domain/player_style.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/classic_player_view.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/immersive_player_view.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/player_portrait_layout.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/vinyl/vinyl_player_view.dart';
 import 'package:flutter/material.dart';
 
 class PlayerStyleView extends StatelessWidget {
@@ -22,6 +23,12 @@ class PlayerStyleView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (style) {
+    PlayerStyle.vinyl => VinylPlayerView(
+      data: data,
+      controller: controller,
+      currentPage: currentPage,
+      onPageChanged: onPageChanged,
+    ),
     PlayerStyle.classic => ClassicPlayerView(
       data: data,
       controller: controller,

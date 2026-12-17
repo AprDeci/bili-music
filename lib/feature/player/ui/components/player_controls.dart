@@ -17,8 +17,10 @@ class PlayerProgressHost extends ConsumerWidget {
     super.key,
     required this.state,
     required this.onChanged,
+    this.onPreview,
   });
 
+  final ValueChanged<double?>? onPreview;
   final PlayerState state;
   final ValueChanged<double> onChanged;
 
@@ -36,6 +38,7 @@ class PlayerProgressHost extends ConsumerWidget {
       isReady: progress.isReady,
       chapters: state.chapters,
       onChanged: onChanged,
+      onPreview: onPreview,
     );
   }
 }
@@ -53,8 +56,10 @@ class PlayerProgressSection extends StatefulWidget {
     this.sliderTheme,
     this.trackEdgeInset,
     this.timeLabelStyle,
+    this.onPreview,
   });
 
+  final ValueChanged<double?>? onPreview;
   final Duration position;
   final Duration? duration;
   final bool isReady;
@@ -174,6 +179,7 @@ class _PlayerProgressSectionState extends State<PlayerProgressSection> {
                 onChanged: canSeek
                     ? (double value) {
                         setState(() => _previewProgress = snap(value));
+                        widget.onPreview?.call(_previewProgress);
                       }
                     : null,
                 onChangeEnd: canSeek
@@ -190,6 +196,7 @@ class _PlayerProgressSectionState extends State<PlayerProgressSection> {
                           },
                         );
                         widget.onChanged(target);
+                        widget.onPreview?.call(null);
                       }
                     : null,
               ),
@@ -246,8 +253,10 @@ class PlayerTransportControls extends StatelessWidget {
     required this.onTogglePlayback,
     required this.onForward,
     required this.onOpenQueue,
+    this.playColor,
   });
 
+  final Color? playColor;
   final PlayerState state;
   final VoidCallback onToggleQueueMode;
   final VoidCallback onBackward;
@@ -283,27 +292,45 @@ class PlayerTransportControls extends StatelessWidget {
           color: iconColor,
           onPressed: canGoPrevious ? onBackward : null,
         ),
-        OutlinedButton(
-          onPressed: canTogglePlayback ? onTogglePlayback : null,
-          style: OutlinedButton.styleFrom(
-            splashFactory: NoSplash.splashFactory,
-            minimumSize: const Size(58, 58),
-            shape: const CircleBorder(),
-            foregroundColor: playerControlColor,
-            disabledForegroundColor: disabledPlayerControlColor,
-            side: BorderSide(
-              color: canTogglePlayback
-                  ? playerControlColor
-                  : disabledPlayerControlColor,
-              width: 2,
+        if (playColor != null)
+          IconButton.filled(
+            onPressed: canTogglePlayback ? onTogglePlayback : null,
+            style: IconButton.styleFrom(
+              fixedSize: const Size.square(66),
+              backgroundColor: playColor,
+              foregroundColor:
+                  ThemeData.estimateBrightnessForColor(playColor!) ==
+                      Brightness.dark
+                  ? Colors.white
+                  : Colors.black87,
             ),
-            padding: EdgeInsets.zero,
+            iconSize: 40,
+            icon: Icon(
+              state.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+            ),
+          )
+        else
+          OutlinedButton(
+            onPressed: canTogglePlayback ? onTogglePlayback : null,
+            style: OutlinedButton.styleFrom(
+              splashFactory: NoSplash.splashFactory,
+              minimumSize: const Size(58, 58),
+              shape: const CircleBorder(),
+              foregroundColor: playerControlColor,
+              disabledForegroundColor: disabledPlayerControlColor,
+              side: BorderSide(
+                color: canTogglePlayback
+                    ? playerControlColor
+                    : disabledPlayerControlColor,
+                width: 2,
+              ),
+              padding: EdgeInsets.zero,
+            ),
+            child: Icon(
+              state.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+              size: 40,
+            ),
           ),
-          child: Icon(
-            state.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-            size: 40,
-          ),
-        ),
         PlayerCircleActionButton(
           icon: const Icon(Icons.skip_next_rounded),
           color: iconColor,

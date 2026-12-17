@@ -35,6 +35,8 @@ import 'package:bilimusic/feature/player/ui/mobile/landscape/player_landscape_co
 import 'package:bilimusic/feature/player/ui/mobile/landscape/player_landscape_page.dart';
 import 'package:bilimusic/feature/player/ui/mobile/player_page.dart';
 import 'package:bilimusic/feature/player/ui/mobile/player_style_page.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/vinyl/vinyl_record.dart';
+import 'package:bilimusic/feature/player/ui/mobile/portrait/vinyl/vinyl_tonearm.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/classic_player_main_page.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/classic_player_view.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/immersive_player_view.dart';
@@ -1608,6 +1610,78 @@ void main() {
     });
   }
 
+  testWidgets('vinyl glow moves with playback and settles on pause', (
+    tester,
+  ) async {
+    final container = await _pumpPlayer(
+      tester,
+      null,
+      size: const Size(393, 852),
+      home: const PlayerPage(initialItem: _item),
+    );
+    await container
+        .read(playerStyleLogicProvider.notifier)
+        .setStyle(PlayerStyle.vinyl);
+    final controller = container.read(
+      playerControllerProvider.notifier,
+    ) as _FakePlayerController;
+    final state = container.read(playerControllerProvider);
+    controller.show(state.copyWith(isPlaying: true));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    RadialGradient glow() => tester
+        .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+        .map((box) => box.decoration)
+        .whereType<BoxDecoration>()
+        .map((box) => box.gradient)
+        .whereType<RadialGradient>()
+        .singleWhere((gradient) => gradient.colors.last.a == 0);
+    final initial = glow();
+    await tester.pump(const Duration(seconds: 6));
+    expect(glow().center, isNot(initial.center));
+    expect(glow().colors.first.a, isNot(initial.colors.first.a));
+    for (final color in glow().colors) {
+      expect(
+        color.withValues(alpha: 1),
+        initial.colors.first.withValues(alpha: 1),
+      );
+    }
+    controller.show(state.copyWith(isPlaying: false));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    final paused = glow();
+    await tester.pump(const Duration(seconds: 3));
+    expect(glow(), paused);
+  });
+
+  for (final size in [const Size(393, 852), const Size(320, 568)]) {
+    testWidgets('vinyl keeps controls visible at $size', (tester) async {
+      final container = await _pumpPlayer(
+        tester,
+        null,
+        size: size,
+        padding: size.width == 393
+            ? const EdgeInsets.only(top: 59, bottom: 34)
+            : const EdgeInsets.only(top: 20),
+        home: const PlayerPage(initialItem: _item),
+      );
+      await container
+          .read(playerStyleLogicProvider.notifier)
+          .setStyle(PlayerStyle.vinyl);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      final disc = tester.getRect(find.byType(VinylRecord));
+      expect(disc.width, lessThanOrEqualTo(size.width * .95 + .01));
+      expect(disc.center.dx, lessThan(size.width / 2));
+      expect(find.byType(VinylTonearm), findsOneWidget);
+      expect(
+        tester.getBottomLeft(find.byType(PlayerTransportControls)).dy,
+        lessThan(size.height),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('switching the whole portrait style preserves playback', (
     WidgetTester tester,
   ) async {
@@ -1629,7 +1703,11 @@ void main() {
       await tester.tap(find.text('播放器风格'));
       await tester.pumpAndSettle();
       expect(find.byType(PlayerStylePage), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, '使用'));
+      final target =
+          container.read(playerStyleLogicProvider) == PlayerStyle.classic
+          ? PlayerStyle.immersiveCover
+          : PlayerStyle.classic;
+      await tester.tap(find.byKey(ValueKey(target)));
       await tester.pumpAndSettle();
       await tester.pageBack();
       await tester.pumpAndSettle();

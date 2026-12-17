@@ -12,9 +12,14 @@ import 'package:flutter_lyric/flutter_lyric.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class PlayerLyricPreview extends ConsumerStatefulWidget {
-  const PlayerLyricPreview({super.key, required this.item});
+  const PlayerLyricPreview({
+    super.key,
+    required this.item,
+    this.singleLine = false,
+  });
 
   final PlayableItem? item;
+  final bool singleLine;
 
   @override
   ConsumerState<PlayerLyricPreview> createState() => _PlayerLyricPreviewState();
@@ -108,8 +113,14 @@ class _PlayerLyricPreviewState extends ConsumerState<PlayerLyricPreview> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          line(index, Colors.white),
-          if (index + 1 < lines.length) line(index + 1, Colors.white38),
+          line(
+            index,
+            widget.singleLine
+                ? Theme.of(context).colorScheme.onSurface.withValues(alpha: .64)
+                : Colors.white,
+          ),
+          if (!widget.singleLine && index + 1 < lines.length)
+            line(index + 1, Colors.white38),
         ],
       ),
     );

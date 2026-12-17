@@ -63,6 +63,7 @@ class _PlayerStylePageState extends ConsumerState<PlayerStylePage> {
   }) {
     final (String label, String preview) = switch (style) {
       PlayerStyle.classic => ('经典', 'assets/player_styles/classic.webp'),
+      PlayerStyle.vinyl => ('彩胶', 'assets/player_styles/vinyl_preview.webp'),
       PlayerStyle.immersiveCover => (
         '沉浸式封面',
         'assets/player_styles/immersive_cover.webp',
@@ -85,6 +86,7 @@ class _PlayerStylePageState extends ConsumerState<PlayerStylePage> {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         FilledButton.tonal(
+          key: ValueKey(style),
           onPressed: selected || _saving ? null : () => _apply(style),
           child: Text(selected ? '使用中' : '使用'),
         ),

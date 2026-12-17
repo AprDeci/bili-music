@@ -68,7 +68,7 @@ final class ImmersivePlayerPaletteProvider
 }
 
 String _$immersivePlayerPaletteHash() =>
-    r'6e1fcdcc20e3a27fb17eb0a021748343aef7fd18';
+    r'774ce472c79871b8c144ea8362282632eccba0b8';
 
 final class ImmersivePlayerPaletteFamily extends $Family
     with

@@ -2,7 +2,8 @@ enum DesktopPlayerStyle { classic, vinyl }
 
 enum PlayerStyle {
   classic('classic'),
-  immersiveCover('immersive_cover');
+  immersiveCover('immersive_cover'),
+  vinyl('vinyl');
 
   const PlayerStyle(this.id);
 
