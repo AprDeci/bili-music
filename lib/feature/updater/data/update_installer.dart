@@ -4,7 +4,9 @@ import 'package:bilimusic/common/logger.dart';
 import 'package:bilimusic/common/util/platform_util.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
 import 'package:bilimusic/core/window/desktop_app_lifecycle.dart';
+import 'package:bilimusic/feature/updater/data/linux_update_service.dart';
 import 'package:bilimusic/feature/updater/data/update_repository.dart';
+import 'package:bilimusic/feature/updater/domain/update_release.dart';
 import 'package:open_filex/open_filex.dart';
 
 // 调起平台安装程序。
@@ -15,7 +17,16 @@ class UpdateInstaller {
 
   static final AppLogger _logger = AppLogger('UpdateInstaller');
 
-  static Future<void> install(File file) async {
+  static Future<void> install(File file, UpdateAsset asset) async {
+    if (PlatformUtil.isLinux) {
+      final DesktopAppLifecycle? lifecycle = DesktopAppLifecycle.current;
+      if (lifecycle == null) {
+        throw const UpdateDownloadException('无法自动重启，请手动升级');
+      }
+      await installLinuxUpdate(file, asset);
+      await lifecycle.requestExit();
+      return;
+    }
     if (PlatformUtil.isAndroid) {
       await _installOnAndroid(file);
       return;

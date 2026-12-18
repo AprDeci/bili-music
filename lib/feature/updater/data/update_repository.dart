@@ -26,6 +26,12 @@ class UpdateRepository {
       'https://api.github.com/repos/AprDeci/bili-music/releases/latest';
   static const String releaseListUrl =
       'https://github.com/AprDeci/bili-music/releases';
+  static const String _githubDownloadPrefix = '$releaseListUrl/download/';
+  static const String _cnbDownloadPrefix =
+      'https://cnb.cool/aprdeci/bili-music/-/releases/download/';
+  static final RegExp _releaseAssetPath = RegExp(
+    r'^v[0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$',
+  );
 
   /// 直接拼在 GitHub 资产地址前面的镜像前缀，官方直链会作为最后兜底。
   static const List<String> mirrorPrefixes = <String>[
@@ -73,9 +79,10 @@ class UpdateRepository {
       title: (json['name'] as String? ?? '').trim(),
       body: (json['body'] as String? ?? '').trim(),
       htmlUrl: htmlUrl.isEmpty ? releaseListUrl : htmlUrl,
-      assets: asListOfMaps(
-        json['assets'],
-      ).map(_parseAsset).nonNulls.toList(growable: false),
+      assets: asListOfMaps(json['assets'])
+          .map(_parseAsset)
+          .nonNulls
+          .toList(growable: false),
     );
   }
 
@@ -98,16 +105,19 @@ class UpdateRepository {
     );
   }
 
-  /// 镜像候选项：每个镜像前缀拼一次，最后追加官方直链兜底。
   static List<String> buildDownloadCandidates(String assetUrl) {
+    final String assetPath = assetUrl.startsWith(_githubDownloadPrefix)
+        ? assetUrl.substring(_githubDownloadPrefix.length)
+        : '';
     return <String>[
+      if (_releaseAssetPath.hasMatch(assetPath))
+        '$_cnbDownloadPrefix$assetPath',
       for (final String mirror in mirrorPrefixes)
         '${mirror.endsWith('/') ? mirror : '$mirror/'}$assetUrl',
       assetUrl,
     ];
   }
 
-  /// 并发探测各候选地址，按响应延迟从快到慢排序，探测失败的排在最后。
   Future<List<String>> orderCandidatesByLatency(
     List<String> candidates, {
     required int expectedBytes,
@@ -142,6 +152,11 @@ class UpdateRepository {
           return a.compareTo(b);
         }
         return left == null ? 1 : -1;
+      }
+      final bool leftIsCnb = candidates[a].startsWith(_cnbDownloadPrefix);
+      final bool rightIsCnb = candidates[b].startsWith(_cnbDownloadPrefix);
+      if (leftIsCnb != rightIsCnb) {
+        return leftIsCnb ? -1 : 1;
       }
       final int compared = left.compareTo(right);
       return compared == 0 ? a.compareTo(b) : compared;

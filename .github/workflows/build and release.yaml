@@ -4,36 +4,28 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing GitHub release tag to mirror to CNB without rebuilding
+        required: true
+        type: string
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: flutter-release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
 
 env:
   FLUTTER_VERSION: '3.47.9'
 
 jobs:
-  release:
-    name: Create release
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Create release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_name }}
-          name: bili-music ${{ github.ref_name }}
-          body: |
-            **bili-music ${{ github.ref_name }}**
-          draft: false
-          prerelease: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
   build-ios:
     name: Build iOS (Unsigned IPA)
     runs-on: macos-latest
-    needs:
-      - release
+    if: github.event_name == 'push'
 
     steps:
       - name: Checkout code
@@ -58,19 +50,17 @@ jobs:
           find Payload/Runner.app/Frameworks -type d -name "*.framework" -exec codesign --force --sign - --preserve-metadata=identifier,entitlements {} \;
           zip -r9 "bili-music-${GITHUB_REF_NAME}.ipa" Payload
 
-      - name: Upload iOS release asset
-        uses: softprops/action-gh-release@v2
+      - name: Stage iOS release asset
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ github.ref_name }}
-          files: bili-music-*.ipa
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: release-ios
+          path: bili-music-*.ipa
+          if-no-files-found: error
 
   build-macos-dmg:
     name: Build macOS DMG (Unsigned)
     runs-on: macos-latest
-    needs:
-      - release
+    if: github.event_name == 'push'
 
     steps:
       - name: Checkout code
@@ -115,19 +105,17 @@ jobs:
           fi
           cp "$DMG_PATH" "build/artifacts/bili-music-${GITHUB_REF_NAME}-macos.dmg"
 
-      - name: Upload macOS DMG release asset
-        uses: softprops/action-gh-release@v2
+      - name: Stage macOS DMG release asset
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ github.ref_name }}
-          files: build/artifacts/*.dmg
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: release-macos
+          path: build/artifacts/*.dmg
+          if-no-files-found: error
 
   build-android:
     name: Build Android Release
     runs-on: ubuntu-latest
-    needs:
-      - release
+    if: github.event_name == 'push'
 
     steps:
       - name: Checkout code
@@ -167,20 +155,17 @@ jobs:
           cp build/app/outputs/flutter-apk/app-arm64-v8a-production-release.apk "build/artifacts/bili-music-${VERSION}-arm64-v8a.apk"
           cp build/app/outputs/flutter-apk/app-x86_64-production-release.apk "build/artifacts/bili-music-${VERSION}-x86_64.apk"
 
-      - name: Upload Android release assets
-        uses: softprops/action-gh-release@v2
+      - name: Stage Android release assets
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ github.ref_name }}
-          files: |
-            build/artifacts/bili-music-*.apk
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: release-android
+          path: build/artifacts/bili-music-*.apk
+          if-no-files-found: error
 
   build-windows:
     name: Build Windows Installer
     runs-on: windows-latest
-    needs:
-      - release
+    if: github.event_name == 'push'
 
     steps:
       - name: Checkout code
@@ -205,22 +190,20 @@ jobs:
       - name: Build Windows Installer
         shell: pwsh
         run: |
-          $env:APP_VERSION = "${{ github.ref_name }}"
+          $env:APP_VERSION = $env:GITHUB_REF_NAME
           iscc scripts/bilimusic.iss
 
-      - name: Upload Windows release asset
-        uses: softprops/action-gh-release@v2
+      - name: Stage Windows release asset
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ github.ref_name }}
-          files: build/artifacts/bilimusic-*-windows-setup.exe
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: release-windows
+          path: build/artifacts/bilimusic-*-windows-setup.exe
+          if-no-files-found: error
 
   build-windows-arm64:
     name: Build Windows ARM64 Installer
     runs-on: windows-11-arm
-    needs:
-      - release
+    if: github.event_name == 'push'
 
     steps:
       - name: Checkout code
@@ -261,22 +244,20 @@ jobs:
       - name: Build Windows ARM64 Installer
         shell: pwsh
         run: |
-          $env:APP_VERSION = "${{ github.ref_name }}"
+          $env:APP_VERSION = $env:GITHUB_REF_NAME
           iscc scripts/bilimusic-arm64.iss
 
-      - name: Upload Windows ARM64 release asset
-        uses: softprops/action-gh-release@v2
+      - name: Stage Windows ARM64 release asset
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ github.ref_name }}
-          files: build/artifacts/bilimusic-*-windows-arm64-setup.exe
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: release-windows-arm64
+          path: build/artifacts/bilimusic-*-windows-arm64-setup.exe
+          if-no-files-found: error
 
-  build-linux-appimage:
-    name: Build Linux AppImage
+  build-linux:
+    name: Build Linux x86_64 packages
     runs-on: ubuntu-22.04
-    needs:
-      - release
+    if: github.event_name == 'push'
 
     steps:
       - name: Checkout code
@@ -289,36 +270,69 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
-      - name: Install Linux build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            clang \
-            cmake \
-            curl \
-            file \
-            imagemagick \
-            libayatana-appindicator3-dev \
-            libfuse2 \
-            libgtk-3-dev \
-            libkeybinder-3.0-dev \
-            liblzma-dev \
-            libwebkit2gtk-4.1-dev \
-            ninja-build \
-            pkg-config
+      - name: Build and check Linux packages
+        run: bash scripts/ci_build_linux.sh "$GITHUB_REF_NAME"
 
-      - name: Flutter Pub Get
-        run: flutter pub get
-
-      - name: Build AppImage
-        run: |
-          chmod +x scripts/package_appimage.sh
-          scripts/package_appimage.sh "${GITHUB_REF_NAME}"
-
-      - name: Upload Linux AppImage release asset
-        uses: softprops/action-gh-release@v2
+      - name: Stage Linux release assets
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ github.ref_name }}
-          files: build/artifacts/*.AppImage
+          name: release-linux
+          path: build/artifacts/bili-music-*-linux-*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub release
+    runs-on: ubuntu-latest
+    needs: [build-ios, build-macos-dmg, build-android, build-windows, build-windows-arm64, build-linux]
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: release-*
+          path: release-assets
+          merge-multiple: true
+      - name: Publish complete GitHub release
+        shell: bash
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          cd release-assets
+          files=("bili-music-$tag"{.ipa,-macos.dmg,-armeabi-v7a.apk,-arm64-v8a.apk,-x86_64.apk}
+                 "bili-music-$tag-linux-"{x86_64.AppImage,amd64.deb,x86_64.rpm,x86_64.pkg.tar.zst,x86_64.tar.gz}
+                 "bilimusic-$tag"{-windows-setup.exe,-windows-arm64-setup.exe})
+          for file in "${files[@]}"; do
+            if [[ ! -s "$file" ]]; then echo "Missing release asset: $file" >&2; exit 1; fi
+            sha256sum "$file" > "$file.sha256"
+          done
+          if draft=$(gh release view "$tag" --json isDraft --jq '.isDraft'); then
+            if [[ "$draft" == false ]]; then
+              echo "GitHub Release $tag is already published; leaving it unchanged."
+              exit 0
+            fi
+          else
+            gh release create "$tag" --draft --verify-tag --title "bili-music $tag" --notes "**bili-music $tag**"
+          fi
+          gh release upload "$tag" --clobber -- "${files[@]}" "${files[@]/%/.sha256}"
+          gh release edit "$tag" --draft=false
+
+  mirror-cnb:
+    name: Mirror GitHub release to CNB
+    runs-on: ubuntu-latest
+    needs: release
+    if: ${{ !cancelled() && (needs.release.result == 'success' || github.event_name == 'workflow_dispatch') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download and mirror the published release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: bash scripts/mirror_cnb_release.sh "$RELEASE_TAG"

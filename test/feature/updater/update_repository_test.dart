@@ -126,6 +126,35 @@ void main() {
     expect(ordered, <String>['fast', 'slow', 'dead']);
   });
 
+  test('CNB 探测通过时优先，即使延迟更高；失败时回退', () {
+    final List<String> candidates = UpdateRepository.buildDownloadCandidates(
+      assetUrl,
+    );
+    final String cnb = candidates.first;
+    final String mirror = candidates[1];
+    final String otherMirror = candidates[2];
+    const Duration fast = Duration(milliseconds: 10);
+    const Duration slow = Duration(milliseconds: 100);
+    expect(
+      UpdateRepository.orderByLatency(candidates, <Duration?>[
+        slow,
+        fast,
+        null,
+        slow,
+      ]),
+      <String>[cnb, mirror, assetUrl, otherMirror],
+    );
+    expect(
+      UpdateRepository.orderByLatency(candidates, <Duration?>[
+        null,
+        fast,
+        slow,
+        slow,
+      ]),
+      <String>[mirror, otherMirror, assetUrl, cnb],
+    );
+  });
+
   test('从 206 的 Content-Range 或 200 的 Content-Length 取全量大小', () {
     expect(
       UpdateRepository.parseTotalBytes(
@@ -195,8 +224,7 @@ void main() {
           name: 'bili-music-v1.8.2-arm64-v8a.apk',
           downloadUrl: assetUrl,
           sizeBytes: bytes.length,
-          sha256Hex:
-              'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff',
+          sha256Hex: 'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff',
         ),
       ),
       throwsA(isA<UpdateDownloadException>()),

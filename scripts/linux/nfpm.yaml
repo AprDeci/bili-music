@@ -1,0 +1,46 @@
+name: bili-music
+arch: amd64
+platform: linux
+version: ${VERSION}
+maintainer: AprDeci <AprDeci@users.noreply.github.com>
+description: A Bilibili music player for Linux
+homepage: https://github.com/AprDeci/bili-music
+license: MIT
+section: sound
+contents:
+  - src: build/linux/x64/release/bundle
+    dst: /opt/bili-music
+    type: tree
+  - src: build/linux/package-format
+    dst: /opt/bili-music/package-format
+  - src: /opt/bili-music/bilimusic
+    dst: /usr/bin/bilimusic
+    type: symlink
+  - src: scripts/linux/bilimusic.desktop
+    dst: /usr/share/applications/bilimusic.desktop
+  - src: build/appimage/AppDir/usr/share/icons/hicolor/256x256/apps/bilimusic.png
+    dst: /usr/share/icons/hicolor/256x256/apps/bilimusic.png
+  - src: LICENSE
+    dst: /usr/share/doc/bili-music/copyright
+overrides:
+  archlinux:
+    depends:
+      - gtk3
+      - webkit2gtk-4.1
+      - mpv
+      - libxi
+      - gcc-libs
+  deb:
+    depends:
+      - libgtk-3-0t64 | libgtk-3-0
+      - libwebkit2gtk-4.1-0
+      - libmpv2 | libmpv1
+      - libxi6
+      - libstdc++6
+  rpm:
+    depends:
+      - libgtk-3.so.0()(64bit)
+      - libwebkit2gtk-4.1.so.0()(64bit)
+      - libmpv.so.2()(64bit)
+      - libXi.so.6()(64bit)
+      - libstdc++.so.6()(64bit)

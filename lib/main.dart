@@ -17,6 +17,7 @@ import 'package:bilimusic/feature/player/logic/media_session/player_media_sessio
 import 'package:bilimusic/feature/player/logic/sleep_timer_controller.dart';
 import 'package:bilimusic/feature/statistics/logic/statistics_tracker.dart';
 import 'package:bilimusic/feature/up/logic/favorite_up_controller.dart';
+import 'package:bilimusic/feature/updater/data/linux_update_service.dart';
 import 'package:bilimusic/feature/favorites/logic/favorited_season_controller.dart';
 import 'package:bilimusic/myApp.dart';
 import 'package:flutter/material.dart';
@@ -132,6 +133,10 @@ class _AppBootstrapState extends ConsumerState<_AppBootstrap>
       }
       if (PlatformUtil.isDesktopLyricsSupported) {
         ref.read(desktopLyricsControllerProvider);
+      }
+      if (PlatformUtil.isLinux) {
+        await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
+        await confirmLinuxUpdate();
       }
     });
   }

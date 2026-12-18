@@ -29,7 +29,7 @@ on:
         type: boolean
         default: false
       build_linux_appimage:
-        description: Build Linux AppImage
+        description: Build Linux x86_64 (AppImage, DEB, RPM, Arch, tar.gz)
         required: true
         type: boolean
         default: false
@@ -281,8 +281,8 @@ jobs:
           retention-days: 30
 
   # ==================== Linux Job ====================
-  build-linux-appimage:
-    name: Build Linux AppImage
+  build-linux:
+    name: Build Linux x86_64 packages
     runs-on: ubuntu-22.04
     if: ${{ inputs.build_linux_appimage }}
 
@@ -297,35 +297,21 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
-      - name: Install Linux build dependencies
+      - name: Build and check Linux packages
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            clang \
-            cmake \
-            curl \
-            file \
-            imagemagick \
-            libayatana-appindicator3-dev \
-            libfuse2 \
-            libgtk-3-dev \
-            libkeybinder-3.0-dev \
-            liblzma-dev \
-            libwebkit2gtk-4.1-dev \
-            ninja-build \
-            pkg-config
+          version=$(awk '/^version:/ {split($2, v, /[+]/); print v[1]; exit}' pubspec.yaml)
+          tag="v${version}-test.${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+          bash scripts/ci_build_linux.sh "$tag"
+          cd build/artifacts
+          for file in "bili-music-$tag-linux-"*; do
+            sha256sum "$file" > "$file.sha256"
+          done
+          sha256sum -c *.sha256
 
-      - name: Flutter Pub Get
-        run: flutter pub get
-
-      - name: Build AppImage
-        run: |
-          chmod +x scripts/package_appimage.sh
-          scripts/package_appimage.sh "Test-Build"
-
-      - name: Upload Linux AppImage Artifact
+      - name: Upload Linux packages and checksums
         uses: actions/upload-artifact@v4
         with:
-          name: bili-music-linux-appimage
-          path: build/artifacts/*.AppImage
+          name: bili-music-linux-x86_64
+          path: build/artifacts/bili-music-*-linux-*
+          if-no-files-found: error
           retention-days: 30

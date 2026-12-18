@@ -1,6 +1,8 @@
 import 'package:bilimusic/common/logger.dart';
 import 'package:bilimusic/common/util/platform_util.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
+import 'package:bilimusic/feature/updater/data/linux_package.dart';
+import 'package:bilimusic/feature/updater/data/linux_update_service.dart';
 import 'package:bilimusic/feature/updater/data/update_dismissed_store.dart';
 import 'package:bilimusic/feature/updater/data/update_repository.dart';
 import 'package:bilimusic/feature/updater/domain/update_release.dart';
@@ -12,7 +14,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// 检查更新：拉最新 release → 版本比较 → 弹窗 → Android 走应用内下载安装，其他平台打开 release 页。
 class UpdateChecker {
   UpdateChecker._();
 
@@ -99,11 +100,13 @@ class UpdateChecker {
         return;
       }
 
+      final UpdateAsset? installAsset = PlatformUtil.isLinux
+          ? selectLinuxAsset(release, await detectLinuxPackage())
+          : _resolveInstallAsset(release);
       if (!context.mounted) {
         return;
       }
 
-      final UpdateAsset? installAsset = _resolveInstallAsset(release);
       final UpdateDialogAction? action = await showUpdateDialog(
         context,
         currentVersion: currentVersion.displayValue,
@@ -138,7 +141,6 @@ class UpdateChecker {
     }
   }
 
-  /// Android 取 ABI 对应的 APK，Windows 取安装包，macOS 取 DMG；其他平台交给浏览器。
   static UpdateAsset? _resolveInstallAsset(UpdateRelease release) {
     if (!PlatformUtil.isAndroid &&
         !PlatformUtil.isWindows &&

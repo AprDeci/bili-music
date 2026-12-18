@@ -89,9 +89,10 @@ class UpdaterController extends _$UpdaterController {
       await _finish('下载完成，正在调起安装');
       await progress.finish();
       // 状态先收尾：Windows 上安装器会紧接着让应用退出，不能再动已销毁的 notifier。
-      state = const UpdaterState();
-      await UpdateInstaller.install(file);
+      if (!Platform.isLinux) state = const UpdaterState();
+      await UpdateInstaller.install(file, asset);
     } on Object catch (error) {
+      if (!ref.mounted) return;
       final String message = error is UpdateDownloadException
           ? error.message
           : '更新失败：$error';
