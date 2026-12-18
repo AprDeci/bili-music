@@ -1,8 +1,10 @@
 import 'dart:io';
 
 import 'package:bilimusic/core/hive/hive_keys.dart';
+import 'package:bilimusic/feature/player/domain/player_assets.dart';
 import 'package:bilimusic/feature/player/domain/player_style.dart';
 import 'package:bilimusic/feature/player/logic/display/player_style_logic.dart';
+import 'package:bilimusic/feature/player/ui/desktop/components/player_style_panel.dart';
 import 'package:bilimusic/feature/player/ui/mobile/player_style_page.dart';
 import 'package:bilimusic/feature/setting/ui/player_settings_page.dart';
 import 'package:flutter/material.dart';
@@ -49,6 +51,40 @@ void main() {
     expect(reopened.read(playerStyleLogicProvider), PlayerStyle.immersiveCover);
   });
 
+  testWidgets('desktop shows both styles in one column without scrolling', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topRight,
+              child: DesktopPlayerStylePanel(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    final previews = tester.widgetList<Image>(find.byType(Image));
+    expect(previews.map((image) => image.image), [
+      AssetImage(PlayerAssets.desktopClassicPreview.path),
+      AssetImage(PlayerAssets.desktopVinylPreview.path),
+    ]);
+    final classic = tester.getTopLeft(find.text('经典'));
+    final vinyl = tester.getTopLeft(find.text('彩胶'));
+    expect(vinyl.dx, classic.dx);
+    expect(vinyl.dy, greaterThan(classic.dy));
+    expect(
+      tester
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position
+          .maxScrollExtent,
+      0,
+    );
+  });
+
   testWidgets('player settings opens a vertical two-column style grid', (
     WidgetTester tester,
   ) async {
@@ -74,20 +110,35 @@ void main() {
       (Widget widget) => widget is Image && widget.semanticLabel == '经典风格预览',
     );
     final Finder label = find.text('经典');
-    final Finder button = find.widgetWithText(FilledButton, '使用中');
+    final Finder check = find.byIcon(Icons.check_rounded);
     expect(preview, findsOneWidget);
-    expect(
-      find.byWidgetPredicate(
-        (Widget widget) =>
-            widget is Image && widget.semanticLabel == '沉浸式封面风格预览',
-      ),
-      findsOneWidget,
+    final immersive = find.byWidgetPredicate(
+      (widget) => widget is Image && widget.semanticLabel == '沉浸式封面风格预览',
     );
+    expect(tester.getSize(immersive), tester.getSize(preview));
+    expect(tester.getTopLeft(immersive).dy, tester.getTopLeft(preview).dy);
+    expect(tester.widget<Image>(immersive).fit, BoxFit.cover);
     expect(
       tester.getBottomLeft(preview).dy,
       lessThan(tester.getTopLeft(label).dy),
     );
-    expect(tester.widget<FilledButton>(button).onPressed, isNull);
+    expect(find.byType(FilledButton), findsNothing);
+    expect(check, findsOneWidget);
+    expect(tester.getRect(preview).contains(tester.getCenter(check)), isTrue);
+    final vinyl = find.byWidgetPredicate(
+      (widget) => widget is Image && widget.semanticLabel == '彩胶风格预览',
+    );
+    expect(tester.getSize(vinyl), tester.getSize(preview));
+    await tester.ensureVisible(vinyl);
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(vinyl);
+      await prefs.flush();
+    });
+    await tester.pumpAndSettle();
+    expect(check, findsOneWidget);
+    expect(tester.getRect(vinyl).contains(tester.getCenter(check)), isTrue);
+    expect(prefs.get(HiveKeys.playerStyle), 'vinyl');
     expect(tester.takeException(), isNull);
 
     await tester.pageBack();
