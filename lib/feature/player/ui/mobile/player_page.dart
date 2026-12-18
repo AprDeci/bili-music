@@ -120,18 +120,15 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                 variant: PlayerBackdropVariant.mobile,
               ),
             ),
-            SafeArea(
-              child: PlayerLandscapePage(
-                state: state,
-                item: item,
-                display: display,
-                activeColor: coverColor,
-                isFavorite: isFavorite,
-                onFavoriteToggle: item == null
-                    ? null
-                    : () => _toggleFavorite(item),
-                onSeek: _seekFromProgressBar,
-              ),
+            PlayerLandscapePage(
+              state: state,
+              item: item,
+              display: display,
+              activeColor: coverColor,
+              isFavorite: isFavorite,
+              onFavoriteToggle: item == null
+                  ? null
+                  : () => _toggleFavorite(item),
             ),
           ],
         ),

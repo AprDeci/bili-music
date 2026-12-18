@@ -9,6 +9,7 @@ LyricPreset buildPlayerLyricPreset({
   bool reduceMotion = false,
   bool immersive = false,
   bool vinyl = false,
+  bool landscape = false,
 }) {
   final ColorScheme colors = activeColor == null || immersive
       ? theme.colorScheme
@@ -18,7 +19,11 @@ LyricPreset buildPlayerLyricPreset({
         );
   final Color highlightColor = switch (settings.colorMode) {
     PlayerLyricColorMode.cover =>
-      immersive ? activeColor ?? Colors.white : colors.primary,
+      landscape
+          ? colors.onSurface
+          : immersive
+          ? activeColor ?? Colors.white
+          : colors.primary,
     PlayerLyricColorMode.theme => theme.colorScheme.primary,
     PlayerLyricColorMode.custom => Color(settings.customColor),
   };
@@ -122,6 +127,27 @@ LyricPreset buildPlayerLyricPreset({
         : const LyricDistanceBlur(),
   );
   const defaults = PlayerLyricSettings();
+  if (landscape) {
+    return preset.copyWith(
+      padding: settings.horizontalPadding == defaults.horizontalPadding
+          ? EdgeInsets.zero
+          : preset.padding,
+      textStyle: preset.textStyle.copyWith(
+        fontSize: 23 * settings.fontScale,
+        fontWeight: FontWeight.w700,
+        color: colors.onSurface.withValues(
+          alpha: settings.textOpacity == defaults.textOpacity
+              ? .38
+              : settings.textOpacity,
+        ),
+      ),
+      lineSpacing: settings.lineSpacing == defaults.lineSpacing
+          ? 18
+          : settings.lineSpacing,
+      edgeFade: const LyricEdgeFade.fraction(top: .22, bottom: .32),
+      distanceBlur: const LyricDistanceBlur(),
+    );
+  }
   if (vinyl) {
     return preset.copyWith(
       padding: settings.horizontalPadding == defaults.horizontalPadding

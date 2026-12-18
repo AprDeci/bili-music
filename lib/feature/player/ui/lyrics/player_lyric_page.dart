@@ -36,6 +36,7 @@ class PlayerLyricPage extends ConsumerWidget {
     required this.onSeek,
     this.activeColor,
     this.showToolbar = true,
+    this.landscape = false,
     this.immersive = false,
     this.onTogglePlayback,
     this.playbackButtonBuilder,
@@ -47,6 +48,7 @@ class PlayerLyricPage extends ConsumerWidget {
   final ValueChanged<Duration> onSeek;
   final Color? activeColor;
   final bool showToolbar;
+  final bool landscape;
   final bool immersive;
   final VoidCallback? onTogglePlayback;
   final LyricPlaybackButtonBuilder? playbackButtonBuilder;
@@ -65,6 +67,7 @@ class PlayerLyricPage extends ConsumerWidget {
         subtitles.stableId == item?.stableId && subtitles.usesSubtitles;
     final Widget content = _PlayerLyricPanelHost(
       baseState: state,
+      landscape: landscape,
       immersive: immersive,
       item: item,
       isActive: isActive,
@@ -257,6 +260,7 @@ class PlayerLyricToolbar extends ConsumerWidget {
 class _PlayerLyricPanelHost extends ConsumerWidget {
   const _PlayerLyricPanelHost({
     required this.baseState,
+    required this.landscape,
     required this.immersive,
     required this.item,
     required this.isActive,
@@ -266,6 +270,7 @@ class _PlayerLyricPanelHost extends ConsumerWidget {
   });
 
   final PlayerState baseState;
+  final bool landscape;
   final bool immersive;
   final PlayableItem? item;
   final bool isActive;
@@ -291,6 +296,9 @@ class _PlayerLyricPanelHost extends ConsumerWidget {
           );
 
     return PlayerLyricPanel(
+      variant: landscape
+          ? PlayerLyricPanelVariant.landscape
+          : PlayerLyricPanelVariant.mobile,
       immersive: immersive,
       state: baseState.copyWith(
         position: progress.position,

@@ -22,10 +22,11 @@ import 'package:go_router/go_router.dart';
 
 enum PlayerLyricPanelVariant {
   mobile,
+  landscape,
   desktop,
   vinyl;
 
-  bool get isDesktop => this != mobile;
+  bool get isDesktop => this == desktop || this == vinyl;
 }
 
 class PlayerLyricPanel extends ConsumerStatefulWidget {
@@ -357,6 +358,7 @@ class _PlayerLyricPanelState extends ConsumerState<PlayerLyricPanel> {
       settings: ref.watch(playerLyricSettingsLogicProvider),
       activeColor: widget.activeColor,
       immersive: widget.immersive,
+      landscape: widget.variant == PlayerLyricPanelVariant.landscape,
       vinyl: widget.variant == PlayerLyricPanelVariant.vinyl,
       reduceMotion: MediaQuery.disableAnimationsOf(context),
     ).copyWith(selectionForegroundBuilder: _buildSelectionForeground);

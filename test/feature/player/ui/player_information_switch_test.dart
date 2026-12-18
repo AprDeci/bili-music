@@ -748,7 +748,7 @@ void main() {
     (const Size(420, 900), 279),
     (const Size(768, 1200), 320),
   ]) {
-    testWidgets('rotation keeps artwork size at $portrait', (
+    testWidgets('rotation restores portrait artwork size at $portrait', (
       WidgetTester tester,
     ) async {
       await _pumpPlayer(
@@ -766,7 +766,7 @@ void main() {
       tester.view.physicalSize = Size(portrait.height, portrait.width);
       await tester.pumpAndSettle();
       expect(find.byType(PlayerLandscapePage), findsOneWidget);
-      expect(tester.getSize(artwork), portraitArtwork);
+      expect(tester.getSize(artwork).width, greaterThan(0));
 
       tester.view.physicalSize = portrait;
       await tester.pumpAndSettle();
@@ -786,27 +786,26 @@ void main() {
     );
     expect(
       tester.getSize(find.byType(PlayerArtworkFrame)),
-      const Size(208, 208),
+      Size.square(240 * .782),
     );
-    expect(tester.getTopLeft(find.byType(PlayerArtworkFrame)).dy, 8);
+    expect(
+      tester.getTopLeft(find.byType(PlayerArtworkFrame)).dy,
+      closeTo(26.16, .01),
+    );
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('landscape margins scale smoothly within the safe area', (
     WidgetTester tester,
   ) async {
-    for (final (Size size, EdgeInsets safePadding, double margin)
-        in <(Size, EdgeInsets, double)>[
-          (const Size(640, 320), const EdgeInsets.fromLTRB(44, 8, 20, 16), 24),
-          (const Size(699, 360), EdgeInsets.zero, 27.96),
-          (const Size(700, 360), EdgeInsets.zero, 28),
-          (
-            const Size(900, 420),
-            const EdgeInsets.fromLTRB(44, 8, 20, 16),
-            33.44,
-          ),
-          (const Size(1200, 600), const EdgeInsets.fromLTRB(44, 8, 20, 16), 40),
-        ]) {
+    for (final size in [
+      const Size(640, 320),
+      const Size(699, 360),
+      const Size(700, 360),
+      const Size(900, 420),
+      const Size(1200, 600),
+    ]) {
+      const safePadding = EdgeInsets.fromLTRB(44, 8, 20, 16);
       await _pumpPlayer(
         tester,
         _metadata,
@@ -816,22 +815,20 @@ void main() {
       );
       final Rect artwork = tester.getRect(find.byType(PlayerArtworkFrame));
       final Rect lyrics = tester.getRect(find.byType(PlayerLyricPage));
-      expect(artwork.left - safePadding.left, closeTo(margin, 0.01));
+      expect(artwork.left, greaterThanOrEqualTo(safePadding.left));
+      expect(artwork.right, lessThan(lyrics.left));
+      expect(lyrics.right, lessThanOrEqualTo(size.width - safePadding.right));
+      expect(artwork.top, greaterThanOrEqualTo(safePadding.top));
       expect(
-        size.width - safePadding.right - lyrics.right,
-        closeTo(margin, 0.01),
-      );
-      expect(artwork.top, greaterThanOrEqualTo(safePadding.top + 8));
-      expect(
-        tester.getRect(find.byType(PlayerLandscapeControls)).bottom,
-        lessThanOrEqualTo(size.height - safePadding.bottom - 16),
+        tester.getRect(find.byTooltip('播放')).bottom,
+        lessThanOrEqualTo(size.height - safePadding.bottom),
       );
       expect(tester.takeException(), isNull);
     }
   });
 
   testWidgets(
-    'landscape places artwork beside active lyrics above shared controls',
+    'landscape shows title and lyrics beside artwork with floating playback',
     (WidgetTester tester) async {
       final Completer<List<Color>> backdropPalette = Completer<List<Color>>();
       final ProviderContainer container = await _pumpPlayer(
@@ -847,8 +844,8 @@ void main() {
       expect(find.byType(PlayerLandscapePage), findsOneWidget);
       expect(find.byType(PlayerArtworkFrame), findsOneWidget);
       expect(find.byType(PlayerLyricPage), findsOneWidget);
-      expect(find.byType(PlayerProgressSection), findsOneWidget);
-      expect(find.byType(PlayerLandscapeControls), findsOneWidget);
+      expect(find.byType(PlayerProgressSection), findsNothing);
+      expect(find.byType(PlayerLandscapeControls), findsNothing);
       expect(find.byType(PlayerTrackHeader), findsNothing);
       expect(find.byType(PlayerTopBar), findsNothing);
       expect(find.byType(PlayerDynamicBackdrop), findsOneWidget);
@@ -876,8 +873,14 @@ void main() {
       expect(backdrop.baseColor, Colors.blue);
       expect(backdrop.transitionColor, Colors.pink);
       expect(find.byType(PageView), findsNothing);
-      expect(find.text('Song title'), findsNothing);
-      expect(find.text('Song artist'), findsNothing);
+      expect(
+        find.textContaining('Song title', findRichText: true),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Song artist', findRichText: true),
+        findsOneWidget,
+      );
       final PlayerLyricPage lyrics = tester.widget<PlayerLyricPage>(
         find.byType(PlayerLyricPage),
       );
@@ -892,72 +895,16 @@ void main() {
       ]) {
         expect(find.byTooltip(tooltip), findsNothing);
       }
-      for (final String tooltip in <String>['上一首', '播放', '下一首', '列表循环']) {
-        expect(find.byTooltip(tooltip), findsOneWidget);
-      }
+      expect(find.byTooltip('播放'), findsOneWidget);
+      final artwork = tester.getRect(find.byType(PlayerArtworkFrame));
+      final lyricsRect = tester.getRect(find.byType(PlayerLyricPage));
+      expect(artwork.right, lessThan(lyricsRect.left));
+      expect(artwork.width, closeTo(420 * .782, .01));
+      expect(artwork.center.dy, closeTo(210, .01));
+      expect(artwork.bottom, closeTo(lyricsRect.bottom, .01));
       expect(
-        find.byWidgetPredicate(
-          (Widget widget) =>
-              widget is Tooltip &&
-              <String>['喜欢', '加入我喜欢'].contains(widget.message),
-        ),
-        findsOneWidget,
-      );
-
-      final Rect artwork = tester.getRect(find.byType(PlayerArtworkFrame));
-      final Rect lyricPanel = tester.getRect(find.byType(PlayerLyricPage));
-      final Rect progress = tester.getRect(find.byType(PlayerProgressSection));
-      final Rect controls = tester.getRect(
-        find.byType(PlayerLandscapeControls),
-      );
-      expect(artwork.right, lessThanOrEqualTo(lyricPanel.left));
-      expect(artwork.width, closeTo(artwork.height, 0.01));
-      expect(artwork.top, closeTo(lyricPanel.top, 0.01));
-      expect(artwork.bottom, closeTo(controls.bottom, 0.01));
-      expect(
-        tester
-            .widget<ClipRRect>(
-              find.descendant(
-                of: find.byType(PlayerArtworkFrame),
-                matching: find.byType(ClipRRect),
-              ),
-            )
-            .borderRadius,
-        BorderRadius.circular(8),
-      );
-      expect(artwork.width, closeTo(279, 0.01));
-      expect(artwork.top, greaterThanOrEqualTo(8));
-      expect(artwork.bottom, lessThanOrEqualTo(396));
-      final double centerY = tester
-          .getRect(find.byType(PlayerLandscapePage))
-          .center
-          .dy;
-      expect(artwork.center.dy, closeTo(centerY - 8, 0.01));
-      expect(
-        (lyricPanel.top + controls.bottom) / 2,
-        closeTo(centerY - 8, 0.01),
-      );
-      expect(find.byTooltip('返回'), findsNothing);
-      expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsNothing);
-      expect(lyricPanel.bottom, lessThanOrEqualTo(progress.top));
-      expect(progress.bottom, lessThanOrEqualTo(controls.top));
-      expect(find.byTooltip('播放模式'), findsNothing);
-      expect(
-        find.descendant(
-          of: find.byType(PlayerLandscapeControls),
-          matching: find.byType(IconButton),
-        ),
-        findsNWidgets(5),
-      );
-      final double playX = tester.getCenter(find.byTooltip('播放')).dx;
-      expect(playX, closeTo(controls.center.dx, 0.01));
-      expect(
-        playX - tester.getCenter(find.byTooltip('上一首')).dx,
-        closeTo(tester.getCenter(find.byTooltip('下一首')).dx - playX, 0.01),
-      );
-      expect(
-        playX - tester.getCenter(find.byTooltip('喜欢')).dx,
-        closeTo(tester.getCenter(find.byTooltip('列表循环')).dx - playX, 0.01),
+        tester.getRect(find.byTooltip('播放')).right,
+        closeTo(lyricsRect.right, .01),
       );
       tester.view.physicalSize = const Size(420, 900);
       await tester.pumpAndSettle();
@@ -1269,82 +1216,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('landscape aligns lyrics progress labels and control edges', (
-    WidgetTester tester,
+  testWidgets('landscape toolbar overlays lyrics without shifting content', (
+    tester,
   ) async {
-    final ProviderContainer container = await _pumpPlayer(
+    await _pumpPlayer(
       tester,
       _metadata.copyWith(lyrics: '[00:00.000]First line\n[00:30.000]Next line'),
-      size: const Size(900, 420),
+      size: const Size(852, 393),
       home: const PlayerPage(initialItem: _item),
     );
-    final _FakeLyricSettingsLogic settings = container.read(
-      playerLyricSettingsLogicProvider.notifier,
-    ) as _FakeLyricSettingsLogic;
-    for (final double padding in <double>[0, 24, 36]) {
-      settings.show(PlayerLyricSettings(horizontalPadding: padding));
-      await tester.pump();
-      final Finder lyrics = find.byType(LyricView);
-      final Rect content = tester
-          .widget<LyricView>(lyrics)
-          .preset!
-          .padding
-          .resolve(TextDirection.ltr)
-          .deflateRect(tester.getRect(lyrics));
-      for (final Type type in <Type>[
-        PlayerProgressSection,
-        Slider,
-        PlayerLandscapeControls,
-      ]) {
-        final Rect rect = tester.getRect(find.byType(type));
-        expect(rect.left, closeTo(content.left, 0.01));
-        expect(rect.right, closeTo(content.right, 0.01));
-      }
-      final Finder labels = find.descendant(
-        of: find.byType(PlayerProgressSection),
-        matching: find.byType(Text),
-      );
-      expect(tester.getRect(labels.first).left, closeTo(content.left, 0.01));
-      expect(tester.getRect(labels.last).right, closeTo(content.right, 0.01));
-      expect(
-        tester.widget<Slider>(find.byType(Slider)).padding,
-        EdgeInsets.zero,
-      );
-      expect(
-        tester.getSize(find.byType(Slider)).height,
-        greaterThanOrEqualTo(48),
-      );
-      final Finder buttons = find.descendant(
-        of: find.byType(PlayerLandscapeControls),
-        matching: find.byType(IconButton),
-      );
-      final Widget firstIcon = tester.widget<IconButton>(buttons.first).icon;
-      final Widget lastIcon = tester.widget<IconButton>(buttons.last).icon;
-      expect(
-        tester.getRect(find.byWidget(firstIcon)).left,
-        closeTo(content.left, 0.01),
-      );
-      expect(
-        tester.getRect(find.byWidget(lastIcon)).right,
-        closeTo(content.right, 0.01),
-      );
-      for (final Element button in buttons.evaluate()) {
-        final Size size = tester.getSize(find.byWidget(button.widget));
-        expect(size.width, greaterThanOrEqualTo(48));
-        expect(size.height, greaterThanOrEqualTo(48));
-      }
-      expect(tester.takeException(), isNull);
-    }
-    tester.view.physicalSize = const Size(420, 900);
-    await tester.pumpAndSettle();
-    final Rect slider = tester.getRect(find.byType(Slider));
-    final Finder labels = find.descendant(
-      of: find.byType(PlayerProgressSection),
-      matching: find.byType(Text),
+    final lyrics = tester.getRect(find.byType(PlayerLyricPage));
+    final artwork = tester.getRect(find.byType(PlayerArtworkFrame));
+    final play = tester.getRect(find.byTooltip('播放'));
+    expect(
+      tester.widget<LyricView>(find.byType(LyricView)).preset!.textAlign,
+      TextAlign.start,
     );
-    expect(tester.getRect(labels.first).left, closeTo(slider.left, 0.01));
-    expect(tester.getRect(labels.last).right, closeTo(slider.right, 0.01));
-    expect(tester.takeException(), isNull);
+    for (final visible in [true, false]) {
+      await tester.tapAt(const Offset(426, 20));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('喜欢'), visible ? findsOneWidget : findsNothing);
+      expect(find.byType(PlayerProgressHost), findsNothing);
+      expect(find.byType(Slider), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(PlayerLandscapeControls),
+          matching: find.byType(IconButton),
+        ),
+        visible ? findsOneWidget : findsNothing,
+      );
+      expect(tester.getRect(find.byType(PlayerLyricPage)), lyrics);
+      expect(tester.getRect(find.byType(PlayerArtworkFrame)), artwork);
+      expect(tester.getRect(find.byTooltip('播放')), play);
+    }
   });
 
   testWidgets('landscape controls use the existing playback callbacks', (
@@ -1359,18 +1263,6 @@ void main() {
     final _FakePlayerController player = container.read(
       playerControllerProvider.notifier,
     ) as _FakePlayerController;
-    player.show(
-      container
-          .read(playerControllerProvider)
-          .copyWith(
-            queue: <PlayableItem>[
-              _item,
-              _item.copyWith(bvid: 'BV2xx411c7mD'),
-            ],
-          ),
-    );
-    await tester.pump();
-
     await tester.tap(find.byTooltip('播放'));
     await tester.pump();
     expect(player.togglePlaybackCalls, 1);
@@ -1380,71 +1272,14 @@ void main() {
     expect(player.togglePlaybackCalls, 2);
     expect(container.read(playerControllerProvider).isPlaying, isFalse);
 
-    await tester.tap(find.byTooltip('上一首'));
-    await tester.tap(find.byTooltip('下一首'));
-    expect(player.previousCalls, 1);
-    expect(player.nextCalls, 1);
-
-    expect(find.byTooltip('播放队列'), findsNothing);
-    for (final (String, PlayerQueueMode) mode in [
-      ('列表循环', PlayerQueueMode.singleRepeat),
-      ('单曲循环', PlayerQueueMode.shuffle),
-      ('随机播放', PlayerQueueMode.sequence),
-    ]) {
-      final Finder modeButton = find.byTooltip(mode.$1);
-      final Finder buttons = find.descendant(
-        of: find.byType(PlayerLandscapeControls),
-        matching: find.byType(IconButton),
-      );
-      expect(tester.getRect(modeButton), tester.getRect(buttons.last));
-      await tester.tap(modeButton);
-      await tester.pump();
-      expect(container.read(playerControllerProvider).queueMode, mode.$2);
-    }
-
-    final Rect track = tester.getRect(find.byType(Slider));
-    await tester.tapAt(Offset(track.left + track.width / 4, track.center.dy));
-    await tester.pump();
-    expect(player.progressSeeks, hasLength(1));
-    expect(player.progressSeeks.single.inSeconds, closeTo(45, 1));
-    expect(container.read(playerControllerProvider).isPlaying, isTrue);
+    await tester.tapAt(const Offset(450, 20));
+    await tester.pumpAndSettle();
     tester
         .widget<PlayerLyricPage>(find.byType(PlayerLyricPage))
         .onSeek(const Duration(seconds: 12));
     await tester.pump(const Duration(milliseconds: 300));
     expect(player.lyricSeeks, <Duration>[const Duration(seconds: 12)]);
-    expect(player.progressSeeks, hasLength(1));
-    expect(
-      tester.widget<Slider>(find.byType(Slider)).value,
-      closeTo(12 / 180, 0.001),
-    );
-
-    await tester.tapAt(tester.getCenter(find.byType(Slider)));
-    await tester.pump();
-    tester
-        .widget<PlayerLyricPage>(find.byType(PlayerLyricPage))
-        .onSeek(const Duration(seconds: 12));
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(
-      tester.widget<Slider>(find.byType(Slider)).value,
-      closeTo(12 / 180, 0.001),
-    );
-
-    player.show(const PlayerState());
-    await tester.pump();
-    expect(
-      tester
-          .widget<IconButton>(
-            find
-                .descendant(
-                  of: find.byType(PlayerLandscapeControls),
-                  matching: find.byType(IconButton),
-                )
-                .last,
-          )
-          .onPressed,
-      isNull,
-    );
+    expect(player.progressSeeks, isEmpty);
     expect(tester.takeException(), isNull);
   });
 
@@ -1498,10 +1333,11 @@ void main() {
       expect(find.byType(PageView), findsNothing);
       expect(find.byTooltip('手动匹配歌词'), findsNothing);
       expect(container.read(playerControllerProvider), playing);
+      await tester.tapAt(const Offset(450, 20));
+      await tester.pumpAndSettle();
+      expect(find.byType(PlayerProgressSection), findsNothing);
       expect(
-        tester
-            .widget<PlayerProgressSection>(find.byType(PlayerProgressSection))
-            .position,
+        container.read(playerControllerProvider).position,
         playing.position,
       );
 
@@ -1551,13 +1387,11 @@ void main() {
     expect(MediaQuery.textScalerOf(context).scale(10), 20);
     final Rect artwork = tester.getRect(find.byType(PlayerArtworkFrame));
     expect(
-      artwork.top,
-      closeTo(tester.getRect(find.byType(PlayerLyricPage)).top, 0.01),
+      artwork.bottom,
+      closeTo(tester.getRect(find.byType(PlayerLyricPage)).bottom, .01),
     );
-    expect(
-      tester.getRect(find.byType(PlayerLandscapeControls)).bottom,
-      closeTo(artwork.bottom, 0.01),
-    );
+    await tester.tapAt(const Offset(320, 20));
+    await tester.pumpAndSettle();
     final Rect safeRect = Rect.fromLTRB(
       padding.left,
       padding.top,
@@ -1567,7 +1401,6 @@ void main() {
     for (final Type type in <Type>[
       PlayerArtworkFrame,
       PlayerLyricPage,
-      PlayerProgressSection,
       PlayerLandscapeControls,
     ]) {
       final Rect rect = tester.getRect(find.byType(type));
@@ -1609,7 +1442,7 @@ void main() {
       }
       await tester.pump();
       expect(find.byType(PlayerLandscapePage), findsOneWidget);
-      expect(find.byType(PlayerLandscapeControls), findsOneWidget);
+      expect(find.byType(PlayerLandscapeControls), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }

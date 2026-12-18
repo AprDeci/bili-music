@@ -536,10 +536,11 @@ void main() {
         final LyricPreset preset = tester
             .widget<LyricView>(find.byType(LyricView))
             .preset!;
-        expect(
-          preset.textStyle.fontSize,
-          variant == PlayerLyricPanelVariant.vinyl ? 27 : 45,
-        );
+        expect(preset.textStyle.fontSize, switch (variant) {
+          PlayerLyricPanelVariant.vinyl => 27,
+          PlayerLyricPanelVariant.landscape => 34.5,
+          _ => 45,
+        });
         expect(preset.translationTextStyle.fontSize, 24);
         expect(preset.lineSpacing, 40);
         expect(preset.textAlign, TextAlign.center);
@@ -626,7 +627,11 @@ void main() {
               .preset!
               .textStyle
               .fontSize,
-          variant == PlayerLyricPanelVariant.vinyl ? 18 : 30,
+          switch (variant) {
+            PlayerLyricPanelVariant.vinyl => 18,
+            PlayerLyricPanelVariant.landscape => 23,
+            _ => 30,
+          },
         );
       },
     );
@@ -645,6 +650,10 @@ void main() {
         expect(view.preset!.lineSpacing, 10);
         expect(view.preset!.padding, EdgeInsets.zero);
         expect(view.preset!.activeAnchor.resolve(500), 22);
+      } else if (variant == PlayerLyricPanelVariant.landscape) {
+        expect(view.preset!.padding, EdgeInsets.zero);
+        expect(view.preset!.textStyle.fontSize, 23);
+        expect(view.preset!.lineSpacing, 18);
       } else {
         expect(
           view.preset!.copyWith(
