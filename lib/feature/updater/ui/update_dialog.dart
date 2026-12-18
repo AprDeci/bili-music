@@ -1,6 +1,8 @@
 import 'package:bilimusic/common/util/format_util.dart';
 import 'package:bilimusic/feature/updater/domain/update_release.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 enum UpdateDialogAction { later, openReleasePage, downloadAndInstall }
 
@@ -37,7 +39,7 @@ Future<UpdateDialogAction?> showUpdateDialog(
                 const SizedBox(height: 12),
                 Text('更新内容', style: theme.textTheme.titleSmall),
                 const SizedBox(height: 8),
-                SelectableText(body),
+                _ReleaseNotes(body),
                 if (installAsset != null) ...<Widget>[
                   const SizedBox(height: 12),
                   Text(
@@ -68,4 +70,45 @@ Future<UpdateDialogAction?> showUpdateDialog(
       );
     },
   );
+}
+
+class _ReleaseNotes extends StatelessWidget {
+  const _ReleaseNotes(this.body);
+
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final heading = theme.textTheme.titleMedium?.copyWith(
+      fontWeight: FontWeight.bold,
+    );
+    return SelectionArea(
+      child: MarkdownBody(
+        data: body,
+        styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
+          h1: heading,
+          h2: heading,
+          h3: theme.textTheme.titleSmall,
+          p: theme.textTheme.bodyMedium,
+          listIndent: 20,
+          blockquotePadding: const EdgeInsets.all(10),
+          blockquoteDecoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+        imageBuilder: (_, _, alt) => Text(alt ?? ''),
+        onTapLink: (_, href, _) async {
+          final uri = Uri.tryParse(href ?? '');
+          if (uri == null ||
+              uri.host.isEmpty ||
+              (uri.scheme != 'https' && uri.scheme != 'http')) {
+            return;
+          }
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        },
+      ),
+    );
+  }
 }

@@ -22,6 +22,7 @@ Future<void> showDebugUpdatePreview(
     context,
     listen: false,
   ).read(updaterControllerProvider.notifier);
+  final String scenario = failDownload ? '模拟下载失败' : '下载本地测试文件';
   final UpdateDialogAction? action = await showUpdateDialog(
     context,
     currentVersion: '1.0.0',
@@ -29,7 +30,20 @@ Future<void> showDebugUpdatePreview(
     release: UpdateRelease(
       tagName: 'v1.0.1',
       title: '测试：发现新版本',
-      body: failDownload ? '模拟下载失败，不会启动安装。' : '下载本地测试文件，不会启动安装。',
+      body:
+          '''
+## 播放体验
+
+- 新增 **逐字歌词**，可在 `播放设置` 中开启。
+- 切换歌曲时，保留当前播放队列的位置。
+
+## 问题修复
+
+- 修复横屏下专辑封面显示不全的问题。
+
+> 这是示例更新日志。点击「下载更新」将$scenario，**不会启动安装**。
+
+[查看历史版本](https://github.com/AprDeci/bili-music/releases)''',
       htmlUrl: '',
     ),
     installAsset: const UpdateAsset(
