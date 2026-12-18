@@ -12,6 +12,12 @@ gh() {
     download)
       local file="$5/bili-music-v1.2.3-arm64-v8a.apk"
       printf 'fake APK' > "$file"
+      for suffix in x86_64.AppImage amd64.deb x86_64.rpm x86_64.pkg.tar.zst x86_64.tar.gz; do
+        local name="bili-music-v1.2.3-linux-$suffix" pattern
+        for pattern in "$@"; do
+          if [[ $name == $pattern ]]; then printf 'Linux' > "$5/$name"; break; fi
+        done
+      done
       if [[ $scenario == bad-hash ]]; then printf 'invalid' > "$file.sha256"; fi ;;
     *) return 1 ;;
   esac
@@ -73,7 +79,7 @@ export -f gh git curl
 scenario=success bash "$mirror" v1.2.3
 calls=$(< "$log")
 [[ $calls == *:refs/heads/main* && $calls == *:refs/tags/v1.2.3* && $calls == *'PATCH '* ]]
-[[ $(grep -c '^PUT ' "$log") == 2 ]]
+[[ $(grep -c '^PUT ' "$log") == 12 ]]
 
 : > "$log"
 if output=$(scenario=bad-hash bash "$mirror" v1.2.3 2>&1); then exit 1; fi
