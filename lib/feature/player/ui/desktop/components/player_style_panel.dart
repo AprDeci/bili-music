@@ -6,6 +6,7 @@ import 'package:bilimusic/feature/player/ui/desktop/components/vinyl_backdrop.da
 import 'package:bilimusic/feature/player/logic/display/player_cover_color_provider.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_provider.dart';
 import 'package:bilimusic/feature/player/ui/components/player_dynamic_backdrop.dart';
+import 'package:bilimusic/feature/player/ui/components/player_style_check.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -44,62 +45,64 @@ class DesktopPlayerStylePanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
     final selected = ref.watch(desktopPlayerStyleLogicProvider);
-    return DesktopSidePanel(
-      width: (MediaQuery.sizeOf(context).width * .48).clamp(340, 500),
-      child: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Text('播放器风格', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 12,
-            runSpacing: 14,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = ((constraints.maxHeight - 160) * .9 + 40).clamp(
+          260.0,
+          420.0,
+        );
+        return DesktopSidePanel(
+          width: width,
+          child: ListView(
+            padding: const EdgeInsets.all(20),
             children: [
-              for (final style in DesktopPlayerStyle.values)
-                FractionallySizedBox(
-                  widthFactor: .48,
-                  child: Semantics(
-                    selected: selected == style,
-                    button: true,
-                    child: InkWell(
-                      onTap: () async {
-                        final logic = ref.read(
-                          desktopPlayerStyleLogicProvider.notifier,
-                        );
-                        final messenger = ScaffoldMessenger.of(context);
-                        Navigator.of(context).pop();
-                        try {
-                          await logic.setStyle(style);
-                        } on Object {
-                          if (messenger.mounted) {
-                            messenger.showSnackBar(
-                              const SnackBar(content: Text('播放器风格保存失败，请重试')),
-                            );
-                          }
+              Text('播放器风格', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 14),
+              for (final style in DesktopPlayerStyle.values) ...[
+                if (style != DesktopPlayerStyle.values.first)
+                  const SizedBox(height: 14),
+                Semantics(
+                  selected: selected == style,
+                  button: true,
+                  child: InkWell(
+                    onTap: () async {
+                      final logic = ref.read(
+                        desktopPlayerStyleLogicProvider.notifier,
+                      );
+                      final messenger = ScaffoldMessenger.of(context);
+                      Navigator.of(context).pop();
+                      try {
+                        await logic.setStyle(style);
+                      } on Object {
+                        if (messenger.mounted) {
+                          messenger.showSnackBar(
+                            const SnackBar(content: Text('播放器风格保存失败，请重试')),
+                          );
                         }
-                      },
-                      borderRadius: BorderRadius.circular(8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _StylePreview(
-                            style: style,
-                            selected: selected == style,
-                          ),
-                          const SizedBox(height: 6),
-                          Text(switch (style) {
-                            DesktopPlayerStyle.classic => '经典',
-                            DesktopPlayerStyle.vinyl => '彩胶',
-                          }, style: theme.textTheme.bodyMedium),
-                        ],
-                      ),
+                      }
+                    },
+                    borderRadius: BorderRadius.circular(8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _StylePreview(
+                          style: style,
+                          selected: selected == style,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(switch (style) {
+                          DesktopPlayerStyle.classic => '经典',
+                          DesktopPlayerStyle.vinyl => '彩胶',
+                        }, style: theme.textTheme.bodyMedium),
+                      ],
                     ),
                   ),
                 ),
+              ],
             ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -193,20 +196,7 @@ class _StylePreview extends ConsumerWidget {
                 if (vinyl) const Spacer(),
               ],
             ),
-            if (selected)
-              Positioned(
-                top: 7,
-                right: 7,
-                child: CircleAvatar(
-                  radius: 10,
-                  backgroundColor: colors.primary,
-                  child: Icon(
-                    Icons.check_rounded,
-                    color: colors.onPrimary,
-                    size: 16,
-                  ),
-                ),
-              ),
+            if (selected) const PlayerStyleCheck(),
           ],
         ),
       ),
