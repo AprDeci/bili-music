@@ -20,6 +20,7 @@ class PlayerLandscapePage extends ConsumerWidget {
     required this.display,
     required this.isFavorite,
     required this.onFavoriteToggle,
+    required this.onToggleOrientation,
     this.activeColor,
   });
 
@@ -28,6 +29,7 @@ class PlayerLandscapePage extends ConsumerWidget {
   final PlayerDisplayInfo display;
   final bool isFavorite;
   final VoidCallback? onFavoriteToggle;
+  final VoidCallback onToggleOrientation;
   final Color? activeColor;
 
   Future<void> _browseCovers(BuildContext context, WidgetRef ref) async {
@@ -92,6 +94,7 @@ class PlayerLandscapePage extends ConsumerWidget {
         landscape: true,
       ),
       controls: PlayerLandscapeControls(
+        onToggleOrientation: onToggleOrientation,
         isFavorite: isFavorite,
         onFavoriteToggle: onFavoriteToggle,
       ),

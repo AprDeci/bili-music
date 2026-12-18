@@ -36,6 +36,7 @@ class ClassicPlayerView extends ConsumerWidget {
       topBar: PlayerTopBar(
         currentPage: currentPage,
         onBack: () => Navigator.of(context).maybePop(),
+        onToggleOrientation: data.onToggleOrientation,
         onOpenMenu: data.onOpenMenu,
       ),
       topBarGap: 0,

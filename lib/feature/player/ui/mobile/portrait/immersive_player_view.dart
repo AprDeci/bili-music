@@ -124,6 +124,7 @@ class ImmersivePlayerView extends ConsumerWidget {
           currentPage: currentPage,
           padding: const EdgeInsets.symmetric(horizontal: 20),
           onBack: () => Navigator.of(context).maybePop(),
+          onToggleOrientation: data.onToggleOrientation,
           onOpenMenu: () => data.onOpenMenu(
             leading: data.item == null ? null : _buildMenuLeading,
           ),

@@ -11,6 +11,7 @@ typedef PlayerPortraitData = ({
   bool isFavorite,
   VoidCallback? onFavoriteToggle,
   VoidCallback onToggleSource,
+  VoidCallback onToggleOrientation,
   ValueChanged<double> onSeek,
   ValueChanged<Duration> onSeekLyrics,
   VoidCallback onToggleQueueMode,

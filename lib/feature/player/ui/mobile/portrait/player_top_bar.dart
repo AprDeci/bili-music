@@ -7,6 +7,7 @@ class PlayerTopBar extends StatelessWidget {
     super.key,
     required this.currentPage,
     required this.onBack,
+    required this.onToggleOrientation,
     required this.onOpenMenu,
     this.foregroundColor,
     this.padding = EdgeInsets.zero,
@@ -23,6 +24,7 @@ class PlayerTopBar extends StatelessWidget {
   final Color? foregroundColor;
   final int currentPage;
   final VoidCallback onBack;
+  final VoidCallback onToggleOrientation;
   final VoidCallback? onOpenMenu;
 
   @override
@@ -31,28 +33,39 @@ class PlayerTopBar extends StatelessWidget {
       height: height,
       child: Padding(
         padding: padding,
-        child: Row(
+        child: Stack(
+          alignment: Alignment.center,
           children: <Widget>[
-            IconButton(
-              onPressed: onBack,
-              color: foregroundColor,
-              tooltip: '收起播放页',
-              icon: const Icon(Icons.keyboard_arrow_down_rounded),
+            PlayerPageIndicator(
+              currentPage: currentPage,
+              foregroundColor: foregroundColor,
             ),
-            Expanded(
-              child: Center(
-                child: PlayerPageIndicator(
-                  currentPage: currentPage,
-                  foregroundColor: foregroundColor,
+            Row(
+              children: [
+                IconButton(
+                  onPressed: onBack,
+                  color: foregroundColor,
+                  tooltip: '收起播放页',
+                  icon: const Icon(Icons.keyboard_arrow_down_rounded),
                 ),
-              ),
-            ),
-            IconButton(
-              key: const Key('playerMenuButton'),
-              onPressed: onOpenMenu,
-              color: foregroundColor,
-              tooltip: '更多播放选项',
-              icon: menuIcon,
+                const Spacer(),
+                IconButton(
+                  onPressed: onToggleOrientation,
+                  color: foregroundColor,
+                  tooltip: '切换到横屏',
+                  icon: const HugeIcon(
+                    icon: HugeIcons.strokeRoundedOrientationPotraitToLandscape,
+                    size: 22,
+                  ),
+                ),
+                IconButton(
+                  key: const Key('playerMenuButton'),
+                  onPressed: onOpenMenu,
+                  color: foregroundColor,
+                  tooltip: '更多播放选项',
+                  icon: menuIcon,
+                ),
+              ],
             ),
           ],
         ),

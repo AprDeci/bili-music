@@ -47,6 +47,7 @@ import 'package:bilimusic/feature/player/ui/mobile/portrait/player_top_bar.dart'
 import 'package:bilimusic/router/util/player_page_route.dart';
 import 'package:coverflow_carousel/coverflow_carousel.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_lyric/flutter_lyric.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1216,6 +1217,58 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('player switches orientation and releases it on exit', (
+    tester,
+  ) async {
+    final requests = <List<Object?>>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'SystemChrome.setPreferredOrientations') {
+        requests.add(call.arguments as List<Object?>);
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await _pumpPlayer(
+      tester,
+      _metadata,
+      size: const Size(320, 568),
+      home: const PlayerPage(initialItem: _item),
+    );
+    final landscape = find.byTooltip('切换到横屏');
+    expect(
+      tester.getCenter(landscape).dx,
+      lessThan(tester.getCenter(find.byTooltip('更多播放选项')).dx),
+    );
+    expect(tester.getCenter(find.byType(PlayerPageIndicator)).dx, 160);
+    await tester.tap(landscape);
+    await tester.pumpAndSettle();
+    expect(requests.single, [
+      'DeviceOrientation.landscapeLeft',
+      'DeviceOrientation.landscapeRight',
+    ]);
+    tester.view.physicalSize = const Size(568, 320);
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(284, 20));
+    await tester.pumpAndSettle();
+    final portrait = find.byTooltip('切换到竖屏');
+    expect(
+      tester.getCenter(portrait).dx,
+      lessThan(tester.getCenter(find.byTooltip('喜欢')).dx),
+    );
+    await tester.tap(portrait);
+    await tester.pumpAndSettle();
+    expect(requests.last, ['DeviceOrientation.portraitUp']);
+    tester.view.physicalSize = const Size(320, 568);
+    await tester.pumpAndSettle();
+    expect(landscape, findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    expect(requests.last, isEmpty);
+  });
+
   testWidgets('landscape toolbar overlays lyrics without shifting content', (
     tester,
   ) async {
@@ -1243,7 +1296,7 @@ void main() {
           of: find.byType(PlayerLandscapeControls),
           matching: find.byType(IconButton),
         ),
-        visible ? findsOneWidget : findsNothing,
+        visible ? findsNWidgets(2) : findsNothing,
       );
       expect(tester.getRect(find.byType(PlayerLyricPage)), lyrics);
       expect(tester.getRect(find.byType(PlayerArtworkFrame)), artwork);

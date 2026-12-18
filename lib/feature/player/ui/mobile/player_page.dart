@@ -41,6 +41,7 @@ class PlayerPage extends ConsumerStatefulWidget {
 class _PlayerPageState extends ConsumerState<PlayerPage> {
   late final PageController _pageController;
   int _currentPage = 1;
+  bool _orientationOverridden = false;
 
   @override
   void initState() {
@@ -53,6 +54,9 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
 
   @override
   void dispose() {
+    if (_orientationOverridden) {
+      SystemChrome.setPreferredOrientations(const <DeviceOrientation>[]);
+    }
     _pageController.dispose();
     super.dispose();
   }
@@ -121,6 +125,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
               ),
             ),
             PlayerLandscapePage(
+              onToggleOrientation: _toggleOrientation,
               state: state,
               item: item,
               display: display,
@@ -136,6 +141,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
     }
 
     final PlayerPortraitData data = (
+      onToggleOrientation: _toggleOrientation,
       state: state,
       item: item,
       display: display,
@@ -167,6 +173,18 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
       controller: _pageController,
       currentPage: _currentPage,
       onPageChanged: (int index) => setState(() => _currentPage = index),
+    );
+  }
+
+  Future<void> _toggleOrientation() {
+    _orientationOverridden = true;
+    return SystemChrome.setPreferredOrientations(
+      MediaQuery.orientationOf(context) == Orientation.portrait
+          ? const [
+              DeviceOrientation.landscapeLeft,
+              DeviceOrientation.landscapeRight,
+            ]
+          : const [DeviceOrientation.portraitUp],
     );
   }
 
