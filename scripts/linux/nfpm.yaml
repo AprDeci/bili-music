@@ -11,6 +11,8 @@ contents:
   - src: build/linux/x64/release/bundle
     dst: /opt/bili-music
     type: tree
+  - src: build/linux/package-format
+    dst: /opt/bili-music/package-format
   - src: /opt/bili-music/bilimusic
     dst: /usr/bin/bilimusic
     type: symlink

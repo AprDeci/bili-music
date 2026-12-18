@@ -41,9 +41,8 @@ class ToastUtil {
                 Text(
                   message,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: colors.onInverseSurface,
-                  ),
+                  style: Theme.of(context).textTheme.bodyLarge
+                      ?.copyWith(color: colors.onInverseSurface),
                 ),
               ],
             ),
@@ -54,12 +53,12 @@ class ToastUtil {
   }
 
   /// 进度类提示：复用同一条 toast 原地刷新，避免高频调用排队堆积。
-  static void showProgress(String message) {
+  static Future<void> showProgress(String message) async {
     message = message.trim();
     if (message.isEmpty) {
       return;
     }
-    SmartDialog.showToast(
+    await SmartDialog.showToast(
       message,
       displayType: SmartToastType.onlyRefresh,
       displayTime: const Duration(seconds: 4),
