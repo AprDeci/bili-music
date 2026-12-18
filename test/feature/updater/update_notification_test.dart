@@ -4,7 +4,7 @@ import 'package:bilimusic/feature/updater/data/update_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('镜像候选=配置的镜像前缀 + 官方直链兜底', () {
+  test('本仓库的安装包增加同版本 CNB 候选，保留原有下载地址', () {
     expect(UpdateRepository.mirrorPrefixes, <String>[
       'https://gh-proxy.org/',
       'https://v6.gh-proxy.org/',
@@ -13,9 +13,17 @@ void main() {
     const String assetUrl =
         'https://github.com/AprDeci/bili-music/releases/download/v1.8.2/app.apk';
     expect(UpdateRepository.buildDownloadCandidates(assetUrl), <String>[
+      'https://cnb.cool/aprdeci/bili-music/-/releases/download/v1.8.2/app.apk',
       'https://gh-proxy.org/$assetUrl',
       'https://v6.gh-proxy.org/$assetUrl',
       assetUrl,
+    ]);
+    const String otherRepo =
+        'https://github.com/other/bili-music/releases/download/v1.8.2/app.apk';
+    expect(UpdateRepository.buildDownloadCandidates(otherRepo), <String>[
+      'https://gh-proxy.org/$otherRepo',
+      'https://v6.gh-proxy.org/$otherRepo',
+      otherRepo,
     ]);
   });
 
