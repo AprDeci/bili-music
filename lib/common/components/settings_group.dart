@@ -1,3 +1,4 @@
+import 'package:bilimusic/common/components/group_card.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
@@ -53,19 +54,7 @@ class SettingsGroup extends StatelessWidget {
                 ),
               ),
             ),
-          Card(
-            color:
-                theme.brightness == Brightness.light &&
-                    CardTheme.of(context).color == theme.scaffoldBackgroundColor
-                ? const Color(0xFFFAFAFA)
-                : null,
-            margin: EdgeInsets.zero,
-            elevation: 0,
-            surfaceTintColor: Colors.transparent,
-            clipBehavior: Clip.antiAlias,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.all(Radius.circular(18)),
-            ),
+          GroupCard(
             child: ListTileTheme.merge(
               contentPadding: const EdgeInsets.symmetric(horizontal: 14),
               horizontalTitleGap: 12,

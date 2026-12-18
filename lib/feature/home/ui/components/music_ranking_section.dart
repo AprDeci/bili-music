@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:bilimusic/common/components/bar_icon_button.dart';
 import 'package:bilimusic/common/components/cached_image.dart';
+import 'package:bilimusic/common/components/group_card.dart';
 import 'package:bilimusic/common/components/status_view.dart';
 import 'package:bilimusic/core/layout/app_layout.dart';
 import 'package:bilimusic/common/util/player_util.dart';
@@ -130,7 +131,6 @@ class _MusicRankingSplitView extends StatelessWidget {
               child: _MusicRankingGroup(
                 title: section.title,
                 items: section.items,
-                startRank: section.startRank,
                 onItemTap: (int localIndex) {
                   onItemTap(section.startIndex + localIndex);
                 },
@@ -161,7 +161,6 @@ class _MusicRankingSplitView extends StatelessWidget {
           title: index == 0 ? '热榜上半区' : '热榜下半区',
           items: items.sublist(start, end),
           startIndex: start,
-          startRank: start + 1,
         ),
       );
 
@@ -177,26 +176,22 @@ class _RankingSectionData {
     required this.title,
     required this.items,
     required this.startIndex,
-    required this.startRank,
   });
 
   final String title;
   final List<MusicRankingItem> items;
   final int startIndex;
-  final int startRank;
 }
 
 class _MusicRankingGroup extends StatelessWidget {
   const _MusicRankingGroup({
     required this.title,
     required this.items,
-    required this.startRank,
     required this.onItemTap,
   });
 
   final String title;
   final List<MusicRankingItem> items;
-  final int startRank;
   final ValueChanged<int> onItemTap;
 
   @override
@@ -216,88 +211,160 @@ class _MusicRankingGroup extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         SizedBox(
-          height: 202,
-          child: _MusicRankingPager(
-            items: items,
-            startRank: startRank,
-            onItemTap: onItemTap,
-          ),
+          height: _MusicRankingPager.height(context),
+          child: _MusicRankingPager(items: items, onItemTap: onItemTap),
         ),
       ],
     );
   }
 }
 
-class _MusicRankingPager extends StatelessWidget {
-  const _MusicRankingPager({
-    required this.items,
-    required this.startRank,
-    required this.onItemTap,
-  });
+class _MusicRankingPager extends StatefulWidget {
+  const _MusicRankingPager({required this.items, required this.onItemTap});
+  const _MusicRankingPager.loading() : items = const [], onItemTap = null;
+
+  static double height(BuildContext context) {
+    final TextScaler scaler = MediaQuery.textScalerOf(context);
+    final double textHeight = (scaler.scale(15) + scaler.scale(12)) * 1.2 + 10;
+    return 4 +
+        MusicRankingSection._columnSize *
+            (math.max(_RankingCardRow.coverSize, textHeight) +
+                2 * _RankingCardRow.verticalPadding);
+  }
 
   final List<MusicRankingItem> items;
-  final int startRank;
-  final ValueChanged<int> onItemTap;
+  final ValueChanged<int>? onItemTap;
+
+  @override
+  State<_MusicRankingPager> createState() => _MusicRankingPagerState();
+}
+
+class _MusicRankingPagerState extends State<_MusicRankingPager> {
+  final PageController _controller = PageController(viewportFraction: .89);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final List<List<MusicRankingItem>> columns = <List<MusicRankingItem>>[];
-    for (
-      int index = 0;
-      index < items.length;
-      index += MusicRankingSection._columnSize
-    ) {
-      final int end = math.min(
-        index + MusicRankingSection._columnSize,
-        items.length,
-      );
-      columns.add(items.sublist(index, end));
-    }
-
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        if (AppLayoutScope.of(context) == AppLayout.desktop) {
-          return _MusicRankingDesktopPager(
-            items: items,
-            startRank: startRank,
-            onItemTap: onItemTap,
-          );
-        }
-
-        final double pageWidth = math.min(constraints.maxWidth * 0.9, 620);
-        final double viewportFraction = constraints.maxWidth <= 0
-            ? 1
-            : pageWidth / constraints.maxWidth;
-
-        return PageView.builder(
-          controller: PageController(viewportFraction: viewportFraction),
-          padEnds: false,
-          itemCount: columns.length,
-          itemBuilder: (BuildContext context, int index) {
-            final bool isLastPage = index == columns.length - 1;
-
-            return Align(
-              alignment: Alignment.centerLeft,
+    const int rows = MusicRankingSection._columnSize;
+    final bool loading = widget.items.isEmpty;
+    return PageView.builder(
+      controller: _controller,
+      padEnds: false,
+      physics: loading ? const NeverScrollableScrollPhysics() : null,
+      itemCount: loading ? 2 : (widget.items.length + rows - 1) ~/ rows,
+      itemBuilder: (context, page) {
+        final int start = page * rows;
+        final int count = loading
+            ? rows
+            : math.min(rows, widget.items.length - start);
+        return Padding(
+          padding: const EdgeInsets.only(right: 12),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: GroupCard(
               child: Padding(
-                padding: EdgeInsets.only(right: isLastPage ? 0 : 20),
-                child: SizedBox(
-                  width: pageWidth,
-                  child: _MusicRankingColumn(
-                    items: columns[index],
-                    startRank:
-                        startRank + index * MusicRankingSection._columnSize,
-                    onItemTap: (int localIndex) {
-                      onItemTap(
-                        index * MusicRankingSection._columnSize + localIndex,
-                      );
-                    },
-                  ),
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (int i = start; i < start + count; i++)
+                      _RankingCardRow(
+                        item: loading ? null : widget.items[i],
+                        onTap: loading ? null : () => widget.onItemTap!(i),
+                      ),
+                  ],
                 ),
               ),
-            );
-          },
+            ),
+          ),
         );
       },
+    );
+  }
+}
+
+class _RankingCardRow extends StatelessWidget {
+  const _RankingCardRow({required this.item, required this.onTap});
+
+  static const double coverSize = 52;
+  static const double verticalPadding = 6;
+
+  final MusicRankingItem? item;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colors = theme.colorScheme;
+    final MusicRankingItem? song = item;
+    Widget placeholder(double width, double height) => Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(10),
+      ),
+    );
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          10,
+          verticalPadding,
+          14,
+          verticalPadding,
+        ),
+        child: Row(
+          children: [
+            if (song == null)
+              placeholder(coverSize, coverSize)
+            else
+              _RankingCover(item: song, size: coverSize),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (song == null)
+                    placeholder(160, 14)
+                  else
+                    Text(
+                      song.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontSize: 15,
+                        height: 1.2,
+                        fontWeight: FontWeight.w500,
+                        color: colors.onSurface,
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                  if (song == null)
+                    placeholder(86, 11)
+                  else
+                    Text(
+                      song.author,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 12,
+                        height: 1.2,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -577,45 +644,8 @@ class _MusicRankingLoadingGroup extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         SizedBox(
-          height: 202,
-          child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints constraints) {
-              if (AppLayoutScope.of(context) == AppLayout.desktop) {
-                return const Row(
-                  children: <Widget>[
-                    Expanded(child: _MusicRankingLoadingColumn()),
-                    SizedBox(width: 30),
-                    Expanded(child: _MusicRankingLoadingColumn()),
-                    SizedBox(width: 30),
-                    Expanded(child: _MusicRankingLoadingColumn()),
-                  ],
-                );
-              }
-
-              final double pageWidth = math.min(
-                constraints.maxWidth * 0.9,
-                620,
-              );
-
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                physics: const NeverScrollableScrollPhysics(),
-                child: Row(
-                  children: <Widget>[
-                    SizedBox(
-                      width: pageWidth,
-                      child: const _MusicRankingLoadingColumn(),
-                    ),
-                    const SizedBox(width: 20),
-                    SizedBox(
-                      width: pageWidth,
-                      child: const _MusicRankingLoadingColumn(itemCount: 2),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
+          height: _MusicRankingPager.height(context),
+          child: const _MusicRankingPager.loading(),
         ),
       ],
     );
@@ -623,9 +653,9 @@ class _MusicRankingLoadingGroup extends StatelessWidget {
 }
 
 class _MusicRankingLoadingColumn extends StatelessWidget {
-  const _MusicRankingLoadingColumn({this.itemCount = 3});
+  const _MusicRankingLoadingColumn();
 
-  final int itemCount;
+  static const int itemCount = MusicRankingSection._columnSize;
 
   @override
   Widget build(BuildContext context) {
@@ -767,7 +797,7 @@ class _MusicRankingTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           child: Row(
             children: <Widget>[
-              _RankingCover(item: item, rank: rank, size: 50),
+              _RankingCover(item: item, size: 50),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(
@@ -819,10 +849,9 @@ class _MusicRankingTile extends StatelessWidget {
 }
 
 class _RankingCover extends StatelessWidget {
-  const _RankingCover({required this.item, required this.rank, this.size = 44});
+  const _RankingCover({required this.item, required this.size});
 
   final MusicRankingItem item;
-  final int rank;
   final double size;
 
   @override
