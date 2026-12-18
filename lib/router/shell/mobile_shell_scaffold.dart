@@ -178,9 +178,8 @@ class _MobileShellScaffoldState extends ConsumerState<MobileShellScaffold> {
       horizontalPadding: 0,
       unselectedIconColor: theme.textTheme.bodyMedium?.color ?? Colors.black,
       selectedIconColor: colorScheme.primary,
-      indicatorColor: ColorUtil.getLight(
-        colorScheme.primary,
-      ).withValues(alpha: 0.2),
+      indicatorColor: ColorUtil.getLight(colorScheme.primary)
+          .withValues(alpha: 0.2),
       tabs: const <GlassTab>[
         GlassTab(
           icon: HugeIcon(icon: HugeIcons.strokeRoundedHome07, size: 20),
@@ -204,13 +203,6 @@ class _MobileShellScaffoldState extends ConsumerState<MobileShellScaffold> {
         color: colorScheme.surface,
         borderRadius: BorderRadius.circular(_bottomBarCornerRadius),
         border: Border.all(color: colorScheme.primary.withValues(alpha: 0.08)),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 30,
-            offset: Offset(0, 16),
-          ),
-        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(_bottomBarCornerRadius),
