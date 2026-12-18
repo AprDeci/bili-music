@@ -10,13 +10,11 @@ class VinylBackdrop extends StatelessWidget {
     required this.color,
     required this.coverUrl,
     required this.playing,
-    this.preview = false,
   });
 
   final Color? color;
   final String coverUrl;
   final bool playing;
-  final bool preview;
 
   @override
   Widget build(BuildContext context) {
@@ -32,8 +30,7 @@ class VinylBackdrop extends StatelessWidget {
               source.lightness * 0.1,
         )
         .toColor();
-    final bool paused =
-        preview || !playing || MediaQuery.disableAnimationsOf(context);
+    final bool paused = !playing || MediaQuery.disableAnimationsOf(context);
     return ColoredBox(
       color: dark ? const Color(0xFF1C1B20) : const Color(0xFFDDDCE1),
       child: LayoutBuilder(
@@ -94,7 +91,6 @@ class VinylBackdrop extends StatelessWidget {
                             Image.asset(
                               PlayerAssets.vinylTexture.path,
                               excludeFromSemantics: true,
-                              cacheWidth: preview ? 256 : null,
                             ),
                             Center(
                               child: ClipOval(

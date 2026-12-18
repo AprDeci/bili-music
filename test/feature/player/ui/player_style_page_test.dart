@@ -1,9 +1,8 @@
 import 'dart:io';
 
 import 'package:bilimusic/core/hive/hive_keys.dart';
-import 'package:bilimusic/feature/player/domain/player_display_info.dart';
+import 'package:bilimusic/feature/player/domain/player_assets.dart';
 import 'package:bilimusic/feature/player/domain/player_style.dart';
-import 'package:bilimusic/feature/player/logic/display/player_display_provider.dart';
 import 'package:bilimusic/feature/player/logic/display/player_style_logic.dart';
 import 'package:bilimusic/feature/player/ui/desktop/components/player_style_panel.dart';
 import 'package:bilimusic/feature/player/ui/mobile/player_style_page.dart';
@@ -56,13 +55,8 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          playerDisplayProvider.overrideWith(
-            (ref) => const PlayerDisplayInfo(),
-          ),
-        ],
-        child: const MaterialApp(
+      const ProviderScope(
+        child: MaterialApp(
           home: Scaffold(
             body: Align(
               alignment: Alignment.topRight,
@@ -73,6 +67,11 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 16));
+    final previews = tester.widgetList<Image>(find.byType(Image));
+    expect(previews.map((image) => image.image), [
+      AssetImage(PlayerAssets.desktopClassicPreview.path),
+      AssetImage(PlayerAssets.desktopVinylPreview.path),
+    ]);
     final classic = tester.getTopLeft(find.text('经典'));
     final vinyl = tester.getTopLeft(find.text('彩胶'));
     expect(vinyl.dx, classic.dx);
