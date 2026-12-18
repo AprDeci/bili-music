@@ -9,6 +9,10 @@ mkdir "$tmp/rpm" "$tmp/arch"
 dpkg-deb -x "$prefix-amd64.deb" "$tmp/deb"
 bsdtar -xf "$prefix-x86_64.rpm" -C "$tmp/rpm"
 bsdtar -xf "$prefix-x86_64.pkg.tar.zst" -C "$tmp/arch"
+grep -Fxq 'pkgname = bili-music' "$tmp/arch/.PKGINFO"
+version=${1#v}
+version=${version/-/pre}
+grep -Fxq "pkgver = ${version//-/_}-1" "$tmp/arch/.PKGINFO"
 grep -Fxq 'arch = x86_64' "$tmp/arch/.PKGINFO"
 grep -Fxq 'depend = mpv' "$tmp/arch/.PKGINFO"
 tar -xzf "$prefix-x86_64.tar.gz" -C "$tmp"
