@@ -94,6 +94,29 @@ class PlayerSubtitleController extends _$PlayerSubtitleController {
     );
   }
 
+  Future<List<BiliSubtitleLine>> calibrationLines() async {
+    final track = state.tracks
+        .where((track) => !track.isTranslated)
+        .firstOrNull;
+    final stableId = state.stableId;
+    if (track == null ||
+        stableId == null ||
+        state.usesSubtitles ||
+        state.pendingTrackId != null) {
+      return const [];
+    }
+    final discovery = _discoveryGeneration;
+    final selection = _selectionGeneration;
+    final lines =
+        _lineCache[track.id] ??
+        await _fetchLines(track, discovery, stableId, selection);
+    if (!_isCurrent(discovery, stableId) || selection != _selectionGeneration) {
+      return const [];
+    }
+    if (lines.isNotEmpty) _lineCache[track.id] = lines;
+    return lines;
+  }
+
   Future<bool> selectTrack(String trackId) async {
     final BiliSubtitleTrack? track = state.tracks
         .where((value) => value.id == trackId)

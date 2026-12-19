@@ -42,7 +42,7 @@ final class MetadataControllerProvider
 }
 
 String _$metadataControllerHash() =>
-    r'366c3a6e41194120a43be71dd49511fdcaee8c91';
+    r'f9ddf7965228e3995224b5a88c056a39ed401bbe';
 
 abstract class _$MetadataController extends $Notifier<MetadataState> {
   MetadataState build();

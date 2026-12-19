@@ -15,6 +15,9 @@ import 'package:bilimusic/feature/meting/domain/meting_server.dart';
 import 'package:bilimusic/feature/meting/logic/meting_source_preference_logic.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
+import 'package:bilimusic/feature/player/logic/display/player_display_metadata.dart';
+import 'package:bilimusic/feature/player/logic/lyrics/lyric_calibration.dart';
+import 'package:bilimusic/feature/player/logic/lyrics/player_subtitle_controller.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:bilimusic/feature/player/logic/chapters/chapter_cache_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -30,9 +33,16 @@ class MetadataController extends _$MetadataController {
   );
 
   int _generation = 0;
+  Metadata? _calibrating;
+  Future<bool>? _calibration;
 
   @override
   MetadataState build() {
+    ref.listen(playerSubtitleControllerProvider, (previous, next) {
+      if (next.tracks.isNotEmpty && previous?.tracks != next.tracks) {
+        _tryAutoCalibration();
+      }
+    });
     ref.listen<PlayerState>(playerControllerProvider, (
       PlayerState? previous,
       PlayerState next,
@@ -72,6 +82,74 @@ class MetadataController extends _$MetadataController {
     await _loadForState(playerState, ignoreCache: true);
   }
 
+  void _tryAutoCalibration() {
+    final metadata = state.metadata;
+    if (metadata == null ||
+        metadata.lyricOffsetResolved ||
+        metadata.lyricOffsetMs != 0) {
+      return;
+    }
+    final subtitles = ref.read(playerSubtitleControllerProvider);
+    if (!subtitles.tracks.any((track) => !track.isTranslated)) return;
+    unawaited(_autoCalibrate());
+  }
+
+  Future<void> _autoCalibrate() async {
+    try {
+      await calibrateOffset();
+    } on Object catch (error) {
+      _logger.e('automatic lyric calibration failed', error);
+    }
+  }
+
+  Future<bool> calibrateOffset() async {
+    final metadata = state.metadata;
+    final lyrics = resolveDisplayLyrics(metadata);
+    if (metadata == null ||
+        lyrics == null ||
+        ref.read(playerSubtitleControllerProvider).stableId !=
+            metadata.stableId) {
+      return false;
+    }
+    if (identical(_calibrating, metadata) && _calibration != null) {
+      return _calibration!;
+    }
+    _calibrating = metadata;
+    final pending = _calibrate(metadata, lyrics, _generation);
+    _calibration = pending;
+    try {
+      return await pending;
+    } finally {
+      if (identical(_calibration, pending)) {
+        _calibration = null;
+        _calibrating = null;
+      }
+    }
+  }
+
+  Future<bool> _calibrate(
+    Metadata metadata,
+    String lyrics,
+    int generation,
+  ) async {
+    final lines = await ref
+        .read(playerSubtitleControllerProvider.notifier)
+        .calibrationLines();
+    if (!ref.mounted ||
+        generation != _generation ||
+        !identical(state.metadata, metadata) ||
+        lines.isEmpty ||
+        ref.read(playerControllerProvider).currentItem?.stableId !=
+            metadata.stableId) {
+      return false;
+    }
+    final target = calibratedLyricOffsetMs(lyrics, lines);
+    if (target == null) return false;
+    final delta = target - resolveDisplayLyricOffsetMs(metadata);
+    if (delta != 0 || !metadata.lyricOffsetResolved) await adjustOffset(delta);
+    return true;
+  }
+
   Future<void> adjustOffset(int deltaMs) async {
     final PlayerState playerState = ref.read(playerControllerProvider);
     final PlayableItem? item = playerState.currentItem;
@@ -86,6 +164,7 @@ class MetadataController extends _$MetadataController {
 
     final Metadata updatedMetadata = metadata.copyWith(
       lyricOffsetMs: metadata.lyricOffsetMs + deltaMs,
+      lyricOffsetResolved: true,
       updatedAt: DateTime.now(),
     );
     state = state.copyWith(metadata: updatedMetadata);
@@ -110,6 +189,7 @@ class MetadataController extends _$MetadataController {
 
     final Metadata updatedMetadata = metadata.copyWith(
       lyricOffsetMs: 0,
+      lyricOffsetResolved: true,
       updatedAt: DateTime.now(),
     );
     state = state.copyWith(metadata: updatedMetadata);
@@ -216,6 +296,9 @@ class MetadataController extends _$MetadataController {
         metadata: withOffset,
         context: context,
       );
+      if (ref.mounted && identical(state.metadata, withOffset)) {
+        _tryAutoCalibration();
+      }
     } on MetingException catch (error) {
       if (!_isActiveRequest(requestGeneration, currentItem, context)) {
         return;
@@ -279,6 +362,7 @@ class MetadataController extends _$MetadataController {
           metadata: _withChapterOffset(cached, context),
           hasSearched: true,
         );
+        _tryAutoCalibration();
         return;
       }
     }
@@ -309,6 +393,9 @@ class MetadataController extends _$MetadataController {
         metadata: metadata,
         context: context,
       );
+      if (ref.mounted && identical(state.metadata, metadata)) {
+        _tryAutoCalibration();
+      }
     } on MetingException catch (error) {
       if (!_isActiveRequest(requestGeneration, item, context)) {
         return;

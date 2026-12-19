@@ -16,9 +16,12 @@ import 'package:bilimusic/feature/metadata/logic/metadata_lookup_service.dart';
 import 'package:bilimusic/feature/meting/data/meting_repository.dart';
 import 'package:bilimusic/feature/meting/domain/meting_search_item.dart';
 import 'package:bilimusic/feature/meting/domain/meting_server.dart';
+import 'package:bilimusic/feature/player/domain/bili_subtitle.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
+import 'package:bilimusic/feature/player/domain/player_subtitle_state.dart';
 import 'package:bilimusic/feature/player/domain/playback_chapter.dart';
+import 'package:bilimusic/feature/player/logic/lyrics/player_subtitle_controller.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,6 +56,60 @@ void main() {
   tearDown(() async {
     await Hive.close();
     await directory.delete(recursive: true);
+  });
+
+  final timed = _metadata.copyWith(
+    lyrics: '[00:01.00]第一句歌词\n[00:04.00]第二句歌词\n[00:07.00]第三句歌词',
+  );
+  for (final cached in [true, false]) {
+    test('automatic calibration, cached lyrics: $cached', () async {
+      final fixture = _Fixture(_music);
+      if (cached) {
+        fixture.cache.load = (_) async => timed;
+      } else {
+        fixture.lookup.resolve = (_) async => _result(timed);
+        fixture.subtitles.ready = true;
+      }
+      fixture.controller;
+      await fixture.flush();
+      if (cached) fixture.subtitles.publish();
+      await fixture.flush();
+      expect(fixture.metadata.lyricOffsetMs, -500);
+      expect(fixture.metadata.lyricOffsetResolved, isTrue);
+      expect(fixture.subtitles.requests, 1);
+    });
+  }
+
+  test(
+    'automatic calibration preserves saved adjustments including reset',
+    () async {
+      final fixture = _Fixture(_music);
+      fixture.subtitles.ready = true;
+      fixture.cache.load = (_) async => timed.copyWith(lyricOffsetMs: 500);
+      await fixture.flushAfterLoad();
+      expect(fixture.metadata.lyricOffsetMs, 500);
+      await fixture.controller.resetOffset();
+      fixture.subtitles.publish();
+      await fixture.flush();
+      expect(fixture.metadata.lyricOffsetMs, 0);
+      expect(fixture.metadata.lyricOffsetResolved, isTrue);
+      expect(fixture.subtitles.requests, 0);
+    },
+  );
+
+  test('manual adjustment wins over pending automatic calibration', () async {
+    final fixture = _Fixture(_music);
+    fixture.cache.load = (_) async => timed;
+    fixture.subtitles.ready = true;
+    final gate = Completer<void>();
+    fixture.subtitles.wait = gate.future;
+    await fixture.flushAfterLoad();
+    final pending = fixture.controller.calibrateOffset();
+    await fixture.controller.adjustOffset(500);
+    gate.complete();
+    expect(await pending, isFalse);
+    expect(fixture.metadata.lyricOffsetMs, 500);
+    expect(fixture.subtitles.requests, 1);
   });
 
   for (final initial in [_music.copyWith(cid: null), _music]) {
@@ -310,6 +367,7 @@ class _Fixture {
     container = ProviderContainer(
       overrides: [
         playerControllerProvider.overrideWith(() => player),
+        playerSubtitleControllerProvider.overrideWith(() => subtitles),
         favoritesControllerProvider.overrideWith(_Favorites.new),
         metadataCacheRepositoryProvider.overrideWithValue(cache),
         metadataLookupServiceProvider.overrideWithValue(lookup),
@@ -320,6 +378,13 @@ class _Fixture {
   }
 
   final _Player player;
+  final subtitles = _Subtitles();
+  Metadata get metadata => container.read(metadataControllerProvider).metadata!;
+  Future<void> flushAfterLoad() {
+    controller;
+    return flush();
+  }
+
   final _Cache cache = _Cache();
   final _Lookup lookup = _Lookup();
   final _Meting meting = _Meting();
@@ -329,6 +394,43 @@ class _Fixture {
   Future<void> flush() async {
     await container.pump();
     await Future<void>.delayed(Duration.zero);
+  }
+}
+
+class _Subtitles extends PlayerSubtitleController {
+  bool ready = false;
+  int requests = 0;
+  Future<void>? wait;
+  @override
+  PlayerSubtitleState build() => PlayerSubtitleState(
+    stableId: _music.stableId,
+    tracks: [
+      if (ready)
+        const BiliSubtitleTrack(
+          id: 'zh',
+          language: 'zh',
+          label: '中文',
+          url: 'https://example.com/zh',
+        ),
+    ],
+  );
+  void publish() {
+    ready = true;
+    state = build();
+  }
+
+  @override
+  Future<List<BiliSubtitleLine>> calibrationLines() async {
+    requests++;
+    await wait;
+    return [
+      for (final (i, text) in ['第一句歌词', '第二句歌词', '第三句歌词'].indexed)
+        BiliSubtitleLine(
+          startMs: 1500 + i * 3000,
+          endMs: 2500 + i * 3000,
+          text: text,
+        ),
+    ];
   }
 }
 

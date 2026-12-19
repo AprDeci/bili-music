@@ -19,13 +19,41 @@ Future<void> showLyricOffsetSheet(BuildContext context) async {
   );
 }
 
-class _LyricOffsetSheet extends ConsumerWidget {
+class _LyricOffsetSheet extends ConsumerStatefulWidget {
   const _LyricOffsetSheet();
 
+  @override
+  ConsumerState<_LyricOffsetSheet> createState() => _LyricOffsetSheetState();
+}
+
+class _LyricOffsetSheetState extends ConsumerState<_LyricOffsetSheet> {
   static const int _stepMs = 500;
+  bool _busy = false;
+  String? _message;
+
+  Future<void> _calibrate() async {
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    String message;
+    try {
+      final applied = await ref
+          .read(metadataControllerProvider.notifier)
+          .calibrateOffset();
+      message = applied ? '已校准' : '匹配不足，已保留原偏移';
+    } on Object {
+      message = '校准失败，请重试';
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _message = message;
+    });
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final item = ref.watch(
       playerControllerProvider.select((value) => value.currentItem),
     );
@@ -45,6 +73,7 @@ class _LyricOffsetSheet extends ConsumerWidget {
         ? subtitleState.offsetMs
         : resolveDisplayLyricOffsetMs(metadataState.metadata);
     void adjustOffset(int deltaMs) {
+      setState(() => _message = null);
       if (usesSubtitles) {
         ref
             .read(playerSubtitleControllerProvider.notifier)
@@ -66,7 +95,7 @@ class _LyricOffsetSheet extends ConsumerWidget {
             children: <Widget>[
               IconButton(
                 tooltip: '歌词延后 0.5 秒',
-                onPressed: () => adjustOffset(-_stepMs),
+                onPressed: _busy ? null : () => adjustOffset(-_stepMs),
                 icon: const Icon(Icons.remove_rounded),
               ),
               SizedBox(
@@ -83,12 +112,36 @@ class _LyricOffsetSheet extends ConsumerWidget {
               ),
               IconButton(
                 tooltip: '歌词提前 0.5 秒',
-                onPressed: () => adjustOffset(_stepMs),
+                onPressed: _busy ? null : () => adjustOffset(_stepMs),
                 icon: const Icon(Icons.add_rounded),
               ),
             ],
           ),
         ),
+        if (!usesSubtitles &&
+            item != null &&
+            subtitleState.stableId == item.stableId &&
+            metadataState.metadata?.stableId == item.stableId &&
+            resolveDisplayLyrics(metadataState.metadata) != null &&
+            subtitleState.tracks.any((track) => !track.isTranslated))
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextButton.icon(
+                    onPressed: _busy ? null : _calibrate,
+                    icon: const Icon(Icons.auto_fix_high_rounded),
+                    label: Text(_busy ? '校准中…' : '自动校准'),
+                  ),
+                  if (_message != null)
+                    Text(_message!, style: theme.textTheme.bodySmall),
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }

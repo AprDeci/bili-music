@@ -189,7 +189,7 @@ types:
         index: 4
   Metadata:
     typeId: 9
-    nextIndex: 9
+    nextIndex: 10
     fields:
       stableId:
         index: 0
@@ -209,6 +209,8 @@ types:
         index: 7
       lyricBaseOffsetMs:
         index: 8
+      lyricOffsetResolved:
+        index: 9
   FavoriteCollectionSource:
     typeId: 10
     nextIndex: 2

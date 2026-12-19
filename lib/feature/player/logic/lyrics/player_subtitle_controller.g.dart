@@ -90,7 +90,7 @@ final class PlayerSubtitleControllerProvider
 }
 
 String _$playerSubtitleControllerHash() =>
-    r'113860d640b2a376cc43cee557e3710d1106fe3c';
+    r'fe426aa2532fafefdc0de4dd422b25c29db0bc78';
 
 abstract class _$PlayerSubtitleController
     extends $Notifier<PlayerSubtitleState> {

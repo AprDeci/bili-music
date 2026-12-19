@@ -15,6 +15,7 @@ abstract class Metadata with _$Metadata {
     String? albumArtUrl,
     @Default(0) int lyricBaseOffsetMs,
     @Default(0) int lyricOffsetMs,
+    @Default(false) bool lyricOffsetResolved,
     DateTime? updatedAt,
   }) = _Metadata;
 

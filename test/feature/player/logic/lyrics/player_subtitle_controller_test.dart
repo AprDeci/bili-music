@@ -3,6 +3,10 @@ import 'dart:async';
 import 'package:bilimusic/common/domain/collection_kind.dart';
 import 'package:bilimusic/core/bili/session/bili_session.dart';
 import 'package:bilimusic/core/bili/session/bili_session_controller.dart';
+import 'package:bilimusic/feature/metadata/domain/metadata.dart';
+import 'package:bilimusic/feature/metadata/domain/metadata_state.dart';
+import 'package:bilimusic/feature/metadata/logic/metadata_controller.dart';
+import 'package:bilimusic/feature/metadata/ui/components/lyric_offset_sheet.dart';
 import 'package:bilimusic/feature/player/data/bili_subtitle_repository.dart';
 import 'package:bilimusic/feature/player/domain/bili_subtitle.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
@@ -11,6 +15,7 @@ import 'package:bilimusic/feature/player/domain/player_subtitle_state.dart';
 import 'package:bilimusic/feature/player/logic/lyrics/player_subtitle_controller.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -48,6 +53,95 @@ const _lines = <BiliSubtitleLine>[
 ];
 
 void main() {
+  testWidgets('offset sheet calibrates twice and allows manual adjustment', (
+    tester,
+  ) async {
+    final fixture = _Fixture();
+    fixture.repository.load = (_) async => [
+      for (final (text, ms) in [
+        ('第一句歌词', 10000),
+        ('第二句歌词', 13000),
+        ('第三句歌词', 16000),
+      ])
+        BiliSubtitleLine(startMs: ms, endMs: ms + 1000, text: text),
+    ];
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: fixture.container,
+        child: MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showLyricOffsetSheet(context),
+                child: const Text('偏移'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('偏移'));
+    await tester.pumpAndSettle();
+    expect(find.text('-2.5s'), findsOneWidget);
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.text('自动校准'));
+      await tester.pumpAndSettle();
+      expect(find.text('已校准'), findsOneWidget);
+      expect(find.text('+2.0s'), findsOneWidget);
+    }
+    await tester.tap(find.byTooltip('歌词延后 0.5 秒'));
+    await tester.pumpAndSettle();
+    expect(find.text('+1.5s'), findsOneWidget);
+  });
+
+  test(
+    'calibrates once relative to chapter without switching tracks',
+    () async {
+      final fixture = _Fixture();
+      fixture.repository.load = (_) async => [
+        for (final (text, ms) in [
+          ('第一句歌词', 17200),
+          ('第二句歌词', 20100),
+          ('第三句歌词', 23300),
+          ('错位的一句', 47000),
+        ])
+          BiliSubtitleLine(startMs: ms, endMs: ms + 1000, text: text),
+      ];
+      await fixture.discover();
+      final controller = fixture.container.read(
+        metadataControllerProvider.notifier,
+      );
+      for (var i = 0; i < 2; i++) {
+        expect(await controller.calibrateOffset(), isTrue);
+        expect(
+          fixture.container
+              .read(metadataControllerProvider)
+              .metadata!
+              .lyricOffsetMs,
+          -2200,
+        );
+      }
+      expect(fixture.value.usesSubtitles, isFalse);
+      expect(fixture.repository.loadedTracks, ['zh']);
+    },
+  );
+
+  test('insufficient matches preserve manual offset', () async {
+    final fixture = _Fixture();
+    await fixture.discover();
+    final controller = fixture.container.read(
+      metadataControllerProvider.notifier,
+    );
+    expect(await controller.calibrateOffset(), isFalse);
+    expect(
+      fixture.container
+          .read(metadataControllerProvider)
+          .metadata!
+          .lyricOffsetMs,
+      500,
+    );
+  });
+
   test(
     'defaults to Meting and discovers tracks without fetching their content',
     () async {
@@ -557,6 +651,7 @@ class _Fixture {
       session = _SessionController(session) {
     container = ProviderContainer(
       overrides: [
+        metadataControllerProvider.overrideWith(_MetadataController.new),
         playerControllerProvider.overrideWith(() => player),
         biliSessionControllerProvider.overrideWith(() => this.session),
         biliSubtitleRepositoryProvider.overrideWithValue(repository),
@@ -578,6 +673,29 @@ class _Fixture {
     await container.pump();
     container.read(playerSubtitleControllerProvider);
     await Future<void>.delayed(Duration.zero);
+  }
+}
+
+class _MetadataController extends MetadataController {
+  @override
+  MetadataState build() => MetadataState(
+    stableId: _item.stableId,
+    metadata: Metadata(
+      stableId: _item.stableId,
+      lyricBaseOffsetMs: -3000,
+      lyricOffsetMs: 500,
+      lyrics: '[00:12.00]第一句，歌词！\n[00:15.00]第二句歌词\n[00:18.00]第三句歌词\n[00:21.00]错位的一句',
+    ),
+  );
+
+  @override
+  Future<void> adjustOffset(int deltaMs) async {
+    final metadata = state.metadata!;
+    state = state.copyWith(
+      metadata: metadata.copyWith(
+        lyricOffsetMs: metadata.lyricOffsetMs + deltaMs,
+      ),
+    );
   }
 }
 
