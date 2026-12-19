@@ -63,7 +63,9 @@ class _FavoriteUpTile extends ConsumerWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: theme.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w700,
+          fontWeight: AppLayoutScope.of(context) == AppLayout.desktop
+              ? FontWeight.w400
+              : FontWeight.w700,
         ),
       ),
       subtitle: Text(

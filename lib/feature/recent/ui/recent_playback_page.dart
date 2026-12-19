@@ -116,7 +116,7 @@ class _RecentPlaybackPageState extends ConsumerState<RecentPlaybackPage> {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: theme.textTheme.titleSmall?.copyWith(
-        fontWeight: widget.desktop ? FontWeight.w700 : FontWeight.w500,
+        fontWeight: widget.desktop ? FontWeight.w400 : FontWeight.w500,
       ),
     );
 
@@ -154,7 +154,9 @@ class _RecentPlaybackPageState extends ConsumerState<RecentPlaybackPage> {
                               ? '已选 ${selectedIds.length} 项'
                               : _sourceLabel,
                           style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
+                            fontWeight: widget.desktop
+                                ? FontWeight.w500
+                                : FontWeight.w700,
                           ),
                         ),
                       ),

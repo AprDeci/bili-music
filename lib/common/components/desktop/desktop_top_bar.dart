@@ -586,7 +586,7 @@ class _DesktopHistoryPane extends StatelessWidget {
                 Text(
                   '搜索历史',
                   style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
                 const Spacer(),
@@ -609,7 +609,7 @@ class _DesktopHistoryPane extends StatelessWidget {
                         '暂无搜索历史',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w400,
                         ),
                       ),
                     ),
@@ -639,7 +639,7 @@ class _DesktopHistoryPane extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                     style: theme.textTheme.bodyMedium?.copyWith(
                                       color: colorScheme.onSurface,
-                                      fontWeight: FontWeight.w600,
+                                      fontWeight: FontWeight.w400,
                                     ),
                                   ),
                                 ),

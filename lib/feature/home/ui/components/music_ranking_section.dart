@@ -23,6 +23,7 @@ class MusicRankingSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
+    final bool desktop = AppLayoutScope.of(context) == AppLayout.desktop;
     final ColorScheme colorScheme = theme.colorScheme;
     final AsyncValue<List<MusicRankingItem>> ranking = ref.watch(
       musicRankingControllerProvider,
@@ -36,10 +37,10 @@ class MusicRankingSection extends ConsumerWidget {
           Text(
             '近期音乐区热榜',
             style: theme.textTheme.displaySmall?.copyWith(
-              fontWeight: FontWeight.w900,
+              fontWeight: desktop ? FontWeight.w500 : FontWeight.w900,
               color: colorScheme.onSurface,
               fontSize: 18,
-              letterSpacing: -1.3,
+              letterSpacing: desktop ? 0 : -1.3,
               height: 1,
             ),
           ),
@@ -895,7 +896,9 @@ class _TagBadge extends StatelessWidget {
         style: TextStyle(
           color: primary,
           fontSize: 10,
-          fontWeight: FontWeight.w800,
+          fontWeight: AppLayoutScope.of(context) == AppLayout.desktop
+              ? FontWeight.w400
+              : FontWeight.w800,
           height: 1,
         ),
       ),

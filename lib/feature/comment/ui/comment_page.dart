@@ -326,7 +326,9 @@ class _CommentHeader extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: AppLayoutScope.of(context) == AppLayout.desktop
+                      ? FontWeight.w500
+                      : FontWeight.w800,
                   height: 1.3,
                 ),
               ),
@@ -411,9 +413,8 @@ class _CommentSectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       title,
-      style: Theme.of(
-        context,
-      ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+      style: Theme.of(context).textTheme.titleMedium
+          ?.copyWith(fontWeight: FontWeight.w800),
     );
   }
 }

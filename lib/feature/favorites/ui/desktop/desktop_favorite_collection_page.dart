@@ -656,7 +656,7 @@ class _DesktopFavoriteCollectionPageState
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
                     subtitle: Text(
@@ -837,7 +837,7 @@ class _DesktopFavoriteBatchActionBar extends StatelessWidget {
         Text(
           '已选 $selectedCount 项',
           style: Theme.of(context).textTheme.titleSmall
-              ?.copyWith(fontWeight: FontWeight.w700),
+              ?.copyWith(fontWeight: FontWeight.w500),
         ),
         const SizedBox(width: 16),
         TextButton(

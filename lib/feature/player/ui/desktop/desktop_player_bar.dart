@@ -182,7 +182,7 @@ class _TrackSection extends StatelessWidget {
                   child: PingPongMarqueePlus(
                     text: display.title ?? '未选择播放内容',
                     style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w400,
                     ),
                     speed: 40,
                     pauseDuration: const Duration(seconds: 2),

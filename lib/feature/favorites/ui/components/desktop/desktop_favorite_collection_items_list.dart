@@ -129,7 +129,7 @@ class DesktopFavoriteCollectionItemsList extends ConsumerWidget {
       entry: item,
       selected: state.selected,
       coverRadius: 14,
-      titleWeight: FontWeight.w700,
+      titleWeight: FontWeight.w400,
       onTap: state.handleTap,
       onLongPress: state.enterMultiSelectAndToggle,
       onPlay: () {
@@ -175,7 +175,7 @@ class DesktopFavoriteCollectionItemsList extends ConsumerWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: Theme.of(context).textTheme.titleSmall
-          ?.copyWith(fontWeight: FontWeight.w700),
+          ?.copyWith(fontWeight: FontWeight.w400),
     );
   }
 

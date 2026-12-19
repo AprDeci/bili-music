@@ -368,7 +368,7 @@ class _DownloadedTrackTile extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: desktop ? FontWeight.w700 : FontWeight.w500,
+            fontWeight: desktop ? FontWeight.w400 : FontWeight.w500,
           ),
         ),
         subtitle: Text(

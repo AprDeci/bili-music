@@ -849,7 +849,7 @@ class _SidebarAccountHeader extends ConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
@@ -1006,7 +1006,7 @@ class _SidebarListItem extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: foregroundColor,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: isSelected ? FontWeight.w500 : FontWeight.w400,
                   ),
                 ),
               ),
@@ -1115,7 +1115,7 @@ class _PlaylistTabButton extends StatelessWidget {
               color: selected
                   ? colorScheme.onSurface
                   : colorScheme.onSurfaceVariant,
-              fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+              fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
             ),
           ),
         ),

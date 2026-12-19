@@ -1,5 +1,6 @@
 import 'package:bilimusic/common/components/cached_image.dart';
 import 'package:bilimusic/common/util/player_util.dart';
+import 'package:bilimusic/core/layout/app_layout.dart';
 import 'package:bilimusic/feature/recent/domain/recent_playback_entry.dart';
 import 'package:bilimusic/feature/recent/logic/recent_playback_controller.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ class RecentPlaybackSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
+    final bool desktop = AppLayoutScope.of(context) == AppLayout.desktop;
     final ColorScheme colorScheme = theme.colorScheme;
     final List<RecentPlaybackEntry> items = ref
         .watch(recentPlaybackControllerProvider)
@@ -40,10 +42,12 @@ class RecentPlaybackSection extends ConsumerWidget {
                       child: Text(
                         '最近播放',
                         style: theme.textTheme.displaySmall?.copyWith(
-                          fontWeight: FontWeight.w900,
+                          fontWeight: desktop
+                              ? FontWeight.w500
+                              : FontWeight.w900,
                           color: colorScheme.onSurface,
                           fontSize: 18,
-                          letterSpacing: -1.3,
+                          letterSpacing: desktop ? 0 : -1.3,
                           height: 1,
                         ),
                       ),
