@@ -85,12 +85,11 @@ void main() {
       final pending = Completer<Object?>();
       int lyricCalls = 0;
       final service = _service(
-        searchRequest:
-            ({
-              required MetingServer server,
-              required String keyword,
-              required Map<String, dynamic> option,
-            }) => pending.future,
+        searchRequest: ({
+          required MetingServer server,
+          required String keyword,
+          required Map<String, dynamic> option,
+        }) => pending.future,
         lyricRequest:
             ({required MetingServer server, required String id}) async {
               lyricCalls++;
@@ -193,14 +192,25 @@ void main() {
     }
 
     test('uses a valid AI keyword instead of the local keyword', () async {
-      final BmClient client = _aiClient(jsonEncode('晴天 周杰伦'));
+      final requests = <Object?>[];
+      final BmClient client = _aiClient(
+        jsonEncode('晴天 周杰伦'),
+        requests: requests,
+      );
       addTearDown(() => client.dio.close());
       final MetadataLookupService service = _service(
         bmClient: client,
         searchRequest: _unusedSearchRequest,
       );
 
-      expect(await service.resolveSearchKeyword('【MV】周杰伦《晴天》官方版'), '晴天 周杰伦');
+      final result = await service.lookup(
+        item: _item().copyWith(cid: 10),
+        title: '【MV】周杰伦《晴天》官方版',
+      );
+      expect(requests, [
+        {'message': '【MV】周杰伦《晴天》官方版', 'stableId': 'bvid:BV1:cid:10'},
+      ]);
+      expect(result.searchKeyword, '晴天 周杰伦');
     });
 
     test('extracts bracketed keyword before falling back', () async {
@@ -210,7 +220,10 @@ void main() {
 
       expect(service.extractSearchKeyword('【MV】晴天'), '晴天');
       expect(service.extractSearchKeyword('《起风了》'), '起风了');
-      expect(await service.resolveSearchKeyword('晴天'), '晴天');
+      expect(
+        await service.resolveSearchKeyword('晴天', stableId: _item().stableId),
+        '晴天',
+      );
     });
   });
 }
@@ -243,7 +256,7 @@ MetadataLookupService _service({
   );
 }
 
-BmClient _aiClient(String responseBody) {
+BmClient _aiClient(String responseBody, {List<Object?>? requests}) {
   final BmClient client = BmClient();
   client.build();
   client.dio.interceptors.clear();
@@ -251,6 +264,7 @@ BmClient _aiClient(String responseBody) {
     InterceptorsWrapper(
       onRequest: (options, handler) {
         expect(options.path, '/ai');
+        requests?.add(options.data);
         handler.resolve(
           Response<String>(requestOptions: options, data: responseBody),
         );

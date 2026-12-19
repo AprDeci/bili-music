@@ -51,7 +51,7 @@ class MetadataLookupService {
 
     checkActive();
     final String keyword = normalizeKeyword
-        ? (await resolveSearchKeyword(title)).trim()
+        ? (await resolveSearchKeyword(title, stableId: item.stableId)).trim()
         : extractSearchKeyword(title).trim();
     checkActive();
     final String? fallbackKeyword = keyword.isNotEmpty ? keyword : null;
@@ -143,7 +143,10 @@ class MetadataLookupService {
     return null;
   }
 
-  Future<String> resolveSearchKeyword(String value) async {
+  Future<String> resolveSearchKeyword(
+    String value, {
+    required String stableId,
+  }) async {
     final String rawTitle = value.trim();
     if (rawTitle.isEmpty) {
       return '';
@@ -157,7 +160,7 @@ class MetadataLookupService {
     try {
       final Response<String> response = await client.post<String>(
         '/ai',
-        data: <String, dynamic>{'message': rawTitle},
+        data: <String, dynamic>{'message': rawTitle, 'stableId': stableId},
         options: Options(responseType: ResponseType.plain),
       );
       final Object? decoded = jsonDecode(response.data ?? '{}');
