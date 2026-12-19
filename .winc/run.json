@@ -1,0 +1,19 @@
+{
+  // 每项需要 name 和 command；args、cwd、env 为可选项。
+  "configurations": [
+    {
+      "name": "run",
+      "command": "flutter run",
+      "args": ["--flavor", "dev"],
+      "cwd": ".",
+      "env": {}
+    },
+    {
+      "name": "test",
+      "command": "flutter test",
+      "args": [],
+      "cwd": ".",
+      "env": {}
+    }
+  ]
+}
