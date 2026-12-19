@@ -53,7 +53,8 @@ class MetadataController extends _$MetadataController {
     });
     final PlayerState playerState = ref.read(playerControllerProvider);
     final PlayableItem? item = playerState.currentItem;
-    if (item != null && !item.isSpoken) {
+    final bool canLookup = _queryContextOf(playerState) != null;
+    if (canLookup) {
       final int generation = _generation;
       unawaited(
         Future<void>.microtask(() async {
@@ -63,15 +64,12 @@ class MetadataController extends _$MetadataController {
         }),
       );
     }
-    return MetadataState(
-      stableId: item?.stableId,
-      isLoading: item != null && !item.isSpoken,
-    );
+    return MetadataState(stableId: item?.stableId, isLoading: canLookup);
   }
 
   Future<void> retryCurrent() async {
     final PlayerState playerState = ref.read(playerControllerProvider);
-    await _loadForItem(playerState.currentItem, ignoreCache: true);
+    await _loadForState(playerState, ignoreCache: true);
   }
 
   Future<void> adjustOffset(int deltaMs) async {
@@ -240,21 +238,23 @@ class MetadataController extends _$MetadataController {
 
   Future<void> _loadCurrentItemMetadata() async {
     final PlayerState playerState = ref.read(playerControllerProvider);
-    await _loadForItem(playerState.currentItem);
+    await _loadForState(playerState);
   }
 
-  Future<void> _loadForItem(
-    PlayableItem? item, {
+  Future<void> _loadForState(
+    PlayerState playerState, {
     bool ignoreCache = false,
   }) async {
     final int requestGeneration = ++_generation;
-    if (item == null || item.isSpoken) {
+    final PlayableItem? item = playerState.currentItem;
+    final MetadataQueryContext? context = _queryContextOf(playerState);
+    if (item == null || context == null) {
+      _activeContext = null;
       state = MetadataState(stableId: item?.stableId);
       return;
     }
 
     final String stableId = item.stableId;
-    final MetadataQueryContext context = _contextFor(item);
     _activeContext = context;
     if (!context.hasChapter &&
         ref.read(chapterCacheRepositoryProvider).isCompilation(item)) {
@@ -352,7 +352,8 @@ class MetadataController extends _$MetadataController {
   }
 
   MetadataQueryContext? _queryContextOf(PlayerState? playerState) {
-    if (playerState == null) {
+    if (playerState == null ||
+        (!playerState.isReady && playerState.audioStream == null)) {
       return null;
     }
     final PlayableItem? item = playerState.currentItem;

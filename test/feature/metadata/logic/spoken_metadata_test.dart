@@ -55,6 +55,37 @@ void main() {
     await directory.delete(recursive: true);
   });
 
+  for (final initial in [_music.copyWith(cid: null), _music]) {
+    test(
+      'opening ${initial.stableId} only looks up the resolved item',
+      () async {
+        final fixture = _Fixture(null);
+        fixture.controller;
+        fixture.player.show(initial, ready: false);
+        await fixture.flush();
+        fixture.player.show(_music);
+        await fixture.flush();
+        expect(fixture.lookup.lookups, [_music]);
+        expect(fixture.cache.reads, [_music]);
+      },
+    );
+  }
+
+  test(
+    'initializing during playback resolution waits for the final title',
+    () async {
+      final fixture = _Fixture(null);
+      fixture.container.read(playerControllerProvider);
+      fixture.player.show(_music.copyWith(title: 'Preview'), ready: false);
+      fixture.controller;
+      await fixture.flush();
+      expect(fixture.lookup.lookups, isEmpty);
+      fixture.player.show(_music);
+      await fixture.flush();
+      expect(fixture.lookup.lookups, [_music]);
+    },
+  );
+
   test(
     'compilations skip whole-video matching but retain chapter matching',
     () async {
@@ -62,9 +93,8 @@ void main() {
         PlaybackChapter(start: Duration.zero, title: '第一首'),
         PlaybackChapter(start: Duration(minutes: 3), title: '第二首'),
       ];
-      await ChapterCacheRepository(
-        Hive.box<String>(chapterCacheBoxName),
-      ).putChapters(_music.contentId, chapters);
+      await ChapterCacheRepository(Hive.box<String>(chapterCacheBoxName))
+          .putChapters(_music.contentId, chapters);
       final fixture = _Fixture(_music);
       fixture.controller;
       await fixture.flush();
@@ -306,8 +336,10 @@ class _Player extends PlayerController {
   _Player(this.initial);
   final PlayableItem? initial;
   @override
-  PlayerState build() => PlayerState(currentItem: initial);
-  void show(PlayableItem item) => state = state.copyWith(currentItem: item);
+  PlayerState build() =>
+      PlayerState(currentItem: initial, isReady: initial != null);
+  void show(PlayableItem item, {bool ready = true}) =>
+      state = state.copyWith(currentItem: item, isReady: ready);
   void setChapters(List<PlaybackChapter> chapters) =>
       state = state.copyWith(chapters: chapters);
 }
