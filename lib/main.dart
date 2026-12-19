@@ -20,6 +20,9 @@ import 'package:bilimusic/feature/up/logic/favorite_up_controller.dart';
 import 'package:bilimusic/feature/updater/data/linux_update_service.dart';
 import 'package:bilimusic/feature/favorites/logic/favorited_season_controller.dart';
 import 'package:bilimusic/myApp.dart';
+import 'package:device_preview/device_preview.dart';
+import 'package:device_preview/presets.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -45,7 +48,12 @@ Future<DesktopAppLifecycle?> bootstrap(ProviderContainer container) async {
 }
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  if (kDebugMode && const bool.fromEnvironment('DEVICE_PREVIEW')) {
+    DevicePreview.enable();
+    await DevicePreview.controller.applyPreset(DevicePresets.iPhone16);
+  } else {
+    WidgetsFlutterBinding.ensureInitialized();
+  }
   await DesktopChineseFont.load();
   final ProviderContainer container = ProviderContainer();
   final DesktopAppLifecycle? desktopLifecycle = await bootstrap(container);

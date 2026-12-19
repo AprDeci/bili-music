@@ -11,6 +11,14 @@
         "toolArgs": ["--flavor", "dev"]
       },
       {
+        "name": "bilimusic (Windows 移动端预览)",
+        "request": "launch",
+        "type": "dart",
+        "deviceId": "windows",
+        "flutterMode": "debug",
+        "toolArgs": ["--no-pub", "--dart-define=DEVICE_PREVIEW=true"]
+      },
+      {
         "name": "bilimusic (profile mode)",
         "request": "launch",
         "type": "dart",

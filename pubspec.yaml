@@ -34,6 +34,7 @@ dependencies:
 
   # Flutter 基础
   cupertino_icons: ^2.0.0
+  device_preview: ^3.0.0
 
   # 状态管理与导航
   flutter_riverpod: ^3.3.1
