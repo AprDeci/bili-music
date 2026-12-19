@@ -100,6 +100,19 @@ final class AppTheme {
   static TextTheme _textTheme(Brightness brightness) {
     final TextTheme textTheme = TextTheme().useSystemChineseFont(brightness);
 
+    if (PlatformUtil.isWindows) {
+      return textTheme.apply(
+        fontFamily: DesktopChineseFont.fontFamily,
+        fontFamilyFallback: const [
+          'Segoe UI Variable',
+          'Segoe UI',
+          'Microsoft YaHei UI',
+          'Microsoft YaHei',
+          'Segoe UI Emoji',
+        ],
+      );
+    }
+
     if (PlatformUtil.isDesktop) {
       return textTheme.apply(fontFamily: DesktopChineseFont.fontFamily);
     }

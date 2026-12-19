@@ -23,6 +23,6 @@ final class DesktopChineseFont {
 
   static String _bundleFontPath() {
     final File executable = File(Platform.resolvedExecutable);
-    return '${executable.parent.path}/data/fonts/MiSans-Regular.ttf';
+    return '${executable.parent.path}/data/fonts/MiSansVF.subset.ttf';
   }
 }
