@@ -79,7 +79,9 @@ class _PlayerCommentToolButton extends StatelessWidget {
     final String? badgeLabel = formatCommentBadgeCount(commentCount);
 
     return BadgedIconButton(
-      noBadgeIcon: HugeIcon(icon: HugeIcons.strokeRoundedComment01),
+      noBadgeIcon: const Center(
+        child: HugeIcon(icon: HugeIcons.strokeRoundedComment01, size: 21),
+      ),
       badgeIcon: const Icon(BmIcons.commentWithBadge, size: 26),
       badge: badgeLabel,
       onPressed: isEnabled ? onTap : null,

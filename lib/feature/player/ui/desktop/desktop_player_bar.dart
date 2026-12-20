@@ -201,10 +201,11 @@ class _TrackSection extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   BadgedIconButton(
-                    noBadgeIcon: HugeIcon(
-                      icon: HugeIcons.strokeRoundedComment01,
-                      size: 20,
-                      strokeWidth: 2,
+                    noBadgeIcon: const Center(
+                      child: HugeIcon(
+                        icon: HugeIcons.strokeRoundedComment01,
+                        size: 19,
+                      ),
                     ),
                     badgeIcon: const Icon(BmIcons.commentWithBadge, size: 24),
                     badge: formatCommentBadgeCount(item?.replyCount),

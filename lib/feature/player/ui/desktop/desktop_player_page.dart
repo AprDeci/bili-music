@@ -795,10 +795,11 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         BadgedIconButton(
-                          noBadgeIcon: HugeIcon(
-                            icon: HugeIcons.strokeRoundedComment01,
-                            size: 20,
-                            strokeWidth: 2,
+                          noBadgeIcon: const Center(
+                            child: HugeIcon(
+                              icon: HugeIcons.strokeRoundedComment01,
+                              size: 21,
+                            ),
                           ),
                           badgeIcon: const Icon(
                             BmIcons.commentWithBadge,
