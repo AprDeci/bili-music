@@ -249,6 +249,12 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        if (mode == FavoriteListViewMode.video) {
+          final Rect title = tester.getRect(find.text(items.first.title));
+          final Rect author = tester.getRect(find.text(items.first.author));
+          expect(author.top - title.bottom, greaterThanOrEqualTo(4));
+        }
+
         final List<Ink> rows = tester
             .widgetList<Ink>(
               find.descendant(

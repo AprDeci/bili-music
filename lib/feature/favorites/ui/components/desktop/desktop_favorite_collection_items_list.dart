@@ -188,33 +188,36 @@ class DesktopFavoriteCollectionItemsList extends ConsumerWidget {
     final ThemeData theme = Theme.of(context);
     final int playCount = tracker.read(item.itemId)?.playCount ?? 0;
 
-    return Row(
-      children: [
-        Flexible(
-          child: Text(
-            buildFavoriteEntrySubtitle(item),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-              height: 1.5,
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        children: [
+          Flexible(
+            child: Text(
+              buildFavoriteEntrySubtitle(item),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                height: 1.5,
+              ),
             ),
           ),
-        ),
-        if (playCount > 0) ...<Widget>[
-          const SizedBox(width: 6),
-          Tag(
-            text: '$playCount',
-            color: Colors.grey.withValues(alpha: 0.2),
-            textColor: const Color.fromARGB(255, 134, 134, 134),
-            size: TagSize.small,
-            icon: const HugeIcon(
-              icon: HugeIcons.strokeRoundedHeadphones,
-              size: 12,
+          if (playCount > 0) ...<Widget>[
+            const SizedBox(width: 6),
+            Tag(
+              text: '$playCount',
+              color: Colors.grey.withValues(alpha: 0.2),
+              textColor: const Color.fromARGB(255, 134, 134, 134),
+              size: TagSize.small,
+              icon: const HugeIcon(
+                icon: HugeIcons.strokeRoundedHeadphones,
+                size: 12,
+              ),
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 
