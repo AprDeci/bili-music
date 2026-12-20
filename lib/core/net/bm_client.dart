@@ -16,7 +16,7 @@ class BmClient extends _$BmClient {
       BaseOptions(
         baseUrl: NetConfig.bmBaseUrl,
         connectTimeout: NetConfig.connectTimeout,
-        receiveTimeout: NetConfig.receiveTimeout,
+        receiveTimeout: const Duration(seconds: 30),
         sendTimeout: NetConfig.sendTimeout,
         responseType: ResponseType.json,
         headers: NetConfig.bmHeaders,

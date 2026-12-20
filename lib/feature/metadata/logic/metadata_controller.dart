@@ -332,15 +332,23 @@ class MetadataController extends _$MetadataController {
     final PlayableItem? item = playerState.currentItem;
     final MetadataQueryContext? context = _queryContextOf(playerState);
     if (item == null || context == null) {
+      if (item != null) {
+        _logger.d(
+          '[BM] ${item.stableId} 跳过：${item.isSpoken ? '听书' : '播放源未就绪'}',
+        );
+      }
       _activeContext = null;
       state = MetadataState(stableId: item?.stableId);
       return;
     }
 
     final String stableId = item.stableId;
+    final String trace =
+        '[BM] $stableId page=${item.page ?? 1} chapterMs=${context.chapterStartMs ?? '-'}';
     _activeContext = context;
     if (!context.hasChapter &&
         ref.read(chapterCacheRepositoryProvider).isCompilation(item)) {
+      _logger.d('$trace 跳过：合集未定位到章节');
       state = MetadataState(stableId: stableId);
       return;
     }
@@ -354,9 +362,13 @@ class MetadataController extends _$MetadataController {
             chapterStartMs: context.chapterStartMs,
           );
       if (!_isActiveRequest(requestGeneration, item, context)) {
+        _logger.d('$trace 跳过：读取缓存期间播放项或请求已变更');
         return;
       }
       if (cached != null) {
+        _logger.d(
+          '$trace 跳过：命中本地元数据缓存，含歌词=${resolveDisplayLyrics(cached) != null}',
+        );
         state = MetadataState(
           stableId: stableId,
           metadata: _withChapterOffset(cached, context),
@@ -367,6 +379,13 @@ class MetadataController extends _$MetadataController {
       }
     }
 
+    _logger.d(
+      '$trace ${context.titles.isEmpty
+          ? '跳过：标题为空'
+          : ignoreCache
+          ? '手动重试，绕过缓存'
+          : '缓存未命中，开始识别'}',
+    );
     try {
       final MetadataLookupResult lookupResult = await _resolve(
         item,
@@ -537,37 +556,21 @@ class MetadataController extends _$MetadataController {
     PlayableItem item,
     MetadataQueryContext context,
     int requestGeneration,
-  ) async {
-    final List<String> titles = context.titles.isEmpty
-        ? <String>[item.title.trim()]
-        : context.titles;
-    MetadataLookupResult? best;
-    for (final String title in titles) {
-      if (title.trim().isEmpty) {
-        continue;
-      }
-      final MetadataLookupResult result = await _lookupService.lookup(
+  ) {
+    if (context.titles.isNotEmpty) {
+      return _lookupService.lookup(
         item: item,
-        title: title,
-        normalizeKeyword: !context.hasChapter,
+        title: context.lookupTitle,
+        fallbackTitle: context.defaultKeyword,
         isActive: () => _isActiveRequest(requestGeneration, item, context),
       );
-      if (result.metadata.hasLyrics) {
-        return result;
-      }
-      if (best == null ||
-          (result.metadata.albumArtUrl?.trim().isNotEmpty ?? false)) {
-        best = result;
-      }
     }
-    return best ??
-        MetadataLookupResult(
-          metadata: Metadata(
-            stableId: item.stableId,
-            updatedAt: DateTime.now(),
-          ),
-          searchKeyword: context.defaultKeyword,
-          searchResults: const <MetingSearchItem>[],
-        );
+    return Future.value(
+      MetadataLookupResult(
+        metadata: Metadata(stableId: item.stableId, updatedAt: DateTime.now()),
+        searchKeyword: context.defaultKeyword,
+        searchResults: const <MetingSearchItem>[],
+      ),
+    );
   }
 }

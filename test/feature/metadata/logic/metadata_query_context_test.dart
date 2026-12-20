@@ -31,7 +31,7 @@ void main() {
     );
 
     expect(context.defaultKeyword, '晴天');
-    expect(context.titles, <String>['晴天']);
+    expect(context.lookupTitle, '晴天\n一小时合集');
     expect(context.chapterStartMs, 120000);
     expect(context.hasChapter, isTrue);
     expect(context.lyricBaseOffsetMs, -120000);
@@ -43,7 +43,7 @@ void main() {
       state: const PlayerState(currentItem: _item),
     );
 
-    expect(context.titles, <String>['一小时合集']);
+    expect(context.lookupTitle, '一小时合集');
     expect(context.hasChapter, isFalse);
     expect(context.lyricBaseOffsetMs, 0);
   });
@@ -58,7 +58,7 @@ void main() {
       ),
     );
 
-    expect(context.titles, <String>['第一首', '一小时合集']);
+    expect(context.lookupTitle, '第一首\n一小时合集');
     expect(context.chapterStartMs, isNull);
   });
 

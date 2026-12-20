@@ -123,6 +123,7 @@ void main() {
         fixture.player.show(_music);
         await fixture.flush();
         expect(fixture.lookup.lookups, [_music]);
+        expect(fixture.lookup.queries, [_music.title]);
         expect(fixture.cache.reads, [_music]);
       },
     );
@@ -142,6 +143,23 @@ void main() {
       expect(fixture.lookup.lookups, [_music]);
     },
   );
+
+  test('looks up each part and video title together once', () async {
+    final part = _music.copyWith(page: 1, pageTitle: 'Part title');
+    final nextPart = part.copyWith(cid: 11, page: 2, pageTitle: 'Next part');
+    final parts = [part, nextPart];
+    final fixture = _Fixture(null);
+    fixture.controller;
+    fixture.player.show(part, availableParts: parts);
+    await fixture.flush();
+    fixture.player.show(nextPart, availableParts: parts);
+    await fixture.flush();
+
+    expect(fixture.lookup.queries, [
+      'Part title\n${_music.title}',
+      'Next part\n${_music.title}',
+    ]);
+  });
 
   test(
     'compilations skip whole-video matching but retain chapter matching',
@@ -165,6 +183,7 @@ void main() {
       fixture.player.setChapters(chapters);
       await fixture.flush();
       expect(fixture.lookup.lookups, [_music]);
+      expect(fixture.lookup.queries, ['第一首\n${_music.title}']);
       expect(fixture.cache.reads, [_music]);
     },
   );
@@ -440,8 +459,15 @@ class _Player extends PlayerController {
   @override
   PlayerState build() =>
       PlayerState(currentItem: initial, isReady: initial != null);
-  void show(PlayableItem item, {bool ready = true}) =>
-      state = state.copyWith(currentItem: item, isReady: ready);
+  void show(
+    PlayableItem item, {
+    bool ready = true,
+    List<PlayableItem> availableParts = const [],
+  }) => state = state.copyWith(
+    currentItem: item,
+    isReady: ready,
+    availableParts: availableParts,
+  );
   void setChapters(List<PlaybackChapter> chapters) =>
       state = state.copyWith(chapters: chapters);
 }
@@ -491,6 +517,7 @@ class _Lookup extends MetadataLookupService {
         resolveServer: (_) => MetingServer.netease,
       );
   final List<PlayableItem> lookups = [];
+  final List<String> queries = [];
   final List<PlayableItem> manualItems = [];
   Future<MetadataLookupResult> Function(PlayableItem) resolve = (_) async =>
       _result(null);
@@ -499,10 +526,11 @@ class _Lookup extends MetadataLookupService {
   Future<MetadataLookupResult> lookup({
     required PlayableItem item,
     required String title,
-    bool normalizeKeyword = true,
+    String? fallbackTitle,
     bool Function()? isActive,
   }) {
     lookups.add(item);
+    queries.add(title);
     return resolve(item);
   }
 

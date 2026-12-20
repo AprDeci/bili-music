@@ -114,7 +114,8 @@ class MetadataBackfillController extends _$MetadataBackfillController {
           if (!(cached?.hasContent ?? false)) {
             final MetadataLookupResult result = await lookup.lookup(
               item: item,
-              title: _lookupTitle(item),
+              title: item.lyricSearchTitles.join('\n'),
+              fallbackTitle: lookup.defaultSearchKeyword(item),
             );
             if (!_isCompilation(item)) {
               await repository.putCachedMetadata(
@@ -151,11 +152,6 @@ class MetadataBackfillController extends _$MetadataBackfillController {
 
   bool _isCompilation(PlayableItem item) =>
       ref.read(chapterCacheRepositoryProvider).isCompilation(item);
-
-  String _lookupTitle(PlayableItem item) {
-    final String pageTitle = item.pageTitle?.trim() ?? '';
-    return pageTitle.isNotEmpty ? pageTitle : item.title.trim();
-  }
 
   void _publish() {
     state = MetadataBackfillState(

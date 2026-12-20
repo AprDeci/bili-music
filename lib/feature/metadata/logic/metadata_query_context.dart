@@ -27,16 +27,7 @@ class MetadataQueryContext {
 
   String get defaultKeyword => titles.isEmpty ? '' : titles.first;
 
-  MetadataQueryContext withTitlesUpTo(int count) {
-    if (count >= titles.length) {
-      return this;
-    }
-    return MetadataQueryContext(
-      stableId: stableId,
-      titles: titles.take(count).toList(growable: false),
-      chapterStartMs: chapterStartMs,
-    );
-  }
+  String get lookupTitle => titles.join('\n');
 
   bool matches(MetadataQueryContext other) {
     return stableId == other.stableId &&
@@ -51,7 +42,8 @@ class MetadataQueryContext {
     final PlaybackChapter? chapter = _currentChapter(state);
     final String itemTitle = item.title.trim();
     final String pageTitle = item.pageTitle?.trim() ?? '';
-    final bool hasMultipleParts = state.availableParts.length > 1;
+    final bool hasMultipleParts =
+        state.availableParts.length > 1 || (item.page ?? 1) > 1;
 
     final List<String> titles = <String>[];
     void addTitle(String value) {
@@ -64,12 +56,10 @@ class MetadataQueryContext {
 
     if (chapter != null) {
       addTitle(chapter.title);
-    } else {
-      if (hasMultipleParts) {
-        addTitle(pageTitle);
-      }
-      addTitle(itemTitle);
+    } else if (hasMultipleParts) {
+      addTitle(pageTitle);
     }
+    addTitle(itemTitle);
 
     return MetadataQueryContext(
       stableId: item.stableId,

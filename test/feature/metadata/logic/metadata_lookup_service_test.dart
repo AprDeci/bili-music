@@ -182,7 +182,8 @@ void main() {
 
           final MetadataLookupResult result = await service.lookup(
             item: _item(),
-            title: '【MV】周杰伦《晴天》官方版',
+            title: '晴天\n《其他歌》合集',
+            fallbackTitle: '晴天',
           );
 
           expect(keywords, <String>['晴天']);
@@ -205,10 +206,10 @@ void main() {
 
       final result = await service.lookup(
         item: _item().copyWith(cid: 10),
-        title: '【MV】周杰伦《晴天》官方版',
+        title: '【MV】周杰伦《晴天》官方版\n周杰伦现场合集',
       );
       expect(requests, [
-        {'message': '【MV】周杰伦《晴天》官方版', 'stableId': 'bvid:BV1:cid:10'},
+        {'message': '【MV】周杰伦《晴天》官方版\n周杰伦现场合集', 'stableId': 'bvid:BV1:cid:10'},
       ]);
       expect(result.searchKeyword, '晴天 周杰伦');
     });

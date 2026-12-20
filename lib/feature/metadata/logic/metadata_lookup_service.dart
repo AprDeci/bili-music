@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:bilimusic/common/domain/meta_lyrics.dart';
 import 'package:bilimusic/common/logger.dart';
 import 'package:bilimusic/core/net/bm_client.dart';
+import 'package:bilimusic/core/net/net_config.dart';
 import 'package:bilimusic/feature/metadata/data/metadata_resolver.dart';
 import 'package:bilimusic/feature/metadata/domain/metadata.dart';
 import 'package:bilimusic/feature/meting/data/meting_repository.dart';
@@ -40,7 +41,7 @@ class MetadataLookupService {
   Future<MetadataLookupResult> lookup({
     required PlayableItem item,
     required String title,
-    bool normalizeKeyword = true,
+    String? fallbackTitle,
     bool Function()? isActive,
   }) async {
     void checkActive() {
@@ -50,9 +51,11 @@ class MetadataLookupService {
     }
 
     checkActive();
-    final String keyword = normalizeKeyword
-        ? (await resolveSearchKeyword(title, stableId: item.stableId)).trim()
-        : extractSearchKeyword(title).trim();
+    final String keyword = await resolveSearchKeyword(
+      title,
+      stableId: item.stableId,
+      fallbackTitle: fallbackTitle,
+    );
     checkActive();
     final String? fallbackKeyword = keyword.isNotEmpty ? keyword : null;
 
@@ -146,34 +149,57 @@ class MetadataLookupService {
   Future<String> resolveSearchKeyword(
     String value, {
     required String stableId,
+    String? fallbackTitle,
   }) async {
     final String rawTitle = value.trim();
     if (rawTitle.isEmpty) {
+      _logger.d('[BM] $stableId 跳过：标题为空');
       return '';
     }
 
-    final String fallbackKeyword = extractSearchKeyword(rawTitle).trim();
+    final String fallbackKeyword = extractSearchKeyword(
+      fallbackTitle ?? rawTitle,
+    ).trim();
     final BmClient? client = bmClient;
     if (client == null) {
+      _logger.d('[BM] $stableId 跳过：客户端不可用，使用本地关键词');
       return fallbackKeyword;
     }
+    final String trace = '[BM] $stableId';
+    const String path = '/ai';
+    _logger.d(
+      '$trace 发起 POST ${NetConfig.bmBaseUrl}$path message=${jsonEncode(rawTitle)}',
+    );
+    final timer = Stopwatch()..start();
     try {
       final Response<String> response = await client.post<String>(
-        '/ai',
+        path,
         data: <String, dynamic>{'message': rawTitle, 'stableId': stableId},
         options: Options(responseType: ResponseType.plain),
+      );
+      _logger.d(
+        '$trace 响应 HTTP ${response.statusCode} ${timer.elapsedMilliseconds}ms',
       );
       final Object? decoded = jsonDecode(response.data ?? '{}');
       final String? keyword = decoded is String
           ? _normalizeText(decoded)
           : null;
       if (keyword != null && keyword != 'null') {
+        _logger.d('$trace 识别成功 keyword=${jsonEncode(keyword)}');
         return keyword;
       }
+      _logger.d('$trace 响应无有效关键词');
+    } on DioException catch (error) {
+      _logger.d(
+        '$trace 请求失败 ${error.type.name} HTTP ${error.response?.statusCode ?? '-'} ${timer.elapsedMilliseconds}ms',
+      );
     } on Object catch (error) {
-      _logger.d('BM 识别失败，回退正则：$error');
+      _logger.d(
+        '$trace 识别失败 ${error.runtimeType} ${timer.elapsedMilliseconds}ms',
+      );
     }
 
+    _logger.d('$trace 本地回退 keyword=${jsonEncode(fallbackKeyword)}');
     return fallbackKeyword;
   }
 
