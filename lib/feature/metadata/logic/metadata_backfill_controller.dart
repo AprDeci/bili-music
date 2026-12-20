@@ -13,14 +13,15 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'metadata_backfill_controller.g.dart';
 
-// 串行补齐元信息：加入收藏时自动入队，或手动“补齐/检测”时批量入队。
 @Riverpod(keepAlive: true)
 class MetadataBackfillController extends _$MetadataBackfillController {
+  static const int _maxWorkers = 5;
   static final AppLogger _logger = AppLogger('MetadataBackfill');
 
   final List<PlayableItem> _pending = <PlayableItem>[];
   final Set<String> _pendingContentIds = <String>{};
-  bool _isDraining = false;
+  int _activeWorkers = 0;
+  bool get _isDraining => _activeWorkers > 0;
   bool _cancelRequested = false;
   int _processed = 0;
   int _total = 0;
@@ -38,9 +39,7 @@ class MetadataBackfillController extends _$MetadataBackfillController {
       return;
     }
     _pending.add(item);
-    _total++;
-    _publish();
-    unawaited(_drain());
+    _startWorkers();
   }
 
   // 每次点击都重扫集合：已匹配的跳过，未匹配的入队续扫。
@@ -64,17 +63,15 @@ class MetadataBackfillController extends _$MetadataBackfillController {
       final Metadata? cached = await ref
           .read(metadataCacheRepositoryProvider)
           .getCachedMetadataByContentId(item.contentId);
-      if (cached?.hasContent ?? false) {
+      if ((cached?.hasContent ?? false) ||
+          !_pendingContentIds.add(item.contentId)) {
         continue;
       }
-      _pendingContentIds.add(item.contentId);
       _pending.add(item);
       queued++;
     }
 
-    _total = _processed + _pending.length;
-    _publish();
-    unawaited(_drain());
+    _startWorkers();
     return queued;
   }
 
@@ -84,14 +81,18 @@ class MetadataBackfillController extends _$MetadataBackfillController {
     }
   }
 
-  Future<void> _drain() async {
-    if (_isDraining || _pending.isEmpty) {
-      return;
+  void _startWorkers() {
+    _total = _processed + _pendingContentIds.length;
+    while (_activeWorkers < _maxWorkers &&
+        _pending.isNotEmpty &&
+        !_cancelRequested) {
+      _activeWorkers++;
+      unawaited(_drain());
     }
-    _isDraining = true;
-    _cancelRequested = false;
     _publish();
+  }
 
+  Future<void> _drain() async {
     try {
       while (_pending.isNotEmpty && !_cancelRequested) {
         final PlayableItem item = _pending.removeAt(0);
@@ -140,13 +141,13 @@ class MetadataBackfillController extends _$MetadataBackfillController {
         }
       }
     } finally {
-      // 丢弃未处理项并释放去重标记，保证下次点击能续扫。
-      for (final PlayableItem item in _pending) {
-        _pendingContentIds.remove(item.contentId);
+      _activeWorkers--;
+      if (!_isDraining) {
+        _pendingContentIds.clear();
+        _pending.clear();
+        _cancelRequested = false;
+        _publish();
       }
-      _pending.clear();
-      _isDraining = false;
-      _publish();
     }
   }
 

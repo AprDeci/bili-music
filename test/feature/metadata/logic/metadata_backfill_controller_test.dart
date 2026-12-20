@@ -262,6 +262,9 @@ void main() {
 
   test('cancel then re-click resumes scanning remaining items', () async {
     final Map<String, int> searchCalls = <String, int>{};
+    final Completer<void> first = Completer<void>();
+    final Completer<void> rest = Completer<void>();
+    final Completer<void> sixthStarted = Completer<void>();
     final ProviderContainer container = _container(
       searchRequest:
           ({
@@ -274,6 +277,10 @@ void main() {
               (int count) => count + 1,
               ifAbsent: () => 1,
             );
+            if (searchCalls.length == 6) {
+              sixthStarted.complete();
+            }
+            await (searchCalls.length == 1 ? first : rest).future;
             return jsonEncode(<Map<String, dynamic>>[
               <String, dynamic>{
                 'id': '1',
@@ -292,16 +299,21 @@ void main() {
     final MetadataBackfillController controller = container.read(
       metadataBackfillControllerProvider.notifier,
     );
-    final List<PlayableItem> items = <PlayableItem>[
-      _item(bvid: 'BV10', title: '歌曲A'),
-      _item(bvid: 'BV11', title: '歌曲B'),
-      _item(bvid: 'BV12', title: '歌曲C'),
-    ];
+    final List<PlayableItem> items = List.generate(
+      7,
+      (i) => _item(bvid: 'BV1$i', title: '歌曲$i'),
+    );
 
-    unawaited(controller.backfillMissing(items));
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(await controller.backfillMissing(items), 7);
+    await Future<void>.delayed(Duration.zero);
+    expect(searchCalls.length, 5);
+    first.complete();
+    await sixthStarted.future.timeout(const Duration(seconds: 3));
+    expect(container.read(metadataBackfillControllerProvider).processed, 1);
     controller.cancel();
+    rest.complete();
     await _waitIdle(container);
+    expect(container.read(metadataBackfillControllerProvider).matched, 6);
 
     expect(
       container.read(metadataBackfillControllerProvider).isRunning,
@@ -311,7 +323,7 @@ void main() {
     final int requeued = await controller.backfillMissing(items);
     await _waitIdle(container);
 
-    expect(requeued, greaterThan(0));
+    expect(requeued, 1);
     expect(
       searchCalls.values.every((int count) => count == 1),
       isTrue,
