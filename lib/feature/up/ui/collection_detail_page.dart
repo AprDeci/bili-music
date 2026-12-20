@@ -43,7 +43,6 @@ class CollectionDetailPage extends ConsumerWidget {
           icon: Icons.error_outline_rounded,
           iconColor: Theme.of(context).colorScheme.error,
           title: '合集加载失败',
-          description: error.toString(),
           onRetry: () =>
               ref.invalidate(collectionDetailControllerProvider(mid, seasonId)),
         ),
@@ -53,7 +52,6 @@ class CollectionDetailPage extends ConsumerWidget {
               icon: Icons.error_outline_rounded,
               iconColor: Theme.of(context).colorScheme.error,
               title: '合集加载失败',
-              description: data.error!,
               onRetry: () => ref.invalidate(
                 collectionDetailControllerProvider(mid, seasonId),
               ),

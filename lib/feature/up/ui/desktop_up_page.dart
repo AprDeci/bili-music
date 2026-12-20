@@ -78,7 +78,6 @@ class _DesktopUpPageState extends ConsumerState<DesktopUpPage>
             icon: Icons.error_outline_rounded,
             iconColor: Theme.of(context).colorScheme.error,
             title: 'UP 主空间加载失败',
-            description: error.toString(),
             onRetry: () => ref.invalidate(upPageControllerProvider(widget.mid)),
           ),
           data: _buildContent,
@@ -215,7 +214,6 @@ class _DesktopUpVideoSliverList extends ConsumerWidget {
           icon: Icons.error_outline_rounded,
           iconColor: Theme.of(context).colorScheme.error,
           title: '投稿加载失败',
-          description: error!,
           onRetry: () => ref.invalidate(upPageControllerProvider(mid)),
         ),
       );

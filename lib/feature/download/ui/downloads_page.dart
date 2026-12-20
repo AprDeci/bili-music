@@ -118,9 +118,8 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
           Expanded(
             child: state.tracks.isEmpty && state.tasks.isEmpty
                 ? const StatusView(
-                    icon: Icons.download_done_rounded,
+                    imageAsset: 'assets/empty/downloads.webp',
                     title: '还没有下载的歌曲',
-                    description: '在播放器菜单、收藏列表或分P/时间轴面板中可以下载歌曲',
                   )
                 : IgnorePointer(
                     ignoring: _deleting,

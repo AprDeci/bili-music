@@ -57,6 +57,10 @@ void main() {
     pending.complete([]);
     await tester.pumpAndSettle();
     expect(find.text('这个歌单还是空的'), findsOneWidget);
+    expect(
+      find.image(const AssetImage('assets/empty/playlist.webp')),
+      findsOneWidget,
+    );
 
     pending = Completer<List<FavoriteEntry>>();
     container.invalidate(provider);
@@ -105,6 +109,11 @@ void main() {
       ),
     );
 
+    await tester.pumpAndSettle();
+    expect(
+      find.image(const AssetImage('assets/empty/favorites.webp')),
+      findsOneWidget,
+    );
     expect(find.widgetWithText(Tab, '歌曲'), findsOneWidget);
     expect(find.text('合集'), findsOneWidget);
 

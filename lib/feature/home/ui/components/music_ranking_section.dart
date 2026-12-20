@@ -63,12 +63,9 @@ class MusicRankingSection extends ConsumerWidget {
             },
             loading: () => const _MusicRankingLoading(),
             error: (Object error, StackTrace stackTrace) {
-              return StatusView(
-                icon:
-                    Icons.signal_wifi_statusbar_connected_no_internet_4_rounded,
-                iconColor: colorScheme.error,
+              return const StatusView(
+                imageAsset: 'assets/empty/network.webp',
                 title: '热榜加载失败',
-                description: error.toString(),
               );
             },
           ),

@@ -54,3 +54,4 @@ apr-release-key.jks
 .fdemon/settings.local.toml
 .fdemon/config.toml
 /.agent-teams/
+/dsh-image-gen/

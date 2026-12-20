@@ -425,7 +425,6 @@ class _LyricSearchSheetState extends ConsumerState<_LyricSearchSheet> {
         icon: Icons.error_outline_rounded,
         iconColor: theme.colorScheme.error,
         title: '歌词搜索失败',
-        description: metadataState.manualSearchError!,
       );
     }
 

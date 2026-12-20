@@ -21,6 +21,10 @@ void main() {
     await _pump(tester, const DownloadState());
 
     expect(find.text('还没有下载的歌曲'), findsOneWidget);
+    expect(
+      find.image(const AssetImage('assets/empty/downloads.webp')),
+      findsOneWidget,
+    );
     expect(find.byTooltip('多选'), findsNothing);
     expect(find.byType(TextField), findsNothing);
   });
@@ -55,9 +59,9 @@ void main() {
           expect(animation.repeat, isTrue);
           expect(animation.animate, !reduceMotion);
           expect(tester.getSize(find.byType(Lottie)), const Size(24, 24));
-          final Color color = Theme.of(
-            tester.element(find.byType(Lottie)),
-          ).colorScheme.onSurfaceVariant;
+          final Color color = Theme.of(tester.element(find.byType(Lottie)))
+              .colorScheme
+              .onSurfaceVariant;
           expect(
             tester
                 .widget<ColorFiltered>(find.byType(ColorFiltered))
@@ -104,7 +108,10 @@ void main() {
           controller.replace(const DownloadState());
           await tester.pumpAndSettle();
           expect(find.byType(Lottie), findsNothing);
-          expect(find.byIcon(Icons.download_rounded), findsOneWidget);
+          expect(
+            find.image(const AssetImage('assets/empty/downloads.webp')),
+            findsOneWidget,
+          );
           expect(find.text('0 首歌曲下载失败'), findsNothing);
           expect(tester.takeException(), isNull);
         },
@@ -312,9 +319,9 @@ void main() {
         await tester.tap(find.text('正在下载 2 首歌曲'));
         await tester.pumpAndSettle();
         expect(
-          GoRouterState.of(
-            tester.element(find.byType(DownloadQueuePage)),
-          ).uri.path,
+          GoRouterState.of(tester.element(find.byType(DownloadQueuePage)))
+              .uri
+              .path,
           '$parent/downloads/queue',
         );
         expect(find.byType(DownloadQueuePage), findsOneWidget);

@@ -33,7 +33,6 @@ class UpCollectionList extends ConsumerWidget {
         icon: Icons.error_outline_rounded,
         iconColor: Theme.of(context).colorScheme.error,
         title: '合集加载失败',
-        description: error!,
         onRetry: () => ref.invalidate(upPageControllerProvider(mid)),
       );
     }

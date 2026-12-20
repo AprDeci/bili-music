@@ -73,11 +73,7 @@ class SearchVideoResults extends StatelessWidget {
 
     if (results.isEmpty) {
       return const SliverStatusView(
-        child: StatusView(
-          icon: Icons.search_off_rounded,
-          title: '没有找到相关视频',
-          description: '试试更换关键词，或者稍后重试。',
-        ),
+        child: StatusView(icon: Icons.search_off_rounded, title: '没有找到相关视频'),
       );
     }
 

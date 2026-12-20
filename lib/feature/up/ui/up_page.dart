@@ -94,7 +94,6 @@ class _UpPageState extends ConsumerState<UpPage>
               icon: Icons.error_outline_rounded,
               iconColor: colorScheme.error,
               title: 'UP 主空间加载失败',
-              description: error.toString(),
               onRetry: () =>
                   ref.invalidate(upPageControllerProvider(widget.mid)),
             ),

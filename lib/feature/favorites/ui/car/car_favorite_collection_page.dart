@@ -431,7 +431,6 @@ class _CarFavoriteCollectionPageState
             child: collection == null
                 ? const StatusView(
                     title: '歌单不存在',
-                    description: '歌单可能已被移除，请返回我的音乐。',
                     icon: Icons.folder_off_rounded,
                   )
                 : !entries.hasValue && entries.isLoading
@@ -448,9 +447,7 @@ class _CarFavoriteCollectionPageState
                 : _syncFailed && items.isEmpty
                 ? StatusView(
                     title: '歌单同步失败',
-                    description: '请检查网络连接后重试。',
-                    icon: Icons.cloud_off_rounded,
-                    iconColor: Theme.of(context).colorScheme.error,
+                    imageAsset: 'assets/empty/network.webp',
                     onRetry: () => _sync(force: true),
                   )
                 : RefreshIndicator(
@@ -462,10 +459,9 @@ class _CarFavoriteCollectionPageState
                               SliverStatusView(
                                 child: StatusView(
                                   title: '这个歌单还是空的',
-                                  description: collection.isRemote
-                                      ? '同步完成后暂无可播放内容，可稍后再次同步。'
-                                      : '在搜索页或播放器收藏歌曲后，即可在这里收听。',
-                                  icon: Icons.music_note_rounded,
+                                  imageAsset: collection.isLikedCollection
+                                      ? 'assets/empty/favorites.webp'
+                                      : 'assets/empty/playlist.webp',
                                 ),
                               ),
                             ],

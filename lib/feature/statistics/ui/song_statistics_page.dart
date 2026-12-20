@@ -33,7 +33,6 @@ class SongStatisticsPage extends ConsumerWidget {
                   icon: Icons.bar_chart_rounded,
                   iconColor: colors.primary,
                   title: '还没有播放记录',
-                  description: '播放这首歌后，统计数据会显示在这里。',
                 )
               else
                 _StatisticsGrid(statistics: statistics),
@@ -201,9 +200,8 @@ String _formatDuration(int milliseconds) {
 
 String _formatDate(int? epochMilliseconds) {
   if (epochMilliseconds == null) return '暂无';
-  final DateTime date = DateTime.fromMillisecondsSinceEpoch(
-    epochMilliseconds,
-  ).toLocal();
+  final DateTime date = DateTime.fromMillisecondsSinceEpoch(epochMilliseconds)
+      .toLocal();
   String twoDigits(int value) => value.toString().padLeft(2, '0');
   return '${date.year}年${date.month}月${date.day}日 ${twoDigits(date.hour)}:${twoDigits(date.minute)}';
 }

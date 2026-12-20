@@ -155,7 +155,7 @@ class _PlayerCollectionSheetState
           Expanded(
             child: collections.isEmpty
                 ? StatusView(
-                    icon: Icons.queue_music_outlined,
+                    imageAsset: 'assets/empty/playlist.webp',
                     title: _selectedTab == _CollectionListTab.remote
                         ? '暂无网络歌单'
                         : '暂无本地歌单',

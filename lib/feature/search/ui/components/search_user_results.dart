@@ -59,11 +59,7 @@ class SearchUserResults extends StatelessWidget {
 
     if (results.isEmpty) {
       return const SliverStatusView(
-        child: StatusView(
-          icon: Icons.person_off_rounded,
-          title: '没有找到相关 UP 主',
-          description: '试试更换关键词，或者稍后重试。',
-        ),
+        child: StatusView(icon: Icons.person_off_rounded, title: '没有找到相关 UP 主'),
       );
     }
 

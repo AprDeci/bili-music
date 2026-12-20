@@ -7,7 +7,7 @@ class StatusView extends StatelessWidget {
   const StatusView({
     super.key,
     required this.title,
-    this.description,
+    this.imageAsset,
     this.icon,
     this.hugeIcon,
     this.iconColor,
@@ -15,13 +15,14 @@ class StatusView extends StatelessWidget {
     this.retryLabel = '重试',
     this.isRetrying = false,
     this.actions = const <Widget>[],
-  }) : assert(icon == null || hugeIcon == null);
+  }) : assert(icon == null || hugeIcon == null),
+       assert(imageAsset == null || (icon == null && hugeIcon == null));
 
   static const double _iconBoxSize = 72;
   static const double _iconSize = 32;
 
   final String title;
-  final String? description;
+  final String? imageAsset;
   final IconData? icon;
   final List<List<dynamic>>? hugeIcon;
 
@@ -40,7 +41,6 @@ class StatusView extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
-    final String? description = this.description;
     final Color tint = iconColor ?? colorScheme.primary;
     final bool hasAction = onRetry != null || actions.isNotEmpty;
 
@@ -50,7 +50,18 @@ class StatusView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            if (icon != null || hugeIcon != null) ...<Widget>[
+            if (imageAsset != null) ...<Widget>[
+              Flexible(
+                child: Image.asset(
+                  imageAsset!,
+                  width: 160,
+                  height: 160,
+                  fit: BoxFit.contain,
+                  excludeFromSemantics: true,
+                ),
+              ),
+              const SizedBox(height: 8),
+            ] else if (icon != null || hugeIcon != null) ...<Widget>[
               Container(
                 width: _iconBoxSize,
                 height: _iconBoxSize,
@@ -69,22 +80,9 @@ class StatusView extends StatelessWidget {
               title,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            if (description != null && description.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 8),
-              Text(
-                description,
-                textAlign: TextAlign.center,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  height: 1.5,
-                ),
-              ),
-            ],
             if (hasAction) ...<Widget>[
               const SizedBox(height: 20),
               Wrap(

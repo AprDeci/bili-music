@@ -19,9 +19,8 @@ class FavoritedSeasonsList extends ConsumerWidget {
     final ColorScheme colorScheme = theme.colorScheme;
 
     if (seasons.isEmpty) {
-      return StatusView(
-        icon: Icons.bookmarks_outlined,
-        iconColor: colorScheme.primary,
+      return const StatusView(
+        imageAsset: 'assets/empty/favorites.webp',
         title: '还没有收藏合集',
       );
     }

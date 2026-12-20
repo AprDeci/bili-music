@@ -21,7 +21,6 @@ class CarRecentPlaybackPage extends ConsumerWidget {
             items: items,
             sourceLabel: '最近播放',
             emptyTitle: '还没有最近播放',
-            emptyDescription: '播放过的内容会按时间出现在这里。',
           ),
         ),
       ],

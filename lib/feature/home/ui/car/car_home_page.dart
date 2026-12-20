@@ -150,9 +150,7 @@ class CarHomePage extends ConsumerWidget {
                   error: (error, stackTrace) => SliverToBoxAdapter(
                     child: StatusView(
                       title: '排行榜加载失败',
-                      description: '请检查网络连接后重试。',
-                      icon: Icons.cloud_off_rounded,
-                      iconColor: theme.colorScheme.error,
+                      imageAsset: 'assets/empty/network.webp',
                       onRetry: () => ref
                           .read(musicRankingControllerProvider.notifier)
                           .refresh(),

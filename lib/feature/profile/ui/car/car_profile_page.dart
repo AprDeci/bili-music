@@ -122,9 +122,7 @@ class _CarProfilePageState extends ConsumerState<CarProfilePage> {
                 SliverToBoxAdapter(
                   child: StatusView(
                     title: '网络歌单同步失败',
-                    description: '已保留本地缓存，可重试同步。',
-                    icon: Icons.cloud_off_rounded,
-                    iconColor: Theme.of(context).colorScheme.error,
+                    imageAsset: 'assets/empty/network.webp',
                     onRetry: _refreshRemoteCollections,
                     isRetrying: _refreshing,
                   ),
@@ -133,8 +131,7 @@ class _CarProfilePageState extends ConsumerState<CarProfilePage> {
                 const SliverToBoxAdapter(
                   child: StatusView(
                     title: '还没有网络歌单',
-                    description: '点击标题旁的 +，导入 B 站收藏夹或新建网络歌单。',
-                    icon: Icons.cloud_queue_rounded,
+                    imageAsset: 'assets/empty/playlist.webp',
                   ),
                 )
               else
@@ -144,8 +141,7 @@ class _CarProfilePageState extends ConsumerState<CarProfilePage> {
                 const SliverToBoxAdapter(
                   child: StatusView(
                     title: '还没有自建歌单',
-                    description: '点击标题旁的 +，创建自己的歌单。',
-                    icon: Icons.library_music_rounded,
+                    imageAsset: 'assets/empty/playlist.webp',
                   ),
                 )
               else

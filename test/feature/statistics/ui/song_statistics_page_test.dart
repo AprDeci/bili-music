@@ -53,6 +53,6 @@ void main() {
     expect(find.text('测试歌曲'), findsOneWidget);
     expect(find.text('测试作者'), findsOneWidget);
     expect(find.text('还没有播放记录'), findsOneWidget);
-    expect(find.text('播放这首歌后，统计数据会显示在这里。'), findsOneWidget);
+    expect(find.text('播放这首歌后，统计数据会显示在这里。'), findsNothing);
   });
 }

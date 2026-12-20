@@ -66,9 +66,8 @@ class _RecentPlaybackPageState extends ConsumerState<RecentPlaybackPage> {
       }
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('删除失败，请重试')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('删除失败，请重试')));
       }
     } finally {
       if (mounted) {
@@ -140,7 +139,6 @@ class _RecentPlaybackPageState extends ConsumerState<RecentPlaybackPage> {
               icon: Icons.history_rounded,
               iconColor: colorScheme.primary,
               title: '还没有最近播放',
-              description: '播放过的内容会按时间出现在这里。',
             )
           : Column(
               children: <Widget>[

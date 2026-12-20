@@ -143,7 +143,6 @@ class _CommentPageState extends ConsumerState<CommentPage> {
                     icon: Icons.error_outline_rounded,
                     iconColor: Theme.of(context).colorScheme.error,
                     title: '评论加载失败',
-                    description: state.errorMessage!,
                     onRetry: controller.loadInitial,
                   ),
                 )
@@ -200,10 +199,10 @@ class _CommentPageState extends ConsumerState<CommentPage> {
                   ),
                 ),
                 if (state.items.isEmpty)
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    sliver: SliverToBoxAdapter(
-                      child: _CommentEmptyCard(isReadOnly: state.isReadOnly),
+                  SliverToBoxAdapter(
+                    child: StatusView(
+                      imageAsset: 'assets/empty/comments.webp',
+                      title: state.isReadOnly ? '当前评论区为只读状态' : '还没有评论',
                     ),
                   )
                 else
@@ -438,27 +437,6 @@ class _CommentLoadMoreError extends StatelessWidget {
           Expanded(child: Text(message)),
           TextButton(onPressed: onRetry, child: const Text('重试')),
         ],
-      ),
-    );
-  }
-}
-
-class _CommentEmptyCard extends StatelessWidget {
-  const _CommentEmptyCard({required this.isReadOnly});
-
-  final bool isReadOnly;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        isReadOnly ? '当前评论区为只读状态' : '还没有评论',
-        textAlign: TextAlign.center,
       ),
     );
   }

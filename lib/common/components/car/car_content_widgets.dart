@@ -46,9 +46,8 @@ class CarContentHeader extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.w700),
             ),
           ),
           ?action,
@@ -138,13 +137,11 @@ class CarSongList extends ConsumerWidget {
     required this.items,
     required this.sourceLabel,
     this.emptyTitle = '这里还没有歌曲',
-    this.emptyDescription = '喜欢的内容会出现在这里。',
   });
 
   final List<PlayableItem> items;
   final String sourceLabel;
   final String emptyTitle;
-  final String emptyDescription;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -155,7 +152,6 @@ class CarSongList extends ConsumerWidget {
           SliverStatusView(
             child: StatusView(
               title: emptyTitle,
-              description: emptyDescription,
               icon: Icons.music_note_rounded,
             ),
           ),

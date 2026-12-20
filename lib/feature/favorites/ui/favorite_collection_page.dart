@@ -418,19 +418,14 @@ class _FavoriteCollectionPageState
     }
     if (items.isEmpty && _syncState.hasFailed) {
       return StatusView(
-        icon: Icons.wifi_off_rounded,
-        iconColor: Theme.of(context).colorScheme.error,
+        imageAsset: 'assets/empty/network.webp',
         title: '网络歌单同步失败',
-        description: '请检查网络后重试。',
         isRetrying: _syncState.isSyncing,
         onRetry: _forceSync,
       );
     }
     if (items.isEmpty) {
-      return _buildEmptyCollectionState(
-        collection,
-        Theme.of(context).colorScheme.primary,
-      );
+      return _buildEmptyCollectionState(collection);
     }
     return Column(
       children: <Widget>[
@@ -552,10 +547,7 @@ class _FavoriteCollectionPageState
     );
   }
 
-  Widget _buildEmptyCollectionState(
-    FavoriteCollection collection,
-    Color primary,
-  ) {
+  Widget _buildEmptyCollectionState(FavoriteCollection collection) {
     final Widget list = CustomScrollView(
       physics: collection.isRemote
           ? const AlwaysScrollableScrollPhysics()
@@ -563,12 +555,10 @@ class _FavoriteCollectionPageState
       slivers: <Widget>[
         SliverStatusView(
           child: StatusView(
-            icon: collection.isLikedCollection
-                ? Icons.favorite_border_rounded
-                : Icons.folder_open_rounded,
-            iconColor: primary,
+            imageAsset: collection.isLikedCollection
+                ? 'assets/empty/favorites.webp'
+                : 'assets/empty/playlist.webp',
             title: '这个歌单还是空的',
-            description: '先去搜索页或者播放器点亮爱心，喜欢的内容会出现在这里。',
           ),
         ),
       ],

@@ -291,7 +291,6 @@ class _DesktopFavoriteCollectionPageState
     final FavoritesState state = ref.watch(favoritesControllerProvider);
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
-    final Color primary = colorScheme.primary;
     FavoriteCollection? collection;
     for (final FavoriteCollection item in state.collections) {
       if (item.id == widget.collectionId) {
@@ -350,21 +349,17 @@ class _DesktopFavoriteCollectionPageState
                 )
               : items.isEmpty && _syncState.hasFailed
               ? StatusView(
-                  icon: Icons.wifi_off_rounded,
-                  iconColor: Theme.of(context).colorScheme.error,
+                  imageAsset: 'assets/empty/network.webp',
                   title: '网络歌单同步失败',
-                  description: '请检查网络后重试。',
                   isRetrying: _syncState.isSyncing,
                   onRetry: _triggerSync,
                 )
               : items.isEmpty
               ? StatusView(
-                  icon: resolvedCollection.isLikedCollection
-                      ? Icons.favorite_border_rounded
-                      : Icons.folder_open_rounded,
-                  iconColor: primary,
+                  imageAsset: resolvedCollection.isLikedCollection
+                      ? 'assets/empty/favorites.webp'
+                      : 'assets/empty/playlist.webp',
                   title: '这个歌单还是空的',
-                  description: '先去搜索页或者播放器点亮爱心，喜欢的内容会出现在这里。',
                 )
               : Column(
                   children: <Widget>[
