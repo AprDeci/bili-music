@@ -3,6 +3,7 @@ import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
 import 'package:bilimusic/feature/favorites/logic/favorite_collection_entries.dart';
 import 'package:bilimusic/feature/favorites/logic/favorite_sort.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_view_mode_logic.dart';
+import 'package:bilimusic/feature/favorites/ui/favorite_duplicates_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,7 +31,7 @@ class FavoriteSortButton extends ConsumerWidget {
       '收藏时间',
       '时长',
     ];
-    return PopupMenuButton<SortChoice>(
+    return PopupMenuButton<Object>(
       tooltip: '排序方式',
       position: PopupMenuPosition.under,
       icon: Icon(
@@ -41,6 +42,14 @@ class FavoriteSortButton extends ConsumerWidget {
             : null,
       ),
       onSelected: (value) async {
+        if (value is! SortChoice) {
+          await showDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => FavoriteDuplicatesPage(collection: collection),
+          );
+          return;
+        }
         try {
           await ref.read(provider.notifier).choose(value);
         } on Object {
@@ -64,6 +73,20 @@ class FavoriteSortButton extends ConsumerWidget {
             checked: choice.descending == descending,
             child: Text(descending ? '降序' : '升序'),
           ),
+        if (!collection.isSpoken) ...[
+          const PopupMenuDivider(),
+          const PopupMenuItem(
+            value: 'duplicates',
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.copy_all_rounded, size: 20),
+                SizedBox(width: 12),
+                Text('查找重复歌曲'),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
