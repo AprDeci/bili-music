@@ -18,6 +18,7 @@ android {
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
     packaging.jniLibs.excludes += "**/libcnativeapi.so"
+    packaging.jniLibs.useLegacyPackaging = true
 
     compileOptions {
         // flutter_local_notifications 需要 core library desugaring
