@@ -154,12 +154,29 @@ flutter:
   #   - images/a_dot_ham.jpeg
   assets:
     - assets/empty/
-    - assets/icons/
+    - assets/icons/icon2.png
+    - assets/icons/icon3.png
+    - path: assets/icons/icon3_macos.png
+      platforms: [macos]
+    - path: assets/icons/tray_icon.ico
+      platforms: [windows]
+    - path: assets/icons/tray_icon_macos.png
+      platforms: [macos]
+    - path: assets/icons/tray_icon.png
+      platforms: [linux]
     - assets/icons/png/
     - assets/lottie/
     - assets/jieba/
-    - assets/player/previews/
-    - assets/player/textures/
+    - assets/player/previews/classic.webp
+    - assets/player/previews/immersive_cover.webp
+    - assets/player/previews/vinyl.webp
+    - assets/player/textures/crystal_vinyl.webp
+    - path: assets/player/previews/desktop_classic.webp
+      platforms: [windows, macos, linux, web]
+    - path: assets/player/previews/desktop_vinyl.webp
+      platforms: [windows, macos, linux, web]
+    - path: assets/player/textures/vinyl.webp
+      platforms: [windows, macos, linux, web]
 
   fonts:
     - family: BmIcons
