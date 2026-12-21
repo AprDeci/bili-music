@@ -88,6 +88,268 @@ final class FavoriteCollectionEntriesFamily extends $Family
   String toString() => r'favoriteCollectionEntriesProvider';
 }
 
+@ProviderFor(CollectionSort)
+final collectionSortProvider = CollectionSortFamily._();
+
+final class CollectionSortProvider
+    extends $NotifierProvider<CollectionSort, SortChoice> {
+  CollectionSortProvider._({
+    required CollectionSortFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'collectionSortProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$collectionSortHash();
+
+  @override
+  String toString() {
+    return r'collectionSortProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  CollectionSort create() => CollectionSort();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SortChoice value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SortChoice>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is CollectionSortProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$collectionSortHash() => r'5b3650501591bfd726c8cbbecb2bc4ca040826fa';
+
+final class CollectionSortFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          CollectionSort,
+          SortChoice,
+          SortChoice,
+          SortChoice,
+          String
+        > {
+  CollectionSortFamily._()
+    : super(
+        retry: null,
+        name: r'collectionSortProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  CollectionSortProvider call(String collectionId) =>
+      CollectionSortProvider._(argument: collectionId, from: this);
+
+  @override
+  String toString() => r'collectionSortProvider';
+}
+
+abstract class _$CollectionSort extends $Notifier<SortChoice> {
+  late final _$args = ref.$arg as String;
+  String get collectionId => _$args;
+
+  SortChoice build(String collectionId);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<SortChoice, SortChoice>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<SortChoice, SortChoice>,
+              SortChoice,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
+  }
+}
+
+@ProviderFor(collectionMetadata)
+final collectionMetadataProvider = CollectionMetadataFamily._();
+
+final class CollectionMetadataProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<String, Metadata>>,
+          Map<String, Metadata>,
+          FutureOr<Map<String, Metadata>>
+        >
+    with
+        $FutureModifier<Map<String, Metadata>>,
+        $FutureProvider<Map<String, Metadata>> {
+  CollectionMetadataProvider._({
+    required CollectionMetadataFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'collectionMetadataProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$collectionMetadataHash();
+
+  @override
+  String toString() {
+    return r'collectionMetadataProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<Map<String, Metadata>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Map<String, Metadata>> create(Ref ref) {
+    final argument = this.argument as String;
+    return collectionMetadata(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is CollectionMetadataProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$collectionMetadataHash() =>
+    r'de0c9e8fa57c83c2496f49f26d96323eb5df62c7';
+
+final class CollectionMetadataFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<Map<String, Metadata>>, String> {
+  CollectionMetadataFamily._()
+    : super(
+        retry: null,
+        name: r'collectionMetadataProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  CollectionMetadataProvider call(String collectionId) =>
+      CollectionMetadataProvider._(argument: collectionId, from: this);
+
+  @override
+  String toString() => r'collectionMetadataProvider';
+}
+
+@ProviderFor(sortedCollectionEntries)
+final sortedCollectionEntriesProvider = SortedCollectionEntriesFamily._();
+
+final class SortedCollectionEntriesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<FavoriteEntry>>,
+          AsyncValue<List<FavoriteEntry>>,
+          AsyncValue<List<FavoriteEntry>>
+        >
+    with $Provider<AsyncValue<List<FavoriteEntry>>> {
+  SortedCollectionEntriesProvider._({
+    required SortedCollectionEntriesFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'sortedCollectionEntriesProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$sortedCollectionEntriesHash();
+
+  @override
+  String toString() {
+    return r'sortedCollectionEntriesProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<AsyncValue<List<FavoriteEntry>>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AsyncValue<List<FavoriteEntry>> create(Ref ref) {
+    final argument = this.argument as String;
+    return sortedCollectionEntries(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<List<FavoriteEntry>> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<List<FavoriteEntry>>>(
+        value,
+      ),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is SortedCollectionEntriesProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$sortedCollectionEntriesHash() =>
+    r'70cf58fca782b0972e5e5f5cffa1c0bb18d67919';
+
+final class SortedCollectionEntriesFamily extends $Family
+    with $FunctionalFamilyOverride<AsyncValue<List<FavoriteEntry>>, String> {
+  SortedCollectionEntriesFamily._()
+    : super(
+        retry: null,
+        name: r'sortedCollectionEntriesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  SortedCollectionEntriesProvider call(String collectionId) =>
+      SortedCollectionEntriesProvider._(argument: collectionId, from: this);
+
+  @override
+  String toString() => r'sortedCollectionEntriesProvider';
+}
+
 @ProviderFor(favoriteCollectionPreviewEntry)
 final favoriteCollectionPreviewEntryProvider =
     FavoriteCollectionPreviewEntryFamily._();

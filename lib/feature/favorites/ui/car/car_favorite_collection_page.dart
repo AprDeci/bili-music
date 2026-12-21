@@ -13,6 +13,7 @@ import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/favorites/logic/favorite_entry_metadata.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_view_mode_logic.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorite_entry_subtitle.dart';
+import 'package:bilimusic/feature/favorites/ui/components/favorite_sort_button.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorites_metadata_toolbar_buttons.dart';
 import 'package:bilimusic/feature/metadata/domain/metadata.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
@@ -345,7 +346,7 @@ class _CarFavoriteCollectionPageState
     );
     final AsyncValue<List<FavoriteEntry>> entries = collection == null
         ? const AsyncData(<FavoriteEntry>[])
-        : ref.watch(entriesProvider);
+        : ref.watch(sortedCollectionEntriesProvider(widget.collectionId));
     final List<FavoriteEntry> items = entries.value ?? const <FavoriteEntry>[];
     final FavoriteListViewMode viewMode = collection == null
         ? FavoriteListViewMode.video
@@ -366,6 +367,8 @@ class _CarFavoriteCollectionPageState
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      if (!_selectionMode)
+                        FavoriteSortButton(collection: collection, car: true),
                       if (!collection.isSpoken)
                         MetadataViewModeButton(
                           viewMode: viewMode,

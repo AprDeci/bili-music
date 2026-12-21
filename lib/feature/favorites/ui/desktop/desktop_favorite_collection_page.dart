@@ -21,6 +21,7 @@ import 'package:bilimusic/feature/favorites/ui/components/collection_kind_tag.da
 import 'package:bilimusic/feature/favorites/ui/components/favorite_collection_search_field.dart';
 import 'package:bilimusic/feature/favorites/ui/components/desktop/desktop_favorite_collection_items_list.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorite_entry_subtitle.dart';
+import 'package:bilimusic/feature/favorites/ui/components/favorite_sort_button.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorite_current_track_overlay.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorited_seasons_list.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorites_metadata_toolbar_buttons.dart';
@@ -308,7 +309,7 @@ class _DesktopFavoriteCollectionPageState
 
     final FavoriteCollection resolvedCollection = collection;
 
-    final entriesProvider = favoriteCollectionEntriesProvider(
+    final entriesProvider = sortedCollectionEntriesProvider(
       resolvedCollection.id,
     );
     final AsyncValue<List<FavoriteEntry>> entries = ref.watch(entriesProvider);
@@ -345,7 +346,9 @@ class _DesktopFavoriteCollectionPageState
                   icon: Icons.error_outline_rounded,
                   iconColor: colorScheme.error,
                   title: '加载歌单失败',
-                  onRetry: () => ref.invalidate(entriesProvider),
+                  onRetry: () => ref.invalidate(
+                      favoriteCollectionEntriesProvider(resolvedCollection.id),
+                  ),
                 )
               : items.isEmpty && _syncState.hasFailed
               ? StatusView(
@@ -556,6 +559,8 @@ class _DesktopFavoriteCollectionPageState
                     ),
                   ),
                 ],
+                const SizedBox(width: 8),
+                FavoriteSortButton(collection: collection),
               ],
             ),
     );

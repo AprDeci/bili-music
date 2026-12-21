@@ -2,6 +2,7 @@ import 'package:bilimusic/common/components/car/car_content_widgets.dart';
 import 'package:bilimusic/common/domain/collection_kind.dart';
 import 'package:bilimusic/core/theme/car_theme.dart';
 import 'package:bilimusic/core/layout/app_layout.dart';
+import 'package:bilimusic/core/settings/app_settings_store.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_entry.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_membership.dart';
@@ -30,6 +31,21 @@ final _entries = [
 ];
 
 void main() {
+  testWidgets('descending order also changes the playback queue', (
+    tester,
+  ) async {
+    final player = _Player();
+    await _pump(tester, player: player);
+    await tester.tap(find.byTooltip('排序方式'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('降序'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('视频二'));
+    await tester.pumpAndSettle();
+    expect(player.queuedItems.map((e) => e.title), ['视频二', '视频一']);
+    expect(player.startIndex, 0);
+  });
+
   testWidgets('video and metadata toggle keeps unresolved entry fallback', (
     tester,
   ) async {
@@ -293,6 +309,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        appSettingsStoreProvider.overrideWithValue(_Settings()),
         favoritesControllerProvider.overrideWith(
           () => favorites ?? _Favorites(),
         ),
@@ -336,6 +353,11 @@ Future<void> _dismissToast(WidgetTester tester) async {
   await dismiss;
   await tester.pump(const Duration(seconds: 2));
   await tester.pumpAndSettle();
+}
+
+class _Settings extends Fake implements AppSettingsStore {
+  @override
+  Future<void> writeString(String key, String value) async {}
 }
 
 class _ViewMode extends FavoritesViewModeLogic {
