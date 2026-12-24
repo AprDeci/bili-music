@@ -102,7 +102,7 @@ class _MyAppState extends ConsumerState<MyApp> {
 class MyBehavior extends MaterialScrollBehavior {
   @override
   Set<PointerDeviceKind> get dragDevices => {
-    PointerDeviceKind.touch,
+    ...super.dragDevices,
     PointerDeviceKind.mouse,
   };
 }
