@@ -33,6 +33,10 @@ on:
         required: true
         type: boolean
         default: false
+      test_update:
+        description: Use v1.0.0 for update testing on all selected platforms
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -50,6 +54,15 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - &set_update_version
+        name: Set update test version to 1.0.0
+        if: ${{ inputs.test_update }}
+        shell: bash
+        run: |
+          sed 's/^version:.*/version: 1.0.0/' pubspec.yaml > pubspec.yaml.tmp
+          tr -d '\r' < pubspec.yaml.tmp | grep -Fx 'version: 1.0.0'
+          mv pubspec.yaml.tmp pubspec.yaml
 
       - name: Setup Java 21
         uses: actions/setup-java@v4
@@ -101,6 +114,8 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - *set_update_version
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -140,6 +155,8 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - *set_update_version
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -176,6 +193,16 @@ jobs:
       - name: Build macOS DMG
         run: fastforge package --platform macos --targets dmg
 
+      - name: Verify macOS update test version
+        if: ${{ inputs.test_update }}
+        run: |
+          plist=build/macos/Build/Products/Release/bilimusic.app/Contents/Info.plist
+          for field in CFBundleShortVersionString CFBundleVersion; do
+            actual=$(plutil -extract "$field" raw "$plist")
+            echo "$field: $actual (expected 1.0.0)"
+            test "$actual" = 1.0.0
+          done
+
       - name: Collect macOS DMG
         run: |
           mkdir -p build/artifacts
@@ -203,6 +230,8 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - *set_update_version
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -222,7 +251,7 @@ jobs:
       - name: Build Windows Installer
         shell: pwsh
         run: |
-          $env:APP_VERSION = "Test-Build"
+          $env:APP_VERSION = "${{ inputs.test_update && '1.0.0' || 'Test-Build' }}"
           iscc scripts/bilimusic.iss
 
       - name: Upload Windows Artifact
@@ -241,6 +270,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - *set_update_version
 
       - name: Setup Flutter (Windows ARM64)
         shell: pwsh
@@ -277,7 +308,7 @@ jobs:
       - name: Build Windows ARM64 Installer
         shell: pwsh
         run: |
-          $env:APP_VERSION = "Test-Build"
+          $env:APP_VERSION = "${{ inputs.test_update && '1.0.0' || 'Test-Build' }}"
           iscc scripts/bilimusic-arm64.iss
 
       - name: Upload Windows ARM64 Artifact
@@ -296,6 +327,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - *set_update_version
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
