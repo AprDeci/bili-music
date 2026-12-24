@@ -18,7 +18,7 @@ void main() {
   );
 
   for (final bool desktop in <bool>[false, true]) {
-    testWidgets('uses icon-only actions on ${desktop ? 'desktop' : 'mobile'}', (
+    testWidgets('shows ${desktop ? 'labeled' : 'icon-only'} play action', (
       tester,
     ) async {
       int playCount = 0;
@@ -51,7 +51,8 @@ void main() {
       );
 
       expect(find.text('测试 UP 主'), findsOneWidget);
-      expect(find.text('播放全部'), findsNothing);
+      expect(find.text('播放全部'), desktop ? findsOneWidget : findsNothing);
+      expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
       expect(find.text('收藏UP主'), findsNothing);
       if (desktop) {
         final Rect avatar = tester.getRect(find.byType(UserAvatar));
@@ -66,7 +67,7 @@ void main() {
       } else {
         expect(find.byType(CommonCachedImage), findsOneWidget);
       }
-      await tester.tap(find.byTooltip('播放全部'));
+      await tester.tap(desktop ? find.text('播放全部') : find.byTooltip('播放全部'));
       expect(playCount, 1);
 
       await tester.tap(find.byTooltip('收藏UP主'));

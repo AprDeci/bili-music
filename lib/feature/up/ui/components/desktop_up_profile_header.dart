@@ -72,15 +72,21 @@ class DesktopUpProfileHeader extends ConsumerWidget {
                   ),
           ),
           const SizedBox(width: 12),
-          IconButton.filled(
-            tooltip: '播放全部',
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: theme.colorScheme.primary,
+              foregroundColor: theme.colorScheme.onPrimary,
+              minimumSize: const Size(64, 40),
+              visualDensity: VisualDensity.standard,
+            ),
             onPressed: isPreparing ? null : onPlayAll,
             icon: isPreparing
                 ? const SizedBox.square(
                     dimension: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.play_arrow_rounded),
+                : const Icon(Icons.play_arrow_rounded, size: 20),
+            label: const Text('播放全部'),
           ),
           if (value != null) ...<Widget>[
             const SizedBox(width: 8),
