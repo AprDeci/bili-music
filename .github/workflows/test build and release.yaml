@@ -162,7 +162,14 @@ jobs:
         run: flutter pub get
 
       - name: Prepare DMG config
+        env:
+          SPARKLE_PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_KEY }}
         run: |
+          if [[ -n "$SPARKLE_PUBLIC_KEY" ]]; then
+            plutil -replace SUPublicEDKey -string "$SPARKLE_PUBLIC_KEY" macos/Runner/Info.plist
+          else
+            echo '::notice::SPARKLE_PUBLIC_KEY is unset; this test build will use manual updates.'
+          fi
           mkdir -p macos/packaging/dmg
           cp scripts/macos/make_config.yaml macos/packaging/dmg/make_config.yaml
 
