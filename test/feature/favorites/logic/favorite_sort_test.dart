@@ -30,54 +30,16 @@ void main() {
   };
 
   test('title and artist use pinyin, cached fields and stable ties', () {
-    const title = (sort: FavoriteSort.title, descending: false);
-    expect(sortFavorites(items, title, {}), [b, c, a]);
-    expect(sortFavorites(items, title, tags), [b, a, c]);
-    expect(
-      sortFavorites(items, (sort: FavoriteSort.title, descending: true), tags),
-      [a, c, b],
-    );
-    expect(
-      sortFavorites(items, (
-        sort: FavoriteSort.artist,
-        descending: false,
-      ), tags),
-      [a, c, b],
-    );
+    expect(sortFavorites(items, FavoriteSort.title, {}), [b, c, a]);
+    expect(sortFavorites(items, FavoriteSort.title, tags), [b, a, c]);
+    expect(sortFavorites(items, FavoriteSort.artist, tags), [a, c, b]);
   });
 
-  test('sorts by date or numeric duration, keeping missing values last', () {
-    expect(
-      sortFavorites(
-        items,
-        (sort: FavoriteSort.time, descending: true),
-        {},
-        addedAt: {b.itemId: DateTime(2026)},
-      ),
-      [b, c, a],
-    );
-    expect(
-      sortFavorites(items, (sort: FavoriteSort.time, descending: true), {}),
-      [c, a, b],
-    );
-    expect(
-      sortFavorites(items, (sort: FavoriteSort.duration, descending: true), {}),
-      [b, a, c],
-    );
-    expect(
-      sortFavorites(items, (
-        sort: FavoriteSort.duration,
-        descending: false,
-      ), {}),
-      [a, b, c],
-    );
-    expect(
-      sortFavorites(items, (
-        sort: FavoriteSort.original,
-        descending: false,
-      ), {}),
-      [a, b, c],
-    );
+  test('default preserves the collection order', () {
+    expect(sortFavorites(items, FavoriteSort.original, tags), same(items));
+  });
+
+  test('parses durations for duplicate detection', () {
     expect(favoriteDurationSeconds(' 63:20 '), 3800);
     for (final text in [null, '', '00:00', '1:60', '-1', 'abc']) {
       expect(favoriteDurationSeconds(text), isNull);
@@ -85,7 +47,7 @@ void main() {
   });
 
   test(
-    'remembers each collection independently and ignores invalid preferences',
+    'remembers each collection independently and normalizes legacy settings',
     () async {
       final directory = await Directory.systemTemp.createTemp('favorite-sort-');
       addTearDown(() async {
@@ -94,13 +56,24 @@ void main() {
       });
       Hive.init(directory.path);
       final settings = AppSettingsStore(await Hive.openBox<String>('prefs'));
-      const original = (sort: FavoriteSort.original, descending: false);
-      const choice = (sort: FavoriteSort.artist, descending: true);
-      await saveFavoriteSort(settings, 'local:a', choice);
-      expect(readFavoriteSort(settings, 'local:a'), choice);
-      expect(readFavoriteSort(settings, 'remote:1'), original);
-      await settings.writeString('favorites.sort.local:a', 'unknown:desc');
-      expect(readFavoriteSort(settings, 'local:a'), original);
+      const key = 'favorites.sort.local:a';
+      await saveFavoriteSort(settings, 'local:a', FavoriteSort.artist);
+      expect(settings.readString(key, defaultValue: ''), 'artist');
+      expect(readFavoriteSort(settings, 'local:a'), FavoriteSort.artist);
+      expect(readFavoriteSort(settings, 'remote:1'), FavoriteSort.original);
+      for (final (value, sort) in [
+        ('title:desc', FavoriteSort.title),
+        ('artist:desc', FavoriteSort.artist),
+        ('duration', FavoriteSort.original),
+        ('duration:desc', FavoriteSort.original),
+        ('time', FavoriteSort.original),
+        ('time:desc', FavoriteSort.original),
+        ('original:desc', FavoriteSort.original),
+        ('unknown:desc', FavoriteSort.original),
+      ]) {
+        await settings.writeString(key, value);
+        expect(readFavoriteSort(settings, 'local:a'), sort, reason: value);
+      }
     },
   );
 }

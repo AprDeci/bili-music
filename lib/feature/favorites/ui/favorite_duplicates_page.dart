@@ -1,4 +1,6 @@
+import 'package:bilimusic/common/components/status_view.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
+import 'package:bilimusic/core/layout/shell_content_insets.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_entry.dart';
 import 'package:bilimusic/feature/favorites/logic/favorite_collection_entries.dart';
@@ -8,15 +10,44 @@ import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class FavoriteDuplicatesPage extends ConsumerStatefulWidget {
-  const FavoriteDuplicatesPage({super.key, required this.collection});
+class FavoriteDuplicatesPage extends ConsumerWidget {
+  const FavoriteDuplicatesPage({super.key, required this.collectionId});
+
+  final String collectionId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final collection = ref.watch(
+      favoritesControllerProvider.select(
+        (state) =>
+            state.collections.where((c) => c.id == collectionId).firstOrNull,
+      ),
+    );
+    if (collection == null || collection.isSpoken) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('重复歌曲')),
+        body: StatusView(
+          icon: Icons.folder_off_outlined,
+          title: collection == null ? '歌单不存在' : '有声节目歌单不支持歌曲查重',
+        ),
+      );
+    }
+    return _FavoriteDuplicatesResults(
+      key: ValueKey(collectionId),
+      collection: collection,
+    );
+  }
+}
+
+class _FavoriteDuplicatesResults extends ConsumerStatefulWidget {
+  const _FavoriteDuplicatesResults({super.key, required this.collection});
   final FavoriteCollection collection;
 
   @override
-  ConsumerState<FavoriteDuplicatesPage> createState() => _DuplicatesState();
+  ConsumerState<_FavoriteDuplicatesResults> createState() => _DuplicatesState();
 }
 
-class _DuplicatesState extends ConsumerState<FavoriteDuplicatesPage> {
+class _DuplicatesState extends ConsumerState<_FavoriteDuplicatesResults> {
   final selected = <String>{};
   List<DuplicateGroup>? groups;
   String? error;
@@ -151,192 +182,187 @@ class _DuplicatesState extends ConsumerState<FavoriteDuplicatesPage> {
 
   @override
   Widget build(BuildContext context) {
+    return PopScope(
+      canPop: !removing,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('重复歌曲')),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 900),
+            child: _buildBody(context),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context) {
     final results = groups;
     final theme = Theme.of(context);
-    final content = Scaffold(
-      appBar: AppBar(
-        leading: CloseButton(
-          onPressed: () {
-            if (!removing) Navigator.pop(context);
-          },
-        ),
-        title: const Text('重复歌曲'),
-      ),
-      body: error != null
-          ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(error!),
-                  TextButton(onPressed: _scan, child: const Text('重新检查')),
-                ],
-              ),
-            )
-          : results == null
-          ? const Center(child: CircularProgressIndicator())
-          : results.isEmpty
-          ? const Center(child: Text('未发现重复歌曲'))
-          : Column(
+    return error != null
+        ? Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 8,
-                  ),
+                Text(error!),
+                TextButton(onPressed: _scan, child: const Text('重新检查')),
+              ],
+            ),
+          )
+        : results == null
+        ? const Center(child: CircularProgressIndicator())
+        : results.isEmpty
+        ? const Center(child: Text('未发现重复歌曲'))
+        : Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 8,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '共 ${results.length} 组 · ${results.fold<int>(0, (n, g) => n + g.entries.length)} 首',
+                        style: theme.textTheme.titleSmall,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: removing
+                          ? null
+                          : () => setState(() {
+                              selected.clear();
+                              for (final group in results) {
+                                if (group.label == '高度重复' ||
+                                    group.label == '完全重复') {
+                                  selected.addAll(
+                                    group.entries.skip(1).map((e) => e.itemId),
+                                  );
+                                }
+                              }
+                            }),
+                      child: const Text('智能选择'),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: results.length,
+                  itemBuilder: (_, index) {
+                    final group = results[index];
+                    final last =
+                        group.entries
+                            .where((e) => !selected.contains(e.itemId))
+                            .length ==
+                        1;
+                    return Card(
+                      margin: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+                      elevation: 0,
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    group.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.titleMedium,
+                                  ),
+                                ),
+                                Text(
+                                  group.label,
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          for (final entry in group.entries)
+                            ListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                              ),
+                              horizontalTitleGap: 4,
+                              leading: Checkbox(
+                                semanticLabel:
+                                    '移除 ${entry.title}，${entry.author}',
+                                value: selected.contains(entry.itemId),
+                                onChanged:
+                                    removing ||
+                                        last && !selected.contains(entry.itemId)
+                                    ? null
+                                    : (checked) => setState(() {
+                                        if (checked == true) {
+                                          selected.add(entry.itemId);
+                                        } else {
+                                          selected.remove(entry.itemId);
+                                        }
+                                      }),
+                              ),
+                              title: Text(
+                                entry.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                              subtitle: Text(
+                                [
+                                  entry.author,
+                                  if (entry.pageTitle?.isNotEmpty == true)
+                                    entry.pageTitle!,
+                                  if (entry.durationText != null)
+                                    entry.durationText!,
+                                ].join(' · '),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              trailing: _Preview(
+                                entry: entry,
+                                collection: collection,
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+              SafeArea(
+                top: false,
+                minimum: EdgeInsets.only(
+                  bottom: ShellContentInsets.bottomOf(context),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
                   child: Row(
                     children: [
-                      Expanded(
-                        child: Text(
-                          '共 ${results.length} 组 · ${results.fold<int>(0, (n, g) => n + g.entries.length)} 首',
-                          style: theme.textTheme.titleSmall,
-                        ),
-                      ),
                       TextButton(
-                        onPressed: removing
+                        onPressed: removing || selected.isEmpty
                             ? null
-                            : () => setState(() {
-                                selected.clear();
-                                for (final group in results) {
-                                  if (group.label == '高度重复' ||
-                                      group.label == '完全重复') {
-                                    selected.addAll(
-                                      group.entries
-                                          .skip(1)
-                                          .map((e) => e.itemId),
-                                    );
-                                  }
-                                }
-                              }),
-                        child: const Text('智能选择'),
+                            : () => setState(selected.clear),
+                        child: const Text('取消选择'),
+                      ),
+                      const Spacer(),
+                      FilledButton(
+                        onPressed: removing || selected.isEmpty
+                            ? null
+                            : _remove,
+                        child: Text(
+                          removing ? '移除中…' : '移除已选 (${selected.length})',
+                        ),
                       ),
                     ],
                   ),
                 ),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: results.length,
-                    itemBuilder: (_, index) {
-                      final group = results[index];
-                      final last =
-                          group.entries
-                              .where((e) => !selected.contains(e.itemId))
-                              .length ==
-                          1;
-                      return Card(
-                        margin: const EdgeInsets.fromLTRB(12, 0, 12, 14),
-                        elevation: 0,
-                        child: Column(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      group.title,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: theme.textTheme.titleMedium,
-                                    ),
-                                  ),
-                                  Text(
-                                    group.label,
-                                    style: theme.textTheme.labelMedium
-                                        ?.copyWith(
-                                          color: theme.colorScheme.primary,
-                                        ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            for (final entry in group.entries)
-                              ListTile(
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                ),
-                                horizontalTitleGap: 4,
-                                leading: Checkbox(
-                                  semanticLabel:
-                                      '移除 ${entry.title}，${entry.author}',
-                                  value: selected.contains(entry.itemId),
-                                  onChanged:
-                                      removing ||
-                                          last &&
-                                              !selected.contains(entry.itemId)
-                                      ? null
-                                      : (checked) => setState(() {
-                                          if (checked == true) {
-                                            selected.add(entry.itemId);
-                                          } else {
-                                            selected.remove(entry.itemId);
-                                          }
-                                        }),
-                                ),
-                                title: Text(
-                                  entry.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.bodyMedium,
-                                ),
-                                subtitle: Text(
-                                  [
-                                    entry.author,
-                                    if (entry.pageTitle?.isNotEmpty == true)
-                                      entry.pageTitle!,
-                                    if (entry.durationText != null)
-                                      entry.durationText!,
-                                  ].join(' · '),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                trailing: _Preview(
-                                  entry: entry,
-                                  collection: collection,
-                                ),
-                              ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        TextButton(
-                          onPressed: removing || selected.isEmpty
-                              ? null
-                              : () => setState(selected.clear),
-                          child: const Text('取消选择'),
-                        ),
-                        const Spacer(),
-                        FilledButton(
-                          onPressed: removing || selected.isEmpty
-                              ? null
-                              : _remove,
-                          child: Text(
-                            removing ? '移除中…' : '移除已选 (${selected.length})',
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-    );
-    return PopScope(
-      canPop: !removing,
-      child: MediaQuery.sizeOf(context).width < 600
-          ? Dialog.fullscreen(child: content)
-          : Dialog(
-              clipBehavior: Clip.antiAlias,
-              child: SizedBox(width: 560, height: 720, child: content),
-            ),
-    );
+              ),
+            ],
+          );
   }
 }
 

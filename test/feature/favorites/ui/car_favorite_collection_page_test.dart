@@ -9,6 +9,7 @@ import 'package:bilimusic/feature/favorites/domain/favorite_membership.dart';
 import 'package:bilimusic/feature/favorites/domain/favorites_state.dart';
 import 'package:bilimusic/feature/favorites/logic/favorite_entry_metadata.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
+import 'package:bilimusic/feature/favorites/logic/favorite_sort.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_view_mode_logic.dart';
 import 'package:bilimusic/feature/favorites/ui/car/car_favorite_collection_page.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorites_metadata_toolbar_buttons.dart';
@@ -20,6 +21,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 const _items = <PlayableItem>[
   PlayableItem(aid: 1, bvid: 'BV1', title: '视频一', author: '作者一', coverUrl: ''),
@@ -31,14 +33,59 @@ final _entries = [
 ];
 
 void main() {
-  testWidgets('descending order also changes the playback queue', (
+  testWidgets('remote collection header actions use matching sizes', (
+    tester,
+  ) async {
+    await _pump(tester, favorites: _Favorites(remote: true));
+
+    final buttons = [
+      find.byType(PopupMenuButton<FavoriteSort>),
+      find.widgetWithIcon(IconButton, Icons.copy_all_rounded),
+      find.byType(MetadataViewModeButton),
+      find.widgetWithIcon(IconButton, Icons.sync_rounded),
+    ];
+    for (final button in buttons) {
+      expect(tester.getSize(button), const Size(56, 56));
+      expect(tester.getCenter(button).dy, tester.getCenter(buttons.first).dy);
+    }
+    final icons = [
+      find.descendant(of: buttons[0], matching: find.byType(HugeIcon)),
+      find.byIcon(Icons.copy_all_rounded),
+      find.descendant(of: buttons[2], matching: find.byType(HugeIcon)),
+      find.byIcon(Icons.sync_rounded),
+    ];
+    for (var i = 0; i < icons.length; i++) {
+      expect(tester.getSize(icons[i]), const Size(32, 32));
+      expect(tester.getCenter(icons[i]), tester.getCenter(buttons[i]));
+    }
+  });
+
+  testWidgets('simplified sort menu updates the playback queue', (
     tester,
   ) async {
     final player = _Player();
     await _pump(tester, player: player);
-    await tester.tap(find.byTooltip('排序方式'));
+    final sort = find.byTooltip('排序方式');
+    final duplicates = find.byTooltip('查找重复歌曲');
+    expect(duplicates, findsOneWidget);
+    expect(
+      tester.getCenter(duplicates).dx,
+      greaterThan(tester.getCenter(sort).dx),
+    );
+    await tester.tap(sort);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('降序'));
+    expect(find.text('默认顺序'), findsOneWidget);
+    expect(find.text('视频标题'), findsOneWidget);
+    expect(find.text('UP 主'), findsOneWidget);
+    for (final removed in ['收藏时间', '时长', '升序', '降序', '查找重复歌曲']) {
+      expect(find.text(removed), findsNothing);
+    }
+    await tester.tap(
+      find.ancestor(
+        of: find.text('视频标题'),
+        matching: find.byWidgetPredicate((widget) => widget is PopupMenuItem),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('视频二'));
     await tester.pumpAndSettle();
@@ -390,9 +437,10 @@ class _Player extends PlayerController {
 }
 
 class _Favorites extends FavoritesController {
-  _Favorites({this.kind = CollectionKind.music});
+  _Favorites({this.kind = CollectionKind.music, this.remote = false});
 
   final CollectionKind kind;
+  final bool remote;
   final removedIds = <String>[];
   final addedIds = <String>[];
   String? failedId;
@@ -412,6 +460,10 @@ class _Favorites extends FavoritesController {
           id: id,
           name: id == 'local:1' ? '测试歌单' : '另一个歌单',
           kind: kind,
+          source: remote
+              ? FavoriteCollectionSource.remote
+              : FavoriteCollectionSource.local,
+          remoteId: remote ? '1' : null,
           createdAt: DateTime(2026),
           updatedAt: DateTime(2026),
         ),
@@ -423,10 +475,16 @@ class _Favorites extends FavoritesController {
           FavoriteMembership.create(
             collectionId: id,
             itemId: entry.itemId,
-            addedAt: DateTime(2026),
+            addedAt: DateTime(2026, 1, entry == _entries.first ? 2 : 1),
           ),
     ],
   );
+
+  @override
+  Future<RemoteCollectionSyncResult> syncRemoteCollectionIfStale(
+    String collectionId, {
+    bool force = false,
+  }) async => RemoteCollectionSyncResult.completed;
 
   @override
   Future<FavoriteEntry?> readEntry(String itemId) async =>

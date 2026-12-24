@@ -42,17 +42,17 @@ Future<List<FavoriteEntry>> favoriteCollectionEntries(
 @riverpod
 class CollectionSort extends _$CollectionSort {
   @override
-  SortChoice build(String collectionId) => Hive.isBoxOpen(HiveBoxNames.prefs)
+  FavoriteSort build(String collectionId) => Hive.isBoxOpen(HiveBoxNames.prefs)
       ? readFavoriteSort(ref.read(appSettingsStoreProvider), collectionId)
-      : (sort: FavoriteSort.original, descending: false);
+      : FavoriteSort.original;
 
-  Future<void> choose(SortChoice choice) async {
+  Future<void> choose(FavoriteSort sort) async {
     await saveFavoriteSort(
       ref.read(appSettingsStoreProvider),
       collectionId,
-      choice,
+      sort,
     );
-    if (ref.mounted) state = choice;
+    if (ref.mounted) state = sort;
   }
 }
 
@@ -92,29 +92,18 @@ AsyncValue<List<FavoriteEntry>> sortedCollectionEntries(
   String collectionId,
 ) {
   final entries = ref.watch(favoriteCollectionEntriesProvider(collectionId));
-  final choice = ref.watch(collectionSortProvider(collectionId));
-  if (choice.sort == FavoriteSort.original && !choice.descending) {
+  final sort = ref.watch(collectionSortProvider(collectionId));
+  if (sort == FavoriteSort.original) {
     return entries;
   }
   final useMetadata =
-      (choice.sort == FavoriteSort.title ||
-          choice.sort == FavoriteSort.artist) &&
       ref.watch(effectiveFavoritesViewModeProvider(collectionId)) ==
-          FavoriteListViewMode.metadata;
+      FavoriteListViewMode.metadata;
   final metadata = useMetadata
       ? ref.watch(collectionMetadataProvider(collectionId)).value
       : null;
-  final addedAt = <String, DateTime>{
-    if (choice.sort == FavoriteSort.time)
-      for (final m
-          in ref
-              .watch(favoritesControllerProvider)
-              .membershipsForCollection(collectionId))
-        m.itemId: m.addedAt,
-  };
   return entries.whenData(
-    (items) =>
-        sortFavorites(items, choice, metadata ?? const {}, addedAt: addedAt),
+    (items) => sortFavorites(items, sort, metadata ?? const {}),
   );
 }
 

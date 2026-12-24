@@ -92,7 +92,7 @@ final class FavoriteCollectionEntriesFamily extends $Family
 final collectionSortProvider = CollectionSortFamily._();
 
 final class CollectionSortProvider
-    extends $NotifierProvider<CollectionSort, SortChoice> {
+    extends $NotifierProvider<CollectionSort, FavoriteSort> {
   CollectionSortProvider._({
     required CollectionSortFamily super.from,
     required String super.argument,
@@ -119,10 +119,10 @@ final class CollectionSortProvider
   CollectionSort create() => CollectionSort();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(SortChoice value) {
+  Override overrideWithValue(FavoriteSort value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<SortChoice>(value),
+      providerOverride: $SyncValueProvider<FavoriteSort>(value),
     );
   }
 
@@ -137,15 +137,15 @@ final class CollectionSortProvider
   }
 }
 
-String _$collectionSortHash() => r'5b3650501591bfd726c8cbbecb2bc4ca040826fa';
+String _$collectionSortHash() => r'c6e9d280310a20afeac7879b3af89c7e074e8e3d';
 
 final class CollectionSortFamily extends $Family
     with
         $ClassFamilyOverride<
           CollectionSort,
-          SortChoice,
-          SortChoice,
-          SortChoice,
+          FavoriteSort,
+          FavoriteSort,
+          FavoriteSort,
           String
         > {
   CollectionSortFamily._()
@@ -164,20 +164,20 @@ final class CollectionSortFamily extends $Family
   String toString() => r'collectionSortProvider';
 }
 
-abstract class _$CollectionSort extends $Notifier<SortChoice> {
+abstract class _$CollectionSort extends $Notifier<FavoriteSort> {
   late final _$args = ref.$arg as String;
   String get collectionId => _$args;
 
-  SortChoice build(String collectionId);
+  FavoriteSort build(String collectionId);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<SortChoice, SortChoice>;
+    final ref = this.ref as $Ref<FavoriteSort, FavoriteSort>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<SortChoice, SortChoice>,
-              SortChoice,
+              AnyNotifier<FavoriteSort, FavoriteSort>,
+              FavoriteSort,
               Object?,
               Object?
             >;
@@ -330,7 +330,7 @@ final class SortedCollectionEntriesProvider
 }
 
 String _$sortedCollectionEntriesHash() =>
-    r'70cf58fca782b0972e5e5f5cffa1c0bb18d67919';
+    r'8c26d34be52bd6c692a922277f44195844fd476b';
 
 final class SortedCollectionEntriesFamily extends $Family
     with $FunctionalFamilyOverride<AsyncValue<List<FavoriteEntry>>, String> {

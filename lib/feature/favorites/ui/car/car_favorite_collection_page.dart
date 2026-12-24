@@ -13,6 +13,7 @@ import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/favorites/logic/favorite_entry_metadata.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_view_mode_logic.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorite_entry_subtitle.dart';
+import 'package:bilimusic/feature/favorites/ui/components/favorite_duplicates_button.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorite_sort_button.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorites_metadata_toolbar_buttons.dart';
 import 'package:bilimusic/feature/metadata/domain/metadata.dart';
@@ -33,6 +34,8 @@ class CarFavoriteCollectionPage extends ConsumerStatefulWidget {
 
 class _CarFavoriteCollectionPageState
     extends ConsumerState<CarFavoriteCollectionPage> {
+  static const double _headerButtonSize = 56;
+  static const double _headerIconSize = 32;
   bool _syncing = false;
   bool _syncFailed = false;
   int _routeRevision = 0;
@@ -367,30 +370,43 @@ class _CarFavoriteCollectionPageState
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (!_selectionMode)
-                        FavoriteSortButton(collection: collection, car: true),
-                      if (!collection.isSpoken)
-                        MetadataViewModeButton(
-                          viewMode: viewMode,
-                          buttonSize: 56,
-                          onPressed: () => ref
-                              .read(
-                                favoritesViewModeLogicProvider(collection.id)
-                                    .notifier,
-                              )
-                              .toggle(),
-                        ),
-                      if (collection.isRemote)
-                        IconButton(
-                          tooltip: '同步歌单',
-                          constraints: const BoxConstraints(
-                            minWidth: 56,
-                            minHeight: 56,
+                      for (final action in <Widget>[
+                        if (!_selectionMode) ...[
+                          FavoriteSortButton(
+                            collection: collection,
+                            iconSize: _headerIconSize,
                           ),
-                          onPressed: _syncing || _busy
-                              ? null
-                              : () => _sync(force: true),
-                          icon: const Icon(Icons.sync_rounded),
+                          if (!collection.isSpoken)
+                            FavoriteDuplicatesButton(
+                              collection: collection,
+                              iconSize: _headerIconSize,
+                            ),
+                        ],
+                        if (!collection.isSpoken)
+                          MetadataViewModeButton(
+                            viewMode: viewMode,
+                            buttonSize: _headerButtonSize,
+                            iconSize: _headerIconSize,
+                            onPressed: () => ref
+                                .read(
+                                  favoritesViewModeLogicProvider(collection.id)
+                                      .notifier,
+                                )
+                                .toggle(),
+                          ),
+                        if (collection.isRemote)
+                          IconButton(
+                            tooltip: '同步歌单',
+                            iconSize: _headerIconSize,
+                            onPressed: _syncing || _busy
+                                ? null
+                                : () => _sync(force: true),
+                            icon: const Icon(Icons.sync_rounded),
+                          ),
+                      ])
+                        SizedBox.square(
+                          dimension: _headerButtonSize,
+                          child: action,
                         ),
                     ],
                   ),

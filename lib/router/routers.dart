@@ -6,6 +6,7 @@ import 'package:bilimusic/feature/download/ui/download_queue_page.dart';
 import 'package:bilimusic/feature/auth/ui/auth_page.dart';
 import 'package:bilimusic/feature/favorites/ui/desktop/desktop_favorite_collection_page.dart';
 import 'package:bilimusic/feature/favorites/ui/favorite_collection_page.dart';
+import 'package:bilimusic/feature/favorites/ui/favorite_duplicates_page.dart';
 import 'package:bilimusic/feature/home/ui/home_page.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/ui/desktop/desktop_player_page.dart';
@@ -44,6 +45,8 @@ part 'routers.g.dart';
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 
 GlobalKey<NavigatorState> get rootNavigatorKey => _rootNavigatorKey;
+
+const String favoriteDuplicatesRouteName = 'favorite-duplicates';
 
 CommentTarget? commentTargetFromRoute({
   required Object? extra,
@@ -134,6 +137,15 @@ final List<Map<String, dynamic>> mobileTabs = [
                 : FavoriteCollectionPage(collectionId: collectionId),
           );
         },
+        routes: <RouteBase>[
+          GoRoute(
+            path: 'duplicates',
+            name: favoriteDuplicatesRouteName,
+            builder: (context, state) => FavoriteDuplicatesPage(
+              collectionId: state.pathParameters['collectionId']!,
+            ),
+          ),
+        ],
       ),
     ],
     'icon': HugeIcon(icon: HugeIcons.strokeRoundedUser),

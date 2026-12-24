@@ -17,11 +17,13 @@ class MetadataViewModeButton extends StatelessWidget {
     required this.viewMode,
     required this.onPressed,
     this.buttonSize = 32,
+    this.iconSize = 22,
   });
 
   final FavoriteListViewMode viewMode;
   final VoidCallback onPressed;
   final double buttonSize;
+  final double iconSize;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +44,7 @@ class MetadataViewModeButton extends StatelessWidget {
           icon: isMetadata
               ? HugeIcons.strokeRoundedMusicNoteSquare01
               : HugeIcons.strokeRoundedPlaySquare,
-          size: 22,
+          size: iconSize,
           strokeWidth: 1.8,
         ),
       ),

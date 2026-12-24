@@ -17,9 +17,11 @@ import 'package:bilimusic/feature/player/logic/chapters/chapter_cache_provider.d
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:bilimusic/feature/statistics/logic/statistics_tracker.dart';
 import 'package:bilimusic/feature/statistics/domain/song_statistics.dart';
+import 'package:bilimusic/router/routers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 final _now = DateTime(2026);
 final _collection = FavoriteCollection(
@@ -61,6 +63,11 @@ final _metadata = {
 };
 
 class _Favorites extends FavoritesController {
+  _Favorites({FavoriteCollection? collection})
+    : collection = collection ?? _collection;
+
+  final FavoriteCollection collection;
+
   @override
   Future<RemoteCollectionSyncResult> syncRemoteCollectionIfStale(
     String collectionId, {
@@ -70,7 +77,7 @@ class _Favorites extends FavoritesController {
   final removed = <String>[];
   @override
   FavoritesState build() => FavoritesState(
-    collections: [_collection],
+    collections: [collection],
     memberships: [
       for (final e in _entries)
         FavoriteMembership.create(collectionId: 'local', itemId: e.itemId),
@@ -105,6 +112,18 @@ Future<void> _pumpSongs(WidgetTester tester) async {
   tester.view.physicalSize = const Size(360, 820);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  final profile = mobileTabs.firstWhere((tab) => tab['path'] == '/profile');
+  final router = GoRouter(
+    initialLocation: '/profile/favorites/local',
+    routes: [
+      GoRoute(
+        path: '/profile',
+        builder: (_, _) => const SizedBox.shrink(),
+        routes: profile['routes'] as List<RouteBase>,
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -124,11 +143,10 @@ Future<void> _pumpSongs(WidgetTester tester) async {
           favoriteEntryMetadataProvider(e.contentId)
               .overrideWith((ref) async => _metadata[e.contentId]),
       ],
-      child: MaterialApp(
+      child: MaterialApp.router(
         theme: AppTheme.lightTheme(defaultThemeVariantId),
-        home: const ShellContentInsets(
-          child: FavoriteCollectionPage(collectionId: 'local'),
-        ),
+        routerConfig: router,
+        builder: (_, child) => ShellContentInsets(child: child!),
       ),
     ),
   );
@@ -141,14 +159,18 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [favoritesControllerProvider.overrideWith(_Favorites.new)],
-          child: MaterialApp(
-            home: FavoriteDuplicatesPage(
-              collection: _collection.copyWith(
-                source: FavoriteCollectionSource.remote,
-                remoteId: '1',
+          overrides: [
+            favoritesControllerProvider.overrideWith(
+              () => _Favorites(
+                collection: _collection.copyWith(
+                  source: FavoriteCollectionSource.remote,
+                  remoteId: '1',
+                ),
               ),
             ),
+          ],
+          child: const MaterialApp(
+            home: FavoriteDuplicatesPage(collectionId: 'local'),
           ),
         ),
       );
@@ -156,6 +178,35 @@ void main() {
       expect(find.text('网络歌单同步未完成，请重试'), findsOneWidget);
       expect(find.text('智能选择'), findsNothing);
       expect(find.text('未发现重复歌曲'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'opens an independent route and returns to the filtered playlist',
+    (tester) async {
+      await _pumpSongs(tester);
+      await tester.enterText(find.byType(TextField), '花海');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('查找重复歌曲'));
+      await tester.pumpAndSettle();
+
+      final page = tester.element(find.byType(FavoriteDuplicatesPage));
+      expect(
+        GoRouterState.of(page).uri.path,
+        '/profile/favorites/local/duplicates',
+      );
+      expect(ModalRoute.of(page), isA<PageRoute<void>>());
+      expect(find.byType(Dialog), findsNothing);
+      expect(find.byType(FavoriteCollectionPage), findsNothing);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(FavoriteDuplicatesPage), findsNothing);
+      expect(find.text('花海'), findsWidgets);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller?.text,
+        '花海',
+      );
     },
   );
 
@@ -170,10 +221,8 @@ void main() {
           container.read(favoritesControllerProvider.notifier) as _Favorites;
       await tester.enterText(find.byType(TextField), '花海');
       await tester.pumpAndSettle();
-      for (final target in [find.byTooltip('排序方式'), find.text('查找重复歌曲')]) {
-        await tester.tap(target);
-        await tester.pumpAndSettle();
-      }
+      await tester.tap(find.byTooltip('查找重复歌曲'));
+      await tester.pumpAndSettle();
       expect(find.text('共 2 组 · 5 首'), findsOneWidget);
       expect(find.text('移除已选 (0)'), findsOneWidget);
       await tester.tap(find.byTooltip('试听').first);

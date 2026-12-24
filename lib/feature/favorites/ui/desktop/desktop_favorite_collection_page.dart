@@ -21,6 +21,7 @@ import 'package:bilimusic/feature/favorites/ui/components/collection_kind_tag.da
 import 'package:bilimusic/feature/favorites/ui/components/favorite_collection_search_field.dart';
 import 'package:bilimusic/feature/favorites/ui/components/desktop/desktop_favorite_collection_items_list.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorite_entry_subtitle.dart';
+import 'package:bilimusic/feature/favorites/ui/components/favorite_duplicates_button.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorite_sort_button.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorite_current_track_overlay.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorited_seasons_list.dart';
@@ -347,7 +348,7 @@ class _DesktopFavoriteCollectionPageState
                   iconColor: colorScheme.error,
                   title: '加载歌单失败',
                   onRetry: () => ref.invalidate(
-                      favoriteCollectionEntriesProvider(resolvedCollection.id),
+                    favoriteCollectionEntriesProvider(resolvedCollection.id),
                   ),
                 )
               : items.isEmpty && _syncState.hasFailed
@@ -561,6 +562,7 @@ class _DesktopFavoriteCollectionPageState
                 ],
                 const SizedBox(width: 8),
                 FavoriteSortButton(collection: collection),
+                if (!isSpoken) FavoriteDuplicatesButton(collection: collection),
               ],
             ),
     );
