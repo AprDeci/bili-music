@@ -1,6 +1,5 @@
 import 'package:bilimusic/common/components/status_view.dart';
 import 'package:bilimusic/common/components/video_card.dart';
-import 'package:bilimusic/common/util/player_util.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/up/domain/up_video_item.dart';
@@ -15,6 +14,8 @@ class UpVideoList extends ConsumerWidget {
     required this.items,
     required this.isLoadingMore,
     required this.hasMore,
+    required this.isPreparing,
+    required this.onPlay,
     this.error,
     this.loadMoreError,
   });
@@ -23,6 +24,8 @@ class UpVideoList extends ConsumerWidget {
   final List<UpVideoItem> items;
   final bool isLoadingMore;
   final bool hasMore;
+  final bool isPreparing;
+  final ValueChanged<PlayableItem> onPlay;
   final String? error;
   final String? loadMoreError;
 
@@ -47,7 +50,7 @@ class UpVideoList extends ConsumerWidget {
 
     return NotificationListener<ScrollNotification>(
       onNotification: (ScrollNotification notification) {
-        if (notification.metrics.extentAfter < 320 && hasMore) {
+        if (!isPreparing && notification.metrics.extentAfter < 320 && hasMore) {
           ref.read(upPageControllerProvider(mid).notifier).loadMoreVideos();
         }
         return false;
@@ -84,12 +87,7 @@ class UpVideoList extends ConsumerWidget {
                 secondaryMeta: cardData.secondaryMeta,
                 // tag: '投稿',
               ),
-              onTap: () => PlayerUtil.playItemAndOpenPlayer(
-                context,
-                ref,
-                item: playableItem,
-                sourceLabel: item.ownerName,
-              ),
+              onTap: () => onPlay(playableItem),
               playableActions: VideoCardPlayableActions(
                 playableItem: playableItem,
                 isFavorite: isFavorite,

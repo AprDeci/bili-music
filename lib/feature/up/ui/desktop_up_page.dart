@@ -1,7 +1,6 @@
 import 'package:bilimusic/common/components/login_required.dart';
 import 'package:bilimusic/common/components/status_view.dart';
 import 'package:bilimusic/common/components/video_card.dart';
-import 'package:bilimusic/common/util/player_util.dart';
 import 'package:bilimusic/core/bili/session/bili_session_controller.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
@@ -10,6 +9,8 @@ import 'package:bilimusic/feature/up/domain/up_video_item.dart';
 import 'package:bilimusic/feature/up/logic/up_page_controller.dart';
 import 'package:bilimusic/feature/up/ui/components/up_collection_list.dart';
 import 'package:bilimusic/feature/up/ui/components/up_profile_header.dart';
+import 'package:bilimusic/feature/up/ui/components/up_profile_theme.dart';
+import 'package:bilimusic/feature/up/ui/components/up_video_playback.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -69,75 +70,71 @@ class _DesktopUpPageState extends ConsumerState<DesktopUpPage>
       upPageControllerProvider(widget.mid),
     );
 
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: state.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (Object error, StackTrace stackTrace) => StatusView(
-            icon: Icons.error_outline_rounded,
-            iconColor: Theme.of(context).colorScheme.error,
-            title: 'UP 主空间加载失败',
-            onRetry: () => ref.invalidate(upPageControllerProvider(widget.mid)),
+    return UpProfileTheme(
+      avatarUrl: state.asData?.value.profile?.avatarUrl,
+      child: Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: state.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (Object error, StackTrace stackTrace) => StatusView(
+              icon: Icons.error_outline_rounded,
+              iconColor: Theme.of(context).colorScheme.error,
+              title: 'UP 主空间加载失败',
+              onRetry: () =>
+                  ref.invalidate(upPageControllerProvider(widget.mid)),
+            ),
+            data: _buildContent,
           ),
-          data: _buildContent,
         ),
       ),
     );
   }
 
   Widget _buildContent(UpPageState data) {
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     final int nextIndex = data.selectedTab == UpPageTab.videos ? 0 : 1;
     if (_tabController.index != nextIndex) {
       _tabController.index = nextIndex;
     }
 
-    return NotificationListener<ScrollNotification>(
-      onNotification: (ScrollNotification notification) {
-        if (notification.metrics.extentAfter >= 320) {
+    return UpVideoPlayback(
+      mid: widget.mid,
+      builder: (isPreparing, play) => NotificationListener<ScrollNotification>(
+        onNotification: (ScrollNotification notification) {
+          if (notification.metrics.extentAfter >= 320) {
+            return false;
+          }
+          if (!isPreparing &&
+              data.selectedTab == UpPageTab.videos &&
+              data.hasMoreVideos) {
+            ref
+                .read(upPageControllerProvider(widget.mid).notifier)
+                .loadMoreVideos();
+          }
+          if (data.selectedTab == UpPageTab.collections &&
+              data.hasMoreCollections) {
+            ref
+                .read(upPageControllerProvider(widget.mid).notifier)
+                .loadMoreCollections();
+          }
           return false;
-        }
-        if (data.selectedTab == UpPageTab.videos && data.hasMoreVideos) {
-          ref
-              .read(upPageControllerProvider(widget.mid).notifier)
-              .loadMoreVideos();
-        }
-        if (data.selectedTab == UpPageTab.collections &&
-            data.hasMoreCollections) {
-          ref
-              .read(upPageControllerProvider(widget.mid).notifier)
-              .loadMoreCollections();
-        }
-        return false;
-      },
-      child: CustomScrollView(
-        slivers: <Widget>[
-          SliverAppBar(
-            pinned: false,
-            floating: true,
-            snap: true,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 980),
-                child: UpProfileHeader(
-                  profile: data.profile,
-                  error: data.profileError,
-                ),
+        },
+        child: CustomScrollView(
+          slivers: <Widget>[
+            SliverToBoxAdapter(
+              child: UpProfileHeader(
+                profile: data.profile,
+                error: data.profileError,
+                desktop: true,
+                isPreparing: isPreparing,
+                onPlayAll: data.videos.isEmpty || data.isRefreshing
+                    ? null
+                    : () => play(),
               ),
             ),
-          ),
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: _PinnedTabBarDelegate(
-              child: ColoredBox(
-                color: colorScheme.surface,
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _PinnedTabBarDelegate(
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 980),
@@ -152,35 +149,36 @@ class _DesktopUpPageState extends ConsumerState<DesktopUpPage>
                 ),
               ),
             ),
-          ),
-          if (data.selectedTab == UpPageTab.videos)
-            _DesktopUpVideoSliverList(
-              mid: widget.mid,
-              items: data.videos,
-              isLoadingMore: data.isLoadingVideosMore,
-              hasMore: data.hasMoreVideos,
-              error: data.videoError,
-              loadMoreError: data.videoLoadMoreError,
-            )
-          else
-            SliverFillRemaining(
-              hasScrollBody: true,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 980),
-                  child: UpCollectionList(
-                    mid: widget.mid,
-                    ownerName: data.profile?.name ?? '',
-                    items: data.collections,
-                    isLoadingMore: data.isLoadingCollectionsMore,
-                    hasMore: data.hasMoreCollections,
-                    error: data.collectionError,
-                    loadMoreError: data.collectionLoadMoreError,
+            if (data.selectedTab == UpPageTab.videos)
+              _DesktopUpVideoSliverList(
+                mid: widget.mid,
+                items: data.videos,
+                isLoadingMore: data.isLoadingVideosMore,
+                hasMore: data.hasMoreVideos,
+                error: data.videoError,
+                loadMoreError: data.videoLoadMoreError,
+                onPlay: (item) => play(startItem: item),
+              )
+            else
+              SliverFillRemaining(
+                hasScrollBody: true,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 980),
+                    child: UpCollectionList(
+                      mid: widget.mid,
+                      ownerName: data.profile?.name ?? '',
+                      items: data.collections,
+                      isLoadingMore: data.isLoadingCollectionsMore,
+                      hasMore: data.hasMoreCollections,
+                      error: data.collectionError,
+                      loadMoreError: data.collectionLoadMoreError,
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -192,6 +190,7 @@ class _DesktopUpVideoSliverList extends ConsumerWidget {
     required this.items,
     required this.isLoadingMore,
     required this.hasMore,
+    required this.onPlay,
     this.error,
     this.loadMoreError,
   });
@@ -200,6 +199,7 @@ class _DesktopUpVideoSliverList extends ConsumerWidget {
   final List<UpVideoItem> items;
   final bool isLoadingMore;
   final bool hasMore;
+  final ValueChanged<PlayableItem> onPlay;
   final String? error;
   final String? loadMoreError;
 
@@ -260,12 +260,7 @@ class _DesktopUpVideoSliverList extends ConsumerWidget {
                   primaryMeta: cardData.primaryMeta,
                   secondaryMeta: cardData.secondaryMeta,
                 ),
-                onTap: () => PlayerUtil.playItemAndOpenPlayer(
-                  context,
-                  ref,
-                  item: playableItem,
-                  sourceLabel: item.ownerName,
-                ),
+                onTap: () => onPlay(playableItem),
                 playableActions: VideoCardPlayableActions(
                   playableItem: playableItem,
                   isFavorite: isFavorite,
@@ -332,7 +327,10 @@ class _PinnedTabBarDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    return SizedBox.expand(child: child);
+    return ColoredBox(
+      color: Theme.of(context).colorScheme.surface,
+      child: SizedBox.expand(child: child),
+    );
   }
 
   @override

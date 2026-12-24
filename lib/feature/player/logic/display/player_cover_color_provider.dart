@@ -13,7 +13,7 @@ part 'player_cover_color_provider.g.dart';
 const int _paletteCacheExtent = 96;
 
 @riverpod
-Future<List<Color>> _playerArtworkPalette(Ref ref, String coverUrl) async {
+Future<List<Color>> artworkPalette(Ref ref, String coverUrl) async {
   if (coverUrl.isEmpty) {
     return const <Color>[];
   }
@@ -35,7 +35,7 @@ Future<List<Color>> _playerArtworkPalette(Ref ref, String coverUrl) async {
 @riverpod
 Future<Color?> playerArtworkColor(Ref ref, String coverUrl) async {
   final List<Color> colors = await ref.watch(
-    _playerArtworkPaletteProvider(coverUrl.trim()).future,
+    artworkPaletteProvider(coverUrl.trim()).future,
   );
   return colors.firstOrNull;
 }
@@ -47,7 +47,7 @@ Future<List<Color>> mobilePlayerBackdropPalette(Ref ref) {
           .watch(playerDisplayProvider.select((display) => display.coverUrl))
           ?.trim() ??
       '';
-  return ref.watch(_playerArtworkPaletteProvider(coverUrl).future);
+  return ref.watch(artworkPaletteProvider(coverUrl).future);
 }
 
 @Riverpod(keepAlive: true)

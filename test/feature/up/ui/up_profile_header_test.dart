@@ -1,0 +1,89 @@
+import 'package:bilimusic/common/components/cached_image.dart';
+import 'package:bilimusic/feature/up/domain/favorite_up.dart';
+import 'package:bilimusic/feature/up/domain/up_profile.dart';
+import 'package:bilimusic/feature/up/logic/favorite_up_controller.dart';
+import 'package:bilimusic/feature/up/ui/components/up_profile_header.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  const profile = UpProfile(
+    mid: 42,
+    name: '测试 UP 主',
+    avatarUrl: '',
+    followerCount: 123,
+  );
+
+  for (final bool desktop in <bool>[false, true]) {
+    testWidgets('uses icon-only actions on ${desktop ? 'desktop' : 'mobile'}', (
+      tester,
+    ) async {
+      int playCount = 0;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            favoriteUpControllerProvider.overrideWith(_FavoriteUps.new),
+          ],
+          child: MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: SizedBox(
+                  width: desktop ? 800 : 320,
+                  child: UpProfileHeader(
+                    profile: profile,
+                    isPreparing: false,
+                    onPlayAll: () => playCount++,
+                    desktop: desktop,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byType(CommonCachedImage), findsOneWidget);
+      expect(find.text('测试 UP 主'), findsOneWidget);
+      expect(find.text('播放全部'), findsNothing);
+      expect(find.text('收藏UP主'), findsNothing);
+      await tester.tap(find.byTooltip('播放全部'));
+      expect(playCount, 1);
+
+      await tester.tap(find.byTooltip('收藏UP主'));
+      await tester.pump();
+      expect(find.byTooltip('取消收藏'), findsOneWidget);
+      expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+    });
+  }
+
+  testWidgets('disables playback while preparing the queue', (tester) async {
+    int playCount = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: UpProfileHeader(
+            profile: null,
+            isPreparing: true,
+            onPlayAll: () => playCount++,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await tester.tap(find.byTooltip('播放全部'));
+    expect(playCount, 0);
+  });
+}
+
+class _FavoriteUps extends FavoriteUpController {
+  @override
+  List<FavoriteUp> build() => <FavoriteUp>[];
+
+  @override
+  Future<bool> toggle(UpProfile profile) async {
+    state = <FavoriteUp>[FavoriteUp.fromProfile(profile)];
+    return true;
+  }
+}

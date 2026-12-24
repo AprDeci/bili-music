@@ -15,6 +15,7 @@ class BiliUpRepository {
   const BiliUpRepository(this._client);
 
   static const int defaultPageSize = 20;
+  static const int _defaultVideoPageSize = 30;
 
   final BiliHttpClient _client;
 
@@ -41,7 +42,7 @@ class BiliUpRepository {
   Future<UpVideoPageResult> fetchVideos({
     required int mid,
     required int page,
-    int pageSize = defaultPageSize,
+    int pageSize = _defaultVideoPageSize,
     String ownerName = '',
   }) async {
     final Map<String, dynamic> json = await _client.getJson(

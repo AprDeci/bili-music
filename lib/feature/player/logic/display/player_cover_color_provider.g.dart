@@ -9,10 +9,10 @@ part of 'player_cover_color_provider.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
-@ProviderFor(_playerArtworkPalette)
-final _playerArtworkPaletteProvider = _PlayerArtworkPaletteFamily._();
+@ProviderFor(artworkPalette)
+final artworkPaletteProvider = ArtworkPaletteFamily._();
 
-final class _PlayerArtworkPaletteProvider
+final class ArtworkPaletteProvider
     extends
         $FunctionalProvider<
           AsyncValue<List<Color>>,
@@ -20,23 +20,23 @@ final class _PlayerArtworkPaletteProvider
           FutureOr<List<Color>>
         >
     with $FutureModifier<List<Color>>, $FutureProvider<List<Color>> {
-  _PlayerArtworkPaletteProvider._({
-    required _PlayerArtworkPaletteFamily super.from,
+  ArtworkPaletteProvider._({
+    required ArtworkPaletteFamily super.from,
     required String super.argument,
   }) : super(
          retry: null,
-         name: r'_playerArtworkPaletteProvider',
+         name: r'artworkPaletteProvider',
          isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
 
   @override
-  String debugGetCreateSourceHash() => _$_playerArtworkPaletteHash();
+  String debugGetCreateSourceHash() => _$artworkPaletteHash();
 
   @override
   String toString() {
-    return r'_playerArtworkPaletteProvider'
+    return r'artworkPaletteProvider'
         ''
         '($argument)';
   }
@@ -50,12 +50,12 @@ final class _PlayerArtworkPaletteProvider
   @override
   FutureOr<List<Color>> create(Ref ref) {
     final argument = this.argument as String;
-    return _playerArtworkPalette(ref, argument);
+    return artworkPalette(ref, argument);
   }
 
   @override
   bool operator ==(Object other) {
-    return other is _PlayerArtworkPaletteProvider && other.argument == argument;
+    return other is ArtworkPaletteProvider && other.argument == argument;
   }
 
   @override
@@ -64,25 +64,24 @@ final class _PlayerArtworkPaletteProvider
   }
 }
 
-String _$_playerArtworkPaletteHash() =>
-    r'ff447e0ba6f8a7c98409f8b58f8f2f662cdf3242';
+String _$artworkPaletteHash() => r'3e395a6ff46caaab0129f0f4ec4d0c29a67018c9';
 
-final class _PlayerArtworkPaletteFamily extends $Family
+final class ArtworkPaletteFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<Color>>, String> {
-  _PlayerArtworkPaletteFamily._()
+  ArtworkPaletteFamily._()
     : super(
         retry: null,
-        name: r'_playerArtworkPaletteProvider',
+        name: r'artworkPaletteProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
 
-  _PlayerArtworkPaletteProvider call(String coverUrl) =>
-      _PlayerArtworkPaletteProvider._(argument: coverUrl, from: this);
+  ArtworkPaletteProvider call(String coverUrl) =>
+      ArtworkPaletteProvider._(argument: coverUrl, from: this);
 
   @override
-  String toString() => r'_playerArtworkPaletteProvider';
+  String toString() => r'artworkPaletteProvider';
 }
 
 @ProviderFor(playerArtworkColor)
@@ -135,7 +134,7 @@ final class PlayerArtworkColorProvider
 }
 
 String _$playerArtworkColorHash() =>
-    r'9bfd59fdd2052de4f84af1d168b1fa37e67e09ac';
+    r'cf0ece4e9be58a140b5f5ca969c6f5f58b43040c';
 
 final class PlayerArtworkColorFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<Color?>, String> {
@@ -194,7 +193,7 @@ final class MobilePlayerBackdropPaletteProvider
 }
 
 String _$mobilePlayerBackdropPaletteHash() =>
-    r'fb247d893f96e6ddd96803ad54880b2302522576';
+    r'6cc1f041d19354db87ac449b148524c88f76f716';
 
 @ProviderFor(PlayerCoverColorController)
 final playerCoverColorControllerProvider =
