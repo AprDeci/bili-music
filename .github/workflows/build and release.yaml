@@ -58,7 +58,7 @@ jobs:
           if-no-files-found: error
 
   build-macos-dmg:
-    name: Build macOS DMG (Unsigned)
+    name: Build macOS DMG and sign Sparkle updates
     runs-on: macos-latest
     if: github.event_name == 'push'
 
@@ -88,7 +88,11 @@ jobs:
         run: flutter pub get
 
       - name: Prepare DMG config
+        env:
+          SPARKLE_PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_KEY }}
         run: |
+          : "${SPARKLE_PUBLIC_KEY:?Set the SPARKLE_PUBLIC_KEY repository variable}"
+          plutil -replace SUPublicEDKey -string "$SPARKLE_PUBLIC_KEY" macos/Runner/Info.plist
           mkdir -p macos/packaging/dmg
           cp scripts/macos/make_config.yaml macos/packaging/dmg/make_config.yaml
 
@@ -105,11 +109,18 @@ jobs:
           fi
           cp "$DMG_PATH" "build/artifacts/bili-music-${GITHUB_REF_NAME}-macos.dmg"
 
+      - name: Sign Sparkle update and appcast
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: bash scripts/macos/sign_update.sh "$GITHUB_REF_NAME" build/artifacts
+
       - name: Stage macOS DMG release asset
         uses: actions/upload-artifact@v4
         with:
           name: release-macos
-          path: build/artifacts/*.dmg
+          path: |
+            build/artifacts/*.dmg
+            build/artifacts/appcast.xml
           if-no-files-found: error
 
   build-android:
@@ -300,7 +311,7 @@ jobs:
         run: |
           tag="$GITHUB_REF_NAME"
           cd release-assets
-          files=("bili-music-$tag"{.ipa,-macos.dmg,-armeabi-v7a.apk,-arm64-v8a.apk,-x86_64.apk}
+          files=(appcast.xml "bili-music-$tag"{.ipa,-macos.dmg,-armeabi-v7a.apk,-arm64-v8a.apk,-x86_64.apk}
                  "bili-music-$tag-linux-"{x86_64.AppImage,amd64.deb,x86_64.rpm,x86_64.pkg.tar.zst,x86_64.tar.gz}
                  "bilimusic-$tag"{-windows-setup.exe,-windows-arm64-setup.exe})
           for file in "${files[@]}"; do

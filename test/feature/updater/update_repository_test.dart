@@ -11,6 +11,29 @@ void main() {
       'https://github.com/AprDeci/bili-music/releases/download/v1.8.2/'
       'bili-music-v1.8.2-arm64-v8a.apk';
 
+  test('跳过尚未同步更新清单的镜像，全部不可用时报错', () async {
+    final HttpServer server = await HttpServer.bind(
+      InternetAddress.loopbackIPv4,
+      0,
+    );
+    addTearDown(() => server.close(force: true));
+    server.listen((request) async {
+      request.response.statusCode = request.uri.path == '/ok/appcast.xml'
+          ? 200
+          : 404;
+      await request.response.close();
+    });
+    final String origin = 'http://127.0.0.1:${server.port}';
+    final String missing = '$origin/missing/app-macos.dmg';
+    final String ok = '$origin/ok/app-macos.dmg';
+    final UpdateRepository repository = UpdateRepository();
+    expect(await repository.selectMacOSMirror([missing, ok]), ok);
+    await expectLater(
+      repository.selectMacOSMirror([missing]),
+      throwsA(isA<UpdateDownloadException>()),
+    );
+  });
+
   test('按 ABI 后缀挑 APK 资产，缺失时回退', () {
     const UpdateRelease release = UpdateRelease(
       tagName: 'v1.8.2',

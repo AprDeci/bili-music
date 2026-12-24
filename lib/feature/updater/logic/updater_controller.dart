@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:bilimusic/common/logger.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
+import 'package:bilimusic/feature/updater/data/macos_updater.dart';
 import 'package:bilimusic/feature/updater/data/update_installer.dart';
 import 'package:bilimusic/feature/updater/data/update_progress_reporter.dart';
 import 'package:bilimusic/feature/updater/data/update_repository.dart';
@@ -64,6 +65,14 @@ class UpdaterController extends _$UpdaterController {
         candidates,
         expectedBytes: asset.sizeBytes,
       );
+
+      if (Platform.isMacOS && debugDirectory == null) {
+        final String mirror = await repository.selectMacOSMirror(ordered);
+        state = const UpdaterState(phase: UpdatePhase.installing);
+        await MacOSUpdater.start(mirror);
+        if (ref.mounted) state = const UpdaterState();
+        return;
+      }
 
       state = UpdaterState(
         phase: UpdatePhase.downloading,

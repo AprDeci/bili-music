@@ -3,6 +3,7 @@ import 'package:bilimusic/common/util/platform_util.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
 import 'package:bilimusic/feature/updater/data/linux_package.dart';
 import 'package:bilimusic/feature/updater/data/linux_update_service.dart';
+import 'package:bilimusic/feature/updater/data/macos_updater.dart';
 import 'package:bilimusic/feature/updater/data/update_dismissed_store.dart';
 import 'package:bilimusic/feature/updater/data/update_repository.dart';
 import 'package:bilimusic/feature/updater/domain/update_release.dart';
@@ -102,7 +103,7 @@ class UpdateChecker {
 
       final UpdateAsset? installAsset = PlatformUtil.isLinux
           ? selectLinuxAsset(release, await detectLinuxPackage())
-          : _resolveInstallAsset(release);
+          : await _resolveInstallAsset(release);
       if (!context.mounted) {
         return;
       }
@@ -141,7 +142,14 @@ class UpdateChecker {
     }
   }
 
-  static UpdateAsset? _resolveInstallAsset(UpdateRelease release) {
+  static Future<UpdateAsset?> _resolveInstallAsset(
+    UpdateRelease release,
+  ) async {
+    if (PlatformUtil.isMacOS &&
+        (!release.assets.any((asset) => asset.name == 'appcast.xml') ||
+            !await MacOSUpdater.isConfigured())) {
+      return null;
+    }
     if (!PlatformUtil.isAndroid &&
         !PlatformUtil.isWindows &&
         !PlatformUtil.isMacOS) {

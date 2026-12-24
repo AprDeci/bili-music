@@ -56,14 +56,14 @@ jq -e '.isDraft == false and .isPrerelease == false' <<< "$release" > /dev/null 
   || fail "Only published, stable GitHub releases can be mirrored: $tag"
 
 kinds=('*.apk' '*.exe' '*.ipa' '*.dmg' '*.AppImage' '*.deb' '*.rpm' '*.pkg.tar.zst' '*-linux-x86_64.tar.gz')
-patterns=()
+patterns=(--pattern appcast.xml --pattern appcast.xml.sha256)
 for kind in "${kinds[@]}"; do patterns+=(--pattern "$kind" --pattern "$kind.sha256"); done
 gh release download "$tag" --dir "$directory/assets" "${patterns[@]}"
 
 files=()
 for file in "$directory/assets/"*; do
   name=${file##*/}
-  [[ -f $file && $name =~ ^[A-Za-z0-9][A-Za-z0-9._-]*\.(apk|exe|ipa|dmg|AppImage|deb|rpm|pkg\.tar\.zst|tar\.gz)$ ]] || continue
+  [[ -f $file && ( $name == appcast.xml || $name =~ ^[A-Za-z0-9][A-Za-z0-9._-]*\.(apk|exe|ipa|dmg|AppImage|deb|rpm|pkg\.tar\.zst|tar\.gz)$ ) ]] || continue
   [[ -s $file ]] || fail "Empty release asset: $name"
   hash=$(sha256sum < "$file")
   hash=${hash%% *}

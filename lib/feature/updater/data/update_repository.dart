@@ -136,6 +136,19 @@ class UpdateRepository {
     return ordered;
   }
 
+  static String macOSFeedUrl(String downloadUrl) =>
+      downloadUrl.replaceFirst(RegExp(r'[^/]+$'), 'appcast.xml');
+
+  Future<String> selectMacOSMirror(List<String> ordered) async {
+    for (final String url in ordered) {
+      final String feed = macOSFeedUrl(url);
+      if (await _probeLatency(feed, expectedBytes: 0) != null) {
+        return url;
+      }
+    }
+    throw const UpdateDownloadException('无法连接更新源，请在检查更新时选择「手动下载」');
+  }
+
   static List<String> orderByLatency(
     List<String> candidates,
     List<Duration?> latencies,

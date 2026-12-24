@@ -1,4 +1,5 @@
 import 'package:bilimusic/common/util/format_util.dart';
+import 'package:bilimusic/common/util/platform_util.dart';
 import 'package:bilimusic/feature/updater/domain/update_release.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
@@ -58,6 +59,14 @@ Future<UpdateDialogAction?> showUpdateDialog(
                 Navigator.of(context).pop(UpdateDialogAction.later),
             child: const Text('稍后'),
           ),
+          if (PlatformUtil.isMacOS &&
+              installAsset != null &&
+              release.htmlUrl.isNotEmpty)
+            TextButton(
+              onPressed: () =>
+                  Navigator.of(context).pop(UpdateDialogAction.openReleasePage),
+              child: const Text('手动下载'),
+            ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(
               installAsset == null
