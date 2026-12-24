@@ -14,6 +14,7 @@ import 'package:bilimusic/feature/player/logic/display/player_display_source_log
 import 'package:bilimusic/feature/player/logic/media_session/player_media_item_mapper.dart';
 import 'package:bilimusic/feature/player/logic/media_session/player_media_session_sync.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_metadata.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -61,6 +62,69 @@ PlayerState _playingItem({bool hasStream = true}) => PlayerState(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  for (final platform in TargetPlatform.values) {
+    test(
+      'media lyrics on $platform follow seeks without changing the queue',
+      () async {
+        debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        final session = _SessionHarness();
+        addTearDown(session.container.dispose);
+        final player = _playingItem();
+        session.player.show(player);
+        final metadata = _metadata.copyWith(
+          lyrics: '[offset:100]\n[00:43]A\n[00:45]B\n[00:47]',
+          lyricOffsetMs: 1100,
+        );
+        session.metadata.show(metadata);
+        await session.container.pump();
+        if (platform != TargetPlatform.android &&
+            platform != TargetPlatform.iOS) {
+          session.expectCurrent('Song title', 'Artist', _metadata.albumArtUrl!);
+          return;
+        }
+        final handler = session.handler;
+        final current = handler.mediaItem.value!;
+        expect(current.title, 'A');
+        expect(current.displayTitle, 'A');
+        expect(current.artist, 'Song title - Artist');
+        expect(current.displaySubtitle, current.artist);
+        expect(current.duration, player.duration);
+        expect(current.artUri.toString(), _metadata.albumArtUrl);
+        expect(handler.queue.value.first.title, 'Song title');
+        expect(
+          session.container.read(playerDisplayProvider).title,
+          'Song title',
+        );
+        final queueCalls = handler.queueCalls;
+        final mediaCalls = handler.mediaCalls;
+        void seek(int seconds) => session.player.show(
+          player.copyWith(position: Duration(seconds: seconds)),
+        );
+        seek(43);
+        expect(handler.mediaCalls, mediaCalls);
+        seek(44);
+        expect(handler.mediaItem.value!.title, 'B');
+        expect(handler.mediaCalls, mediaCalls + 1);
+        seek(46);
+        session.expectCurrent('Song title', 'Artist', _metadata.albumArtUrl!);
+        seek(1);
+        expect(handler.mediaItem.value!.title, 'Song title');
+        seek(42);
+        expect(handler.mediaItem.value!.title, 'A');
+        expect(handler.queueCalls, queueCalls);
+        session.metadata.show(metadata.copyWith(lyricOffsetMs: 0));
+        expect(handler.mediaItem.value!.title, 'Song title');
+        session.metadata.show(metadata);
+        session.player.show(
+          player.copyWith(currentItem: _nextItem, currentQueueIndex: 1),
+        );
+        await session.container.pump();
+        expect(handler.mediaItem.value!.title, _nextItem.title);
+      },
+    );
+  }
 
   test('both media mappings consume the selected unified display', () {
     for (final PlayerDisplaySource source in PlayerDisplaySource.values) {

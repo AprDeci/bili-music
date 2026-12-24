@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
+import 'package:bilimusic/feature/metadata/logic/metadata_controller.dart';
 import 'package:bilimusic/feature/player/domain/player_display_info.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
+import 'package:bilimusic/feature/player/logic/display/player_display_metadata.dart';
+import 'package:bilimusic/feature/player/logic/lyrics/lyric_timeline.dart';
 import 'package:bilimusic/feature/player/logic/media_session/app_audio_handler.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_provider.dart';
@@ -16,6 +19,43 @@ part 'player_media_session_sync.g.dart';
 @riverpod
 void playerMediaSessionSync(Ref ref) {
   final AppAudioHandler handler = ref.watch(appAudioHandlerProvider);
+  MediaItem? original;
+  String? lyricsId;
+  LyricTimeline? timeline;
+  int offsetMs = 0;
+  String? lastLine;
+
+  void publishCurrent({bool refresh = false}) {
+    final PlayerState state = ref.read(playerControllerProvider);
+    final MediaItem? base = original;
+    if (base?.id != state.currentItem?.stableId) return;
+    final String? line =
+        base != null &&
+            base.id == lyricsId &&
+            state.currentItem?.isSpoken == false &&
+            state.isReady &&
+            !state.isLoading
+        ? timeline?.frameAt(state.position, adjustmentMs: offsetMs)?.line
+        : null;
+    if (!refresh && line == lastLine) return;
+    lastLine = line;
+    MediaItem? current = base;
+    if (base != null && line != null) {
+      final String subtitle = [
+        base.title,
+        base.artist?.trim() ?? '',
+      ].where((part) => part.isNotEmpty).join(' - ');
+      current = base.copyWith(
+        title: line,
+        displayTitle: line,
+        artist: subtitle,
+        displaySubtitle: subtitle,
+      );
+    }
+    if (_mediaContent(handler.mediaItem.value) != _mediaContent(current)) {
+      handler.updateCurrentMediaItem(current);
+    }
+  }
 
   void publish() {
     final PlayerState state = ref.read(playerControllerProvider);
@@ -34,7 +74,7 @@ void playerMediaSessionSync(Ref ref) {
         .toList(growable: false);
     final item = state.currentItem;
     final stream = state.audioStream;
-    final MediaItem? current = item == null
+    original = item == null
         ? null
         : stream == null
         ? buildPlayerQueueMediaItem(
@@ -56,9 +96,33 @@ void playerMediaSessionSync(Ref ref) {
     )) {
       unawaited(handler.updateQueue(queue));
     }
-    if (_mediaContent(handler.mediaItem.value) != _mediaContent(current)) {
-      handler.updateCurrentMediaItem(current);
-    }
+    publishCurrent(refresh: true);
+  }
+
+  if (!kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS)) {
+    ref.listen(
+      metadataControllerProvider.select(
+        (state) => (state.stableId, state.metadata, state.isLoading),
+      ),
+      (_, data) {
+        final (id, metadata, loading) = data;
+        lyricsId = loading || metadata?.stableId != id ? null : id;
+        timeline = lyricsId == null
+            ? null
+            : LyricTimeline.parse(resolveDisplayLyrics(metadata));
+        offsetMs = resolveDisplayLyricOffsetMs(metadata);
+        publishCurrent();
+      },
+      fireImmediately: true,
+    );
+    ref.listen(
+      playerControllerProvider.select(
+        (state) => (state.position, state.isReady, state.isLoading),
+      ),
+      (_, _) => publishCurrent(),
+    );
   }
 
   ref.listen(

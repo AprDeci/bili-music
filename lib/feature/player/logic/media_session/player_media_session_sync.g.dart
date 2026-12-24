@@ -49,4 +49,4 @@ final class PlayerMediaSessionSyncProvider
 }
 
 String _$playerMediaSessionSyncHash() =>
-    r'771224a30945fbea6af2a53894313dbdf7a12648';
+    r'084273f82a9a58a5b91fc99e82db8398540cff5b';
