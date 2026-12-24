@@ -13,14 +13,12 @@ class UpProfileHeader extends ConsumerWidget {
     required this.isPreparing,
     required this.onPlayAll,
     this.error,
-    this.desktop = false,
   });
 
   final UpProfile? profile;
   final bool isPreparing;
   final VoidCallback? onPlayAll;
   final String? error;
-  final bool desktop;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,15 +33,70 @@ class UpProfileHeader extends ConsumerWidget {
           ),
         );
 
+    final Widget details = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(
+          value?.name ?? error ?? 'UP信息加载中',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style:
+              (value == null
+                      ? theme.textTheme.titleMedium
+                      : theme.textTheme.headlineLarge)
+                  ?.copyWith(
+                    color: value == null ? colors.onSurface : colors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+        ),
+        if (value != null) ...<Widget>[
+          const SizedBox(height: 8),
+          Text(
+            '${formatCompactCount(value.followerCount)} 粉丝',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        ],
+        const SizedBox(height: 20),
+        Wrap(
+          spacing: 12,
+          children: <Widget>[
+            IconButton.filled(
+              tooltip: '播放全部',
+              style: _actionStyle,
+              onPressed: isPreparing ? null : onPlayAll,
+              icon: isPreparing
+                  ? const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.play_arrow_rounded, size: 32),
+            ),
+            IconButton.filledTonal(
+              tooltip: isFavorited ? '取消收藏' : '收藏UP主',
+              style: _actionStyle,
+              isSelected: isFavorited,
+              icon: const Icon(Icons.favorite_border_rounded),
+              selectedIcon: const Icon(Icons.favorite_rounded),
+              onPressed: value == null
+                  ? null
+                  : () => ref
+                        .read(favoriteUpControllerProvider.notifier)
+                        .toggle(value),
+            ),
+          ],
+        ),
+      ],
+    );
+
     return LayoutBuilder(
       builder: (context, constraints) {
-        final double photoWidth = desktop
-            ? constraints.maxWidth.clamp(0.0, 640.0).toDouble()
-            : constraints.maxWidth;
-        final double portraitHeight = desktop
-            ? 216
-            : (photoWidth * .72).clamp(152.0, 310.0).toDouble();
-
+        final double width = constraints.maxWidth;
+        final double portraitHeight = (width * .72)
+            .clamp(152.0, 310.0)
+            .toDouble();
         return Stack(
           alignment: Alignment.topCenter,
           children: <Widget>[
@@ -54,78 +107,12 @@ class UpProfileHeader extends ConsumerWidget {
               height: portraitHeight + 80,
               child: _ProfileBackdrop(
                 avatarUrl: value?.avatarUrl,
-                photoWidth: photoWidth,
-                desktop: desktop,
+                photoWidth: width,
               ),
             ),
             Padding(
-              padding: EdgeInsets.fromLTRB(
-                20,
-                portraitHeight,
-                20,
-                desktop ? 20 : 4,
-              ),
-              child: Column(
-                children: <Widget>[
-                  Text(
-                    value?.name ?? error ?? 'UP信息加载中',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style:
-                        (value == null
-                                ? theme.textTheme.titleMedium
-                                : theme.textTheme.headlineLarge)
-                            ?.copyWith(
-                              color: value == null
-                                  ? colors.onSurface
-                                  : colors.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                  ),
-                  if (value != null) ...<Widget>[
-                    const SizedBox(height: 8),
-                    Text(
-                      '${formatCompactCount(value.followerCount)} 粉丝',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      IconButton.filled(
-                        tooltip: '播放全部',
-                        style: _actionStyle,
-                        onPressed: isPreparing ? null : onPlayAll,
-                        icon: isPreparing
-                            ? const SizedBox.square(
-                                dimension: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.play_arrow_rounded, size: 32),
-                      ),
-                      const SizedBox(width: 12),
-                      IconButton.filledTonal(
-                        tooltip: isFavorited ? '取消收藏' : '收藏UP主',
-                        style: _actionStyle,
-                        isSelected: isFavorited,
-                        icon: const Icon(Icons.favorite_border_rounded),
-                        selectedIcon: const Icon(Icons.favorite_rounded),
-                        onPressed: value == null
-                            ? null
-                            : () => ref
-                                  .read(favoriteUpControllerProvider.notifier)
-                                  .toggle(value),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+              padding: EdgeInsets.fromLTRB(20, portraitHeight, 20, 4),
+              child: details,
             ),
             PositionedDirectional(
               start: 8,
@@ -135,7 +122,7 @@ class UpProfileHeader extends ConsumerWidget {
                 child: Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: BackButton(
-                    color: desktop ? colors.onSurface : Colors.white,
+                    color: Colors.white,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                 ),
@@ -154,15 +141,10 @@ class UpProfileHeader extends ConsumerWidget {
 }
 
 class _ProfileBackdrop extends StatelessWidget {
-  const _ProfileBackdrop({
-    required this.avatarUrl,
-    required this.photoWidth,
-    required this.desktop,
-  });
+  const _ProfileBackdrop({required this.avatarUrl, required this.photoWidth});
 
   final String? avatarUrl;
   final double photoWidth;
-  final bool desktop;
 
   @override
   Widget build(BuildContext context) {
@@ -183,30 +165,14 @@ class _ProfileBackdrop extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
-          Center(
-            child: desktop
-                ? ShaderMask(
-                    blendMode: BlendMode.dstIn,
-                    shaderCallback: (bounds) => const LinearGradient(
-                      colors: <Color>[
-                        Colors.transparent,
-                        Colors.white,
-                        Colors.white,
-                        Colors.transparent,
-                      ],
-                      stops: <double>[0, .25, .75, 1],
-                    ).createShader(bounds),
-                    child: photo,
-                  )
-                : photo,
-          ),
+          Center(child: photo),
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: <Color>[
-                  desktop ? Colors.transparent : Colors.black54,
+                  Colors.black54,
                   bridge.withValues(alpha: 0),
                   bridge.withValues(alpha: .52),
                   Color.lerp(bridge, surface, .65)!.withValues(alpha: .94),

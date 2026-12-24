@@ -1,7 +1,9 @@
 import 'package:bilimusic/common/components/cached_image.dart';
+import 'package:bilimusic/common/components/user_avatar.dart';
 import 'package:bilimusic/feature/up/domain/favorite_up.dart';
 import 'package:bilimusic/feature/up/domain/up_profile.dart';
 import 'package:bilimusic/feature/up/logic/favorite_up_controller.dart';
+import 'package:bilimusic/feature/up/ui/components/desktop_up_profile_header.dart';
 import 'package:bilimusic/feature/up/ui/components/up_profile_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,12 +32,17 @@ void main() {
               body: Center(
                 child: SizedBox(
                   width: desktop ? 800 : 320,
-                  child: UpProfileHeader(
-                    profile: profile,
-                    isPreparing: false,
-                    onPlayAll: () => playCount++,
-                    desktop: desktop,
-                  ),
+                  child: desktop
+                      ? DesktopUpProfileHeader(
+                          profile: profile,
+                          isPreparing: false,
+                          onPlayAll: () => playCount++,
+                        )
+                      : UpProfileHeader(
+                          profile: profile,
+                          isPreparing: false,
+                          onPlayAll: () => playCount++,
+                        ),
                 ),
               ),
             ),
@@ -43,10 +50,22 @@ void main() {
         ),
       );
 
-      expect(find.byType(CommonCachedImage), findsOneWidget);
       expect(find.text('测试 UP 主'), findsOneWidget);
       expect(find.text('播放全部'), findsNothing);
       expect(find.text('收藏UP主'), findsNothing);
+      if (desktop) {
+        final Rect avatar = tester.getRect(find.byType(UserAvatar));
+        expect(
+          avatar.right,
+          lessThan(tester.getRect(find.text(profile.name)).left),
+        );
+        expect(
+          tester.getSize(find.byType(DesktopUpProfileHeader)).height,
+          lessThanOrEqualTo(110),
+        );
+      } else {
+        expect(find.byType(CommonCachedImage), findsOneWidget);
+      }
       await tester.tap(find.byTooltip('播放全部'));
       expect(playCount, 1);
 

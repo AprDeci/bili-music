@@ -7,9 +7,8 @@ import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/up/domain/up_page_state.dart';
 import 'package:bilimusic/feature/up/domain/up_video_item.dart';
 import 'package:bilimusic/feature/up/logic/up_page_controller.dart';
+import 'package:bilimusic/feature/up/ui/components/desktop_up_profile_header.dart';
 import 'package:bilimusic/feature/up/ui/components/up_collection_list.dart';
-import 'package:bilimusic/feature/up/ui/components/up_profile_header.dart';
-import 'package:bilimusic/feature/up/ui/components/up_profile_theme.dart';
 import 'package:bilimusic/feature/up/ui/components/up_video_playback.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,22 +69,18 @@ class _DesktopUpPageState extends ConsumerState<DesktopUpPage>
       upPageControllerProvider(widget.mid),
     );
 
-    return UpProfileTheme(
-      avatarUrl: state.asData?.value.profile?.avatarUrl,
-      child: Scaffold(
-        body: SafeArea(
-          bottom: false,
-          child: state.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (Object error, StackTrace stackTrace) => StatusView(
-              icon: Icons.error_outline_rounded,
-              iconColor: Theme.of(context).colorScheme.error,
-              title: 'UP 主空间加载失败',
-              onRetry: () =>
-                  ref.invalidate(upPageControllerProvider(widget.mid)),
-            ),
-            data: _buildContent,
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: state.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (Object error, StackTrace stackTrace) => StatusView(
+            icon: Icons.error_outline_rounded,
+            iconColor: Theme.of(context).colorScheme.error,
+            title: 'UP 主空间加载失败',
+            onRetry: () => ref.invalidate(upPageControllerProvider(widget.mid)),
           ),
+          data: _buildContent,
         ),
       ),
     );
@@ -121,15 +116,27 @@ class _DesktopUpPageState extends ConsumerState<DesktopUpPage>
         },
         child: CustomScrollView(
           slivers: <Widget>[
+            SliverAppBar(
+              floating: true,
+              snap: true,
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
             SliverToBoxAdapter(
-              child: UpProfileHeader(
-                profile: data.profile,
-                error: data.profileError,
-                desktop: true,
-                isPreparing: isPreparing,
-                onPlayAll: data.videos.isEmpty || data.isRefreshing
-                    ? null
-                    : () => play(),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 980),
+                  child: DesktopUpProfileHeader(
+                    profile: data.profile,
+                    error: data.profileError,
+                    isPreparing: isPreparing,
+                    onPlayAll: data.videos.isEmpty || data.isRefreshing
+                        ? null
+                        : () => play(),
+                  ),
+                ),
               ),
             ),
             SliverPersistentHeader(
