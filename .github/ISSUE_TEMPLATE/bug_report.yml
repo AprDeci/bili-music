@@ -1,0 +1,48 @@
+name: Bug 报告
+description: 请在标题中概括主要问题。
+labels: [bug]
+assignees: [AprDeci]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug 描述
+      placeholder: 请描述实际发生了什么，以及你预期的结果。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开…
+        2. 点击…
+        3. 出现…
+  - type: dropdown
+    id: platforms
+    attributes:
+      label: 涉及的平台
+      description: 可多选。若选择“其他”，请在设备和系统版本中注明。
+      multiple: true
+      options:
+        - Android
+        - iOS
+        - macOS
+        - Linux
+        - Windows
+        - Web
+        - 其他
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 设备和系统版本
+      placeholder: 例如：小米 14（Android 14）、iPhone 16（iOS 18）
+    validations:
+      required: true
+  - type: textarea
+    id: additional
+    attributes:
+      label: 其他信息
+      description: 可以拖入错误日志或截图。如果问题与某个视频有关，请附上 Bilibili 视频链接。

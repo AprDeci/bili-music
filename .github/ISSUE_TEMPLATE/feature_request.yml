@@ -1,0 +1,27 @@
+name: 功能需求
+description: 请在标题中概括希望新增或改进的功能。
+labels: [enhancement]
+assignees: [AprDeci]
+body:
+  - type: textarea
+    id: feature
+    attributes:
+      label: 功能需求
+      placeholder: 请描述你希望实现的功能和使用场景。
+    validations:
+      required: true
+  - type: dropdown
+    id: platforms
+    attributes:
+      label: 适用平台
+      description: 可多选。若选择“其他”，请在功能需求中注明。
+      multiple: true
+      options:
+        - Android
+        - iOS
+        - macOS
+        - Linux
+        - Windows
+        - Web
+        - 全平台
+        - 其他
