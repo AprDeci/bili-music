@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:ui';
 
 import 'package:bilimusic/core/devtools/dev_overlay.dart';
@@ -9,7 +8,6 @@ import 'package:bilimusic/core/theme/theme_logic.dart';
 import 'package:bilimusic/core/theme/theme_ui_model.dart';
 import 'package:bilimusic/feature/listening/ui/listening_progress_listener.dart';
 import 'package:bilimusic/feature/setting/logic/car_ui_setting_logic.dart';
-import 'package:bilimusic/feature/updater/logic/update_checker.dart';
 import 'package:bilimusic/router/car_ui_viewport.dart';
 import 'package:bilimusic/router/routers.dart';
 import 'package:flutter/foundation.dart';
@@ -18,38 +16,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:go_router/go_router.dart';
 
-class MyApp extends ConsumerStatefulWidget {
+class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   @override
-  ConsumerState<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends ConsumerState<MyApp> {
-  Timer? _updateCheck;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _updateCheck = Timer(const Duration(milliseconds: 600), () {
-        final BuildContext? navigatorContext = rootNavigatorKey.currentContext;
-        if (mounted && navigatorContext != null) {
-          unawaited(UpdateChecker.checkAndPrompt(navigatorContext));
-        }
-      });
-    });
-  }
-
-  @override
-  void dispose() {
-    _updateCheck?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final GoRouter router = ref.watch(routerProvider);
     final ThemeUiModel currentTheme = ref.watch(themeLogicProvider);
     final bool carUi = ref.watch(carUiSettingLogicProvider);
