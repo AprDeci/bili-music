@@ -1,20 +1,99 @@
 import 'package:bilimusic/common/components/cached_image.dart';
+import 'package:bilimusic/common/domain/meta_lyrics.dart';
+import 'package:bilimusic/feature/download/data/audio_export.dart';
 import 'package:bilimusic/feature/download/domain/download_task.dart';
 import 'package:bilimusic/feature/download/domain/downloaded_track.dart';
 import 'package:bilimusic/feature/download/logic/download_controller.dart';
 import 'package:bilimusic/feature/download/ui/downloads_page.dart';
 import 'package:bilimusic/feature/download/ui/download_queue_page.dart';
+import 'package:bilimusic/feature/metadata/domain/metadata.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/router/routers.dart' as app_routes;
 import 'package:bilimusic/router/util/mobile_chrome_config.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lottie/lottie.dart';
 
 void main() {
+  testWidgets(
+    'exports cached tags and adjusted lyrics only for matching tracks',
+    (tester) async {
+      const channel = MethodChannel('bilimusic/audio_export');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      late List<Object?> entries;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        entries = call.arguments as List<Object?>;
+        return 2;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      final keys = <String>[];
+      await exportAudio(_tracks, (id) async {
+        keys.add(id);
+        if (id != _tracks.first.contentId) return null;
+        return const Metadata(
+          stableId: 'cached',
+          title: '匹配标题',
+          artist: '匹配歌手',
+          lyricBaseOffsetMs: 100,
+          lyricOffsetMs: 200,
+          metaLyrics: MetaLyrics(
+            karaokeLyric: '[offset:50]\n[1000,500](1000,500,0)测试',
+          ),
+        );
+      });
+      expect(keys, _tracks.map((track) => track.contentId));
+      expect(entries.first, containsPair('title', '匹配标题'));
+      expect(entries.first, containsPair('artist', '匹配歌手'));
+      expect(entries.first, containsPair('lyrics', '[00:00.750]测试'));
+      expect(entries.last, containsPair('title', '晴天'));
+      expect(entries.last, isNot(contains('lyrics')));
+    },
+  );
+
+  testWidgets('exports one track or the selection without removing downloads', (
+    tester,
+  ) async {
+    const channel = MethodChannel('bilimusic/audio_export');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final calls = <MethodCall>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      return calls.length == 1 ? null : 1;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await tester.binding.setSurfaceSize(const Size(320, 700));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final controller = await _pump(tester, DownloadState(tracks: _tracks));
+    await tester.tap(find.byTooltip('导出音频').first);
+    await tester.pumpAndSettle();
+    expect(calls.single.method, 'export');
+    expect(calls.single.arguments, [
+      {
+        'path': '/unused/1.m4a',
+        'name': '夜曲 - 周杰伦',
+        'size': 1024,
+        'title': '夜曲',
+        'artist': '周杰伦',
+      },
+    ]);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    await tester.tap(find.byTooltip('多选'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('全选'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('导出所选音频'));
+    await tester.pumpAndSettle();
+    expect(calls.last.arguments, hasLength(2));
+    expect(find.textContaining('已导出 1 首，1 首失败'), findsOneWidget);
+    expect(find.text('已选 2 项'), findsOneWidget);
+    expect(controller.removed, isEmpty);
+    await _dismissToast(tester);
+  });
+
   testWidgets('shows the empty state when nothing is downloaded', (
     tester,
   ) async {

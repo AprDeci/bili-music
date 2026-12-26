@@ -23,6 +23,22 @@ class LyricTimeline {
   final List<_LyricLine> _lines;
   final int offsetMs;
 
+  String? toLrc({required int adjustmentMs}) {
+    if (!_lines.any((line) => line.text.isNotEmpty)) return null;
+    return _lines
+        .map((line) {
+          final int ms = (line.startMs + offsetMs - adjustmentMs).clamp(
+            0,
+            0x7fffffff,
+          );
+          final String minutes = (ms ~/ 60000).toString().padLeft(2, '0');
+          final String seconds = (ms ~/ 1000 % 60).toString().padLeft(2, '0');
+          final String fraction = (ms % 1000).toString().padLeft(3, '0');
+          return '[$minutes:$seconds.$fraction]${line.text}';
+        })
+        .join('\n');
+  }
+
   factory LyricTimeline.parse(String? rawLyrics) {
     try {
       return _parseLyrics(rawLyrics);

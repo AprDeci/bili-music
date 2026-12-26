@@ -6,10 +6,13 @@ import 'package:bilimusic/common/util/format_util.dart';
 import 'package:bilimusic/common/util/player_util.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
 import 'package:bilimusic/core/layout/app_layout.dart';
+import 'package:bilimusic/feature/download/data/audio_export.dart';
 import 'package:bilimusic/feature/download/domain/download_task.dart';
 import 'package:bilimusic/feature/download/domain/downloaded_track.dart';
 import 'package:bilimusic/feature/download/logic/download_controller.dart';
+import 'package:bilimusic/feature/metadata/data/metadata_cache_repository.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -25,7 +28,9 @@ class DownloadsPage extends ConsumerStatefulWidget {
 class _DownloadsPageState extends ConsumerState<DownloadsPage> {
   Set<String> _selectedIds = <String>{};
   bool _selectionMode = false;
-  bool _deleting = false;
+  bool _busy = false;
+  bool _exporting = false;
+  bool get _canExport => defaultTargetPlatform == TargetPlatform.android;
 
   void _setSelectionMode(bool enabled) {
     setState(() {
@@ -115,6 +120,7 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
                   context.push('${GoRouterState.of(context).uri.path}/queue'),
             ),
           if (state.tracks.isNotEmpty) _buildToolbar(state),
+          if (_exporting) const LinearProgressIndicator(),
           Expanded(
             child: state.tracks.isEmpty && state.tasks.isEmpty
                 ? const StatusView(
@@ -122,7 +128,7 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
                     title: '还没有下载的歌曲',
                   )
                 : IgnorePointer(
-                    ignoring: _deleting,
+                    ignoring: _busy,
                     child:
                         SelectableAutoScrollListView<DownloadedTrack, String>(
                           items: state.tracks,
@@ -154,6 +160,9 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
 
   Widget _buildToolbar(DownloadState state) {
     final bool allSelected = _selectedIds.length == state.tracks.length;
+    final List<DownloadedTrack> selected = state.tracks
+        .where((track) => _selectedIds.contains(track.contentId))
+        .toList(growable: false);
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
       child: Row(
@@ -170,7 +179,7 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
           ),
           if (_selectionMode) ...<Widget>[
             TextButton(
-              onPressed: _deleting
+              onPressed: _busy
                   ? null
                   : () => setState(() {
                       _selectedIds = allSelected
@@ -181,34 +190,36 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
                     }),
               child: Text(allSelected ? '取消全选' : '全选'),
             ),
+            if (_canExport)
+              IconButton(
+                tooltip: '导出所选音频',
+                onPressed: _busy || selected.isEmpty
+                    ? null
+                    : () => _export(selected),
+                icon: const Icon(Icons.ios_share_rounded),
+              ),
             IconButton(
               tooltip: '删除所选下载',
-              onPressed: _deleting || _selectedIds.isEmpty
+              onPressed: _busy || selected.isEmpty
                   ? null
-                  : () => _confirmDelete(
-                      state.tracks
-                          .where(
-                            (track) => _selectedIds.contains(track.contentId),
-                          )
-                          .toList(growable: false),
-                    ),
+                  : () => _confirmDelete(selected),
               color: Theme.of(context).colorScheme.error,
               icon: const Icon(Icons.delete_outline_rounded),
             ),
             IconButton(
               tooltip: '退出批量操作',
-              onPressed: _deleting ? null : () => _setSelectionMode(false),
+              onPressed: _busy ? null : () => _setSelectionMode(false),
               icon: const Icon(Icons.close_rounded),
             ),
           ] else ...<Widget>[
             IconButton(
               tooltip: '多选',
-              onPressed: _deleting ? null : () => _setSelectionMode(true),
+              onPressed: _busy ? null : () => _setSelectionMode(true),
               icon: const Icon(Icons.checklist_rounded),
             ),
             IconButton(
               tooltip: '清空下载',
-              onPressed: _deleting
+              onPressed: _busy
                   ? null
                   : () => _confirmDelete(state.tracks, clearAll: true),
               icon: const Icon(Icons.delete_sweep_outlined),
@@ -233,6 +244,7 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
       onTap: state.handleTap,
       onLongPress: state.enterMultiSelectAndToggle,
       onToggle: state.toggleSelected,
+      onExport: _canExport ? () => _export([track]) : null,
     );
   }
 
@@ -249,14 +261,47 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
     );
   }
 
+  Future<void> _export(List<DownloadedTrack> tracks) async {
+    if (_busy || tracks.isEmpty) return;
+    setState(() {
+      _busy = true;
+      _exporting = true;
+    });
+    try {
+      final int? count = await exportAudio(
+        tracks,
+        (id) => ref
+            .read(metadataCacheRepositoryProvider)
+            .getCachedMetadataByContentId(id),
+      );
+      if (!mounted || count == null) return;
+      final int failed = tracks.length - count;
+      if (failed == 0) {
+        _setSelectionMode(false);
+        ToastUtil.show('已导出 $count 首音频');
+      } else {
+        ToastUtil.show('已导出 $count 首，$failed 首失败，请检查文件、目录权限和存储空间');
+      }
+    } on Object {
+      if (mounted) ToastUtil.show('导出失败，请重新选择可写目录');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _exporting = false;
+        });
+      }
+    }
+  }
+
   Future<void> _confirmDelete(
     List<DownloadedTrack> tracks, {
     bool clearAll = false,
   }) async {
-    if (_deleting || tracks.isEmpty) {
+    if (_busy || tracks.isEmpty) {
       return;
     }
-    setState(() => _deleting = true);
+    setState(() => _busy = true);
     try {
       final bool? confirmed = await showDialog<bool>(
         context: context,
@@ -302,7 +347,7 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
       }
     } finally {
       if (mounted) {
-        setState(() => _deleting = false);
+        setState(() => _busy = false);
       }
     }
   }
@@ -318,6 +363,7 @@ class _DownloadedTrackTile extends StatelessWidget {
     required this.onTap,
     required this.onLongPress,
     required this.onToggle,
+    required this.onExport,
   });
 
   final DownloadedTrack track;
@@ -328,6 +374,7 @@ class _DownloadedTrackTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onLongPress;
   final VoidCallback onToggle;
+  final VoidCallback? onExport;
 
   @override
   Widget build(BuildContext context) {
@@ -385,7 +432,13 @@ class _DownloadedTrackTile extends StatelessWidget {
                 semanticLabel: '选择 ${track.title}',
                 onChanged: (_) => onToggle(),
               )
-            : null,
+            : onExport == null
+            ? null
+            : IconButton(
+                tooltip: '导出音频',
+                onPressed: onExport,
+                icon: const Icon(Icons.ios_share_rounded),
+              ),
         selected: selected,
         onTap: onTap,
         onLongPress: onLongPress,
