@@ -104,11 +104,11 @@ jobs:
           path: build/artifacts/*.apk
           retention-days: 30
 
-  # ==================== iOS Job (macOS) ====================
-  build-ios:
-    name: Build iOS (Unsigned IPA)
+  # ==================== Apple Job ====================
+  build-apple:
+    name: Build iOS IPA / macOS DMG (Unsigned)
     runs-on: getmac
-    if: ${{ inputs.build_ios }}
+    if: ${{ inputs.build_ios || inputs.build_macos_dmg }}
 
     steps:
       - name: Checkout code
@@ -127,6 +127,7 @@ jobs:
         run: flutter pub get
 
       - name: Build iOS
+        if: ${{ inputs.build_ios }}
         run: |
           flutter build ios --release --no-codesign
           rm -rf Payload
@@ -136,6 +137,7 @@ jobs:
           zip -r9 bili-music.ipa Payload
 
       - name: Upload iOS Artifacts
+        if: ${{ inputs.build_ios }}
         uses: actions/upload-artifact@v4
         with:
           name: bili-music-ios
@@ -143,42 +145,24 @@ jobs:
           retention-days: 30
 
       - name: Show IPA Info
+        if: ${{ inputs.build_ios }}
         run: ls -lh bili-music.ipa
 
-  # ==================== macOS Job ====================
-  build-macos-dmg:
-    name: Build macOS DMG (Unsigned)
-    runs-on: getmac
-    if: ${{ inputs.build_macos_dmg }}
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - *set_update_version
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: "stable"
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-
       - name: Setup Node.js
+        if: ${{ inputs.build_macos_dmg }}
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
       - name: Install packaging tools
+        if: ${{ inputs.build_macos_dmg }}
         run: |
           npm install -g appdmg
           dart pub global activate fastforge
           echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
 
-      - name: Flutter Pub Get
-        run: flutter pub get
-
       - name: Prepare DMG config
+        if: ${{ inputs.build_macos_dmg }}
         env:
           SPARKLE_PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_KEY }}
         run: |
@@ -191,10 +175,11 @@ jobs:
           cp scripts/macos/make_config.yaml macos/packaging/dmg/make_config.yaml
 
       - name: Build macOS DMG
+        if: ${{ inputs.build_macos_dmg }}
         run: fastforge package --platform macos --targets dmg
 
       - name: Verify macOS update test version
-        if: ${{ inputs.test_update }}
+        if: ${{ inputs.build_macos_dmg && inputs.test_update }}
         run: |
           plist=build/macos/Build/Products/Release/bilimusic.app/Contents/Info.plist
           for field in CFBundleShortVersionString CFBundleVersion; do
@@ -204,6 +189,7 @@ jobs:
           done
 
       - name: Collect macOS DMG
+        if: ${{ inputs.build_macos_dmg }}
         run: |
           mkdir -p build/artifacts
           DMG_PATH="$(find dist -name '*.dmg' -type f -print -quit)"
@@ -214,6 +200,7 @@ jobs:
           cp "$DMG_PATH" "build/artifacts/bili-music-Test-Build-macos.dmg"
 
       - name: Upload macOS DMG Artifact
+        if: ${{ inputs.build_macos_dmg }}
         uses: actions/upload-artifact@v4
         with:
           name: bili-music-macos-dmg

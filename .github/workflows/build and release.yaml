@@ -22,9 +22,9 @@ env:
   FLUTTER_VERSION: '3.47.9'
 
 jobs:
-  build-ios:
-    name: Build iOS (Unsigned IPA)
-    runs-on: macos-latest
+  build-apple:
+    name: Build iOS IPA and macOS DMG with Sparkle signing
+    runs-on: getmac
     if: github.event_name == 'push'
 
     steps:
@@ -57,22 +57,6 @@ jobs:
           path: bili-music-*.ipa
           if-no-files-found: error
 
-  build-macos-dmg:
-    name: Build macOS DMG and sign Sparkle updates
-    runs-on: macos-latest
-    if: github.event_name == 'push'
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: "stable"
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -83,9 +67,6 @@ jobs:
           npm install -g appdmg
           dart pub global activate fastforge
           echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
-
-      - name: Flutter Pub Get
-        run: flutter pub get
 
       - name: Prepare DMG config
         env:
@@ -294,7 +275,7 @@ jobs:
   release:
     name: Publish GitHub release
     runs-on: ubuntu-latest
-    needs: [build-ios, build-macos-dmg, build-android, build-windows, build-windows-arm64, build-linux]
+    needs: [build-apple, build-android, build-windows, build-windows-arm64, build-linux]
     permissions:
       contents: write
     steps:
