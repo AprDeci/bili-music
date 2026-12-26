@@ -107,7 +107,7 @@ jobs:
   # ==================== iOS Job (macOS) ====================
   build-ios:
     name: Build iOS (Unsigned IPA)
-    runs-on: swiftvm-macos
+    runs-on: getmac
     if: ${{ inputs.build_ios }}
 
     steps:
@@ -148,7 +148,7 @@ jobs:
   # ==================== macOS Job ====================
   build-macos-dmg:
     name: Build macOS DMG (Unsigned)
-    runs-on: swiftvm-macos
+    runs-on: getmac
     if: ${{ inputs.build_macos_dmg }}
 
     steps:
