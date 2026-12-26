@@ -43,6 +43,7 @@ import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_settings_sheet.d
 import 'package:bilimusic/feature/player/ui/lyrics/player_subtitle_sheet.dart';
 import 'package:bilimusic/feature/player/ui/components/player_jump_selector.dart';
 import 'package:bilimusic/feature/player/ui/components/player_queue_sheet.dart';
+import 'package:bilimusic/feature/player/ui/components/player_share_sheet.dart';
 import 'package:bilimusic/feature/player/logic/utils/player_ui_helpers.dart';
 import 'package:bilimusic/router/util/player_navigation.dart';
 import 'package:flutter/material.dart';
@@ -245,6 +246,14 @@ class _DesktopPlayerPageState extends ConsumerState<DesktopPlayerPage> {
                   onOpenComments: item == null || item.aid <= 0
                       ? null
                       : () => _openComments(item),
+                  onShare: item == null
+                      ? null
+                      : () => showPlayerShareSheet(
+                          context,
+                          item,
+                          state.position,
+                          display,
+                        ),
                   onOpenCollectionSheet: item == null
                       ? null
                       : () => showPlayerCollectionSheet(
@@ -719,6 +728,7 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
     required this.isFavorite,
     required this.onFavoriteToggle,
     required this.onOpenComments,
+    required this.onShare,
     required this.onOpenCollectionSheet,
     required this.onPartTap,
     required this.onOpenQueue,
@@ -740,6 +750,7 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
   final Color? accent;
   final VoidCallback? onFavoriteToggle;
   final VoidCallback? onOpenComments;
+  final VoidCallback? onShare;
   final VoidCallback? onOpenCollectionSheet;
   final VoidCallback? onPartTap;
   final VoidCallback onOpenQueue;
@@ -810,6 +821,14 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                           onPressed: onOpenComments,
                         ),
                         const SizedBox(width: 8),
+                        BarIconButton(
+                          icon: const HugeIcon(
+                            icon: HugeIcons.strokeRoundedShare01,
+                            size: 20,
+                          ),
+                          tooltip: '分享',
+                          onPressed: onShare,
+                        ),
                       ],
                     ),
                   ),

@@ -7,6 +7,8 @@ list(APPEND FLUTTER_PLUGIN_LIST
   connectivity_plus
   desktop_lyrics
   media_kit_libs_windows_audio
+  pasteboard
+  share_plus
   url_launcher_windows
   webview_all_windows
 )

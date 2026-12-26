@@ -18,6 +18,7 @@ import 'package:bilimusic/feature/player/ui/components/player_dynamic_backdrop.d
 import 'package:bilimusic/feature/player/ui/components/player_jump_selector.dart';
 import 'package:bilimusic/feature/player/ui/components/player_collection_sheet.dart';
 import 'package:bilimusic/feature/player/ui/components/player_queue_sheet.dart';
+import 'package:bilimusic/feature/player/ui/components/player_share_sheet.dart';
 import 'package:bilimusic/feature/player/ui/mobile/landscape/player_landscape_page.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/player_portrait_layout.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/player_style_view.dart';
@@ -27,7 +28,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class PlayerPage extends ConsumerStatefulWidget {
   const PlayerPage({super.key, this.initialItem});
@@ -318,11 +318,21 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                     onDone: () => Navigator.of(context).pop(),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.open_in_new_rounded),
-                    title: const Text('外部应用打开'),
+                    leading: const HugeIcon(
+                      icon: HugeIcons.strokeRoundedShare01,
+                    ),
+                    title: const Text('分享'),
                     onTap: () {
                       Navigator.of(context).pop();
-                      _openInBrowser(item);
+                      final PlayerState current = ref.read(
+                        playerControllerProvider,
+                      );
+                      showPlayerShareSheet(
+                        this.context,
+                        current.currentItem ?? item,
+                        current.position,
+                        ref.read(playerDisplayProvider),
+                      );
                     },
                   ),
                 ],
@@ -497,16 +507,5 @@ class _PlayerDownloadTile extends ConsumerWidget {
         }
       },
     );
-  }
-}
-
-Future<void> _openInBrowser(PlayableItem item) async {
-  if (item.aid <= 0) {
-    return;
-  }
-  try {
-    await launchUrl(Uri.parse('bilibili://video/${item.bvid}'));
-  } catch (e) {
-    await launchUrl(Uri.parse('https://www.bilibili.com/video/${item.bvid}'));
   }
 }

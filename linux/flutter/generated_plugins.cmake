@@ -5,6 +5,7 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   desktop_lyrics
   media_kit_libs_linux
+  pasteboard
   url_launcher_linux
   webview_all_linux
 )

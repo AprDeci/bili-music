@@ -365,7 +365,7 @@ void main() {
     );
     expect(
       tester.getTopLeft(find.byKey(const Key('downloadMenuEntry'))).dy,
-      lessThan(tester.getTopLeft(find.text('外部应用打开')).dy),
+      lessThan(tester.getTopLeft(find.text('分享')).dy),
     );
 
     await tester.tap(find.byKey(const Key('playbackSpeedMenuEntry')));

@@ -107,6 +107,8 @@ dependencies:
   audio_service_win: ^0.0.3
   desktop_lyrics: ^0.0.8
   flutter_local_notifications: ^23.0.4
+  share_plus: ^13.3.1
+  pasteboard: ^0.6.2
 
 
 dependency_overrides: 
