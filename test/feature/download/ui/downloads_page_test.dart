@@ -68,7 +68,10 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(320, 700));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final controller = await _pump(tester, DownloadState(tracks: _tracks));
-    await tester.tap(find.byTooltip('导出音频').first);
+    expect(find.byIcon(Icons.ios_share_rounded), findsNothing);
+    await tester.longPress(find.text('夜曲'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('导出所选音频'));
     await tester.pumpAndSettle();
     expect(calls.single.method, 'export');
     expect(calls.single.arguments, [
@@ -81,8 +84,7 @@ void main() {
       },
     ]);
     expect(find.byType(LinearProgressIndicator), findsNothing);
-    await tester.tap(find.byTooltip('多选'));
-    await tester.pumpAndSettle();
+    expect(find.text('已选 1 项'), findsOneWidget);
     await tester.tap(find.text('全选'));
     await tester.pump();
     await tester.tap(find.byTooltip('导出所选音频'));

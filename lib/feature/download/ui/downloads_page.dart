@@ -244,7 +244,6 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
       onTap: state.handleTap,
       onLongPress: state.enterMultiSelectAndToggle,
       onToggle: state.toggleSelected,
-      onExport: _canExport ? () => _export([track]) : null,
     );
   }
 
@@ -363,7 +362,6 @@ class _DownloadedTrackTile extends StatelessWidget {
     required this.onTap,
     required this.onLongPress,
     required this.onToggle,
-    required this.onExport,
   });
 
   final DownloadedTrack track;
@@ -374,7 +372,6 @@ class _DownloadedTrackTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onLongPress;
   final VoidCallback onToggle;
-  final VoidCallback? onExport;
 
   @override
   Widget build(BuildContext context) {
@@ -432,13 +429,7 @@ class _DownloadedTrackTile extends StatelessWidget {
                 semanticLabel: '选择 ${track.title}',
                 onChanged: (_) => onToggle(),
               )
-            : onExport == null
-            ? null
-            : IconButton(
-                tooltip: '导出音频',
-                onPressed: onExport,
-                icon: const Icon(Icons.ios_share_rounded),
-              ),
+            : null,
         selected: selected,
         onTap: onTap,
         onLongPress: onLongPress,
