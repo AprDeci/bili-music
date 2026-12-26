@@ -789,9 +789,12 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                   SizedBox(
                     width: 190,
                     child: Row(
+                      spacing: 2,
                       children: <Widget>[
                         BarIconButton(
-                          icon: HugeIcon(
+                          width: 40,
+                          height: 40,
+                          icon: const HugeIcon(
                             icon: HugeIcons.strokeRoundedArrowShrink02,
                             size: 20,
                             strokeWidth: 2,
@@ -799,32 +802,36 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                           tooltip: '收起播放页',
                           onPressed: () => Navigator.of(context).maybePop(),
                         ),
-                        const SizedBox(width: 8),
                         FavoriteLikeBarButton(
+                          size: 40,
                           isLiked: isFavorite,
                           onPressed: onFavoriteToggle,
                         ),
-                        const SizedBox(width: 8),
                         BadgedIconButton(
+                          iconSize: 22,
+                          enabledColor: colorScheme.onSurfaceVariant,
                           noBadgeIcon: const Center(
                             child: HugeIcon(
                               icon: HugeIcons.strokeRoundedComment01,
-                              size: 21,
+                              size: 20,
+                              strokeWidth: 2,
                             ),
                           ),
                           badgeIcon: const Icon(
                             BmIcons.commentWithBadge,
-                            size: 26,
+                            size: 22,
                           ),
                           badge: formatCommentBadgeCount(item?.replyCount),
                           tooltip: '评论',
                           onPressed: onOpenComments,
                         ),
-                        const SizedBox(width: 8),
                         BarIconButton(
+                          width: 40,
+                          height: 40,
                           icon: const HugeIcon(
                             icon: HugeIcons.strokeRoundedShare01,
                             size: 20,
+                            strokeWidth: 2,
                           ),
                           tooltip: '分享',
                           onPressed: onShare,

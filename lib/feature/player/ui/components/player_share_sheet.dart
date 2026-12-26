@@ -7,7 +7,6 @@ import 'package:bilimusic/core/layout/app_layout.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_display_info.dart';
 import 'package:bilimusic/feature/player/domain/player_share.dart';
-import 'package:bilimusic/feature/player/logic/utils/player_ui_helpers.dart';
 import 'package:bilimusic/feature/player/ui/components/player_share_poster.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:file_picker/file_picker.dart';
@@ -239,26 +238,11 @@ class _SharePanelState extends State<_SharePanel> {
                         : () => setState(() => _preview = false),
                   )
                 else
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 14, height: 48),
                 Expanded(
                   child: Text(
                     _preview ? '图片分享' : '分享',
                     style: theme.textTheme.titleMedium,
-                  ),
-                ),
-                if (!_preview)
-                  Text(
-                    'P${share.page}  ·  ${formatPlayerDuration(share.position)}',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                IconButton(
-                  tooltip: '关闭',
-                  onPressed: () => Navigator.pop(context),
-                  icon: const HugeIcon(
-                    icon: HugeIcons.strokeRoundedCancel01,
-                    size: 20,
                   ),
                 ),
               ],

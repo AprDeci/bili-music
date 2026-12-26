@@ -49,8 +49,10 @@ class FavoriteLikeBarButton extends StatelessWidget {
     required this.isLiked,
     required this.onPressed,
     this.tooltip = '我喜欢',
+    this.size = 30,
   });
 
+  final double size;
   final bool isLiked;
   final VoidCallback? onPressed;
   final String? tooltip;
@@ -58,6 +60,8 @@ class FavoriteLikeBarButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BarIconButton(
+      width: size,
+      height: size,
       icon: isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
       tooltip: tooltip,
       isActive: isLiked,

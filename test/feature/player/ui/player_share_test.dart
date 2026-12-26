@@ -45,7 +45,7 @@ void main() {
     TargetPlatform.android,
     TargetPlatform.windows,
   ]) {
-    testWidgets('$platform 分享菜单与海报使用同一进度', (tester) async {
+    testWidgets('$platform 分享菜单隐藏进度，海报保留进度', (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = platform == TargetPlatform.android
           ? const Size(320, 568)
@@ -66,15 +66,11 @@ void main() {
       );
       await tester.tap(find.text('打开'));
       await tester.pumpAndSettle();
-      for (final String label in [
-        '复制链接',
-        '图片分享',
-        '系统分享',
-        '外部应用打开',
-        'P3  ·  03:26',
-      ]) {
+      for (final String label in ['复制链接', '图片分享', '系统分享', '外部应用打开']) {
         expect(find.text(label), findsOneWidget);
       }
+      expect(find.textContaining('03:26'), findsNothing);
+      expect(find.byTooltip('关闭'), findsNothing);
       await tester.tap(find.text('图片分享'));
       await tester.pumpAndSettle();
       expect(find.text('第三首'), findsOneWidget);
