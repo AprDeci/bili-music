@@ -16,6 +16,7 @@ import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:bilimusic/feature/player/logic/chapters/chapter_cache_provider.dart';
+import 'package:bilimusic/feature/player/ui/components/player_share_poster.dart';
 import 'package:bilimusic/feature/statistics/domain/song_statistics.dart';
 import 'package:bilimusic/feature/statistics/logic/statistics_tracker.dart';
 import 'package:flutter/material.dart';
@@ -80,6 +81,27 @@ void main() {
   });
 
   for (final bool desktop in <bool>[false, true]) {
+    testWidgets('收藏夹分享选中条目且不切换播放 desktop=$desktop', (tester) async {
+      final player = await _pumpPage(
+        tester,
+        desktop,
+        FavoriteListViewMode.video,
+      );
+      final original = player.state;
+      await tester.tap(find.byTooltip('更多').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('分享'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('图片分享'));
+      await tester.pumpAndSettle();
+      final poster = tester.widget<PlayerSharePoster>(
+        find.byType(PlayerSharePoster),
+      );
+      expect(poster.share.item.bvid, _entries.first.bvid);
+      expect(poster.share.position, Duration.zero);
+      expect(player.state, same(original));
+    });
+
     for (final FavoriteListViewMode mode in FavoriteListViewMode.values) {
       testWidgets(
         'locates repeatedly and clears filtered search $desktop $mode',

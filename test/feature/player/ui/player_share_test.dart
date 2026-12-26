@@ -33,11 +33,11 @@ void main() {
     );
   });
 
-  test('系统分享在视频链接后附上标语和项目署名', () {
+  test('系统分享在视频链接后附上项目署名', () {
     expect(
       const PlayerShare(item, position, display).systemText,
       '第三首\nhttps://www.bilibili.com/video/BV123?p=3&t=206\n\n'
-      '来自 BiliMusic · 把 B 站听成歌单\nGitHub: AprDeci/bili-music',
+      '来自 BiliMusic · GitHub: AprDeci/bili-music',
     );
   });
 

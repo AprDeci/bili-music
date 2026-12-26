@@ -24,6 +24,7 @@ import 'package:bilimusic/feature/favorites/ui/components/favorite_entry_subtitl
 import 'package:bilimusic/feature/favorites/ui/components/favorite_duplicates_button.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorite_sort_button.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorite_current_track_overlay.dart';
+import 'package:bilimusic/feature/favorites/ui/components/favorite_share_tile.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorited_seasons_list.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorites_metadata_toolbar_buttons.dart';
 import 'package:bilimusic/feature/favorites/ui/components/remote_collection_sync_status_bar.dart';
@@ -761,13 +762,10 @@ class _DesktopFavoriteCollectionPageState
                       );
                     },
                   ),
-                  _FavoriteActionTile(
-                    icon: Icons.share_rounded,
-                    title: '分享',
-                    onTap: () {
-                      Navigator.of(sheetContext).pop();
-                      ToastUtil.show('分享功能暂未开放');
-                    },
+                  FavoriteShareTile(
+                    entry: item,
+                    item: playableItem,
+                    pageContext: context,
                   ),
                 ],
               ),
