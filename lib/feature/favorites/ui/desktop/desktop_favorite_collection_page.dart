@@ -23,6 +23,7 @@ import 'package:bilimusic/feature/favorites/ui/components/desktop/desktop_favori
 import 'package:bilimusic/feature/favorites/ui/components/favorite_entry_subtitle.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorite_duplicates_button.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorite_sort_button.dart';
+import 'package:bilimusic/feature/favorites/ui/components/favorite_action_tile.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorite_current_track_overlay.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorite_share_tile.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorited_seasons_list.dart';
@@ -669,9 +670,8 @@ class _DesktopFavoriteCollectionPageState
                     ),
                   ),
                   const SizedBox(height: 2),
-                  _FavoriteActionTile(
-                    icon: Icons.heart_broken_rounded,
-                    title: '取消收藏',
+                  FavoriteActionTile(
+                    action: FavoriteAction.remove,
                     onTap: () async {
                       Navigator.of(sheetContext).pop();
                       final bool removed = await ref
@@ -688,9 +688,8 @@ class _DesktopFavoriteCollectionPageState
                       );
                     },
                   ),
-                  _FavoriteActionTile(
-                    icon: Icons.playlist_add_rounded,
-                    title: '加到歌单',
+                  FavoriteActionTile(
+                    action: FavoriteAction.addToPlaylist,
                     onTap: () async {
                       Navigator.of(sheetContext).pop();
                       await showPlayerCollectionSheet(
@@ -699,9 +698,8 @@ class _DesktopFavoriteCollectionPageState
                       );
                     },
                   ),
-                  _FavoriteActionTile(
-                    icon: Icons.download_rounded,
-                    title: '下载',
+                  FavoriteActionTile(
+                    action: FavoriteAction.download,
                     onTap: () async {
                       Navigator.of(sheetContext).pop();
                       try {
@@ -718,17 +716,15 @@ class _DesktopFavoriteCollectionPageState
                       }
                     },
                   ),
-                  _FavoriteActionTile(
-                    icon: Icons.person_rounded,
-                    title: '查看UP主',
+                  FavoriteActionTile(
+                    action: FavoriteAction.owner,
                     onTap: () {
                       Navigator.of(sheetContext).pop();
                       _openOwnerPage(context, item);
                     },
                   ),
-                  _FavoriteActionTile(
-                    icon: Icons.bar_chart_rounded,
-                    title: '统计',
+                  FavoriteActionTile(
+                    action: FavoriteAction.statistics,
                     onTap: () {
                       Navigator.of(sheetContext).pop();
                       if (context.mounted) {
@@ -736,9 +732,8 @@ class _DesktopFavoriteCollectionPageState
                       }
                     },
                   ),
-                  _FavoriteActionTile(
-                    icon: Icons.skip_next_rounded,
-                    title: '下一首播放',
+                  FavoriteActionTile(
+                    action: FavoriteAction.playNext,
                     onTap: () async {
                       Navigator.of(sheetContext).pop();
                       await ref
@@ -750,9 +745,8 @@ class _DesktopFavoriteCollectionPageState
                       ToastUtil.show('已加入下一首');
                     },
                   ),
-                  _FavoriteActionTile(
-                    icon: Icons.library_add_rounded,
-                    title: '添加全部分P',
+                  FavoriteActionTile(
+                    action: FavoriteAction.addParts,
                     onTap: () async {
                       Navigator.of(sheetContext).pop();
                       await _enqueueAllParts(
@@ -873,28 +867,6 @@ class _DesktopFavoriteBatchActionBar extends StatelessWidget {
           label: const Text('退出批量操作'),
         ),
       ],
-    );
-  }
-}
-
-class _FavoriteActionTile extends StatelessWidget {
-  const _FavoriteActionTile({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(title),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      onTap: onTap,
     );
   }
 }
