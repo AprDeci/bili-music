@@ -135,24 +135,21 @@ class FmEngine {
     required List<PlayableItem> exclude,
     required int count,
     required Future<List<PlayableItem>> Function(String) related,
+    bool Function(PlayableItem)? isCollected,
     bool refresh = false,
   }) async {
     if (_busy || count <= 0) return [];
     _busy = true;
     try {
-      final roots = favorites.where(_valid).toList()..shuffle(_random);
+      final roots = favorites.where(_valid);
       final used = {..._recent};
-      for (final item in exclude) {
+      for (final item in [...exclude, ...favorites]) {
         used.addAll([item.bvid, _song(item)]);
       }
-      final familiar = <PlayableItem>[];
-      for (final item in roots) {
-        if (!_matches(used, item)) familiar.add(item);
-        used.addAll([item.bvid, _song(item)]);
-      }
-      _pool.removeWhere((e) => _matches(used, e.item));
-      final target = min(familiar.length, (count / 5).round());
-      if (refresh || _priority != null || _pool.length < count - target) {
+      bool excluded(PlayableItem item) =>
+          _matches(used, item) || isCollected?.call(item) == true;
+      _pool.removeWhere((e) => excluded(e.item));
+      if (refresh || _priority != null || _pool.length < count) {
         final seed = _seed(roots.map((i) => i.bvid).toSet(), refresh);
         if (seed != null) {
           try {
@@ -166,9 +163,7 @@ class FmEngine {
               }
               final additions = <({PlayableItem item, String parent})>[];
               for (final item in items) {
-                if (!_valid(item) ||
-                    item.bvid == seed ||
-                    _matches(used, item)) {
+                if (!_valid(item) || item.bvid == seed || excluded(item)) {
                   _discarded++;
                   continue;
                 }
@@ -183,15 +178,11 @@ class FmEngine {
           }
         }
       }
-      familiar.removeWhere(blocked);
-      final result = familiar.take(target).toList();
+      final result = <PlayableItem>[];
       while (result.length < count && _pool.isNotEmpty) {
         final item = _pool.removeAt(0).item;
         if (!_expanded.contains(item.bvid)) _remember(_frontier, item.bvid, 48);
         result.add(item);
-      }
-      if (result.length < count) {
-        result.addAll(familiar.skip(target).take(count - result.length));
       }
       for (final item in result) {
         _remember(_recent, item.bvid, 200);

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:bilimusic/common/domain/collection_kind.dart';
 import 'package:bilimusic/core/bili/session/bili_session.dart';
 import 'package:bilimusic/core/bili/session/bili_session_controller.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
@@ -31,6 +32,26 @@ class _Account extends BiliSessionController {
 }
 
 class _Favorites extends FavoritesController {
+  final reads = <String>[];
+  void addSpoken(PlayableItem item) {
+    state = state.copyWith(
+      collections: [
+        ...state.collections,
+        FavoriteCollection.liked().copyWith(
+          id: 'spoken',
+          kind: CollectionKind.spoken,
+        ),
+      ],
+      memberships: [
+        ...state.memberships,
+        FavoriteMembership.create(
+          collectionId: 'spoken',
+          itemId: item.stableId,
+        ),
+      ],
+    );
+  }
+
   @override
   FavoritesState build() => FavoritesState(
     collections: [FavoriteCollection.liked()],
@@ -42,8 +63,11 @@ class _Favorites extends FavoritesController {
     ],
   );
   @override
-  Future<FavoriteEntry?> readEntry(String itemId) async =>
-      FavoriteEntry.fromPlayableItem(song(1));
+  Future<FavoriteEntry?> readEntry(String itemId) async {
+    reads.add(itemId);
+    return FavoriteEntry.fromPlayableItem(song(1));
+  }
+
   void add(PlayableItem item) {
     state = state.copyWith(
       entries: [FavoriteEntry.fromPlayableItem(item)],
@@ -169,6 +193,32 @@ void main() {
       expect(
         container.read(playerControllerProvider).position,
         const Duration(seconds: 34),
+      );
+      expect(radio.requests, 1);
+    },
+  );
+  test(
+    'spoken folders are not read for seeds or offered as recommendations',
+    () async {
+      favorites.addSpoken(song(100));
+      await fm.start();
+      expect(favorites.reads, [song(1).stableId]);
+      final queue = container.read(playerControllerProvider).queue;
+      expect(queue, hasLength(10));
+      expect(queue.map((item) => item.aid), isNot(contains(100)));
+    },
+  );
+  test(
+    'resume removes newly collected videos without another request',
+    () async {
+      await fm.start();
+      final queue = container.read(playerControllerProvider).queue;
+      await player.setQueue([song(9)], sourceLabel: '普通');
+      favorites.add(queue.last);
+      await fm.start();
+      expect(
+        container.read(playerControllerProvider).queue,
+        queue.sublist(0, 9),
       );
       expect(radio.requests, 1);
     },

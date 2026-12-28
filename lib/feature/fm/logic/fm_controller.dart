@@ -157,6 +157,25 @@ class FmController extends _$FmController {
 
   bool _valid(int epoch) => ref.mounted && epoch == _epoch;
 
+  bool Function(PlayableItem) _collectionFilter(FavoritesState favorites) {
+    final videos = <String>{};
+    final aids = <int>{};
+    for (final membership in favorites.memberships) {
+      final id = membership.itemId;
+      final identity = favorites.identityFor(id);
+      if (identity != null) {
+        if (identity.bvid.isNotEmpty) videos.add(identity.bvid);
+        if (identity.aid > 0) aids.add(identity.aid);
+      } else if (id.startsWith('bvid:')) {
+        videos.add(id.split(':')[1]);
+      } else if (id.startsWith('aid:')) {
+        final aid = int.tryParse(id.split(':')[1]);
+        if (aid != null && aid > 0) aids.add(aid);
+      }
+    }
+    return (item) => videos.contains(item.bvid) || aids.contains(item.aid);
+  }
+
   Future<List<PlayableItem>> _batch(int count, {bool refresh = false}) async {
     final epoch = _epoch;
     final favorites = ref.read(favoritesControllerProvider);
@@ -184,6 +203,7 @@ class FmController extends _$FmController {
     _source = source;
     final items = await _engine.batch(
       favorites: roots,
+      isCollected: _collectionFilter(favorites),
       exclude: _owns(_player) ? _player.queue : _store.queue,
       count: count,
       refresh: refresh,
@@ -220,20 +240,27 @@ class FmController extends _$FmController {
 
   Future<void> start({bool refresh = false}) => _run(() async {
     final initial = _player;
-    if (!refresh && _owns(initial)) {
-      if (!initial.isPlaying) await _controls.play();
-      return;
-    }
     final epoch = _epoch;
-    final resume = !refresh && _store.queue.isNotEmpty;
-    final position = _store.position;
-    final saved = resume ? _store.queue[_store.index] : null;
-    final items = resume
-        ? _store.queue
-              .where((i) => !_engine.blocked(i))
-              .map((i) => i.copyWith(collectionId: _tag))
-              .toList()
-        : <PlayableItem>[];
+    final active = _owns(initial);
+    final position = active ? initial.position : _store.position;
+    final queue = active ? initial.queue : _store.queue;
+    final items = <PlayableItem>[];
+    PlayableItem? saved;
+    if (!refresh && queue.isNotEmpty) {
+      final collected = _collectionFilter(
+        ref.read(favoritesControllerProvider),
+      );
+      saved = active ? initial.currentQueueItem : queue[_store.index];
+      for (final item in queue) {
+        if (!collected(item) && !_engine.blocked(item)) {
+          items.add(item.copyWith(collectionId: _tag));
+        }
+      }
+      if (active && items.length == queue.length) {
+        if (!initial.isPlaying) await _controls.play();
+        return;
+      }
+    }
     if (items.isEmpty) items.addAll(await _batch(10, refresh: refresh));
     if (!_valid(epoch) ||
         _player.queue != initial.queue ||

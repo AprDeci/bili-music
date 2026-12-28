@@ -27,29 +27,59 @@ void main() {
     calls = [];
   });
 
-  test('one fetch feeds multiple batches with no repeats and two favorites per ten', () async {
-    Future<List<PlayableItem>> next() => engine.batch(
-      favorites: roots,
-      exclude: [],
-      count: 10,
-      related: related,
-    );
-    final a = await next();
-    final b = await next();
-    expect(calls, hasLength(1));
-    expect(a.where(roots.contains), hasLength(2));
-    expect(b.where(roots.contains), hasLength(2));
-    expect({...a, ...b}, hasLength(20));
-    await engine.batch(
-      favorites: roots,
-      exclude: [],
-      count: 10,
-      related: related,
-      refresh: true,
-    );
-    expect(calls.toSet(), hasLength(2));
-    expect(calls.every((id) => roots.any((item) => item.bvid == id)), isTrue);
-  });
+  test(
+    'one fetch feeds multiple batches without repeats or favorites',
+    () async {
+      Future<List<PlayableItem>> next() => engine.batch(
+        favorites: roots,
+        exclude: [],
+        count: 10,
+        related: related,
+      );
+      final a = await next();
+      final b = await next();
+      expect(calls, hasLength(1));
+      expect(a.where(roots.contains), isEmpty);
+      expect(b.where(roots.contains), isEmpty);
+      expect({...a, ...b}, hasLength(20));
+      await engine.batch(
+        favorites: roots,
+        exclude: [],
+        count: 10,
+        related: related,
+        refresh: true,
+      );
+      expect(calls.toSet(), hasLength(2));
+      expect(calls.every((id) => roots.any((item) => item.bvid == id)), isTrue);
+    },
+  );
+
+  test(
+    'short batches never fall back to favorites, even from the pool',
+    () async {
+      final collected = {101};
+      Future<List<PlayableItem>> next() => engine.batch(
+        favorites: roots,
+        exclude: [],
+        count: 1,
+        isCollected: (item) => collected.contains(item.aid),
+        related: (_) async => [...roots, song(101), song(102), song(103)],
+      );
+      final first = await next();
+      expect(first.single.aid, anyOf(102, 103));
+      collected.addAll([102, 103]);
+      expect(await next(), isEmpty);
+      expect(
+        await engine.batch(
+          favorites: roots,
+          exclude: [],
+          count: 10,
+          related: (_) async => [...roots, song(104)],
+        ),
+        [song(104)],
+      );
+    },
+  );
 
   test('rejects noisy tracks, excluded content, duplicate titles and repeated videos', () async {
     final root = song(1, '歌手 - 晴天');
