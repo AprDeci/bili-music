@@ -45,6 +45,9 @@ class FmController extends _$FmController {
   String? _lastRefill;
   String _status = '';
   int _favoriteCount = 0;
+  bool _hasMusic = false;
+  List<PlayableItem> _preview = const [];
+  Future<void>? _prefetching;
   FmRepository? _source;
   PlayerState get _player => ref.read(playerControllerProvider);
   PlayerController get _controls => ref.read(playerControllerProvider.notifier);
@@ -73,9 +76,50 @@ class FmController extends _$FmController {
     _tag = 'private-fm:$account';
     _store = FmSessionStore(Hive.box<String>(HiveBoxNames.prefs), account);
     _engine = FmEngine()..restore(_store.load());
+    _preview = const [];
+    _prefetching = null;
     ref.listen(playerControllerProvider, _onPlayback);
     ref.listen(favoritesControllerProvider, _onFavorites);
+    _hasMusic = _musicIds(ref.read(favoritesControllerProvider)).isNotEmpty;
+    _schedulePreview();
     return _snapshot();
+  }
+
+  void _schedulePreview() {
+    final epoch = _epoch;
+    scheduleMicrotask(() {
+      if (!_valid(epoch) ||
+          !_hasMusic ||
+          _busy ||
+          _prefetching != null ||
+          _owns(_player) ||
+          _store.queue.isNotEmpty ||
+          _preview.isNotEmpty) {
+        return;
+      }
+      _prefetching = _loadPreview(epoch);
+    });
+  }
+
+  Future<void> _loadPreview(int epoch) async {
+    try {
+      final items = await _batch(10);
+      if (!_valid(epoch) ||
+          !_hasMusic ||
+          _owns(_player) ||
+          _store.queue.isNotEmpty) {
+        return;
+      }
+      _preview = items;
+      state = _snapshot();
+    } on Object catch (error) {
+      if (_valid(epoch)) {
+        _status = error is FmException ? error.message : '私人 FM 预加载失败';
+        state = _snapshot();
+      }
+    } finally {
+      if (_valid(epoch)) _prefetching = null;
+    }
   }
 
   bool _owns(PlayerState p) =>
@@ -89,11 +133,13 @@ class FmController extends _$FmController {
     return (
       track: active
           ? p.currentQueueItem
-          : _store.queue.elementAtOrNull(_store.index),
+          : !_hasMusic
+          ? null
+          : _store.queue.elementAtOrNull(_store.index) ?? _preview.firstOrNull,
       playing: active && p.isPlaying,
       busy: _busy,
       active: active,
-      hasSession: active || _store.queue.isNotEmpty,
+      hasSession: active || (_hasMusic && _store.queue.isNotEmpty),
       boosted: active && _engine.isBoosted(p.currentQueueItem!),
       diagnostics:
           '收藏 $_favoriteCount · 队列 ${active ? p.queue.length : _store.queue.length}\n${_engine.diagnostics}\n请求 ${_source?.requests ?? 0} · 缓存命中 ${_source?.hits ?? 0}\n$_status'
@@ -151,6 +197,13 @@ class FmController extends _$FmController {
   }
 
   void _onFavorites(FavoritesState? old, FavoritesState next) {
+    final hasMusic = _musicIds(next).isNotEmpty;
+    if (_hasMusic != hasMusic) {
+      _hasMusic = hasMusic;
+      _preview = const [];
+      state = _snapshot();
+      if (hasMusic) _schedulePreview();
+    }
     if (old == null || !_owns(_player)) return;
     final item = _player.currentQueueItem!;
     final before = old.collectionsForItem(item).map((c) => c.id).toSet();
@@ -184,20 +237,20 @@ class FmController extends _$FmController {
     return (item) => videos.contains(item.bvid) || aids.contains(item.aid);
   }
 
-  Future<List<PlayableItem>> _batch(int count, {bool refresh = false}) async {
-    final epoch = _epoch;
-    final favorites = ref.read(favoritesControllerProvider);
+  Iterable<String> _musicIds(FavoritesState favorites) {
     final music = favorites.collections
         .where((c) => !c.isSpoken)
         .map((c) => c.id)
         .toSet();
-    final ids =
-        favorites.memberships
-            .where((m) => music.contains(m.collectionId))
-            .map((m) => m.itemId)
-            .toSet()
-            .toList()
-          ..shuffle();
+    return favorites.memberships
+        .where((m) => music.contains(m.collectionId))
+        .map((m) => m.itemId);
+  }
+
+  Future<List<PlayableItem>> _batch(int count, {bool refresh = false}) async {
+    final epoch = _epoch;
+    final favorites = ref.read(favoritesControllerProvider);
+    final ids = _musicIds(favorites).toSet().toList()..shuffle();
     _favoriteCount = ids.length;
     final reader = ref.read(favoritesControllerProvider.notifier);
     final roots = <PlayableItem>[];
@@ -206,7 +259,7 @@ class FmController extends _$FmController {
       if (!_valid(epoch)) return [];
       if (entry != null) roots.add(entry.toPlayableItem());
     }
-    if (roots.isEmpty) throw const FmException('请先在音乐收藏夹中添加歌曲');
+    if (roots.isEmpty) throw const FmException('暂时无法读取收藏的歌曲');
     final source = ref.read(fmRepositoryProvider);
     _source = source;
     final items = await _engine.batch(
@@ -250,15 +303,29 @@ class FmController extends _$FmController {
     final initial = _player;
     final epoch = _epoch;
     final active = _owns(initial);
+    if (!active && !_hasMusic) throw const FmException('你目前没有收藏的歌曲，暂时没有推荐');
+    if (_prefetching != null) {
+      await _prefetching;
+      if (!_valid(epoch) || !_hasMusic) return;
+    }
     final position = active ? initial.position : _store.position;
-    final queue = active ? initial.queue : _store.queue;
+    final previewing = !active && _store.queue.isEmpty;
+    final queue = active
+        ? initial.queue
+        : previewing
+        ? _preview
+        : _store.queue;
     final items = <PlayableItem>[];
     PlayableItem? saved;
     if (!refresh && queue.isNotEmpty) {
       final collected = _collectionFilter(
         ref.read(favoritesControllerProvider),
       );
-      saved = active ? initial.currentQueueItem : queue[_store.index];
+      saved = active
+          ? initial.currentQueueItem
+          : previewing
+          ? null
+          : queue[_store.index];
       for (final item in queue) {
         if (!collected(item) && !_engine.blocked(item)) {
           items.add(item.copyWith(collectionId: _tag));
@@ -278,6 +345,7 @@ class FmController extends _$FmController {
     }
     final index = items.indexWhere((i) => i.stableId == saved?.stableId);
     _lastRefill = null;
+    _preview = const [];
     _controls.setQueueMode(PlayerQueueMode.sequence);
     await _controls.setQueue(
       items,

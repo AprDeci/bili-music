@@ -33,6 +33,7 @@ class _Account extends BiliSessionController {
 
 class _Favorites extends FavoritesController {
   final reads = <String>[];
+  void clearMusic() => state = state.copyWith(memberships: []);
   void addSpoken(PlayableItem item) {
     state = state.copyWith(
       collections: [
@@ -143,7 +144,7 @@ void main() {
   late _Radio radio;
   late _Player player;
   late _Favorites favorites;
-  late FmController fm;
+  FmController initFm() => container.read(fmControllerProvider.notifier);
   setUp(() async {
     dir = await Directory.systemTemp.createTemp('fm-controller-');
     Hive.init(dir.path);
@@ -159,29 +160,68 @@ void main() {
         fmRepositoryProvider.overrideWithValue(radio),
       ],
     );
-    fm = container.read(fmControllerProvider.notifier);
   });
   tearDown(() async {
     container.dispose();
     await Hive.close();
     await dir.delete(recursive: true);
   });
-  test('no eager fetch, repeated taps coalesce and late responses cannot replace another queue', () async {
-    expect(radio.requests, 0);
-    radio.gate = Completer<void>();
-    final pending = fm.start();
-    await radio.started.future;
-    await fm.start(refresh: true);
-    await player.setQueue([song(9)], sourceLabel: '普通');
-    radio.gate!.complete();
-    await pending;
-    expect(radio.requests, 1);
-    expect(container.read(playerControllerProvider).currentItem, song(9));
-    expect(container.read(fmControllerProvider).active, isFalse);
-  });
+  test(
+    'preview leaves normal playback alone and starts the displayed song',
+    () async {
+      final fm = initFm();
+      await player.setQueue([song(9)], sourceLabel: '普通');
+      await Future<void>.delayed(Duration.zero);
+      final preview = container.read(fmControllerProvider);
+      expect(preview.track, isNotNull);
+      expect(preview.hasSession, isFalse);
+      expect(preview.busy, isFalse);
+      expect(container.read(playerControllerProvider).currentItem, song(9));
+      await fm.start();
+      expect(
+        container.read(playerControllerProvider).currentItem,
+        preview.track,
+      );
+      expect(radio.requests, 1);
+    },
+  );
+  test(
+    'empty music library keeps placeholder until first music favorite',
+    () async {
+      container.read(favoritesControllerProvider);
+      favorites.clearMusic();
+      favorites.addSpoken(song(2));
+      initFm();
+      await Future<void>.delayed(Duration.zero);
+      expect(container.read(fmControllerProvider).track, isNull);
+      expect(radio.requests, 0);
+      expect(favorites.reads, isEmpty);
+      favorites.add(song(1));
+      await Future<void>.delayed(Duration.zero);
+      expect(container.read(fmControllerProvider).track, isNotNull);
+      expect(radio.requests, 1);
+    },
+  );
+  test(
+    'repeated taps coalesce and late responses cannot replace another queue',
+    () async {
+      radio.gate = Completer<void>();
+      final fm = initFm();
+      await radio.started.future;
+      final pending = fm.start();
+      await fm.start(refresh: true);
+      await player.setQueue([song(9)], sourceLabel: '普通');
+      radio.gate!.complete();
+      await pending;
+      expect(radio.requests, 1);
+      expect(container.read(playerControllerProvider).currentItem, song(9));
+      expect(container.read(fmControllerProvider).active, isFalse);
+    },
+  );
   test(
     'switching away and rebuilding restores FM without another request',
     () async {
+      final fm = initFm();
       await fm.start();
       final queue = container.read(playerControllerProvider).queue;
       expect(queue, hasLength(10));
@@ -208,6 +248,7 @@ void main() {
   test(
     'spoken folders are not read for seeds or offered as recommendations',
     () async {
+      final fm = initFm();
       favorites.addSpoken(song(100));
       await fm.start();
       expect(favorites.reads, [song(1).stableId]);
@@ -219,6 +260,7 @@ void main() {
   test(
     'resume removes newly collected videos without another request',
     () async {
+      final fm = initFm();
       await fm.start();
       final queue = container.read(playerControllerProvider).queue;
       await player.setQueue([song(9)], sourceLabel: '普通');
@@ -232,6 +274,7 @@ void main() {
     },
   );
   test('refills from the pool only when playback nears the end', () async {
+    final fm = initFm();
     await fm.start();
     final initial = container.read(playerControllerProvider);
     await player.setQueue(
@@ -245,6 +288,7 @@ void main() {
     expect(radio.requests, 1);
   });
   test('more prioritizes once without restarting the song', () async {
+    final fm = initFm();
     await fm.start();
     final item = container.read(playerControllerProvider).currentItem;
     await fm.more();
@@ -256,6 +300,7 @@ void main() {
   test(
     'favorite feedback boosts current track and dislike removes it',
     () async {
+      final fm = initFm();
       await fm.start();
       final item = container.read(playerControllerProvider).currentItem!;
       favorites.add(item);
