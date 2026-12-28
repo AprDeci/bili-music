@@ -1,8 +1,12 @@
+import 'package:bilimusic/common/components/cached_image.dart';
 import 'package:bilimusic/common/components/status_view.dart';
 import 'package:bilimusic/common/util/player_util.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
 import 'package:bilimusic/feature/fm/ui/fm_card.dart';
 import 'package:bilimusic/feature/home/domain/music_ranking_item.dart';
+import 'package:bilimusic/feature/home/logic/chart_selection.dart';
+import 'package:bilimusic/feature/home/logic/qq_hot_chart.dart';
+import 'package:bilimusic/feature/home/ui/components/chart_controls.dart';
 import 'package:bilimusic/feature/home/logic/music_ranking_controller.dart';
 import 'package:bilimusic/common/components/car/car_content_widgets.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
@@ -14,15 +18,51 @@ class CarHomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ThemeData theme = Theme.of(context);
-    final ranking = ref.watch(musicRankingControllerProvider);
+    final qq = ref.watch(chartSelectionProvider) == ChartSource.qq;
+    final selection = ref.read(chartSelectionProvider.notifier);
+    final ranking = qq
+        ? ref
+              .watch(qqHotChartProvider)
+              .whenData<Widget>(
+                (tracks) => SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  sliver: SliverList.builder(
+                    itemCount: tracks.length,
+                    itemBuilder: (context, index) {
+                      final track = tracks[index];
+                      return ListTile(
+                        leading: CommonCachedImage(
+                          imageUrl: track.coverUrl,
+                          width: 56,
+                          height: 56,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        title: Text(
+                          track.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: Text(
+                          track.artist,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: Text('${index + 1}'),
+                        onTap: () => playChartTrack(context, ref, track),
+                      );
+                    },
+                  ),
+                ),
+              )
+        : ref
+              .watch(musicRankingControllerProvider)
+              .whenData<Widget>((items) => _biliList(context, ref, items));
     return Column(
       children: <Widget>[
         const CarContentHeader(title: '为你推荐'),
         Expanded(
           child: RefreshIndicator(
-            onRefresh: () =>
-                ref.read(musicRankingControllerProvider.notifier).refresh(),
+            onRefresh: selection.refresh,
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: <Widget>[
@@ -37,12 +77,7 @@ class CarHomePage extends ConsumerWidget {
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                     child: Row(
                       children: <Widget>[
-                        Expanded(
-                          child: Text(
-                            '近期音乐榜',
-                            style: theme.textTheme.titleLarge,
-                          ),
-                        ),
+                        const Expanded(child: ChartSelector()),
                         IconButton(
                           tooltip: '刷新排行榜',
                           constraints: const BoxConstraints(
@@ -51,11 +86,7 @@ class CarHomePage extends ConsumerWidget {
                           ),
                           onPressed: ranking.isLoading
                               ? null
-                              : () => ref
-                                    .read(
-                                      musicRankingControllerProvider.notifier,
-                                    )
-                                    .refresh(),
+                              : selection.refresh,
                           icon: const Icon(Icons.refresh_rounded),
                         ),
                       ],
@@ -74,45 +105,47 @@ class CarHomePage extends ConsumerWidget {
                     child: StatusView(
                       title: '排行榜加载失败',
                       imageAsset: 'assets/empty/network.webp',
-                      onRetry: () => ref
-                          .read(musicRankingControllerProvider.notifier)
-                          .refresh(),
+                      onRetry: selection.refresh,
                     ),
                   ),
-                  data: (List<MusicRankingItem> items) {
-                    if (items.isEmpty) {
-                      return SliverToBoxAdapter(
-                        child: StatusView(
-                          title: '暂无排行榜内容',
-                          icon: Icons.music_note_rounded,
-                          onRetry: () => ref
-                              .read(musicRankingControllerProvider.notifier)
-                              .refresh(),
-                        ),
-                      );
-                    }
-                    final List<PlayableItem> queue = items
-                        .map((item) => item.toPlayableItem())
-                        .toList(growable: false);
-                    return SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                      sliver: SliverList.builder(
-                        itemCount: queue.length,
-                        itemBuilder: (context, index) => CarSongTile(
-                          item: queue[index],
-                          index: index,
-                          onTap: () =>
-                              _play(context, ref, queue, index, '近期音乐榜'),
-                        ),
-                      ),
-                    );
-                  },
+                  data: (list) => list,
                 ),
               ],
             ),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _biliList(
+    BuildContext context,
+    WidgetRef ref,
+    List<MusicRankingItem> items,
+  ) {
+    if (items.isEmpty) {
+      return SliverToBoxAdapter(
+        child: StatusView(
+          title: '暂无排行榜内容',
+          icon: Icons.music_note_rounded,
+          onRetry: () =>
+              ref.read(musicRankingControllerProvider.notifier).refresh(),
+        ),
+      );
+    }
+    final List<PlayableItem> queue = items
+        .map((item) => item.toPlayableItem())
+        .toList(growable: false);
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      sliver: SliverList.builder(
+        itemCount: queue.length,
+        itemBuilder: (context, index) => CarSongTile(
+          item: queue[index],
+          index: index,
+          onTap: () => _play(context, ref, queue, index, '近期音乐榜'),
+        ),
+      ),
     );
   }
 

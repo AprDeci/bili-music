@@ -6,9 +6,10 @@ import 'package:bilimusic/common/components/group_card.dart';
 import 'package:bilimusic/common/components/status_view.dart';
 import 'package:bilimusic/core/layout/app_layout.dart';
 import 'package:bilimusic/common/util/player_util.dart';
-import 'package:bilimusic/feature/home/domain/music_ranking_item.dart';
+import 'package:bilimusic/feature/home/logic/chart_selection.dart';
+import 'package:bilimusic/feature/home/logic/qq_hot_chart.dart';
+import 'package:bilimusic/feature/home/ui/components/chart_controls.dart';
 import 'package:bilimusic/feature/home/logic/music_ranking_controller.dart';
-import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,63 +23,96 @@ class MusicRankingSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<List<MusicRankingItem>> ranking = ref.watch(
-      musicRankingControllerProvider,
-    );
-
+    final source = ref.watch(chartSelectionProvider);
+    final ranking = switch (source) {
+      ChartSource.qq =>
+        ref
+            .watch(qqHotChartProvider)
+            .whenData(
+              (tracks) => [
+                for (final track in tracks)
+                  (
+                    title: track.title,
+                    author: track.artist,
+                    coverUrl: track.coverUrl,
+                    tagText: '',
+                    onTap: () => playChartTrack(context, ref, track),
+                  ),
+              ],
+            ),
+      ChartSource.bili =>
+        ref
+            .watch(musicRankingControllerProvider)
+            .whenData(
+              (items) => [
+                for (final (index, item) in items.indexed)
+                  (
+                    title: item.title,
+                    author: item.author,
+                    coverUrl: item.coverUrl,
+                    tagText: item.tagText,
+                    onTap: () => PlayerUtil.playQueueAndOpenPlayer(
+                      context,
+                      ref,
+                      items: items
+                          .map((song) => song.toPlayableItem())
+                          .toList(growable: false),
+                      startIndex: index,
+                      sourceLabel: '近期音乐榜',
+                    ),
+                  ),
+              ],
+            ),
+    };
+    void retry() => ref.read(chartSelectionProvider.notifier).refresh();
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: ranking.when(
-        data: (List<MusicRankingItem> items) {
-          if (items.isEmpty) {
-            return const StatusView(
-              icon: Icons.leaderboard_outlined,
-              title: '暂无热榜内容',
-            );
-          }
-
-          return _MusicRankingSplitView(
-            items: items,
-            onItemTap: (int index) {
-              _handleItemTap(context, ref, items, index);
-            },
-          );
-        },
-        loading: () => const _MusicRankingLoading(),
-        error: (Object error, StackTrace stackTrace) {
-          return const StatusView(
-            imageAsset: 'assets/empty/network.webp',
-            title: '热榜加载失败',
-          );
-        },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const ChartSelector(),
+          const SizedBox(height: 8),
+          ranking.when(
+            data: (items) => items.isEmpty
+                ? StatusView(
+                    icon: Icons.leaderboard_outlined,
+                    title: '暂无热榜内容',
+                    onRetry: retry,
+                  )
+                : _MusicRankingSplitView(
+                    key: ValueKey(source),
+                    items: items,
+                    onItemTap: (index) => items[index].onTap(),
+                  ),
+            loading: () => const _MusicRankingLoading(),
+            error: (error, stackTrace) => StatusView(
+              imageAsset: 'assets/empty/network.webp',
+              title: '热榜加载失败',
+              onRetry: retry,
+            ),
+          ),
+        ],
       ),
-    );
-  }
-
-  Future<void> _handleItemTap(
-    BuildContext context,
-    WidgetRef ref,
-    List<MusicRankingItem> items,
-    int index,
-  ) async {
-    final List<PlayableItem> queue = items
-        .map((MusicRankingItem item) => item.toPlayableItem())
-        .toList(growable: false);
-
-    await PlayerUtil.playQueueAndOpenPlayer(
-      context,
-      ref,
-      items: queue,
-      startIndex: index,
-      sourceLabel: '近期音乐榜',
     );
   }
 }
 
-class _MusicRankingSplitView extends StatelessWidget {
-  const _MusicRankingSplitView({required this.items, required this.onItemTap});
+typedef _ChartRow = ({
+  String title,
+  String author,
+  String coverUrl,
+  String tagText,
+  VoidCallback onTap,
+});
 
-  final List<MusicRankingItem> items;
+class _MusicRankingSplitView extends StatelessWidget {
+  const _MusicRankingSplitView({
+    super.key,
+    required this.items,
+    required this.onItemTap,
+  });
+
+  final List<_ChartRow> items;
   final ValueChanged<int> onItemTap;
 
   @override
@@ -121,7 +155,7 @@ class _MusicRankingSplitView extends StatelessWidget {
     );
   }
 
-  List<_RankingSectionData> _splitIntoSections(List<MusicRankingItem> items) {
+  List<_RankingSectionData> _splitIntoSections(List<_ChartRow> items) {
     final List<_RankingSectionData> sections = <_RankingSectionData>[];
     final int baseSize = items.length ~/ MusicRankingSection._sectionCount;
     final int remainder = items.length % MusicRankingSection._sectionCount;
@@ -158,7 +192,7 @@ class _RankingSectionData {
   });
 
   final String title;
-  final List<MusicRankingItem> items;
+  final List<_ChartRow> items;
   final int startIndex;
 }
 
@@ -170,7 +204,7 @@ class _MusicRankingGroup extends StatelessWidget {
   });
 
   final String title;
-  final List<MusicRankingItem> items;
+  final List<_ChartRow> items;
   final ValueChanged<int> onItemTap;
 
   @override
@@ -211,7 +245,7 @@ class _MusicRankingPager extends StatefulWidget {
                 2 * _RankingCardRow.verticalPadding);
   }
 
-  final List<MusicRankingItem> items;
+  final List<_ChartRow> items;
   final ValueChanged<int>? onItemTap;
 
   @override
@@ -273,14 +307,14 @@ class _RankingCardRow extends StatelessWidget {
   static const double coverSize = 52;
   static const double verticalPadding = 6;
 
-  final MusicRankingItem? item;
+  final _ChartRow? item;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
-    final MusicRankingItem? song = item;
+    final _ChartRow? song = item;
     Widget placeholder(double width, double height) => Container(
       width: width,
       height: height,
@@ -355,7 +389,7 @@ class _MusicRankingDesktopPager extends StatefulWidget {
     required this.onItemTap,
   });
 
-  final List<MusicRankingItem> items;
+  final List<_ChartRow> items;
   final int startRank;
   final ValueChanged<int> onItemTap;
 
@@ -383,7 +417,7 @@ class _MusicRankingDesktopPagerState extends State<_MusicRankingDesktopPager> {
 
   @override
   Widget build(BuildContext context) {
-    final List<List<List<MusicRankingItem>>> pages = _buildPages(widget.items);
+    final List<List<List<_ChartRow>>> pages = _buildPages(widget.items);
     if (pages.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -460,9 +494,8 @@ class _MusicRankingDesktopPagerState extends State<_MusicRankingDesktopPager> {
     );
   }
 
-  List<List<List<MusicRankingItem>>> _buildPages(List<MusicRankingItem> items) {
-    final List<List<List<MusicRankingItem>>> pages =
-        <List<List<MusicRankingItem>>>[];
+  List<List<List<_ChartRow>>> _buildPages(List<_ChartRow> items) {
+    final List<List<List<_ChartRow>>> pages = <List<List<_ChartRow>>>[];
 
     for (
       int pageStart = 0;
@@ -473,7 +506,7 @@ class _MusicRankingDesktopPagerState extends State<_MusicRankingDesktopPager> {
         pageStart + MusicRankingSection._desktopPageSize,
         items.length,
       );
-      final List<List<MusicRankingItem>> columns = <List<MusicRankingItem>>[];
+      final List<List<_ChartRow>> columns = <List<_ChartRow>>[];
 
       for (
         int columnStart = pageStart;
@@ -520,7 +553,7 @@ class _MusicRankingPageGrid extends StatelessWidget {
     required this.onItemTap,
   });
 
-  final List<List<MusicRankingItem>> columns;
+  final List<List<_ChartRow>> columns;
   final int pageStartIndex;
   final int startRank;
   final ValueChanged<int> onItemTap;
@@ -730,7 +763,7 @@ class _MusicRankingColumn extends StatelessWidget {
     required this.onItemTap,
   });
 
-  final List<MusicRankingItem> items;
+  final List<_ChartRow> items;
   final int startRank;
   final ValueChanged<int> onItemTap;
 
@@ -758,7 +791,7 @@ class _MusicRankingTile extends StatelessWidget {
     required this.onTap,
   });
 
-  final MusicRankingItem item;
+  final _ChartRow item;
   final int rank;
   final VoidCallback onTap;
 
@@ -798,8 +831,10 @@ class _MusicRankingTile extends StatelessWidget {
                     const SizedBox(height: 10),
                     Row(
                       children: <Widget>[
-                        _TagBadge(label: item.tagText),
-                        const SizedBox(width: 8),
+                        if (item.tagText.isNotEmpty) ...[
+                          _TagBadge(label: item.tagText),
+                          const SizedBox(width: 8),
+                        ],
                         Expanded(
                           child: Text(
                             item.author,
@@ -830,7 +865,7 @@ class _MusicRankingTile extends StatelessWidget {
 class _RankingCover extends StatelessWidget {
   const _RankingCover({required this.item, required this.size});
 
-  final MusicRankingItem item;
+  final _ChartRow item;
   final double size;
 
   @override
