@@ -292,9 +292,41 @@ jobs:
         run: |
           tag="$GITHUB_REF_NAME"
           cd release-assets
-          files=(appcast.xml "bili-music-$tag"{.ipa,-macos.dmg,-armeabi-v7a.apk,-arm64-v8a.apk,-x86_64.apk}
-                 "bili-music-$tag-linux-"{x86_64.AppImage,amd64.deb,x86_64.rpm,x86_64.pkg.tar.zst,x86_64.tar.gz}
-                 "bilimusic-$tag"{-windows-setup.exe,-windows-arm64-setup.exe})
+          files=(appcast.xml)
+          github="https://github.com/$GH_REPO/releases/download/$tag"
+          cnb="https://cnb.cool/aprdeci/bili-music/-/releases/download/$tag"
+          icons="https://raw.githubusercontent.com/$GH_REPO/$tag/.github/release-icons"
+          table='| 系统 | 下载链接（GitHub） | 国内镜像（CNB） |'
+          table+=$'\n| :---: | --- | --- |'
+          add_row() {
+            local system=$1 direct='' mirror='' sep=''
+            shift
+            while (( $# )); do
+              files+=("$2")
+              direct+="$sep[$1]($github/$2)"
+              mirror+="$sep[$1]($cnb/$2)"
+              sep=' · '
+              shift 2
+            done
+            local label=$system
+            if [[ $system == Linux ]]; then label='Linux (x86_64)'; fi
+            table+=$'\n'"| ![$label]($icons/$system.svg \"$label\") | $direct | $mirror |"
+          }
+          add_row Android \
+            arm64-v8a "bili-music-$tag-arm64-v8a.apk" \
+            armeabi-v7a "bili-music-$tag-armeabi-v7a.apk" \
+            x86_64 "bili-music-$tag-x86_64.apk"
+          add_row iOS IPA "bili-music-$tag.ipa"
+          add_row macOS DMG "bili-music-$tag-macos.dmg"
+          add_row Windows \
+            x64 "bilimusic-$tag-windows-setup.exe" \
+            ARM64 "bilimusic-$tag-windows-arm64-setup.exe"
+          add_row Linux \
+            AppImage "bili-music-$tag-linux-x86_64.AppImage" \
+            DEB "bili-music-$tag-linux-amd64.deb" \
+            RPM "bili-music-$tag-linux-x86_64.rpm" \
+            pkg.tar.zst "bili-music-$tag-linux-x86_64.pkg.tar.zst" \
+            tar.gz "bili-music-$tag-linux-x86_64.tar.gz"
           for file in "${files[@]}"; do
             if [[ ! -s "$file" ]]; then echo "Missing release asset: $file" >&2; exit 1; fi
             sha256sum "$file" > "$file.sha256"
@@ -304,11 +336,13 @@ jobs:
               echo "GitHub Release $tag is already published; leaving it unchanged."
               exit 0
             fi
+            notes=$(gh release view "$tag" --json body --jq '.body')
           else
-            gh release create "$tag" --draft --verify-tag --title "bili-music $tag" --notes "**bili-music $tag**"
+            notes="**bili-music $tag**"
+            gh release create "$tag" --draft --verify-tag --title "bili-music $tag" --notes "$notes"
           fi
           gh release upload "$tag" --clobber -- "${files[@]}" "${files[@]/%/.sha256}"
-          gh release edit "$tag" --draft=false
+          gh release edit "$tag" --draft=false --notes "$notes"$'\n\n'"$table"
 
   mirror-cnb:
     name: Mirror GitHub release to CNB
