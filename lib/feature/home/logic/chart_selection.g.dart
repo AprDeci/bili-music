@@ -93,7 +93,7 @@ final class ChartMatchesProvider
   }
 }
 
-String _$chartMatchesHash() => r'b16f29e38564df657f7f5c4d32aa2e6ba464a878';
+String _$chartMatchesHash() => r'f358b12259746c4a06e7f39d541e02aeebef38ea';
 
 abstract class _$ChartMatches extends $Notifier<String?> {
   String? build();

@@ -11,6 +11,9 @@ import 'package:bilimusic/feature/favorites/domain/favorites_state.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/fm/data/fm_repository.dart';
 import 'package:bilimusic/feature/fm/logic/fm_controller.dart';
+import 'package:bilimusic/feature/home/domain/chart_track.dart';
+import 'package:bilimusic/feature/home/logic/chart_selection.dart';
+import 'package:bilimusic/feature/home/logic/qq_hot_chart.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
@@ -80,7 +83,16 @@ class _Favorites extends FavoritesController {
   }
 }
 
+class _Matches extends ChartMatches {
+  int calls = 0;
+  int misses = 0;
+  @override
+  Future<PlayableItem?> resolve(ChartTrack track) async =>
+      ++calls <= misses ? null : song(42);
+}
+
 class _Radio implements FmRepository {
+  final seeds = <String>[];
   final started = Completer<void>();
   Completer<void>? gate;
   @override
@@ -91,6 +103,7 @@ class _Radio implements FmRepository {
   Future<void> clearCache() async {}
   @override
   Future<List<PlayableItem>> related(String bvid) async {
+    seeds.add(bvid);
     requests++;
     if (!started.isCompleted) started.complete();
     await gate?.future;
@@ -144,6 +157,7 @@ void main() {
   late _Radio radio;
   late _Player player;
   late _Favorites favorites;
+  late _Matches matches;
   FmController initFm() => container.read(fmControllerProvider.notifier);
   setUp(() async {
     dir = await Directory.systemTemp.createTemp('fm-controller-');
@@ -152,12 +166,26 @@ void main() {
     radio = _Radio();
     player = _Player();
     favorites = _Favorites();
+    matches = _Matches();
     container = ProviderContainer(
       overrides: [
         biliSessionControllerProvider.overrideWith(_Account.new),
         playerControllerProvider.overrideWith(() => player),
         favoritesControllerProvider.overrideWith(() => favorites),
         fmRepositoryProvider.overrideWithValue(radio),
+        chartMatchesProvider.overrideWith(() => matches),
+        qqHotChartProvider.overrideWith(
+          (ref) async => List.generate(
+            5,
+            (i) => ChartTrack(
+              id: '$i',
+              title: '歌曲$i',
+              artist: '歌手',
+              coverUrl: '',
+              durationMs: 180000,
+            ),
+          ),
+        ),
       ],
     );
   });
@@ -176,6 +204,7 @@ void main() {
       expect(preview.track, isNotNull);
       expect(preview.hasSession, isFalse);
       expect(preview.busy, isFalse);
+      expect(matches.calls, 0);
       expect(container.read(playerControllerProvider).currentItem, song(9));
       await fm.start();
       expect(
@@ -185,23 +214,59 @@ void main() {
       expect(radio.requests, 1);
     },
   );
+  test('empty music library previews related songs from QQ without changing the selected chart', () async {
+    container.read(favoritesControllerProvider);
+    favorites.clearMusic();
+    favorites.addSpoken(song(2));
+    matches.misses = 1;
+    container.read(chartSelectionProvider.notifier).select(ChartSource.netease);
+    final fm = initFm();
+    await Future<void>.delayed(Duration.zero);
+    final preview = container.read(fmControllerProvider).track;
+    expect(preview, isNotNull);
+    expect(matches.calls, 2);
+    expect(radio.seeds, ['BV42']);
+    expect(container.read(chartSelectionProvider), ChartSource.netease);
+    expect(container.read(chartMatchesProvider), isNull);
+    expect(favorites.reads, isEmpty);
+    await fm.start();
+    expect(container.read(playerControllerProvider).currentItem, preview);
+    expect(radio.requests, 1);
+  });
   test(
-    'empty music library keeps placeholder until first music favorite',
+    'limits unmatched chart attempts and switches to the first favorite',
     () async {
       container.read(favoritesControllerProvider);
       favorites.clearMusic();
-      favorites.addSpoken(song(2));
+      matches.misses = 5;
       initFm();
       await Future<void>.delayed(Duration.zero);
+      expect(matches.calls, 3);
       expect(container.read(fmControllerProvider).track, isNull);
       expect(radio.requests, 0);
       expect(favorites.reads, isEmpty);
       favorites.add(song(1));
       await Future<void>.delayed(Duration.zero);
+      expect(radio.seeds, ['BV1']);
       expect(container.read(fmControllerProvider).track, isNotNull);
       expect(radio.requests, 1);
     },
   );
+  test('a first favorite supersedes an in-flight chart preview', () async {
+    container.read(favoritesControllerProvider);
+    favorites.clearMusic();
+    radio.gate = Completer<void>();
+    initFm();
+    await radio.started.future;
+    favorites.add(song(1));
+    radio.gate!.complete();
+    await Future<void>.delayed(Duration.zero);
+    expect(radio.seeds, ['BV42', 'BV1']);
+    expect(
+      container.read(fmControllerProvider).track!.aid,
+      greaterThanOrEqualTo(200),
+    );
+  });
   test(
     'repeated taps coalesce and late responses cannot replace another queue',
     () async {

@@ -61,30 +61,33 @@ class ChartMatches extends _$ChartMatches {
     durationMs: track.durationMs,
   );
 
+  Future<PlayableItem?> lookup(ChartSource source, ChartTrack track) async {
+    final id = '${source.name}:${track.id}';
+    final cached = _cache[id];
+    if (cached != null) return cached;
+    final item = await _pending.putIfAbsent(
+      id,
+      () => resolve(track).whenComplete(() {
+        _pending.remove(id);
+      }),
+    );
+    if (item != null) _cache[id] = item;
+    return item;
+  }
+
   Future<void> matchLatest(
     ChartTrack track,
     Future<void> Function(PlayableItem?) done,
     void Function() failed,
   ) async {
-    final id = '${ref.read(chartSelectionProvider).name}:${track.id}';
+    final source = ref.read(chartSelectionProvider);
+    final id = '${source.name}:${track.id}';
     if (state == id) return;
     final request = ++_request;
-    final cached = _cache[id];
-    if (cached != null) {
-      state = null;
-      await done(cached);
-      return;
-    }
     state = id;
     PlayableItem? item;
     try {
-      item = await _pending.putIfAbsent(
-        id,
-        () => resolve(track).whenComplete(() {
-          _pending.remove(id);
-        }),
-      );
-      if (item != null) _cache[id] = item;
+      item = await lookup(source, track);
     } on Object {
       if (ref.mounted && request == _request) failed();
       return;

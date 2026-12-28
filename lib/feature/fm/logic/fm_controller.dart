@@ -9,6 +9,8 @@ import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/fm/data/fm_repository.dart';
 import 'package:bilimusic/feature/fm/data/fm_session_store.dart';
 import 'package:bilimusic/feature/fm/domain/fm_engine.dart';
+import 'package:bilimusic/feature/home/logic/chart_selection.dart';
+import 'package:bilimusic/feature/home/logic/qq_hot_chart.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
@@ -89,7 +91,6 @@ class FmController extends _$FmController {
     final epoch = _epoch;
     scheduleMicrotask(() {
       if (!_valid(epoch) ||
-          !_hasMusic ||
           _busy ||
           _prefetching != null ||
           _owns(_player) ||
@@ -102,23 +103,28 @@ class FmController extends _$FmController {
   }
 
   Future<void> _loadPreview(int epoch) async {
+    final hasMusic = _hasMusic;
     try {
       final items = await _batch(10);
       if (!_valid(epoch) ||
-          !_hasMusic ||
+          hasMusic != _hasMusic ||
           _owns(_player) ||
           _store.queue.isNotEmpty) {
         return;
       }
       _preview = items;
+      _status = '';
       state = _snapshot();
     } on Object catch (error) {
-      if (_valid(epoch)) {
+      if (_valid(epoch) && hasMusic == _hasMusic) {
         _status = error is FmException ? error.message : '私人 FM 预加载失败';
         state = _snapshot();
       }
     } finally {
-      if (_valid(epoch)) _prefetching = null;
+      if (_valid(epoch)) {
+        _prefetching = null;
+        if (hasMusic != _hasMusic) _schedulePreview();
+      }
     }
   }
 
@@ -133,13 +139,11 @@ class FmController extends _$FmController {
     return (
       track: active
           ? p.currentQueueItem
-          : !_hasMusic
-          ? null
           : _store.queue.elementAtOrNull(_store.index) ?? _preview.firstOrNull,
       playing: active && p.isPlaying,
       busy: _busy,
       active: active,
-      hasSession: active || (_hasMusic && _store.queue.isNotEmpty),
+      hasSession: active || _store.queue.isNotEmpty,
       boosted: active && _engine.isBoosted(p.currentQueueItem!),
       diagnostics:
           '收藏 $_favoriteCount · 队列 ${active ? p.queue.length : _store.queue.length}\n${_engine.diagnostics}\n请求 ${_source?.requests ?? 0} · 缓存命中 ${_source?.hits ?? 0}\n$_status'
@@ -202,7 +206,10 @@ class FmController extends _$FmController {
       _hasMusic = hasMusic;
       _preview = const [];
       state = _snapshot();
-      if (hasMusic) _schedulePreview();
+      if (!_owns(_player) && _store.queue.isEmpty && !_busy) {
+        _engine = FmEngine()..restore(_store.load());
+        _schedulePreview();
+      }
     }
     if (old == null || !_owns(_player)) return;
     final item = _player.currentQueueItem!;
@@ -247,6 +254,19 @@ class FmController extends _$FmController {
         .map((m) => m.itemId);
   }
 
+  Future<PlayableItem?> _chartSeed(bool Function(PlayableItem) accepts) async {
+    final epoch = _epoch;
+    final tracks = await ref.read(qqHotChartProvider.future);
+    if (!_valid(epoch) || _hasMusic) return null;
+    final matches = ref.read(chartMatchesProvider.notifier);
+    for (final track in (tracks.toList()..shuffle()).take(3)) {
+      final item = await matches.lookup(ChartSource.qq, track);
+      if (!_valid(epoch) || _hasMusic) return null;
+      if (item != null && accepts(item)) return item;
+    }
+    return null;
+  }
+
   Future<List<PlayableItem>> _batch(int count, {bool refresh = false}) async {
     final epoch = _epoch;
     final favorites = ref.read(favoritesControllerProvider);
@@ -259,11 +279,12 @@ class FmController extends _$FmController {
       if (!_valid(epoch)) return [];
       if (entry != null) roots.add(entry.toPlayableItem());
     }
-    if (roots.isEmpty) throw const FmException('暂时无法读取收藏的歌曲');
+    if (ids.isNotEmpty && roots.isEmpty) throw const FmException('暂时无法读取收藏的歌曲');
     final source = ref.read(fmRepositoryProvider);
     _source = source;
     final items = await _engine.batch(
       favorites: roots,
+      fallbackSeed: _chartSeed,
       isCollected: _collectionFilter(favorites),
       exclude: _owns(_player) ? _player.queue : _store.queue,
       count: count,
@@ -303,10 +324,9 @@ class FmController extends _$FmController {
     final initial = _player;
     final epoch = _epoch;
     final active = _owns(initial);
-    if (!active && !_hasMusic) throw const FmException('你目前没有收藏的歌曲，暂时没有推荐');
     if (_prefetching != null) {
       await _prefetching;
-      if (!_valid(epoch) || !_hasMusic) return;
+      if (!_valid(epoch)) return;
     }
     final position = active ? initial.position : _store.position;
     final previewing = !active && _store.queue.isEmpty;

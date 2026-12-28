@@ -135,6 +135,7 @@ class FmEngine {
     required List<PlayableItem> exclude,
     required int count,
     required Future<List<PlayableItem>> Function(String) related,
+    Future<PlayableItem?> Function(bool Function(PlayableItem))? fallbackSeed,
     bool Function(PlayableItem)? isCollected,
     bool refresh = false,
   }) async {
@@ -150,7 +151,21 @@ class FmEngine {
           _matches(used, item) || isCollected?.call(item) == true;
       _pool.removeWhere((e) => excluded(e.item));
       if (refresh || _priority != null || _pool.length < count) {
-        final seed = _seed(roots.map((i) => i.bvid).toSet(), refresh);
+        var seed = _seed(roots.map((i) => i.bvid).toSet(), refresh);
+        if (favorites.isEmpty &&
+            fallbackSeed != null &&
+            (seed == null || (refresh && _priority == null))) {
+          final track = await fallbackSeed(
+            (item) =>
+                _valid(item) &&
+                !excluded(item) &&
+                !_expanded.contains(item.bvid),
+          );
+          if (track != null) {
+            seed = track.bvid;
+            used.add(_song(track));
+          }
+        }
         if (seed != null) {
           try {
             final items = await related(seed);

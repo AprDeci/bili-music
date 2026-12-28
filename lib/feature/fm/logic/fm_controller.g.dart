@@ -82,7 +82,7 @@ final class FmControllerProvider
   }
 }
 
-String _$fmControllerHash() => r'48f856aee6caa67733ebc4b0ce95af062448ecdb';
+String _$fmControllerHash() => r'0078909834e93924b7147ce6cfe3f56d35621420';
 
 abstract class _$FmController extends $Notifier<FmState> {
   FmState build();
