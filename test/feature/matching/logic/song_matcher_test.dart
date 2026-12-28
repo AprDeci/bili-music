@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 SearchResultItem video({
   String name = '歌手《歌名》',
   int zone = 193,
+  String category = '',
   String duration = '3:00',
 }) => SearchResultItem(
   aid: 1,
@@ -17,7 +18,7 @@ SearchResultItem video({
   playCountText: '',
   danmakuCountText: '',
   publishTimeText: '',
-  tagText: '',
+  tagText: category,
 );
 
 void main() {
@@ -40,6 +41,52 @@ void main() {
       same(first),
     );
   });
+
+  test('filters covers before scoring even outside the cover zone', () async {
+    final original = video(duration: '3:05');
+    final matcher = SongMatcher(
+      (_) async => [
+        for (final marker in [
+          '翻唱',
+          'AI 翻 唱',
+          'CoVeR by 甲',
+          'covered by 乙',
+          '歌ってみた',
+        ])
+          video(name: '歌手《歌名》【$marker】'),
+        video(category: '翻唱'),
+        original,
+      ],
+    );
+    expect(
+      await matcher.match(title: '歌名', artist: '歌手', durationMs: 180000),
+      same(original),
+    );
+  });
+
+  test('does not fall back to a cover when no original matches', () async {
+    final matcher = SongMatcher((_) async => [video(name: '《歌名》(cover.歌手)')]);
+    expect(
+      await matcher.match(title: '歌名', artist: '歌手', durationMs: 180000),
+      isNull,
+    );
+  });
+
+  test(
+    'preserves song names containing cover but rejects additional markers',
+    () async {
+      for (final title in ['Undercover', 'Cover Me', '翻唱者']) {
+        final original = video(name: '歌手《$title》', duration: '3:01');
+        final matcher = SongMatcher(
+          (_) async => [video(name: '歌手《$title》翻唱'), original],
+        );
+        expect(
+          await matcher.match(title: title, artist: '歌手', durationMs: 180000),
+          same(original),
+        );
+      }
+    },
+  );
 
   test('closest duration wins and ties keep search order', () async {
     final best = video(duration: '2:59');

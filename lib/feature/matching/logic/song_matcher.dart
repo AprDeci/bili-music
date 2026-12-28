@@ -27,6 +27,10 @@ class SongMatcher {
   static const _maxDurationDiffMs = 20000;
   static final _spaces = RegExp(r'\s+');
   static final _artistSeparator = RegExp(r'[/、,，;；&＆]');
+  static final _coverMarker = RegExp(
+    r'翻\s*唱|\bcover(?:ed)?\b|歌ってみた',
+    caseSensitive: false,
+  );
 
   static String buildQuery(String title, String artist) => [title, artist]
       .map((part) => part.trim().replaceAll(_spaces, ' '))
@@ -48,6 +52,9 @@ class SongMatcher {
         .where((s) => s.isNotEmpty)
         .toSet();
     if (song.isEmpty || artists.isEmpty || durationMs <= 0) return null;
+    final titleWithMarker = _coverMarker.hasMatch(title)
+        ? title.trim().toLowerCase()
+        : null;
     final candidates = await search(buildQuery(title, artist));
     SearchResultItem? best;
     double bestScore = -1;
@@ -59,6 +66,13 @@ class SongMatcher {
       if (!name.contains(song)) continue;
       final matchedArtists = artists.where(name.contains).length;
       if (matchedArtists == 0) continue;
+      final description = titleWithMarker == null
+          ? candidate.title
+          : candidate.title.toLowerCase().replaceFirst(titleWithMarker, ' ');
+      if (_coverMarker.hasMatch(description) ||
+          _coverMarker.hasMatch(candidate.tagText)) {
+        continue;
+      }
       final length = parseDurationMs(candidate.duration);
       final diff = (length - durationMs).abs();
       if (length <= 0 || diff > _maxDurationDiffMs) continue;
