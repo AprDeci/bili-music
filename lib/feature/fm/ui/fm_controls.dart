@@ -1,5 +1,4 @@
 import 'package:bilimusic/feature/fm/logic/fm_controller.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,26 +20,6 @@ class FmCard extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: state.busy ? null : () => controller.start(),
-        onLongPress: kDebugMode
-            ? () => showDialog<void>(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: const Text('私人 FM 调试'),
-                  scrollable: true,
-                  content: Consumer(
-                    builder: (context, ref, _) => SelectableText(
-                      ref.watch(fmControllerProvider).diagnostics,
-                    ),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('关闭'),
-                    ),
-                  ],
-                ),
-              )
-            : null,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
           child: Row(
