@@ -28,8 +28,9 @@ void main() {
       ].map((label) => tester.getCenter(find.text(label))).toList();
       for (int i = 1; i < centers.length; i++) {
         expect(centers[i].dy, closeTo(centers.first.dy, 1));
-        expect(centers[i].dx - centers[i - 1].dx, closeTo(75, 1));
+        expect(centers[i].dx - centers[i - 1].dx, closeTo(73, 1));
       }
+      expect(tester.getTopLeft(find.text('网络歌单')).dx, 16);
       await tester.tap(find.text('最近播放'));
       await tester.pumpAndSettle();
       expect(find.text('还没有最近播放'), findsOneWidget);

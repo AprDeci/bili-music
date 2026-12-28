@@ -103,7 +103,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
         children: <Widget>[
           UserCard(onLogoutPressed: _handleLogoutPressed),
           const SizedBox(height: 18),

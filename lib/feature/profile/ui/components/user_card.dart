@@ -32,7 +32,6 @@ class UserCard extends ConsumerWidget {
         child: Container(
           constraints: const BoxConstraints(maxWidth: 360),
           padding: const EdgeInsets.all(16),
-          margin: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             color: colorScheme.surface.withValues(alpha: 0.4),
             borderRadius: BorderRadius.circular(12),
