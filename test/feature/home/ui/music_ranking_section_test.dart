@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:bilimusic/core/theme/app_theme.dart';
 import 'package:bilimusic/feature/home/domain/music_ranking_item.dart';
-import 'package:bilimusic/feature/home/domain/qq_chart_track.dart';
+import 'package:bilimusic/feature/home/domain/chart_track.dart';
+import 'package:bilimusic/feature/home/logic/netease_hot_chart.dart';
 import 'package:bilimusic/feature/home/logic/chart_selection.dart';
 import 'package:bilimusic/feature/home/logic/qq_hot_chart.dart';
 import 'package:bilimusic/feature/home/logic/music_ranking_controller.dart';
@@ -32,6 +33,7 @@ class _Ranking extends MusicRankingController {
 }
 
 class _Player extends PlayerController {
+  String? label;
   int? selected;
   List<PlayableItem> queue = [];
   @override
@@ -44,11 +46,12 @@ class _Player extends PlayerController {
     bool autoplay = true,
   }) async {
     queue = items;
+    label = sourceLabel;
     selected = startIndex;
   }
 }
 
-const _track = QqChartTrack(
+const _track = ChartTrack(
   id: 'qq1',
   title: '测试热歌',
   artist: '歌手',
@@ -60,7 +63,7 @@ class _Matches extends ChartMatches {
   int requests = 0;
   Completer<void>? gate;
   @override
-  Future<PlayableItem?> resolve(QqChartTrack track) async {
+  Future<PlayableItem?> resolve(ChartTrack track) async {
     requests++;
     if (gate == null && requests == 1) return null;
     if (track.id == _track.id) await gate?.future;
@@ -76,15 +79,19 @@ class _Matches extends ChartMatches {
 }
 
 void main() {
-  testWidgets('switching charts reuses both lists until explicit refresh', (
+  testWidgets('switching charts reuses all lists until explicit refresh', (
     tester,
   ) async {
-    int qq = 0, bili = 0;
+    int qq = 0, bili = 0, netease = 0;
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           qqHotChartProvider.overrideWith((ref) async {
             qq++;
+            return [_track];
+          }),
+          neteaseHotChartProvider.overrideWith((ref) async {
+            netease++;
             return [_track];
           }),
           musicRankingControllerProvider.overrideWith(() {
@@ -97,28 +104,59 @@ void main() {
     );
     await tester.pumpAndSettle();
     for (final source in [
+      ChartSource.netease,
       ChartSource.bili,
       ChartSource.qq,
       ChartSource.bili,
-      ChartSource.qq,
+      ChartSource.netease,
     ]) {
       await tester.tap(find.text(source.label));
       await tester.pumpAndSettle();
     }
-    expect((qq, bili), (1, 1));
+    expect((qq, bili, netease), (1, 1, 1));
     final scope = ProviderScope.containerOf(
       tester.element(find.byType(MusicRankingSection)),
       listen: false,
     );
     await scope.read(chartSelectionProvider.notifier).refresh();
     await tester.pumpAndSettle();
-    expect((qq, bili), (2, 1));
+    expect((qq, bili, netease), (1, 1, 2));
   });
+  testWidgets('NetEase plays directly with its own source and match cache', (
+    tester,
+  ) async {
+    final matches = _Matches()..gate = (Completer<void>()..complete());
+    final player = _Player();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          qqHotChartProvider.overrideWith((ref) async => [_track]),
+          neteaseHotChartProvider.overrideWith((ref) async => [_track]),
+          chartMatchesProvider.overrideWith(() => matches),
+          playerControllerProvider.overrideWith(() => player),
+        ],
+        child: const MaterialApp(home: Scaffold(body: MusicRankingSection())),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final source in [
+      ChartSource.qq,
+      ChartSource.netease,
+      ChartSource.qq,
+    ]) {
+      await tester.tap(find.text(source.label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_track.title));
+      await tester.pumpAndSettle();
+      expect(player.label, source.label);
+    }
+    expect(matches.requests, 2);
+  }, variant: const TargetPlatformVariant({TargetPlatform.macOS}));
   testWidgets('repeated taps share a match and only the last song plays', (
     tester,
   ) async {
     final matches = _Matches()..gate = Completer<void>();
-    const second = QqChartTrack(
+    const second = ChartTrack(
       id: 'qq2',
       title: '第二首',
       artist: '歌手',
@@ -210,7 +248,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('B 站热门'));
+      await tester.tap(find.text(ChartSource.bili.label));
       await tester.pumpAndSettle();
       final firstCard = find.ancestor(
         of: find.text('歌曲0'),

@@ -58,6 +58,7 @@ dependencies:
   path_provider: ^2.1.5
   file_picker: ^13.5.0
   flutter_cache_manager: ^3.4.1
+  http: ^1.7.0
   cached_network_image: ^4.1.1
 
   # 音频播放

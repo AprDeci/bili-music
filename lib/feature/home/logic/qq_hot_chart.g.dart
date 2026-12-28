@@ -15,13 +15,11 @@ final qqHotChartProvider = QqHotChartProvider._();
 final class QqHotChartProvider
     extends
         $FunctionalProvider<
-          AsyncValue<List<QqChartTrack>>,
-          List<QqChartTrack>,
-          FutureOr<List<QqChartTrack>>
+          AsyncValue<List<ChartTrack>>,
+          List<ChartTrack>,
+          FutureOr<List<ChartTrack>>
         >
-    with
-        $FutureModifier<List<QqChartTrack>>,
-        $FutureProvider<List<QqChartTrack>> {
+    with $FutureModifier<List<ChartTrack>>, $FutureProvider<List<ChartTrack>> {
   QqHotChartProvider._()
     : super(
         from: null,
@@ -38,14 +36,14 @@ final class QqHotChartProvider
 
   @$internal
   @override
-  $FutureProviderElement<List<QqChartTrack>> $createElement(
+  $FutureProviderElement<List<ChartTrack>> $createElement(
     $ProviderPointer pointer,
   ) => $FutureProviderElement(pointer);
 
   @override
-  FutureOr<List<QqChartTrack>> create(Ref ref) {
+  FutureOr<List<ChartTrack>> create(Ref ref) {
     return qqHotChart(ref);
   }
 }
 
-String _$qqHotChartHash() => r'5311eb36653b822e72b9436741d1fd46ce243748';
+String _$qqHotChartHash() => r'9d1281fe0ace4f6b45ea9e48bc103ad3d23dcc14';

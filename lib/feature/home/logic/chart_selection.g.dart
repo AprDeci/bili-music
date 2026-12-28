@@ -41,7 +41,7 @@ final class ChartSelectionProvider
   }
 }
 
-String _$chartSelectionHash() => r'ac41d6c3784bdba445c6ab69c40a9ce97e45ecd8';
+String _$chartSelectionHash() => r'7859f0b6d93f6a704d13258d134a13d1a2b36902';
 
 abstract class _$ChartSelection extends $Notifier<ChartSource> {
   ChartSource build();
@@ -93,7 +93,7 @@ final class ChartMatchesProvider
   }
 }
 
-String _$chartMatchesHash() => r'ddfc57c062a06bd9fb68c74490359823e78e101d';
+String _$chartMatchesHash() => r'b16f29e38564df657f7f5c4d32aa2e6ba464a878';
 
 abstract class _$ChartMatches extends $Notifier<String?> {
   String? build();

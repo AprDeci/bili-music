@@ -5,7 +5,6 @@ import 'package:bilimusic/common/util/toast_util.dart';
 import 'package:bilimusic/feature/fm/ui/fm_card.dart';
 import 'package:bilimusic/feature/home/domain/music_ranking_item.dart';
 import 'package:bilimusic/feature/home/logic/chart_selection.dart';
-import 'package:bilimusic/feature/home/logic/qq_hot_chart.dart';
 import 'package:bilimusic/feature/home/ui/components/chart_controls.dart';
 import 'package:bilimusic/feature/home/logic/music_ranking_controller.dart';
 import 'package:bilimusic/common/components/car/car_content_widgets.dart';
@@ -18,42 +17,40 @@ class CarHomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final qq = ref.watch(chartSelectionProvider) == ChartSource.qq;
+    final source = ref.watch(chartSelectionProvider);
     final selection = ref.read(chartSelectionProvider.notifier);
-    final ranking = qq
-        ? ref
-              .watch(qqHotChartProvider)
-              .whenData<Widget>(
-                (tracks) => SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  sliver: SliverList.builder(
-                    itemCount: tracks.length,
-                    itemBuilder: (context, index) {
-                      final track = tracks[index];
-                      return ListTile(
-                        leading: CommonCachedImage(
-                          imageUrl: track.coverUrl,
-                          width: 56,
-                          height: 56,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        title: Text(
-                          track.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: Text(
-                          track.artist,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        trailing: Text('${index + 1}'),
-                        onTap: () => playChartTrack(context, ref, track),
-                      );
-                    },
-                  ),
-                ),
-              )
+    final ranking = source != ChartSource.bili
+        ? watchExternalChart(ref, source).whenData<Widget>(
+            (tracks) => SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              sliver: SliverList.builder(
+                itemCount: tracks.length,
+                itemBuilder: (context, index) {
+                  final track = tracks[index];
+                  return ListTile(
+                    leading: CommonCachedImage(
+                      imageUrl: track.coverUrl,
+                      width: 56,
+                      height: 56,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    title: Text(
+                      track.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(
+                      track.artist,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: Text('${index + 1}'),
+                    onTap: () => playChartTrack(context, ref, track),
+                  );
+                },
+              ),
+            ),
+          )
         : ref
               .watch(musicRankingControllerProvider)
               .whenData<Widget>((items) => _biliList(context, ref, items));

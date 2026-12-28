@@ -1,6 +1,8 @@
 import 'package:bilimusic/common/util/player_util.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
-import 'package:bilimusic/feature/home/domain/qq_chart_track.dart';
+import 'package:bilimusic/feature/home/domain/chart_track.dart';
+import 'package:bilimusic/feature/home/logic/netease_hot_chart.dart';
+import 'package:bilimusic/feature/home/logic/qq_hot_chart.dart';
 import 'package:bilimusic/feature/home/logic/chart_selection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,10 +49,17 @@ class ChartSelector extends ConsumerWidget {
   }
 }
 
+AsyncValue<List<ChartTrack>> watchExternalChart(
+  WidgetRef ref,
+  ChartSource source,
+) => source == ChartSource.netease
+    ? ref.watch(neteaseHotChartProvider)
+    : ref.watch(qqHotChartProvider);
+
 Future<void> playChartTrack(
   BuildContext context,
   WidgetRef ref,
-  QqChartTrack track,
+  ChartTrack track,
 ) async {
   void report(String message) {
     if (!context.mounted) return;
@@ -58,6 +67,7 @@ Future<void> playChartTrack(
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  final source = ref.read(chartSelectionProvider);
   await ref.read(chartMatchesProvider.notifier).matchLatest(track, (
     item,
   ) async {
@@ -71,7 +81,7 @@ Future<void> playChartTrack(
         context,
         ref,
         item: item,
-        sourceLabel: ChartSource.qq.label,
+        sourceLabel: source.label,
       );
     } on Object {
       if (context.mounted) ToastUtil.show('播放失败，请重试');

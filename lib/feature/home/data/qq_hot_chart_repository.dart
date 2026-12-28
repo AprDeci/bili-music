@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:bilimusic/core/net/bili_client.dart';
-import 'package:bilimusic/feature/home/domain/qq_chart_track.dart';
+import 'package:bilimusic/feature/home/domain/chart_track.dart';
 import 'package:dio/dio.dart';
 
 class QqHotChartRepository {
@@ -9,7 +9,7 @@ class QqHotChartRepository {
 
   final BiliHttpClient _client;
 
-  Future<List<QqChartTrack>> fetch() async {
+  Future<List<ChartTrack>> fetch() async {
     final response = await _client.get<String>(
       'https://u.y.qq.com/cgi-bin/musicu.fcg',
       mode: BiliRequestMode.anonymous,
@@ -28,13 +28,13 @@ class QqHotChartRepository {
     return parse(jsonDecode(response.data ?? ''));
   }
 
-  static List<QqChartTrack> parse(Object? payload) {
+  static List<ChartTrack> parse(Object? payload) {
     if (payload case {
       'code': 0,
       'toplist': {'code': 0, 'data': {'songInfoList': List songs}},
     }) {
       final ids = <String>{};
-      final tracks = <QqChartTrack>[];
+      final tracks = <ChartTrack>[];
       for (final song in songs) {
         if (song is! Map<String, dynamic>) continue;
         final id = _text(song['mid']);
@@ -54,7 +54,7 @@ class QqHotChartRepository {
         final album = song['album'];
         final mid = album is Map ? _text(album['mid']) : '';
         tracks.add(
-          QqChartTrack(
+          ChartTrack(
             id: id,
             title: title,
             artist: artist,

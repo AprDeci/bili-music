@@ -7,7 +7,6 @@ import 'package:bilimusic/common/components/status_view.dart';
 import 'package:bilimusic/core/layout/app_layout.dart';
 import 'package:bilimusic/common/util/player_util.dart';
 import 'package:bilimusic/feature/home/logic/chart_selection.dart';
-import 'package:bilimusic/feature/home/logic/qq_hot_chart.dart';
 import 'package:bilimusic/feature/home/ui/components/chart_controls.dart';
 import 'package:bilimusic/feature/home/logic/music_ranking_controller.dart';
 import 'package:flutter/material.dart';
@@ -25,21 +24,19 @@ class MusicRankingSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final source = ref.watch(chartSelectionProvider);
     final ranking = switch (source) {
-      ChartSource.qq =>
-        ref
-            .watch(qqHotChartProvider)
-            .whenData(
-              (tracks) => [
-                for (final track in tracks)
-                  (
-                    title: track.title,
-                    author: track.artist,
-                    coverUrl: track.coverUrl,
-                    tagText: '',
-                    onTap: () => playChartTrack(context, ref, track),
-                  ),
-              ],
+      ChartSource.qq ||
+      ChartSource.netease => watchExternalChart(ref, source).whenData(
+        (tracks) => [
+          for (final track in tracks)
+            (
+              title: track.title,
+              author: track.artist,
+              coverUrl: track.coverUrl,
+              tagText: '',
+              onTap: () => playChartTrack(context, ref, track),
             ),
+        ],
+      ),
       ChartSource.bili =>
         ref
             .watch(musicRankingControllerProvider)

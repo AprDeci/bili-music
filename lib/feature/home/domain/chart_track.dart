@@ -1,5 +1,5 @@
-class QqChartTrack {
-  const QqChartTrack({
+class ChartTrack {
+  const ChartTrack({
     required this.id,
     required this.title,
     required this.artist,

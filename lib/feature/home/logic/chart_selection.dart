@@ -1,4 +1,5 @@
-import 'package:bilimusic/feature/home/domain/qq_chart_track.dart';
+import 'package:bilimusic/feature/home/domain/chart_track.dart';
+import 'package:bilimusic/feature/home/logic/netease_hot_chart.dart';
 import 'package:bilimusic/feature/home/logic/music_ranking_controller.dart';
 import 'package:bilimusic/feature/home/logic/qq_hot_chart.dart';
 import 'package:bilimusic/feature/matching/logic/song_matcher.dart';
@@ -9,6 +10,7 @@ part 'chart_selection.g.dart';
 
 enum ChartSource {
   qq('QQ音乐热歌榜'),
+  netease('网易云热歌榜'),
   bili('Blibili热门');
 
   const ChartSource(this.label);
@@ -30,7 +32,11 @@ class ChartSelection extends _$ChartSelection {
     if (state == ChartSource.bili) {
       return ref.read(musicRankingControllerProvider.notifier).refresh();
     }
-    await AsyncValue.guard(() => ref.refresh(qqHotChartProvider.future));
+    await AsyncValue.guard(
+      () => state == ChartSource.netease
+          ? ref.refresh(neteaseHotChartProvider.future)
+          : ref.refresh(qqHotChartProvider.future),
+    );
   }
 }
 
@@ -48,7 +54,7 @@ class ChartMatches extends _$ChartMatches {
     state = null;
   }
 
-  Future<PlayableItem?> resolve(QqChartTrack track) => matchSong(
+  Future<PlayableItem?> resolve(ChartTrack track) => matchSong(
     ref,
     title: track.title,
     artist: track.artist,
@@ -56,11 +62,11 @@ class ChartMatches extends _$ChartMatches {
   );
 
   Future<void> matchLatest(
-    QqChartTrack track,
+    ChartTrack track,
     Future<void> Function(PlayableItem?) done,
     void Function() failed,
   ) async {
-    final id = track.id;
+    final id = '${ref.read(chartSelectionProvider).name}:${track.id}';
     if (state == id) return;
     final request = ++_request;
     final cached = _cache[id];
