@@ -70,7 +70,7 @@ final class MusicRankingControllerProvider
         argument: null,
         retry: null,
         name: r'musicRankingControllerProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -84,7 +84,7 @@ final class MusicRankingControllerProvider
 }
 
 String _$musicRankingControllerHash() =>
-    r'7c6e8c7f50a5fd5b718d58a2de2e7be87948c361';
+    r'cf33265d993e5ea6ca78331a2aff158b0b4dcdf4';
 
 abstract class _$MusicRankingController
     extends $AsyncNotifier<List<MusicRankingItem>> {

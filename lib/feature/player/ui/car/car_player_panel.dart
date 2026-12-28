@@ -1,4 +1,8 @@
 import 'package:bilimusic/common/components/queue_mode_icon.dart';
+import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
+import 'package:bilimusic/feature/favorites/ui/components/favorite_like_button.dart';
+import 'package:bilimusic/feature/fm/logic/fm_controller.dart';
+import 'package:bilimusic/feature/fm/ui/fm_controls.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_provider.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
@@ -188,6 +192,32 @@ class CarPlayerControls extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        if (ref.watch(fmControllerProvider.select((fm) => fm.active)) &&
+            state.currentItem != null)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox.square(
+                dimension: 56,
+                child: FmDislikeButton(
+                  color: theme.colorScheme.onSurface.withValues(alpha: .55),
+                  iconSize: 28,
+                ),
+              ),
+              const SizedBox(width: 12),
+              SizedBox.square(
+                dimension: 56,
+                child: FavoriteLikeIconButton(
+                  isLiked: ref
+                      .watch(favoritesControllerProvider)
+                      .isLiked(state.currentItem!),
+                  onPressed: () => ref
+                      .read(favoritesControllerProvider.notifier)
+                      .toggleLiked(state.currentItem!),
+                ),
+              ),
+            ],
+          ),
         Tooltip(
           message: '播放进度',
           child: Semantics(

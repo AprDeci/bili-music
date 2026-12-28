@@ -12,7 +12,7 @@ BiliMusicRankingRepository biliMusicRankingRepository(Ref ref) {
   return BiliMusicRankingRepository(ref.read(biliClientProvider.notifier));
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 class MusicRankingController extends _$MusicRankingController {
   @override
   FutureOr<List<MusicRankingItem>> build() async {

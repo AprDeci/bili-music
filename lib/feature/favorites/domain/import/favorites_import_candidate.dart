@@ -9,7 +9,6 @@ class FavoritesImportCandidate {
     required this.coverUrl,
     required this.durationText,
     required this.durationMs,
-    required this.score,
   });
 
   final int aid;
@@ -19,7 +18,6 @@ class FavoritesImportCandidate {
   final String coverUrl;
   final String durationText;
   final int durationMs;
-  final int score;
 
   PlayableItem toPlayableItem() {
     return PlayableItem(

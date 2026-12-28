@@ -1,0 +1,43 @@
+import 'package:bilimusic/common/components/bar_icon_button.dart';
+import 'package:bilimusic/feature/fm/logic/fm_controller.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+class FmDislikeButton extends ConsumerWidget {
+  const FmDislikeButton({
+    super.key,
+    this.iconSize = 26,
+    this.color,
+    this.bar = false,
+  });
+
+  final double iconSize;
+  final Color? color;
+  final bool bar;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (active, busy) = ref.watch(
+      fmControllerProvider.select((fm) => (fm.active, fm.busy)),
+    );
+    if (!active) return const SizedBox.shrink();
+    final VoidCallback? onPressed = busy
+        ? null
+        : ref.read(fmControllerProvider.notifier).dislike;
+    if (bar) {
+      return BarIconButton(
+        tooltip: '不喜欢',
+        icon: CupertinoIcons.heart_slash,
+        onPressed: onPressed,
+      );
+    }
+    return IconButton(
+      tooltip: '不喜欢',
+      onPressed: onPressed,
+      color: color,
+      iconSize: iconSize,
+      icon: const Icon(CupertinoIcons.heart_slash),
+    );
+  }
+}

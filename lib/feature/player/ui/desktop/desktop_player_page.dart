@@ -11,6 +11,7 @@ import 'package:bilimusic/feature/comment/domain/comment_target.dart';
 import 'package:bilimusic/feature/comment/ui/comment_page.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorite_like_button.dart';
+import 'package:bilimusic/feature/fm/ui/fm_controls.dart';
 import 'package:bilimusic/feature/metadata/domain/metadata_state.dart';
 import 'package:bilimusic/feature/metadata/logic/metadata_controller.dart';
 import 'package:bilimusic/feature/metadata/ui/components/lyric_offset_sheet.dart';
@@ -787,7 +788,7 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
               child: Row(
                 children: <Widget>[
                   SizedBox(
-                    width: 190,
+                    width: 200,
                     child: Row(
                       spacing: 2,
                       children: <Widget>[
@@ -807,6 +808,7 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                           isLiked: isFavorite,
                           onPressed: onFavoriteToggle,
                         ),
+                        const FmDislikeButton(bar: true),
                         BadgedIconButton(
                           iconSize: 22,
                           enabledColor: colorScheme.onSurfaceVariant,

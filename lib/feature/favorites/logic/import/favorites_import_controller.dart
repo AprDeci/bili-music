@@ -7,9 +7,9 @@ import 'package:bilimusic/feature/favorites/domain/import/favorites_import_platf
 import 'package:bilimusic/feature/favorites/domain/import/favorites_import_result.dart';
 import 'package:bilimusic/feature/favorites/domain/import/favorites_import_status.dart';
 import 'package:bilimusic/feature/favorites/domain/import/favorites_import_track.dart';
-import 'package:bilimusic/feature/favorites/logic/import/favorites_import_matcher.dart';
 import 'package:bilimusic/feature/favorites/logic/import/favorites_import_state.dart';
 import 'package:bilimusic/core/net/bili_client.dart';
+import 'package:bilimusic/feature/matching/logic/song_matcher.dart';
 import 'package:bilimusic/feature/meting/data/meting_repository.dart';
 import 'package:bilimusic/feature/search/data/bili_search_repository.dart';
 import 'package:bilimusic/feature/search/domain/search_result_item.dart';
@@ -26,7 +26,7 @@ class FavoritesImportController extends _$FavoritesImportController {
     ),
   );
 
-  final FavoritesImportMatcher _matcher = const FavoritesImportMatcher();
+  late final SongMatcher _matcher = SongMatcher(_repository.searchVideos);
   final AppLogger _logger = AppLogger('FavoritesImportController');
   final Random _random = Random();
 
@@ -150,7 +150,7 @@ class FavoritesImportController extends _$FavoritesImportController {
   }
 
   String buildManualSearchKeyword(FavoritesImportTrack track) {
-    return _matcher.buildQuery(track);
+    return SongMatcher.buildQuery(track.title, track.author);
   }
 
   Future<List<FavoritesImportCandidate>> searchManualCandidates({
@@ -158,7 +158,7 @@ class FavoritesImportController extends _$FavoritesImportController {
     required String keyword,
   }) async {
     final String query = keyword.trim().isEmpty
-        ? _matcher.buildQuery(track)
+        ? buildManualSearchKeyword(track)
         : keyword.trim();
     if (query.isEmpty) {
       return const <FavoritesImportCandidate>[];
@@ -167,8 +167,19 @@ class FavoritesImportController extends _$FavoritesImportController {
     final List<SearchResultItem> results = await _repository.searchVideos(
       query,
     );
-    return results.map(_matcher.toCandidate).toList(growable: false);
+    return results.map(_toCandidate).toList(growable: false);
   }
+
+  FavoritesImportCandidate _toCandidate(SearchResultItem item) =>
+      FavoritesImportCandidate(
+        aid: item.aid,
+        bvid: item.bvid,
+        title: item.title,
+        author: item.author,
+        coverUrl: item.coverUrl,
+        durationText: item.duration,
+        durationMs: SongMatcher.parseDurationMs(item.duration),
+      );
 
   void replaceResultCandidate({
     required FavoritesImportResult result,
@@ -200,18 +211,16 @@ class FavoritesImportController extends _$FavoritesImportController {
   // 匹配视频
   Future<void> _processTrack(FavoritesImportTrack track, int jobId) async {
     try {
-      final String query = _matcher.buildQuery(track);
-      final List<SearchResultItem> searchResults = query.isEmpty
-          ? const <SearchResultItem>[]
-          : await _repository.searchVideos(query);
+      final match = await _matcher.match(
+        title: track.title,
+        artist: track.author,
+        durationMs: track.durationMs,
+      );
       if (_isStale(jobId)) {
         return;
       }
 
-      final FavoritesImportCandidate? candidate = _matcher.matchTrack(
-        track: track,
-        candidates: searchResults,
-      );
+      final candidate = match == null ? null : _toCandidate(match);
 
       _appendResult(
         jobId: jobId,

@@ -42,6 +42,8 @@ import 'package:bilimusic/feature/favorites/logic/favorites_view_mode_logic.dart
 import 'package:bilimusic/feature/favorites/ui/car/car_favorite_collection_page.dart';
 import 'package:bilimusic/feature/home/domain/music_ranking_item.dart';
 import 'package:bilimusic/feature/home/logic/music_ranking_controller.dart';
+import 'package:bilimusic/feature/home/logic/qq_hot_chart.dart';
+import 'package:bilimusic/feature/home/domain/chart_track.dart';
 import 'package:bilimusic/common/components/car/car_content_widgets.dart';
 import 'package:bilimusic/feature/home/ui/car/car_home_page.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
@@ -952,6 +954,9 @@ void main() {
         ),
         playerCoverColorControllerProvider.overrideWith(_CoverColor.new),
         desktopLyricsControllerProvider.overrideWithValue(false),
+        desktopPlayerStyleLogicProvider.overrideWithValue(
+          DesktopPlayerStyle.classic,
+        ),
         metadataControllerProvider.overrideWith(_Metadata.new),
         playerLyricSettingsLogicProvider.overrideWithValue(
           const PlayerLyricSettings(),
@@ -2018,6 +2023,17 @@ Widget _scope(Widget child, {_Favorites? favorites, BiliSession? session}) =>
           RecentPlaybackEntry.fromPlayableItem(_item, playedAtEpochMs: 1),
         ]),
         musicRankingControllerProvider.overrideWith(_Ranking.new),
+        qqHotChartProvider.overrideWith(
+          (ref) async => const [
+            ChartTrack(
+              id: '1',
+              title: '热歌',
+              artist: '歌手',
+              coverUrl: '',
+              durationMs: 180000,
+            ),
+          ],
+        ),
         biliSessionControllerProvider.overrideWithValue(session),
         playerControllerProvider.overrideWith(_Player.new),
         playerDisplayProvider.overrideWithValue(

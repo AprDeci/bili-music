@@ -16,6 +16,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 void main() {
+  testWidgets(
+    '最近播放 is the second shortcut and opens history on narrow screens',
+    (tester) async {
+      await _pump(tester, desktop: false, width: 320);
+      final centers = [
+        '收藏',
+        '最近播放',
+        'UP主',
+        '本地',
+      ].map((label) => tester.getCenter(find.text(label))).toList();
+      for (int i = 1; i < centers.length; i++) {
+        expect(centers[i].dy, closeTo(centers.first.dy, 1));
+        expect(centers[i].dx - centers[i - 1].dx, closeTo(75, 1));
+      }
+      await tester.tap(find.text('最近播放'));
+      await tester.pumpAndSettle();
+      expect(find.text('还没有最近播放'), findsOneWidget);
+    },
+  );
+
   testWidgets('mobile 本地 quick action opens the downloads page', (
     WidgetTester tester,
   ) async {
@@ -54,11 +74,10 @@ void main() {
 Future<void> _pump(
   WidgetTester tester, {
   required bool desktop,
+  double width = 390,
   List<DownloadedTrack> downloads = const <DownloadedTrack>[],
 }) async {
-  tester.view.physicalSize = desktop
-      ? const Size(1000, 800)
-      : const Size(390, 844);
+  tester.view.physicalSize = desktop ? const Size(1000, 800) : Size(width, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);

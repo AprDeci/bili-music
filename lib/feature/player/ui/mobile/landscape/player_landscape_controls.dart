@@ -1,4 +1,5 @@
 import 'package:bilimusic/core/theme/theme_colors.dart';
+import 'package:bilimusic/feature/fm/ui/fm_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
@@ -34,6 +35,7 @@ class PlayerLandscapeControls extends StatelessWidget {
             size: 26,
           ),
         ),
+        FmDislikeButton(color: neutralColorOf(context), iconSize: 28),
         IconButton(
           tooltip: isFavorite ? '取消喜欢' : '喜欢',
           onPressed: onFavoriteToggle,

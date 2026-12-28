@@ -1,4 +1,5 @@
 import 'package:bilimusic/feature/favorites/ui/components/favorite_like_button.dart';
+import 'package:bilimusic/feature/fm/ui/fm_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -80,6 +81,10 @@ class PlayerTrackHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 16),
+        FmDislikeButton(
+          iconSize: favoriteIconSize,
+          color: foreground.withValues(alpha: 0.55),
+        ),
         FavoriteLikeIconButton(
           foregroundColor: foreground,
           isLiked: isFavorite,

@@ -115,7 +115,7 @@ class _PlayerQueueContent extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      '播放队列',
+                      liveState.queueSourceLabel == '私人 FM' ? '私人 FM' : '播放队列',
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),

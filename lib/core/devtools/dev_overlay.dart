@@ -3,6 +3,7 @@ import 'package:bilimusic/common/components/desktop/desktop_side_panel.dart';
 import 'package:bilimusic/core/bili/session/bili_session.dart';
 import 'package:bilimusic/core/bili/session/bili_session_controller.dart';
 import 'package:bilimusic/core/devtools/route_dev_page.dart';
+import 'package:bilimusic/feature/fm/logic/fm_controller.dart';
 import 'package:bilimusic/feature/updater/logic/updater_controller.dart';
 import 'package:bilimusic/feature/updater/ui/debug_update_preview.dart';
 import 'package:bilimusic/router/routers.dart';
@@ -271,6 +272,11 @@ class _FeatureDevPage extends ConsumerWidget {
     return ListView(
       children: <Widget>[
         _SectionTitle(title: '功能调试'),
+        _FieldTile(
+          label: '私人 FM',
+          value: ref.watch(fmControllerProvider.select((fm) => fm.diagnostics)),
+          multiline: true,
+        ),
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(

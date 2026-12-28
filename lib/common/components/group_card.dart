@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 class GroupCard extends StatelessWidget {
-  const GroupCard({super.key, required this.child});
+  const GroupCard({super.key, required this.child, this.radius = 18});
 
   final Widget child;
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
@@ -18,8 +19,8 @@ class GroupCard extends StatelessWidget {
       elevation: 0,
       surfaceTintColor: Colors.transparent,
       clipBehavior: Clip.antiAlias,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(18)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius),
       ),
       child: child,
     );
