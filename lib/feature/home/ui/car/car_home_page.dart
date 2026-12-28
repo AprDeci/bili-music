@@ -1,8 +1,6 @@
 import 'package:bilimusic/common/components/status_view.dart';
 import 'package:bilimusic/common/util/player_util.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
-import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
-import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/fm/ui/fm_card.dart';
 import 'package:bilimusic/feature/home/domain/music_ranking_item.dart';
 import 'package:bilimusic/feature/home/logic/music_ranking_controller.dart';
@@ -10,7 +8,6 @@ import 'package:bilimusic/common/components/car/car_content_widgets.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 class CarHomePage extends ConsumerWidget {
   const CarHomePage({super.key});
@@ -19,7 +16,6 @@ class CarHomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
     final ranking = ref.watch(musicRankingControllerProvider);
-    final favorites = ref.watch(favoritesControllerProvider);
     return Column(
       children: <Widget>[
         const CarContentHeader(title: '为你推荐'),
@@ -34,36 +30,6 @@ class CarHomePage extends ConsumerWidget {
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(20, 0, 20, 16),
                     child: FmCard(car: true),
-                  ),
-                ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                  sliver: SliverLayoutBuilder(
-                    builder: (context, constraints) => SliverGrid(
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: (constraints.crossAxisExtent / 240)
-                            .floor()
-                            .clamp(1, 2),
-                        mainAxisSpacing: 16,
-                        crossAxisSpacing: 16,
-                        mainAxisExtent: 152,
-                      ),
-                      delegate: SliverChildListDelegate(<Widget>[
-                        CarContentCard(
-                          title: '我喜欢',
-                          subtitle:
-                              '${favorites.itemCountForCollection(FavoriteCollection.likedCollectionId)} 首歌曲',
-                          icon: Icons.favorite_rounded,
-                          onTap: () => context.push('/profile/favorites/liked'),
-                        ),
-                        CarContentCard(
-                          title: '我的歌单',
-                          subtitle: '为这段旅程选一张歌单',
-                          icon: Icons.library_music_rounded,
-                          onTap: () => context.go('/profile'),
-                        ),
-                      ]),
-                    ),
                   ),
                 ),
                 SliverToBoxAdapter(
