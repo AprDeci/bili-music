@@ -8,7 +8,6 @@ import 'package:bilimusic/feature/home/domain/music_ranking_item.dart';
 import 'package:bilimusic/feature/home/logic/music_ranking_controller.dart';
 import 'package:bilimusic/common/components/car/car_content_widgets.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
-import 'package:bilimusic/feature/recent/logic/recent_playback_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,11 +19,7 @@ class CarHomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
     final ranking = ref.watch(musicRankingControllerProvider);
-    final recent = ref.watch(recentPlaybackControllerProvider);
     final favorites = ref.watch(favoritesControllerProvider);
-    final List<PlayableItem> recentQueue = recent
-        .map((item) => item.toPlayableItem())
-        .toList(growable: false);
     return Column(
       children: <Widget>[
         const CarContentHeader(title: '为你推荐'),
@@ -48,21 +43,12 @@ class CarHomePage extends ConsumerWidget {
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: (constraints.crossAxisExtent / 240)
                             .floor()
-                            .clamp(1, 3),
+                            .clamp(1, 2),
                         mainAxisSpacing: 16,
                         crossAxisSpacing: 16,
                         mainAxisExtent: 152,
                       ),
                       delegate: SliverChildListDelegate(<Widget>[
-                        CarContentCard(
-                          title: '最近播放',
-                          subtitle: recent.isEmpty
-                              ? '从一首好歌开始'
-                              : '${recent.length} 首 · 继续听',
-                          icon: Icons.history_rounded,
-                          coverUrl: recent.firstOrNull?.coverUrl,
-                          onTap: () => context.push('/profile/recent'),
-                        ),
                         CarContentCard(
                           title: '我喜欢',
                           subtitle:
@@ -80,42 +66,6 @@ class CarHomePage extends ConsumerWidget {
                     ),
                   ),
                 ),
-                if (recentQueue.isNotEmpty) ...<Widget>[
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                      child: Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: Text(
-                              '接着听',
-                              style: theme.textTheme.titleLarge,
-                            ),
-                          ),
-                          TextButton(
-                            style: TextButton.styleFrom(
-                              minimumSize: const Size(56, 56),
-                            ),
-                            onPressed: () => context.push('/profile/recent'),
-                            child: const Text('查看全部'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                    sliver: SliverList.builder(
-                      itemCount: recentQueue.length.clamp(0, 3),
-                      itemBuilder: (context, index) => CarSongTile(
-                        item: recentQueue[index],
-                        index: index,
-                        onTap: () =>
-                            _play(context, ref, recentQueue, index, '最近播放'),
-                      ),
-                    ),
-                  ),
-                ],
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),

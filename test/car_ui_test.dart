@@ -952,6 +952,9 @@ void main() {
         ),
         playerCoverColorControllerProvider.overrideWith(_CoverColor.new),
         desktopLyricsControllerProvider.overrideWithValue(false),
+        desktopPlayerStyleLogicProvider.overrideWithValue(
+          DesktopPlayerStyle.classic,
+        ),
         metadataControllerProvider.overrideWith(_Metadata.new),
         playerLyricSettingsLogicProvider.overrideWithValue(
           const PlayerLyricSettings(),

@@ -19,6 +19,7 @@ import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/favorites/ui/components/collection_kind_dialog.dart';
 import 'package:bilimusic/feature/profile/ui/components/add_collection_dialog.dart';
 import 'package:bilimusic/feature/profile/ui/components/user_card.dart';
+import 'package:bilimusic/feature/recent/logic/recent_playback_controller.dart';
 import 'package:bilimusic/feature/up/logic/favorite_up_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -108,6 +109,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           const SizedBox(height: 18),
           _ProfileQuickActions(
             likedCount: likedCount,
+            recentCount: ref.watch(
+              recentPlaybackControllerProvider.select((items) => items.length),
+            ),
+            onRecentTap: () => context.push('/profile/recent'),
             favoriteUpCount: favoriteUpCount,
             downloadCount: downloadCount,
             onLikedTap: () => context.push(
@@ -500,6 +505,8 @@ enum _FavoriteListTab { remote, local }
 class _ProfileQuickActions extends StatelessWidget {
   const _ProfileQuickActions({
     required this.likedCount,
+    required this.recentCount,
+    required this.onRecentTap,
     required this.favoriteUpCount,
     required this.downloadCount,
     required this.onLikedTap,
@@ -509,6 +516,8 @@ class _ProfileQuickActions extends StatelessWidget {
   });
 
   final int likedCount;
+  final int recentCount;
+  final VoidCallback onRecentTap;
   final int favoriteUpCount;
   final int downloadCount;
   final VoidCallback onLikedTap;
@@ -529,7 +538,16 @@ class _ProfileQuickActions extends StatelessWidget {
             onLongPressStart: onLikedLongPressStart,
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 4),
+        Expanded(
+          child: _ProfileQuickActionCard(
+            icon: Icons.history_rounded,
+            title: '最近播放',
+            count: recentCount,
+            onTap: onRecentTap,
+          ),
+        ),
+        const SizedBox(width: 4),
         Expanded(
           child: _ProfileQuickActionCard(
             icon: BmIcons.bilier,
@@ -538,7 +556,7 @@ class _ProfileQuickActions extends StatelessWidget {
             onTap: onFavoriteUpTap,
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 4),
         Expanded(
           child: _ProfileQuickActionCard(
             icon: Icons.library_music_rounded,
@@ -584,11 +602,14 @@ class _ProfileQuickActionCard extends StatelessWidget {
             children: <Widget>[
               Icon(icon, color: colorScheme.primary, size: 26),
               const SizedBox(height: 4),
-              Text(
-                title,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: colorScheme.onSurface,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  title,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: colorScheme.onSurface,
+                  ),
                 ),
               ),
               const SizedBox(height: 2),
