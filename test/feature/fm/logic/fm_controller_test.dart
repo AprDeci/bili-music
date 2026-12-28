@@ -1,0 +1,212 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:bilimusic/core/bili/session/bili_session.dart';
+import 'package:bilimusic/core/bili/session/bili_session_controller.dart';
+import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
+import 'package:bilimusic/feature/favorites/domain/favorite_entry.dart';
+import 'package:bilimusic/feature/favorites/domain/favorite_membership.dart';
+import 'package:bilimusic/feature/favorites/domain/favorites_state.dart';
+import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
+import 'package:bilimusic/feature/fm/data/fm_repository.dart';
+import 'package:bilimusic/feature/fm/logic/fm_controller.dart';
+import 'package:bilimusic/feature/player/domain/playable_item.dart';
+import 'package:bilimusic/feature/player/domain/player_state.dart';
+import 'package:bilimusic/feature/player/logic/player_controller.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+
+PlayableItem song(int n) => PlayableItem(
+  aid: n,
+  bvid: 'BV$n',
+  title: '曲目$n',
+  author: 'UP',
+  coverUrl: '',
+);
+
+class _Account extends BiliSessionController {
+  @override
+  BiliSession? build() => null;
+}
+
+class _Favorites extends FavoritesController {
+  @override
+  FavoritesState build() => FavoritesState(
+    collections: [FavoriteCollection.liked()],
+    memberships: [
+      FavoriteMembership.create(
+        collectionId: 'liked',
+        itemId: song(1).stableId,
+      ),
+    ],
+  );
+  @override
+  Future<FavoriteEntry?> readEntry(String itemId) async =>
+      FavoriteEntry.fromPlayableItem(song(1));
+  void add(PlayableItem item) {
+    state = state.copyWith(
+      entries: [FavoriteEntry.fromPlayableItem(item)],
+      memberships: [
+        ...state.memberships,
+        FavoriteMembership.create(collectionId: 'liked', itemId: item.stableId),
+      ],
+    );
+  }
+}
+
+class _Radio implements FmRepository {
+  final started = Completer<void>();
+  Completer<void>? gate;
+  @override
+  int requests = 0;
+  @override
+  int hits = 0;
+  @override
+  Future<void> clearCache() async {}
+  @override
+  Future<List<PlayableItem>> related(String bvid) async {
+    requests++;
+    if (!started.isCompleted) started.complete();
+    await gate?.future;
+    return List.generate(30, (i) => song(100 * requests + i));
+  }
+}
+
+class _Player extends PlayerController {
+  @override
+  PlayerState build() => const PlayerState();
+  @override
+  Future<void> setQueue(
+    List<PlayableItem> items, {
+    int startIndex = 0,
+    String? sourceLabel,
+    bool autoplay = true,
+  }) async {
+    state = PlayerState(
+      queue: items,
+      currentItem: items[startIndex],
+      currentQueueIndex: startIndex,
+      queueSourceLabel: sourceLabel,
+      isReady: true,
+      isPlaying: autoplay,
+    );
+  }
+
+  @override
+  Future<void> seek(Duration position) async {
+    state = state.copyWith(position: position);
+  }
+
+  @override
+  Future<void> removeQueueItemAt(int index) async {
+    final items = state.queue.toList()..removeAt(index);
+    await setQueue(items, sourceLabel: state.queueSourceLabel);
+  }
+
+  @override
+  Future<void> extendRadioQueue(
+    List<PlayableItem> items, {
+    bool prioritize = false,
+  }) async {
+    state = state.copyWith(queue: [...state.queue, ...items]);
+  }
+}
+
+void main() {
+  late Directory dir;
+  late ProviderContainer container;
+  late _Radio radio;
+  late _Player player;
+  late _Favorites favorites;
+  late FmController fm;
+  setUp(() async {
+    dir = await Directory.systemTemp.createTemp('fm-controller-');
+    Hive.init(dir.path);
+    await Hive.openBox<String>('prefs');
+    radio = _Radio();
+    player = _Player();
+    favorites = _Favorites();
+    container = ProviderContainer(
+      overrides: [
+        biliSessionControllerProvider.overrideWith(_Account.new),
+        playerControllerProvider.overrideWith(() => player),
+        favoritesControllerProvider.overrideWith(() => favorites),
+        fmRepositoryProvider.overrideWithValue(radio),
+      ],
+    );
+    fm = container.read(fmControllerProvider.notifier);
+  });
+  tearDown(() async {
+    container.dispose();
+    await Hive.close();
+    await dir.delete(recursive: true);
+  });
+  test('no eager fetch, repeated taps coalesce and late responses cannot replace another queue', () async {
+    expect(radio.requests, 0);
+    radio.gate = Completer<void>();
+    final pending = fm.start();
+    await radio.started.future;
+    await fm.start(refresh: true);
+    await player.setQueue([song(9)], sourceLabel: '普通');
+    radio.gate!.complete();
+    await pending;
+    expect(radio.requests, 1);
+    expect(container.read(playerControllerProvider).currentItem, song(9));
+    expect(container.read(fmControllerProvider).active, isFalse);
+  });
+  test(
+    'switching away and rebuilding restores FM without another request',
+    () async {
+      await fm.start();
+      final queue = container.read(playerControllerProvider).queue;
+      expect(queue, hasLength(10));
+      await player.seek(const Duration(seconds: 34));
+      await player.setQueue([song(9)], sourceLabel: '普通');
+      container.invalidate(fmControllerProvider);
+      await container.read(fmControllerProvider.notifier).start();
+      expect(container.read(playerControllerProvider).queue, queue);
+      expect(
+        container.read(playerControllerProvider).position,
+        const Duration(seconds: 34),
+      );
+      expect(radio.requests, 1);
+    },
+  );
+  test('refills from the pool only when playback nears the end', () async {
+    await fm.start();
+    final initial = container.read(playerControllerProvider);
+    await player.setQueue(
+      initial.queue,
+      startIndex: 5,
+      sourceLabel: initial.queueSourceLabel,
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(container.read(playerControllerProvider).queue, hasLength(16));
+    expect(radio.requests, 1);
+  });
+  test('more prioritizes once without restarting the song', () async {
+    await fm.start();
+    final item = container.read(playerControllerProvider).currentItem;
+    await fm.more();
+    await fm.more();
+    expect(radio.requests, 2);
+    expect(container.read(playerControllerProvider).currentItem, item);
+    expect(container.read(fmControllerProvider).boosted, isTrue);
+  });
+  test(
+    'favorite feedback boosts current track and dislike removes it',
+    () async {
+      await fm.start();
+      final item = container.read(playerControllerProvider).currentItem!;
+      favorites.add(item);
+      expect(container.read(fmControllerProvider).boosted, isTrue);
+      await fm.dislike();
+      expect(
+        container.read(playerControllerProvider).queue,
+        isNot(contains(item)),
+      );
+      expect(container.read(fmControllerProvider).boosted, isFalse);
+    },
+  );
+}

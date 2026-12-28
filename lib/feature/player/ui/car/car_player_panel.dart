@@ -1,4 +1,5 @@
 import 'package:bilimusic/common/components/queue_mode_icon.dart';
+import 'package:bilimusic/feature/fm/ui/fm_controls.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_provider.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
@@ -188,6 +189,7 @@ class CarPlayerControls extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        const FmFeedbackControls(car: true),
         Tooltip(
           message: '播放进度',
           child: Semantics(

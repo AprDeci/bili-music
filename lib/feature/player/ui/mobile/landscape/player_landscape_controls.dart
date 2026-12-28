@@ -1,4 +1,5 @@
 import 'package:bilimusic/core/theme/theme_colors.dart';
+import 'package:bilimusic/feature/fm/ui/fm_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
@@ -25,6 +26,7 @@ class PlayerLandscapeControls extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        const FmFeedbackControls(compact: true),
         IconButton(
           tooltip: '切换到竖屏',
           onPressed: onToggleOrientation,

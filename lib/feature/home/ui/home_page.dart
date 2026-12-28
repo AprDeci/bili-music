@@ -1,6 +1,7 @@
 import 'package:bilimusic/common/components/bottom_page_spacer.dart';
 import 'package:bilimusic/common/components/search_bar.dart';
 import 'package:bilimusic/core/layout/app_layout.dart';
+import 'package:bilimusic/feature/fm/ui/fm_controls.dart';
 import 'package:bilimusic/feature/home/logic/music_ranking_controller.dart';
 import 'package:bilimusic/feature/home/ui/components/music_ranking_section.dart';
 import 'package:bilimusic/feature/recent/ui/components/recent_playback_section.dart';
@@ -31,6 +32,8 @@ class HomePage extends ConsumerWidget {
               ? const EdgeInsets.symmetric(horizontal: 0)
               : const EdgeInsets.fromLTRB(16, 20, 16, 0),
           children: <Widget>[
+            const FmCard(),
+            const SizedBox(height: 20),
             const RecentPlaybackSection(),
             const SizedBox(height: 30),
             const MusicRankingSection(),

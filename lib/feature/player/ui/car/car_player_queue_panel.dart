@@ -49,7 +49,9 @@ class _CarPlayerQueueContentState extends ConsumerState<CarPlayerQueueContent> {
                   segments: <ButtonSegment<_CarQueueTab>>[
                     ButtonSegment<_CarQueueTab>(
                       value: _CarQueueTab.queue,
-                      label: Text('播放队列'),
+                      label: Text(
+                        state.queueSourceLabel == '私人 FM' ? '私人 FM' : '播放队列',
+                      ),
                       icon: const Icon(Icons.queue_music_rounded),
                       enabled: true,
                     ),

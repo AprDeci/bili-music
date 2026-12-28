@@ -11,6 +11,7 @@ import 'package:bilimusic/feature/comment/domain/comment_target.dart';
 import 'package:bilimusic/feature/comment/ui/comment_page.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorite_like_button.dart';
+import 'package:bilimusic/feature/fm/ui/fm_controls.dart';
 import 'package:bilimusic/feature/metadata/domain/metadata_state.dart';
 import 'package:bilimusic/feature/metadata/logic/metadata_controller.dart';
 import 'package:bilimusic/feature/metadata/ui/components/lyric_offset_sheet.dart';
@@ -393,6 +394,7 @@ class _DesktopPlayerTopBarState extends State<_DesktopPlayerTopBar> {
                     onPressed: widget.onBack,
                   ),
                 ),
+                const FmFeedbackControls(),
                 const Spacer(),
                 // macOS 已经自带交通灯按钮，避免重复绘制窗口操作按钮。
                 if (!PlatformUtil.isMacOS) ...[

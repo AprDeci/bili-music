@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show max, min;
 
 import 'package:audio_service/audio_service.dart';
 import 'package:bilimusic/common/logger.dart';
@@ -518,6 +519,34 @@ class PlayerController extends Notifier<PlayerState>
   @override
   Future<void> enqueueAvailableParts(List<PlayableItem> parts) =>
       enqueue(parts);
+
+  Future<void> extendRadioQueue(
+    List<PlayableItem> items, {
+    bool prioritize = false,
+  }) async {
+    final index = state.currentQueueIndex;
+    if (index == null ||
+        !state.hasActiveQueueIndex ||
+        items.isEmpty ||
+        state.isLoading) {
+      return;
+    }
+    final start = max(0, index - 24);
+    final queue = state.queue.sublist(start);
+    final existing = queue.map((item) => item.stableId).toSet();
+    final insert = prioritize
+        ? min(queue.length, index - start + 2)
+        : queue.length;
+    queue.insertAll(insert, items.where((item) => existing.add(item.stableId)));
+    final current = index - start;
+    _queueManager.resetForQueue(currentIndex: current);
+    state = state.copyWith(
+      queue: List<PlayableItem>.unmodifiable(queue.take(64)),
+      currentQueueIndex: current,
+    );
+    _publishPlaybackState();
+    await _persistQueueSnapshot();
+  }
 
   Future<void> enqueue(List<PlayableItem> items) async {
     if (items.isEmpty) {
