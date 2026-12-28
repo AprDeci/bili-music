@@ -11,6 +11,7 @@ import 'package:bilimusic/feature/fm/data/fm_session_store.dart';
 import 'package:bilimusic/feature/fm/domain/fm_engine.dart';
 import 'package:bilimusic/feature/home/logic/chart_selection.dart';
 import 'package:bilimusic/feature/home/logic/qq_hot_chart.dart';
+import 'package:bilimusic/feature/metadata/logic/metadata_lookup_service.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
@@ -35,6 +36,28 @@ FmRepository fmRepository(Ref ref) => FmRepository(
   client: ref.read(biliClientProvider.notifier),
   prefs: Hive.box<String>(HiveBoxNames.prefs),
 );
+
+@riverpod
+Future<String?> fmPreviewCover(Ref ref, PlayableItem track) async {
+  if (track.isSpoken || track.lyricSearchTitles.isEmpty) return null;
+  try {
+    final service = ref.watch(metadataLookupServiceProvider);
+    final keyword = await service.resolveSearchKeyword(
+      track.lyricSearchTitles.join('\n'),
+      stableId: track.stableId,
+      fallbackTitle: track.lyricSearchTitles.first,
+    );
+    if (!ref.mounted || keyword.isEmpty) return null;
+    final results = await service.metingRepository.search(
+      keyword: keyword,
+      server: service.resolveServer(keyword),
+    );
+    if (!ref.mounted || results.isEmpty) return null;
+    return (await service.metingRepository.fetchPicture(results.first)).trim();
+  } on Object {
+    return null;
+  }
+}
 
 @Riverpod(keepAlive: true)
 class FmController extends _$FmController {

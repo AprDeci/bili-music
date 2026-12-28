@@ -1,10 +1,15 @@
 import 'package:bilimusic/common/components/group_card.dart';
+import 'package:bilimusic/feature/favorites/logic/favorite_entry_metadata.dart';
 import 'package:bilimusic/feature/fm/logic/fm_controller.dart';
 import 'package:bilimusic/feature/fm/ui/components/fm_artwork.dart';
 import 'package:bilimusic/feature/fm/ui/fm_card.dart';
 import 'package:bilimusic/feature/metadata/domain/metadata.dart';
 import 'package:bilimusic/feature/metadata/domain/metadata_state.dart';
 import 'package:bilimusic/feature/metadata/logic/metadata_controller.dart';
+import 'package:bilimusic/feature/metadata/logic/metadata_lookup_service.dart';
+import 'package:bilimusic/feature/meting/data/meting_repository.dart';
+import 'package:bilimusic/feature/meting/domain/meting_search_item.dart';
+import 'package:bilimusic/feature/meting/domain/meting_server.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/ui/components/player_playback_waveform.dart';
 import 'package:flutter/material.dart';
@@ -12,11 +17,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Fm extends FmController {
+  _Fm({this.preview});
+  final PlayableItem? preview;
   bool? refreshRequested;
 
   @override
   FmState build() => (
-    track: null,
+    track: preview,
     playing: false,
     busy: false,
     active: false,
@@ -46,7 +53,74 @@ class _Fm extends FmController {
   }
 }
 
+class _Pictures extends MetingRepository {
+  int searches = 0;
+  bool fail = false;
+
+  @override
+  Future<List<MetingSearchItem>> search({
+    required String keyword,
+    MetingServer server = MetingServer.netease,
+  }) async {
+    searches++;
+    return [
+      MetingSearchItem(id: '1', title: keyword, author: '歌手', server: server),
+    ];
+  }
+
+  @override
+  Future<String> fetchPicture(MetingSearchItem item, {int size = 300}) async {
+    if (fail) throw StateError('offline');
+    return 'https://example.invalid/album';
+  }
+}
+
 void main() {
+  for (final source in ['album', 'cached', 'video']) {
+    testWidgets('idle FM card displays $source artwork without playing', (
+      tester,
+    ) async {
+      const track = PlayableItem(
+        aid: 1,
+        bvid: 'BV1',
+        title: '歌手 - 歌名',
+        author: 'UP',
+        coverUrl: 'https://example.invalid/video',
+      );
+      final fm = _Fm(preview: track);
+      final pictures = _Pictures()..fail = source == 'video';
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            fmControllerProvider.overrideWith(() => fm),
+            favoriteEntryMetadataProvider(track.contentId).overrideWith(
+              (ref) async => source == 'cached'
+                  ? Metadata(
+                      stableId: track.stableId,
+                      albumArtUrl: 'https://example.invalid/cached',
+                    )
+                  : null,
+            ),
+            metadataLookupServiceProvider.overrideWithValue(
+              MetadataLookupService(
+                metingRepository: pictures,
+                resolveServer: (_) => MetingServer.netease,
+              ),
+            ),
+          ],
+          child: const MaterialApp(home: Scaffold(body: FmCard())),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(ValueKey('https://example.invalid/$source')),
+        findsOneWidget,
+      );
+      expect(pictures.searches, source == 'cached' ? 0 : 1);
+      expect(fm.refreshRequested, isNull);
+    });
+  }
+
   for (final width in [280.0, 360.0, 520.0, 760.0]) {
     testWidgets('FM card uses ranking card and starts playback at $width', (
       tester,

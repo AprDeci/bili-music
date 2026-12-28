@@ -50,6 +50,75 @@ final class FmRepositoryProvider
 
 String _$fmRepositoryHash() => r'a9e4d0580a49827f5b2df6eb196d05cb4a14bac0';
 
+@ProviderFor(fmPreviewCover)
+final fmPreviewCoverProvider = FmPreviewCoverFamily._();
+
+final class FmPreviewCoverProvider
+    extends $FunctionalProvider<AsyncValue<String?>, String?, FutureOr<String?>>
+    with $FutureModifier<String?>, $FutureProvider<String?> {
+  FmPreviewCoverProvider._({
+    required FmPreviewCoverFamily super.from,
+    required PlayableItem super.argument,
+  }) : super(
+         retry: null,
+         name: r'fmPreviewCoverProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$fmPreviewCoverHash();
+
+  @override
+  String toString() {
+    return r'fmPreviewCoverProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<String?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<String?> create(Ref ref) {
+    final argument = this.argument as PlayableItem;
+    return fmPreviewCover(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is FmPreviewCoverProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$fmPreviewCoverHash() => r'cff9828b68b593cc5feb58237f12cbc68929ba54';
+
+final class FmPreviewCoverFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<String?>, PlayableItem> {
+  FmPreviewCoverFamily._()
+    : super(
+        retry: null,
+        name: r'fmPreviewCoverProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  FmPreviewCoverProvider call(PlayableItem track) =>
+      FmPreviewCoverProvider._(argument: track, from: this);
+
+  @override
+  String toString() => r'fmPreviewCoverProvider';
+}
+
 @ProviderFor(FmController)
 final fmControllerProvider = FmControllerProvider._();
 

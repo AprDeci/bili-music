@@ -25,21 +25,25 @@ class FmCard extends ConsumerWidget {
     final PlayableItem? track = state.track;
 
     Metadata? metadata;
-    if (track != null) {
-      metadata = state.active
-          ? ref.watch(
-              metadataControllerProvider.select(
-                (MetadataState data) =>
-                    data.stableId == track.stableId ? data.metadata : null,
-              ),
-            )
-          : ref
-                .watch(favoriteEntryMetadataProvider(track.contentId))
-                .asData
-                ?.value;
+    String? previewCover;
+    if (track != null && state.active) {
+      metadata = ref.watch(
+        metadataControllerProvider.select(
+          (MetadataState data) =>
+              data.stableId == track.stableId ? data.metadata : null,
+        ),
+      );
+    } else if (track != null) {
+      final cached = ref.watch(favoriteEntryMetadataProvider(track.contentId));
+      metadata = cached.asData?.value;
+      if (!cached.isLoading &&
+          (metadata?.albumArtUrl?.trim().isEmpty ?? true)) {
+        previewCover = ref.watch(fmPreviewCoverProvider(track)).asData?.value;
+      }
     }
 
-    final String scrapedArtwork = metadata?.albumArtUrl?.trim() ?? '';
+    final String scrapedArtwork =
+        previewCover ?? metadata?.albumArtUrl?.trim() ?? '';
     final String coverUrl = scrapedArtwork.isNotEmpty
         ? scrapedArtwork
         : track?.coverUrl.trim() ?? '';
