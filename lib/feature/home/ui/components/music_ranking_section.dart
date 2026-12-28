@@ -22,54 +22,35 @@ class MusicRankingSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ThemeData theme = Theme.of(context);
-    final bool desktop = AppLayoutScope.of(context) == AppLayout.desktop;
-    final ColorScheme colorScheme = theme.colorScheme;
     final AsyncValue<List<MusicRankingItem>> ranking = ref.watch(
       musicRankingControllerProvider,
     );
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            '近期音乐区热榜',
-            style: theme.textTheme.displaySmall?.copyWith(
-              fontWeight: desktop ? FontWeight.w500 : FontWeight.w900,
-              color: colorScheme.onSurface,
-              fontSize: 18,
-              letterSpacing: desktop ? 0 : -1.3,
-              height: 1,
-            ),
-          ),
-          const SizedBox(height: 20),
-          ranking.when(
-            data: (List<MusicRankingItem> items) {
-              if (items.isEmpty) {
-                return const StatusView(
-                  icon: Icons.leaderboard_outlined,
-                  title: '暂无热榜内容',
-                );
-              }
+      child: ranking.when(
+        data: (List<MusicRankingItem> items) {
+          if (items.isEmpty) {
+            return const StatusView(
+              icon: Icons.leaderboard_outlined,
+              title: '暂无热榜内容',
+            );
+          }
 
-              return _MusicRankingSplitView(
-                items: items,
-                onItemTap: (int index) {
-                  _handleItemTap(context, ref, items, index);
-                },
-              );
+          return _MusicRankingSplitView(
+            items: items,
+            onItemTap: (int index) {
+              _handleItemTap(context, ref, items, index);
             },
-            loading: () => const _MusicRankingLoading(),
-            error: (Object error, StackTrace stackTrace) {
-              return const StatusView(
-                imageAsset: 'assets/empty/network.webp',
-                title: '热榜加载失败',
-              );
-            },
-          ),
-        ],
+          );
+        },
+        loading: () => const _MusicRankingLoading(),
+        error: (Object error, StackTrace stackTrace) {
+          return const StatusView(
+            imageAsset: 'assets/empty/network.webp',
+            title: '热榜加载失败',
+          );
+        },
       ),
     );
   }
