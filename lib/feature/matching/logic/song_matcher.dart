@@ -35,7 +35,7 @@ class SongMatcher {
   static String buildQuery(String title, String artist) => [title, artist]
       .map((part) => part.trim().replaceAll(_spaces, ' '))
       .where((part) => part.isNotEmpty)
-      .join('-');
+      .join(' ');
 
   static String _normalize(String value) =>
       value.toLowerCase().replaceAll(_spaces, '');

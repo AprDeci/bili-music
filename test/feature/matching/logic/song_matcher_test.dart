@@ -22,10 +22,25 @@ SearchResultItem video({
 );
 
 void main() {
+  test('searches for 恋人 and 李荣浩 as separate terms', () async {
+    final recording = video(
+      name: '李荣浩《恋人》百万豪装录音棚大声听',
+      zone: 130,
+      duration: '4:34',
+    );
+    final matcher = SongMatcher(
+      (query) async => [video(name: '极速恋人'), if (query == '恋人 李荣浩') recording],
+    );
+    expect(
+      await matcher.match(title: '恋人', artist: '李荣浩', durationMs: 276000),
+      same(recording),
+    );
+  });
+
   test('requires song and artist in title, allowed zone and duration within 20 seconds', () async {
     final first = video(duration: '3:20');
     final matcher = SongMatcher((query) async {
-      expect(query, '歌名-歌手');
+      expect(query, '歌名 歌手');
       return [
         video(name: '歌名'),
         video(name: '歌手'),
