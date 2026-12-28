@@ -1,7 +1,5 @@
 import 'package:bilimusic/common/bm_icons.dart';
 import 'package:bilimusic/common/components/badged_icon_button.dart';
-import 'package:bilimusic/feature/fm/logic/fm_controller.dart';
-import 'package:bilimusic/feature/fm/ui/fm_controls.dart';
 import 'package:bilimusic/feature/player/domain/audio_stream_info.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
@@ -12,7 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
 
-class PlayerToolBar extends ConsumerWidget {
+class PlayerToolBar extends StatelessWidget {
   const PlayerToolBar({
     super.key,
     required this.state,
@@ -33,7 +31,7 @@ class PlayerToolBar extends ConsumerWidget {
   final VoidCallback? onOpenComments;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final bool hasItem = item != null;
     final List<AudioQualityOption> availableQualities =
         state.audioStream?.availableQualities ?? const <AudioQualityOption>[];
@@ -51,13 +49,6 @@ class PlayerToolBar extends ConsumerWidget {
           isEnabled: hasItem,
           onTap: onOpenCollectionSheet,
         ),
-        if (ref.watch(fmControllerProvider.select((fm) => fm.active)))
-          const Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: FmFeedbackControls(compact: true),
-            ),
-          ),
         _PlayerQualityToolButton(
           qualities: availableQualities,
           isEnabled: hasItem && availableQualities.isNotEmpty,

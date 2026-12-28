@@ -26,7 +26,6 @@ class PlayerLandscapeControls extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const FmFeedbackControls(compact: true),
         IconButton(
           tooltip: '切换到竖屏',
           onPressed: onToggleOrientation,
@@ -36,6 +35,7 @@ class PlayerLandscapeControls extends StatelessWidget {
             size: 26,
           ),
         ),
+        FmDislikeButton(color: neutralColorOf(context), iconSize: 28),
         IconButton(
           tooltip: isFavorite ? '取消喜欢' : '喜欢',
           onPressed: onFavoriteToggle,

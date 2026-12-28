@@ -394,7 +394,6 @@ class _DesktopPlayerTopBarState extends State<_DesktopPlayerTopBar> {
                     onPressed: widget.onBack,
                   ),
                 ),
-                const FmFeedbackControls(),
                 const Spacer(),
                 // macOS 已经自带交通灯按钮，避免重复绘制窗口操作按钮。
                 if (!PlatformUtil.isMacOS) ...[
@@ -789,7 +788,7 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
               child: Row(
                 children: <Widget>[
                   SizedBox(
-                    width: 190,
+                    width: 200,
                     child: Row(
                       spacing: 2,
                       children: <Widget>[
@@ -809,6 +808,7 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                           isLiked: isFavorite,
                           onPressed: onFavoriteToggle,
                         ),
+                        const FmDislikeButton(bar: true),
                         BadgedIconButton(
                           iconSize: 22,
                           enabledColor: colorScheme.onSurfaceVariant,

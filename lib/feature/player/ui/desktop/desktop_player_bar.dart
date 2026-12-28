@@ -8,6 +8,7 @@ import 'package:bilimusic/common/util/color_util.dart';
 import 'package:bilimusic/common/util/platform_util.dart';
 import 'package:bilimusic/feature/comment/domain/comment_target.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
+import 'package:bilimusic/feature/fm/ui/fm_controls.dart';
 import 'package:bilimusic/feature/player/domain/audio_stream_info.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_display_info.dart';
@@ -199,6 +200,7 @@ class _TrackSection extends StatelessWidget {
                     activeColor: const Color(0xFFFF5C73),
                     isActive: isFavorite,
                   ),
+                  const FmDislikeButton(bar: true),
                   const SizedBox(width: 10),
                   BadgedIconButton(
                     noBadgeIcon: const Center(
