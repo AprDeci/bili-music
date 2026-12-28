@@ -19,6 +19,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'fm_controller.g.dart';
 
 typedef FmState = ({
+  PlayableItem? track,
+  bool playing,
   bool busy,
   bool active,
   bool hasSession,
@@ -51,6 +53,8 @@ class FmController extends _$FmController {
   FmState build() {
     if (!Hive.isBoxOpen(HiveBoxNames.prefs)) {
       return (
+        track: null,
+        playing: false,
         busy: false,
         active: false,
         hasSession: false,
@@ -83,6 +87,10 @@ class FmController extends _$FmController {
     final p = _player;
     final active = _owns(p);
     return (
+      track: active
+          ? p.currentQueueItem
+          : _store.queue.elementAtOrNull(_store.index),
+      playing: active && p.isPlaying,
       busy: _busy,
       active: active,
       hasSession: active || _store.queue.isNotEmpty,

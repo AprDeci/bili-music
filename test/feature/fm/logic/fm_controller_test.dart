@@ -186,8 +186,16 @@ void main() {
       final queue = container.read(playerControllerProvider).queue;
       expect(queue, hasLength(10));
       await player.seek(const Duration(seconds: 34));
+      expect(container.read(fmControllerProvider).playing, isTrue);
+      expect(container.read(fmControllerProvider).track, queue.first);
       await player.setQueue([song(9)], sourceLabel: '普通');
+      expect(container.read(fmControllerProvider).playing, isFalse);
+      expect(container.read(fmControllerProvider).track, queue.first);
       container.invalidate(fmControllerProvider);
+      expect(
+        container.read(fmControllerProvider).track?.bvid,
+        queue.first.bvid,
+      );
       await container.read(fmControllerProvider.notifier).start();
       expect(container.read(playerControllerProvider).queue, queue);
       expect(
@@ -233,6 +241,7 @@ void main() {
     );
     await Future<void>.delayed(Duration.zero);
     expect(container.read(playerControllerProvider).queue, hasLength(16));
+    expect(container.read(fmControllerProvider).track, initial.queue[5]);
     expect(radio.requests, 1);
   });
   test('more prioritizes once without restarting the song', () async {
