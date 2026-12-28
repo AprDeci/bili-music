@@ -27,7 +27,6 @@ const FavoritesImportCandidate _candidate = FavoritesImportCandidate(
   coverUrl: '',
   durationText: '03:00',
   durationMs: 180000,
-  score: 0,
 );
 
 void main() {
