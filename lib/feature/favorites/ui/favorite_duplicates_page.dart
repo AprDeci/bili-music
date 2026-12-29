@@ -18,10 +18,7 @@ class FavoriteDuplicatesPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final collection = ref.watch(
-      favoritesControllerProvider.select(
-        (state) =>
-            state.collections.where((c) => c.id == collectionId).firstOrNull,
-      ),
+      favoriteCollectionDetailProvider(collectionId),
     );
     if (collection == null || collection.isSpoken) {
       return Scaffold(
@@ -92,14 +89,16 @@ class _DuplicatesState extends ConsumerState<_FavoriteDuplicatesResults> {
         subscription.close,
       );
       if (!mounted) return;
-      final members = ref
-          .read(favoritesControllerProvider)
-          .membershipsForCollection(id);
-      final ids = members.map((m) => m.itemId).toSet();
-      if (ids.length != entries.length ||
-          entries.any((e) => !ids.contains(e.itemId))) {
-        setState(() => error = '歌单未完整加载，请重试');
-        return;
+      if (!collection.isReadOnly) {
+        final members = ref
+            .read(favoritesControllerProvider)
+            .membershipsForCollection(id);
+        final ids = members.map((m) => m.itemId).toSet();
+        if (ids.length != entries.length ||
+            entries.any((e) => !ids.contains(e.itemId))) {
+          setState(() => error = '歌单未完整加载，请重试');
+          return;
+        }
       }
       final found = findDuplicates(entries, metadata);
       if (collection.isRemote) {
@@ -228,22 +227,25 @@ class _DuplicatesState extends ConsumerState<_FavoriteDuplicatesResults> {
                         style: theme.textTheme.titleSmall,
                       ),
                     ),
-                    TextButton(
-                      onPressed: removing
-                          ? null
-                          : () => setState(() {
-                              selected.clear();
-                              for (final group in results) {
-                                if (group.label == '高度重复' ||
-                                    group.label == '完全重复') {
-                                  selected.addAll(
-                                    group.entries.skip(1).map((e) => e.itemId),
-                                  );
+                    if (!collection.isReadOnly)
+                      TextButton(
+                        onPressed: removing
+                            ? null
+                            : () => setState(() {
+                                selected.clear();
+                                for (final group in results) {
+                                  if (group.label == '高度重复' ||
+                                      group.label == '完全重复') {
+                                    selected.addAll(
+                                      group.entries
+                                          .skip(1)
+                                          .map((e) => e.itemId),
+                                    );
+                                  }
                                 }
-                              }
-                            }),
-                      child: const Text('智能选择'),
-                    ),
+                              }),
+                        child: const Text('智能选择'),
+                      ),
                   ],
                 ),
               ),
@@ -289,22 +291,27 @@ class _DuplicatesState extends ConsumerState<_FavoriteDuplicatesResults> {
                                 horizontal: 6,
                               ),
                               horizontalTitleGap: 4,
-                              leading: Checkbox(
-                                semanticLabel:
-                                    '移除 ${entry.title}，${entry.author}',
-                                value: selected.contains(entry.itemId),
-                                onChanged:
-                                    removing ||
-                                        last && !selected.contains(entry.itemId)
-                                    ? null
-                                    : (checked) => setState(() {
-                                        if (checked == true) {
-                                          selected.add(entry.itemId);
-                                        } else {
-                                          selected.remove(entry.itemId);
-                                        }
-                                      }),
-                              ),
+                              leading: collection.isReadOnly
+                                  ? null
+                                  : Checkbox(
+                                      semanticLabel:
+                                          '移除 ${entry.title}，${entry.author}',
+                                      value: selected.contains(entry.itemId),
+                                      onChanged:
+                                          removing ||
+                                              last &&
+                                                  !selected.contains(
+                                                    entry.itemId,
+                                                  )
+                                          ? null
+                                          : (checked) => setState(() {
+                                              if (checked == true) {
+                                                selected.add(entry.itemId);
+                                              } else {
+                                                selected.remove(entry.itemId);
+                                              }
+                                            }),
+                                    ),
                               title: Text(
                                 entry.title,
                                 maxLines: 2,
@@ -333,34 +340,35 @@ class _DuplicatesState extends ConsumerState<_FavoriteDuplicatesResults> {
                   },
                 ),
               ),
-              SafeArea(
-                top: false,
-                minimum: EdgeInsets.only(
-                  bottom: ShellContentInsets.bottomOf(context),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      TextButton(
-                        onPressed: removing || selected.isEmpty
-                            ? null
-                            : () => setState(selected.clear),
-                        child: const Text('取消选择'),
-                      ),
-                      const Spacer(),
-                      FilledButton(
-                        onPressed: removing || selected.isEmpty
-                            ? null
-                            : _remove,
-                        child: Text(
-                          removing ? '移除中…' : '移除已选 (${selected.length})',
+              if (!collection.isReadOnly)
+                SafeArea(
+                  top: false,
+                  minimum: EdgeInsets.only(
+                    bottom: ShellContentInsets.bottomOf(context),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        TextButton(
+                          onPressed: removing || selected.isEmpty
+                              ? null
+                              : () => setState(selected.clear),
+                          child: const Text('取消选择'),
                         ),
-                      ),
-                    ],
+                        const Spacer(),
+                        FilledButton(
+                          onPressed: removing || selected.isEmpty
+                              ? null
+                              : _remove,
+                          child: Text(
+                            removing ? '移除中…' : '移除已选 (${selected.length})',
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
             ],
           );
   }

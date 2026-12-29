@@ -9,7 +9,6 @@ import 'package:bilimusic/common/util/toast_util.dart';
 import 'package:bilimusic/feature/download/logic/download_controller.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_entry.dart';
-import 'package:bilimusic/feature/favorites/domain/favorites_state.dart';
 import 'package:bilimusic/feature/favorites/domain/remote_collection_sync_state.dart';
 import 'package:bilimusic/feature/favorites/logic/favorite_collection_entries.dart';
 import 'package:bilimusic/feature/favorites/logic/favorite_entry_search.dart';
@@ -289,8 +288,9 @@ class _FavoriteCollectionPageState
 
   @override
   Widget build(BuildContext context) {
-    final FavoritesState state = ref.watch(favoritesControllerProvider);
-    final FavoriteCollection? collection = _findCollection(state);
+    final collection = ref.watch(
+      favoriteCollectionDetailProvider(widget.collectionId),
+    );
     if (collection == null) {
       return _buildMissingCollectionPage();
     }
@@ -311,15 +311,6 @@ class _FavoriteCollectionPageState
       visibleItems: visibleItems,
       entries: entries,
     );
-  }
-
-  FavoriteCollection? _findCollection(FavoritesState state) {
-    for (final FavoriteCollection collection in state.collections) {
-      if (collection.id == widget.collectionId) {
-        return collection;
-      }
-    }
-    return null;
   }
 
   Widget _buildMissingCollectionPage() {
@@ -433,7 +424,9 @@ class _FavoriteCollectionPageState
     }
     return Column(
       children: <Widget>[
-        _buildItemsToolbar(collection, visibleItems),
+        if (_selectionMode ||
+            collection.id != FavoriteCollection.dailyCollectionId)
+          _buildItemsToolbar(collection, visibleItems),
         Expanded(
           child: visibleItems.isEmpty
               ? _buildSearchEmptyState(context, collection.isRemote)
@@ -462,8 +455,12 @@ class _FavoriteCollectionPageState
           ),
           onAdd: () => _addSelectedItems(collection, visibleItems),
           onDownload: () => _downloadSelectedItems(collection, visibleItems),
-          onDelete: () =>
-              _deleteSelectedItems(collection: collection, items: visibleItems),
+          onDelete: collection.isReadOnly
+              ? null
+              : () => _deleteSelectedItems(
+                  collection: collection,
+                  items: visibleItems,
+                ),
           onExit: () => _setSelectionMode(false),
         ),
       );
@@ -697,24 +694,25 @@ class _FavoriteCollectionPageState
                     ),
                   ),
                   const SizedBox(height: 2),
-                  FavoriteActionTile(
-                    action: FavoriteAction.remove,
-                    onTap: () async {
-                      Navigator.of(sheetContext).pop();
-                      final bool removed = await ref
-                          .read(favoritesControllerProvider.notifier)
-                          .removeFromCollection(
-                            collectionId: collection.id,
-                            itemId: item.itemId,
-                          );
-                      if (!context.mounted) {
-                        return;
-                      }
-                      ToastUtil.show(
-                        removed ? '已从“${collection.name}”移除' : '取消收藏失败',
-                      );
-                    },
-                  ),
+                  if (!collection.isReadOnly)
+                    FavoriteActionTile(
+                      action: FavoriteAction.remove,
+                      onTap: () async {
+                        Navigator.of(sheetContext).pop();
+                        final bool removed = await ref
+                            .read(favoritesControllerProvider.notifier)
+                            .removeFromCollection(
+                              collectionId: collection.id,
+                              itemId: item.itemId,
+                            );
+                        if (!context.mounted) {
+                          return;
+                        }
+                        ToastUtil.show(
+                          removed ? '已从“${collection.name}”移除' : '取消收藏失败',
+                        );
+                      },
+                    ),
                   FavoriteActionTile(
                     action: FavoriteAction.addToPlaylist,
                     onTap: () async {
@@ -845,7 +843,7 @@ class _FavoriteBatchActionBar extends StatelessWidget {
   final VoidCallback onToggleAll;
   final VoidCallback onAdd;
   final VoidCallback onDownload;
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete;
   final VoidCallback onExit;
 
   @override
@@ -876,12 +874,13 @@ class _FavoriteBatchActionBar extends StatelessWidget {
           onPressed: hasSelection ? onDownload : null,
           icon: const Icon(Icons.download_rounded),
         ),
-        IconButton(
-          tooltip: '删除',
-          onPressed: hasSelection ? onDelete : null,
-          color: colorScheme.error,
-          icon: const Icon(Icons.delete_outline_rounded),
-        ),
+        if (onDelete != null)
+          IconButton(
+            tooltip: '删除',
+            onPressed: hasSelection ? onDelete : null,
+            color: colorScheme.error,
+            icon: const Icon(Icons.delete_outline_rounded),
+          ),
         IconButton(
           tooltip: '退出批量操作',
           onPressed: onExit,

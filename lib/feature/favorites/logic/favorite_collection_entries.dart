@@ -1,5 +1,7 @@
 import 'package:bilimusic/core/hive/hive_keys.dart';
 import 'package:bilimusic/core/settings/app_settings_store.dart';
+import 'package:bilimusic/feature/daily/logic/daily_controller.dart';
+import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_entry.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_membership.dart';
 import 'package:bilimusic/feature/favorites/logic/favorite_sort.dart';
@@ -16,10 +18,40 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'favorite_collection_entries.g.dart';
 
 @riverpod
+FavoriteCollection? favoriteCollectionDetail(Ref ref, String collectionId) {
+  if (collectionId == FavoriteCollection.dailyCollectionId) {
+    final daily = ref.watch(dailyControllerProvider);
+    final date = daily.date ?? DateTime.now();
+    return FavoriteCollection(
+      id: collectionId,
+      name: '每日推荐',
+      isSystem: true,
+      itemCount: daily.tracks.length,
+      createdAt: date,
+      updatedAt: date,
+    );
+  }
+  return ref.watch(
+    favoritesControllerProvider.select(
+      (state) =>
+          state.collections.where((c) => c.id == collectionId).firstOrNull,
+    ),
+  );
+}
+
+@riverpod
 Future<List<FavoriteEntry>> favoriteCollectionEntries(
   Ref ref,
   String collectionId,
 ) async {
+  if (collectionId == FavoriteCollection.dailyCollectionId) {
+    final daily = ref.watch(dailyControllerProvider);
+    return List<FavoriteEntry>.unmodifiable(
+      daily.tracks.map(
+        (track) => FavoriteEntry.fromPlayableItem(track, now: daily.date),
+      ),
+    );
+  }
   final memberships = ref
       .watch(favoritesControllerProvider)
       .membershipsForCollection(collectionId);

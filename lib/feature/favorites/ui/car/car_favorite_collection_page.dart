@@ -313,17 +313,18 @@ class _CarFavoriteCollectionPageState
             icon: const Icon(Icons.playlist_add_rounded),
             label: const Text('添加到歌单'),
           ),
-          TextButton.icon(
-            style: TextButton.styleFrom(
-              minimumSize: const Size(0, 56),
-              foregroundColor: Theme.of(context).colorScheme.error,
+          if (!collection.isReadOnly)
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                minimumSize: const Size(0, 56),
+                foregroundColor: Theme.of(context).colorScheme.error,
+              ),
+              onPressed: _busy || _syncing || selected.isEmpty
+                  ? null
+                  : () => _deleteSelected(collection, selected),
+              icon: const Icon(Icons.delete_outline_rounded),
+              label: const Text('删除'),
             ),
-            onPressed: _busy || _syncing || selected.isEmpty
-                ? null
-                : () => _deleteSelected(collection, selected),
-            icon: const Icon(Icons.delete_outline_rounded),
-            label: const Text('删除'),
-          ),
           TextButton(
             style: TextButton.styleFrom(minimumSize: const Size(80, 56)),
             onPressed: _busy ? null : () => _setSelectionMode(false),
@@ -342,8 +343,9 @@ class _CarFavoriteCollectionPageState
         _scheduleSync();
       }
     });
-    final FavoritesState state = ref.watch(favoritesControllerProvider);
-    final FavoriteCollection? collection = _collection(state);
+    final collection = ref.watch(
+      favoriteCollectionDetailProvider(widget.collectionId),
+    );
     final entriesProvider = favoriteCollectionEntriesProvider(
       widget.collectionId,
     );
@@ -365,7 +367,9 @@ class _CarFavoriteCollectionPageState
           CarContentHeader(
             title: collection?.name ?? '歌单',
             backLocation: _busy || _selectionMode ? null : '/profile',
-            action: collection == null
+            action:
+                collection == null ||
+                    collection.id == FavoriteCollection.dailyCollectionId
                 ? null
                 : Row(
                     mainAxisSize: MainAxisSize.min,

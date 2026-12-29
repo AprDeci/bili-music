@@ -9,6 +9,91 @@ part of 'favorite_collection_entries.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
+@ProviderFor(favoriteCollectionDetail)
+final favoriteCollectionDetailProvider = FavoriteCollectionDetailFamily._();
+
+final class FavoriteCollectionDetailProvider
+    extends
+        $FunctionalProvider<
+          FavoriteCollection?,
+          FavoriteCollection?,
+          FavoriteCollection?
+        >
+    with $Provider<FavoriteCollection?> {
+  FavoriteCollectionDetailProvider._({
+    required FavoriteCollectionDetailFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'favoriteCollectionDetailProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$favoriteCollectionDetailHash();
+
+  @override
+  String toString() {
+    return r'favoriteCollectionDetailProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<FavoriteCollection?> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  FavoriteCollection? create(Ref ref) {
+    final argument = this.argument as String;
+    return favoriteCollectionDetail(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(FavoriteCollection? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<FavoriteCollection?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is FavoriteCollectionDetailProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$favoriteCollectionDetailHash() =>
+    r'b61bd91ee0eed2985d342a490298e29b899fbc64';
+
+final class FavoriteCollectionDetailFamily extends $Family
+    with $FunctionalFamilyOverride<FavoriteCollection?, String> {
+  FavoriteCollectionDetailFamily._()
+    : super(
+        retry: null,
+        name: r'favoriteCollectionDetailProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  FavoriteCollectionDetailProvider call(String collectionId) =>
+      FavoriteCollectionDetailProvider._(argument: collectionId, from: this);
+
+  @override
+  String toString() => r'favoriteCollectionDetailProvider';
+}
+
 @ProviderFor(favoriteCollectionEntries)
 final favoriteCollectionEntriesProvider = FavoriteCollectionEntriesFamily._();
 
@@ -68,7 +153,7 @@ final class FavoriteCollectionEntriesProvider
 }
 
 String _$favoriteCollectionEntriesHash() =>
-    r'4a1ac03e8f730b3c0a11f5ca8a47585c6762714b';
+    r'182a10c6de92e0a6df2d68318424d21173d60e3b';
 
 final class FavoriteCollectionEntriesFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<FavoriteEntry>>, String> {

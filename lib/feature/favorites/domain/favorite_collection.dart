@@ -30,6 +30,9 @@ abstract class FavoriteCollection with _$FavoriteCollection {
       _$FavoriteCollectionFromJson(json);
 
   static const String likedCollectionId = 'liked';
+  static const String dailyCollectionId = 'daily';
+
+  bool get isReadOnly => id == dailyCollectionId;
 
   static String remoteCollectionId(String remoteId) => 'remote:$remoteId';
 
