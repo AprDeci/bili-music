@@ -9,7 +9,7 @@ import 'package:bilimusic/feature/favorites/ui/components/favorite_metadata_tile
 import 'package:bilimusic/feature/statistics/logic/statistics_tracker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 typedef DesktopFavoriteCollectionItemCallback = void Function(
   int index,
@@ -210,8 +210,9 @@ class DesktopFavoriteCollectionItemsList extends ConsumerWidget {
               color: Colors.grey.withValues(alpha: 0.2),
               textColor: const Color.fromARGB(255, 134, 134, 134),
               size: TagSize.small,
-              icon: const HugeIcon(
-                icon: HugeIcons.strokeRoundedHeadphones,
+              icon: const KubaiLineIcon(
+                KubaiLineIcons.headphones,
+                interactive: false,
                 size: 12,
               ),
             ),

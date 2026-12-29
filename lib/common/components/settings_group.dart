@@ -1,6 +1,6 @@
 import 'package:bilimusic/common/components/group_card.dart';
 import 'package:flutter/material.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 class SettingsList extends StatelessWidget {
   const SettingsList({super.key, required this.children});
@@ -86,7 +86,7 @@ class SettingsTile extends StatelessWidget {
   });
 
   final String title;
-  final List<List<dynamic>> icon;
+  final KubaiLineIconData icon;
   final String? value;
   final VoidCallback? onTap;
 
@@ -95,7 +95,7 @@ class SettingsTile extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
 
-    return ListTile(
+    final Widget tile = ListTile(
       leading: SettingsIcon(icon),
       title: Text(title),
       onTap: onTap,
@@ -121,19 +121,33 @@ class SettingsTile extends StatelessWidget {
               ],
             ),
     );
+    return KubaiMotionArea(enabled: onTap != null, child: tile);
   }
 }
 
 class SettingsIcon extends StatelessWidget {
-  const SettingsIcon(this.icon, {super.key, this.size = 20, this.color});
+  const SettingsIcon(
+    this.icon, {
+    super.key,
+    this.size = 20,
+    this.color,
+    this.interactive = true,
+  });
 
-  final List<List<dynamic>> icon;
+  final KubaiLineIconData icon;
   final double size;
   final Color? color;
+  final bool interactive;
 
   @override
   Widget build(BuildContext context) {
-    return HugeIcon(icon: icon, size: size, strokeWidth: 1.8, color: color);
+    return KubaiLineIcon(
+      icon,
+      size: size,
+      strokeWidth: 1.8,
+      color: color,
+      interactive: interactive,
+    );
   }
 }
 
@@ -144,9 +158,10 @@ class SettingsChevron extends StatelessWidget {
   Widget build(BuildContext context) {
     return SettingsIcon(
       Directionality.of(context) == TextDirection.rtl
-          ? HugeIcons.strokeRoundedArrowLeft01
-          : HugeIcons.strokeRoundedArrowRight01,
+          ? KubaiLineIcons.chevronLeft
+          : KubaiLineIcons.chevronRight,
       size: 16,
+      interactive: false,
     );
   }
 }
@@ -159,7 +174,11 @@ class SettingsExpansionIcon extends StatelessWidget {
     final ExpansibleController controller = ExpansibleController.of(context);
     return ListenableBuilder(
       listenable: controller,
-      child: const SettingsIcon(HugeIcons.strokeRoundedArrowDown01, size: 16),
+      child: const SettingsIcon(
+        KubaiLineIcons.chevronDown,
+        size: 16,
+        interactive: false,
+      ),
       builder: (context, child) => AnimatedRotation(
         turns: controller.isExpanded ? 0.5 : 0,
         duration: const Duration(milliseconds: 200),

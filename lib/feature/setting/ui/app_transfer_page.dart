@@ -19,7 +19,7 @@ import 'package:bilimusic/feature/setting/logic/webdav_logic.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 class AppTransferPage extends ConsumerStatefulWidget {
   const AppTransferPage({super.key});
@@ -80,7 +80,7 @@ class _AppTransferPageState extends ConsumerState<AppTransferPage> {
                     onPressed: _isExporting ? null : _handleExportPressed,
                     icon: _isExporting
                         ? _workingIcon
-                        : const SettingsIcon(HugeIcons.strokeRoundedDownload01),
+                        : const SettingsIcon(KubaiLineIcons.download),
                     label: Text(_isExporting ? '导出中...' : '导出为 JSON'),
                   ),
                   FilledButton.icon(
@@ -89,9 +89,7 @@ class _AppTransferPageState extends ConsumerState<AppTransferPage> {
                         : _handleUploadToWebDav,
                     icon: _isUploadingWebDav
                         ? _workingIcon
-                        : const SettingsIcon(
-                            HugeIcons.strokeRoundedCloudUpload,
-                          ),
+                        : const SettingsIcon(KubaiLineIcons.cloudUpload),
                     label: Text(_isUploadingWebDav ? '导出中...' : '远程导出'),
                   ),
                 ],
@@ -108,7 +106,7 @@ class _AppTransferPageState extends ConsumerState<AppTransferPage> {
                     onPressed: _isImporting ? null : _handleImportPressed,
                     icon: _isImporting
                         ? _workingIcon
-                        : const SettingsIcon(HugeIcons.strokeRoundedFileUpload),
+                        : const SettingsIcon(KubaiLineIcons.fileUp),
                     label: Text(_isImporting ? '处理中...' : '选择文件导入'),
                   ),
                   FilledButton.icon(
@@ -117,9 +115,7 @@ class _AppTransferPageState extends ConsumerState<AppTransferPage> {
                         : _handleRemoteImportPressed,
                     icon: _isImportingWebDav
                         ? _workingIcon
-                        : const SettingsIcon(
-                            HugeIcons.strokeRoundedCloudDownload,
-                          ),
+                        : const SettingsIcon(KubaiLineIcons.cloudDownload),
                     label: Text(_isImportingWebDav ? '处理中...' : '远程导入'),
                   ),
                 ],
@@ -175,16 +171,14 @@ class _AppTransferPageState extends ConsumerState<AppTransferPage> {
                         onPressed: _isSavingWebDav ? null : _handleSaveWebDav,
                         icon: _isSavingWebDav
                             ? _workingIcon
-                            : const SettingsIcon(
-                                HugeIcons.strokeRoundedFloppyDisk,
-                              ),
+                            : const SettingsIcon(KubaiLineIcons.save),
                         label: Text(_isSavingWebDav ? '保存中...' : '保存配置'),
                       ),
                       OutlinedButton.icon(
                         onPressed: _isTestingWebDav ? null : _handleTestWebDav,
                         icon: _isTestingWebDav
                             ? _workingIcon
-                            : const SettingsIcon(HugeIcons.strokeRoundedWifi01),
+                            : const SettingsIcon(KubaiLineIcons.wifi),
                         label: Text(_isTestingWebDav ? '测试中...' : '测试连接'),
                       ),
                     ],
@@ -612,10 +606,7 @@ class _RemoteImportDialogState extends ConsumerState<_RemoteImportDialog> {
     if (_items.isEmpty) {
       return const SizedBox(
         height: 160,
-        child: StatusView(
-          hugeIcon: HugeIcons.strokeRoundedCloudOff,
-          title: '暂无远程备份',
-        ),
+        child: StatusView(lineIcon: KubaiLineIcons.cloudOff, title: '暂无远程备份'),
       );
     }
 
@@ -629,7 +620,7 @@ class _RemoteImportDialogState extends ConsumerState<_RemoteImportDialog> {
           final WebDavBackupItem item = _items[index];
           return ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const SettingsIcon(HugeIcons.strokeRoundedCloudCheck),
+            leading: const SettingsIcon(KubaiLineIcons.cloudCheck),
             title: Text(item.name),
             subtitle: Text(
               '${_formatRemoteTime(item.modifiedAt)} · ${formatBytes(item.size)}',
@@ -646,7 +637,7 @@ class _RemoteImportDialogState extends ConsumerState<_RemoteImportDialog> {
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const SettingsIcon(HugeIcons.strokeRoundedDelete02),
+                  : const SettingsIcon(KubaiLineIcons.trash),
             ),
             onTap: () => Navigator.of(context).pop(item),
           );

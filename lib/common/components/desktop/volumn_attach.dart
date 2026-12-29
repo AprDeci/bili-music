@@ -3,7 +3,7 @@ import 'package:bilimusic/common/components/common_attach_button.dart';
 import 'package:bilimusic/common/components/common_attach_panel.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 class DesktopVolumnAttach extends StatelessWidget {
   const DesktopVolumnAttach({
@@ -155,12 +155,12 @@ class _VolumnAttachPanelState extends State<_VolumnAttachPanel> {
   }
 }
 
-HugeIcon _volumeIcon(double volume) {
+KubaiLineIcon _volumeIcon(double volume) {
   if (volume <= 0) {
-    return HugeIcon(icon: HugeIcons.strokeRoundedVolumeMute02, size: 22);
+    return const KubaiLineIcon(KubaiLineIcons.volumeX, size: 22);
   }
   if (volume < 0.5) {
-    return HugeIcon(icon: HugeIcons.strokeRoundedVolumeLow, size: 22);
+    return const KubaiLineIcon(KubaiLineIcons.volume1, size: 22);
   }
-  return HugeIcon(icon: HugeIcons.strokeRoundedVolumeHigh, size: 22);
+  return const KubaiLineIcon(KubaiLineIcons.volume2, size: 22);
 }

@@ -1,5 +1,6 @@
 import 'package:bilimusic/common/components/icon_and_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 
 class BarIconButton extends StatefulWidget {
   const BarIconButton({
@@ -81,15 +82,16 @@ class _BarIconButtonState extends State<BarIconButton> {
       ),
     );
 
+    final Widget target = KubaiMotionArea(enabled: isEnabled, child: button);
     final String? tooltip = widget.tooltip;
     if (tooltip == null) {
-      return button;
+      return target;
     }
 
     return Tooltip(
       waitDuration: const Duration(milliseconds: 600),
       message: tooltip,
-      child: button,
+      child: target,
     );
   }
 }

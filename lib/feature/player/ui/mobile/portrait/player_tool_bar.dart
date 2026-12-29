@@ -8,7 +8,7 @@ import 'package:bilimusic/feature/player/ui/components/player_quality_badge.dart
 import 'package:bilimusic/feature/player/logic/utils/player_ui_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 class PlayerToolBar extends StatelessWidget {
   const PlayerToolBar({
@@ -45,7 +45,10 @@ class PlayerToolBar extends StatelessWidget {
           onTap: onPartTap,
         ),
         _PlayerToolButton(
-          icon: HugeIcon(icon: HugeIcons.strokeRoundedFolderAdd),
+          icon: KubaiLineIcon(
+            KubaiLineIcons.folderPlus,
+            interactive: hasItem && onOpenCollectionSheet != null,
+          ),
           isEnabled: hasItem,
           onTap: onOpenCollectionSheet,
         ),
@@ -80,7 +83,7 @@ class _PlayerCommentToolButton extends StatelessWidget {
 
     return BadgedIconButton(
       noBadgeIcon: const Center(
-        child: HugeIcon(icon: HugeIcons.strokeRoundedComment01, size: 21),
+        child: KubaiLineIcon(KubaiLineIcons.messageSquareText, size: 21),
       ),
       badgeIcon: const Icon(BmIcons.commentWithBadge, size: 26),
       badge: badgeLabel,
@@ -187,7 +190,7 @@ class _PlayerPartToolButton extends ConsumerWidget {
     );
 
     return BadgedIconButton(
-      noBadgeIcon: const HugeIcon(icon: HugeIcons.strokeRoundedListVideo),
+      noBadgeIcon: const KubaiLineIcon(KubaiLineIcons.listVideo),
       badgeIcon: const Icon(BmIcons.partListWithBadge, size: 26),
       badge: badge,
       onPressed: isEnabled ? onTap : null,

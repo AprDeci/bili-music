@@ -26,7 +26,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 class DesktopProfileSidebar extends ConsumerStatefulWidget {
   const DesktopProfileSidebar({super.key, required this.currentLocation});
@@ -269,20 +269,14 @@ class _DesktopProfileSidebarState extends ConsumerState<DesktopProfileSidebar> {
             child: Row(
               children: [
                 BarIconButton(
-                  icon: HugeIcon(
-                    icon: HugeIcons.strokeRoundedSettings03,
-                    size: 20,
-                  ),
+                  icon: const KubaiLineIcon(KubaiLineIcons.settings, size: 20),
                   isActive: widget.currentLocation.startsWith('/settings'),
                   onPressed: () => context.go('/settings'),
                 ),
                 const SizedBox(width: 12),
                 // 外观
                 BarIconButton(
-                  icon: HugeIcon(
-                    icon: HugeIcons.strokeRoundedShirt01,
-                    size: 20,
-                  ),
+                  icon: const KubaiLineIcon(KubaiLineIcons.shirt, size: 20),
                   isActive: widget.currentLocation.startsWith(
                     '/settings/theme',
                   ),

@@ -18,7 +18,7 @@ import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_settings_sheet.d
 import 'package:bilimusic/feature/player/ui/lyrics/player_subtitle_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 typedef LyricPlaybackButtonBuilder = Widget Function(
   BuildContext context,
@@ -403,8 +403,8 @@ class _PlayerLyricToolbar extends StatelessWidget {
                       tooltip: '歌词外观',
                       onPressed: onAppearance,
                       color: iconColor,
-                      icon: HugeIcon(
-                        icon: HugeIcons.strokeRoundedPreferenceHorizontal,
+                      icon: KubaiLineIcon(
+                        KubaiLineIcons.sliders,
                         color: iconColor,
                       ),
                     ),

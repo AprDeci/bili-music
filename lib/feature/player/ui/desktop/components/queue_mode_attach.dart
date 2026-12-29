@@ -5,7 +5,6 @@ import 'package:bilimusic/common/components/common_attach_panel.dart';
 import 'package:bilimusic/common/components/queue_mode_icon.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
 import 'package:flutter/material.dart';
-import 'package:hugeicons/hugeicons.dart';
 
 class DesktopQueueModeAttach extends StatelessWidget {
   const DesktopQueueModeAttach({
@@ -28,19 +27,19 @@ class DesktopQueueModeAttach extends StatelessWidget {
           CommonAttachMenuItem<PlayerQueueMode>(
             value: PlayerQueueMode.shuffle,
             label: '随机播放',
-            icon: HugeIcon(icon: HugeIcons.strokeRoundedShuffle, size: 19),
+            icon: queueModeIcon(PlayerQueueMode.shuffle, size: 19),
             selected: mode == PlayerQueueMode.shuffle,
           ),
           CommonAttachMenuItem<PlayerQueueMode>(
             value: PlayerQueueMode.sequence,
             label: '顺序播放',
-            icon: HugeIcon(icon: HugeIcons.strokeRoundedRepeat, size: 19),
+            icon: queueModeIcon(PlayerQueueMode.sequence, size: 19),
             selected: mode == PlayerQueueMode.sequence,
           ),
           CommonAttachMenuItem<PlayerQueueMode>(
             value: PlayerQueueMode.singleRepeat,
             label: '单曲循环',
-            icon: HugeIcon(icon: HugeIcons.strokeRoundedRepeatOne01, size: 19),
+            icon: queueModeIcon(PlayerQueueMode.singleRepeat, size: 19),
             selected: mode == PlayerQueueMode.singleRepeat,
           ),
         ];

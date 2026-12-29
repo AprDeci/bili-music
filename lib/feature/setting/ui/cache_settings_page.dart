@@ -9,7 +9,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 import 'package:lottie/lottie.dart';
 
 class CacheSettingsPage extends ConsumerStatefulWidget {
@@ -352,7 +352,7 @@ class _CacheSettingsPageState extends ConsumerState<CacheSettingsPage>
             title: '缓存明细',
             children: <Widget>[
               _CacheCategoryTile(
-                icon: HugeIcons.strokeRoundedImage01,
+                icon: KubaiLineIcons.image,
                 title: '图片',
                 valueLabel: formatBytes(_imageCacheBytes),
                 selected: _imageSelected,
@@ -360,7 +360,7 @@ class _CacheSettingsPageState extends ConsumerState<CacheSettingsPage>
                 onTap: _toggleImageSelected,
               ),
               _CacheCategoryTile(
-                icon: HugeIcons.strokeRoundedMusicNote01,
+                icon: KubaiLineIcons.music,
                 title: '音频',
                 valueLabel: formatBytes(_audioCacheBytes),
                 selected: _audioSelected,
@@ -368,7 +368,7 @@ class _CacheSettingsPageState extends ConsumerState<CacheSettingsPage>
                 onTap: _toggleAudioSelected,
               ),
               _CacheCategoryTile(
-                icon: HugeIcons.strokeRoundedFileMusic,
+                icon: KubaiLineIcons.fileMusic,
                 title: '歌词',
                 valueLabel: formatBytes(_lyricsCacheBytes),
                 selected: _lyricsSelected,
@@ -376,7 +376,7 @@ class _CacheSettingsPageState extends ConsumerState<CacheSettingsPage>
                 onTap: _toggleLyricsSelected,
               ),
               _CacheCategoryTile(
-                icon: HugeIcons.strokeRoundedInformationCircle,
+                icon: KubaiLineIcons.info,
                 title: '元信息',
                 valueLabel: formatBytes(_metadataCacheBytes),
                 selected: _metadataSelected,
@@ -394,7 +394,7 @@ class _CacheSettingsPageState extends ConsumerState<CacheSettingsPage>
                   child: DropdownButton<AudioCacheLimit>(
                     value: audioCacheLimit,
                     icon: const SettingsIcon(
-                      HugeIcons.strokeRoundedArrowDown01,
+                      KubaiLineIcons.chevronDown,
                       size: 16,
                     ),
                     onChanged: _isUpdatingLimit || _isClearing
@@ -434,19 +434,19 @@ class _CacheSettingsPageState extends ConsumerState<CacheSettingsPage>
             Row(
               children: [
                 IconButton(
-                  icon: const SettingsIcon(HugeIcons.strokeRoundedArrowLeft01),
+                  icon: const SettingsIcon(KubaiLineIcons.chevronLeft),
                   onPressed: () {
                     _controller.reverse();
                   },
                 ),
                 IconButton(
-                  icon: const SettingsIcon(HugeIcons.strokeRoundedPause),
+                  icon: const SettingsIcon(KubaiLineIcons.pause),
                   onPressed: () {
                     _controller.stop();
                   },
                 ),
                 IconButton(
-                  icon: const SettingsIcon(HugeIcons.strokeRoundedArrowRight01),
+                  icon: const SettingsIcon(KubaiLineIcons.chevronRight),
                   onPressed: () {
                     _controller.forward();
                   },
@@ -469,7 +469,7 @@ class _CacheCategoryTile extends StatelessWidget {
     required this.onTap,
   });
 
-  final List<List<dynamic>> icon;
+  final KubaiLineIconData icon;
   final String title;
   final String valueLabel;
   final bool selected;
@@ -482,7 +482,7 @@ class _CacheCategoryTile extends StatelessWidget {
 
     return ListTile(
       enabled: enabled,
-      leading: SettingsIcon(icon),
+      leading: SettingsIcon(icon, interactive: enabled),
       title: Text(title),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,

@@ -1,6 +1,6 @@
 import 'package:bilimusic/common/domain/collection_kind.dart';
 import 'package:flutter/material.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 class CollectionKindIcon extends StatelessWidget {
   const CollectionKindIcon({
@@ -17,14 +17,15 @@ class CollectionKindIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ExcludeSemantics(
-      child: HugeIcon(
-        icon: switch (kind) {
-          CollectionKind.music => HugeIcons.strokeRoundedMusicNote02,
-          CollectionKind.spoken => HugeIcons.strokeRoundedHeadphones,
+      child: KubaiLineIcon(
+        switch (kind) {
+          CollectionKind.music => KubaiLineIcons.music2,
+          CollectionKind.spoken => KubaiLineIcons.headphones,
         },
         size: size,
         color: color,
         strokeWidth: 1.8,
+        interactive: false,
       ),
     );
   }

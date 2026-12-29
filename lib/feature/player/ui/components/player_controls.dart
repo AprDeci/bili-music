@@ -10,7 +10,7 @@ import 'package:bilimusic/feature/player/logic/utils/player_ui_helpers.dart';
 import 'package:bilimusic/feature/player/ui/components/player_chapter_markers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 class PlayerProgressHost extends ConsumerWidget {
   const PlayerProgressHost({
@@ -337,7 +337,10 @@ class PlayerTransportControls extends StatelessWidget {
           onPressed: canGoNext ? onForward : null,
         ),
         PlayerCircleActionButton(
-          icon: const HugeIcon(icon: HugeIcons.strokeRoundedListMusic),
+          icon: KubaiLineIcon(
+            KubaiLineIcons.playlist,
+            interactive: state.hasQueue,
+          ),
           color: iconColor,
           onPressed: state.hasQueue ? onOpenQueue : null,
         ),

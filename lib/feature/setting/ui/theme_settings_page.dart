@@ -7,7 +7,7 @@ import 'package:bilimusic/feature/setting/logic/appearance_setting_logic.dart';
 import 'package:bilimusic/feature/setting/logic/car_ui_setting_logic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 class ThemeSettingsPage extends ConsumerWidget {
   const ThemeSettingsPage({super.key});
@@ -30,7 +30,7 @@ class ThemeSettingsPage extends ConsumerWidget {
                 SwitchListTile.adaptive(
                   title: const Text('启用车机 UI'),
                   subtitle: const Text('横屏使用常驻播放区与大按钮，竖屏使用移动端布局'),
-                  secondary: const SettingsIcon(HugeIcons.strokeRoundedCar01),
+                  secondary: const SettingsIcon(KubaiLineIcons.car),
                   value: carUi,
                   onChanged: (bool value) async {
                     try {

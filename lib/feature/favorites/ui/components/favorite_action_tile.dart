@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 enum FavoriteAction {
-  remove('取消收藏', HugeIcons.strokeRoundedHeartMinus),
-  addToPlaylist('加到歌单', HugeIcons.strokeRoundedPlayListAdd),
-  download('下载', HugeIcons.strokeRoundedDownload04),
-  owner('查看UP主', HugeIcons.strokeRoundedUserCircle),
-  statistics('统计', HugeIcons.strokeRoundedBarChart),
-  playNext('下一首播放', HugeIcons.strokeRoundedNext),
-  addParts('添加全部分P', HugeIcons.strokeRoundedLayersPlus),
-  share('分享', HugeIcons.strokeRoundedShare01);
+  remove('取消收藏', KubaiLineIcons.bookmarkMinus),
+  addToPlaylist('加到歌单', KubaiLineIcons.listPlus),
+  download('下载', KubaiLineIcons.download),
+  owner('查看UP主', KubaiLineIcons.userRound),
+  statistics('统计', KubaiLineIcons.chartBar),
+  playNext('下一首播放', KubaiLineIcons.skipForward),
+  addParts('添加全部分P', KubaiLineIcons.layersPlus),
+  share('分享', KubaiLineIcons.share);
 
   const FavoriteAction(this.title, this.icon);
 
   final String title;
-  final List<List<dynamic>> icon;
+  final KubaiLineIconData icon;
 }
 
 class FavoriteActionTile extends StatelessWidget {
@@ -29,11 +29,13 @@ class FavoriteActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: HugeIcon(icon: action.icon, size: 22, strokeWidth: 2),
-      title: Text(action.title),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      onTap: onTap,
+    return KubaiMotionArea(
+      child: ListTile(
+        leading: KubaiLineIcon(action.icon, size: 22),
+        title: Text(action.title),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        onTap: onTap,
+      ),
     );
   }
 }

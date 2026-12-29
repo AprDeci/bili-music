@@ -6,7 +6,7 @@ import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 FavoriteEntry? findCurrentFavoriteEntry(
   List<FavoriteEntry> items,
@@ -95,10 +95,7 @@ class FavoriteCurrentTrackOverlay extends ConsumerWidget {
                 child: const SizedBox.square(
                   dimension: 30,
                   child: Center(
-                    child: HugeIcon(
-                      icon: HugeIcons.strokeRoundedCircleDot,
-                      size: 18,
-                    ),
+                    child: KubaiLineIcon(KubaiLineIcons.circleDot, size: 18),
                   ),
                 ),
               ),

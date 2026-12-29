@@ -37,7 +37,7 @@ import 'package:bilimusic/feature/recent/ui/car/car_recent_playback_page.dart';
 import 'package:bilimusic/router/util/mobile_branch_navigator_keys.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'routers.g.dart';
@@ -87,7 +87,7 @@ final List<Map<String, dynamic>> mobileTabs = [
       carBuilder: (_) => const CarHomePage(),
       standardBuilder: (_) => const HomePage(),
     ),
-    'icon': HugeIcon(icon: HugeIcons.strokeRoundedHome07),
+    'icon': KubaiLineIcon(KubaiLineIcons.home),
     'label': '首页',
   },
   {
@@ -148,7 +148,7 @@ final List<Map<String, dynamic>> mobileTabs = [
         ],
       ),
     ],
-    'icon': HugeIcon(icon: HugeIcons.strokeRoundedUser),
+    'icon': KubaiLineIcon(KubaiLineIcons.userRound),
     'label': '我的',
   },
 ];

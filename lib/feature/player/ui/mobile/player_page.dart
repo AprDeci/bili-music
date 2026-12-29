@@ -27,7 +27,7 @@ import 'package:bilimusic/router/util/player_style_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 class PlayerPage extends ConsumerStatefulWidget {
   const PlayerPage({super.key, this.initialItem});
@@ -303,9 +303,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                 ),
                 const _PlayerVolumeTile(),
                 ListTile(
-                  leading: const HugeIcon(
-                    icon: HugeIcons.strokeRoundedTurntable,
-                  ),
+                  leading: const KubaiLineIcon(KubaiLineIcons.disc),
                   title: const Text('播放器风格'),
                   onTap: () {
                     Navigator.of(context).pop();
@@ -318,9 +316,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                     onDone: () => Navigator.of(context).pop(),
                   ),
                   ListTile(
-                    leading: const HugeIcon(
-                      icon: HugeIcons.strokeRoundedShare01,
-                    ),
+                    leading: const KubaiLineIcon(KubaiLineIcons.share),
                     title: const Text('分享'),
                     onTap: () {
                       Navigator.of(context).pop();

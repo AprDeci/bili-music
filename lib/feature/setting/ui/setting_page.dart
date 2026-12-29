@@ -5,7 +5,7 @@ import 'package:bilimusic/core/cache/cache_util.dart';
 import 'package:bilimusic/core/layout/app_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 class SettingPage extends StatefulWidget {
   const SettingPage({super.key});
@@ -48,18 +48,18 @@ class _SettingPageState extends State<SettingPage> {
             title: '偏好',
             children: <Widget>[
               SettingsTile(
-                icon: HugeIcons.strokeRoundedPalette,
+                icon: KubaiLineIcons.palette,
                 title: '外观设置',
                 onTap: () => context.push('/settings/theme'),
               ),
               SettingsTile(
-                icon: HugeIcons.strokeRoundedPlayCircle,
+                icon: KubaiLineIcons.playCircle,
                 title: '播放器设置',
                 onTap: () => context.push('/settings/player'),
               ),
               if (PlatformUtil.isDesktop)
                 SettingsTile(
-                  icon: HugeIcons.strokeRoundedCommand,
+                  icon: KubaiLineIcons.command,
                   title: '快捷键设置',
                   onTap: () => context.push('/settings/hotkeys'),
                 ),
@@ -69,14 +69,14 @@ class _SettingPageState extends State<SettingPage> {
             title: '数据与存储',
             children: <Widget>[
               SettingsTile(
-                icon: HugeIcons.strokeRoundedArrowDataTransferVertical,
+                icon: KubaiLineIcons.arrowUpDown,
                 title: '数据导入导出',
                 onTap: () => context.push('/settings/app-transfer'),
               ),
               FutureBuilder<int>(
                 future: _cacheSizeFuture,
                 builder: (context, snapshot) => SettingsTile(
-                  icon: HugeIcons.strokeRoundedDatabase,
+                  icon: KubaiLineIcons.database,
                   title: '缓存管理',
                   value: snapshot.hasData ? formatBytes(snapshot.data!) : null,
                   onTap: () async {
@@ -95,7 +95,7 @@ class _SettingPageState extends State<SettingPage> {
             title: '应用',
             children: <Widget>[
               SettingsTile(
-                icon: HugeIcons.strokeRoundedInformationCircle,
+                icon: KubaiLineIcons.info,
                 title: '关于',
                 onTap: () => context.push('/settings/about'),
               ),

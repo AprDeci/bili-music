@@ -3,7 +3,7 @@ import 'package:bilimusic/feature/favorites/ui/components/collection_kind_tag.da
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 void main() {
   for (final Brightness brightness in Brightness.values) {
@@ -20,12 +20,13 @@ void main() {
             ),
           ),
         );
-        final HugeIcon icon = tester.widget(find.byType(HugeIcon));
+        final KubaiLineIcon icon = tester.widget(find.byType(KubaiLineIcon));
+        expect(icon.interactive, isFalse);
         expect(
           icon.icon,
           kind == CollectionKind.music
-              ? HugeIcons.strokeRoundedMusicNote02
-              : HugeIcons.strokeRoundedHeadphones,
+              ? KubaiLineIcons.music2
+              : KubaiLineIcons.headphones,
         );
         expect(find.text(kind.label), findsOneWidget);
         expect(find.byType(PopupMenuButton<CollectionKind>), findsNothing);

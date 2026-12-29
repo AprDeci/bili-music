@@ -15,6 +15,7 @@ import 'package:bilimusic/feature/player/logic/display/player_display_settings_l
 import 'package:bilimusic/feature/player/logic/display/player_style_logic.dart';
 import 'package:bilimusic/feature/player/logic/lyrics/player_lyric_settings_logic.dart';
 import 'package:bilimusic/feature/player/logic/sleep_timer_controller.dart';
+import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_page.dart';
 import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_panel.dart';
 import 'package:bilimusic/feature/player/ui/desktop/desktop_player_page.dart';
 import 'package:bilimusic/feature/player/ui/mobile/player_page.dart';
@@ -22,7 +23,7 @@ import 'package:bilimusic/feature/player/ui/sleep_timer_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 const PlayableItem _testItem = PlayableItem(
   aid: 1,
@@ -96,11 +97,11 @@ void main() {
       final style = find.byTooltip('播放器风格');
       expect(
         tester
-            .widget<HugeIcon>(
-              find.descendant(of: style, matching: find.byType(HugeIcon)),
+            .widget<KubaiLineIcon>(
+              find.descendant(of: style, matching: find.byType(KubaiLineIcon)),
             )
             .icon,
-        HugeIcons.strokeRoundedTurntable,
+        KubaiLineIcons.disc,
       );
       await tester.tap(style);
       await tester.pumpAndSettle();
@@ -140,11 +141,14 @@ void main() {
       );
       expect(
         tester
-            .widget<HugeIcon>(
-              find.descendant(of: appearance, matching: find.byType(HugeIcon)),
+            .widget<KubaiLineIcon>(
+              find.descendant(
+                of: appearance,
+                matching: find.byType(KubaiLineIcon),
+              ),
             )
             .icon,
-        HugeIcons.strokeRoundedPreferenceHorizontal,
+        KubaiLineIcons.sliders,
       );
       await tester.tap(appearance);
       await tester.pump(const Duration(seconds: 1));
@@ -199,8 +203,10 @@ void main() {
       lyricsRect.width,
       tester.view.physicalSize.width / tester.view.devicePixelRatio - 8,
     );
-    expect(toolbarRect.left, lyricsRect.left + 12);
-    expect(toolbarRect.right, lyricsRect.right - 12);
+    final padding = const PlayerLyricSettings().horizontalPadding;
+    final toolbarBounds = tester.getRect(find.byType(PlayerLyricToolbar));
+    expect(toolbarRect.left, lyricsRect.left + padding);
+    expect(toolbarRect.right, toolbarBounds.right - padding);
     expect(
       tester.getRect(find.byIcon(Icons.search_rounded)).left,
       greaterThanOrEqualTo(toolbarRect.left),

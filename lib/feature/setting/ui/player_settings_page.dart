@@ -14,7 +14,7 @@ import 'package:bilimusic/feature/player/logic/playback/player_settings_logic.da
 import 'package:bilimusic/router/util/player_style_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 class PlayerSettingsPage extends ConsumerWidget {
   const PlayerSettingsPage({super.key});
@@ -40,7 +40,7 @@ class PlayerSettingsPage extends ConsumerWidget {
             SettingsGroup(
               children: <Widget>[
                 SettingsTile(
-                  icon: HugeIcons.strokeRoundedTurntable,
+                  icon: KubaiLineIcons.disc,
                   title: '播放器风格',
                   onTap: () => openPlayerStylePage(context),
                 ),
@@ -51,9 +51,7 @@ class PlayerSettingsPage extends ConsumerWidget {
             children: <Widget>[
               if (PlatformUtil.isMobile)
                 SwitchListTile.adaptive(
-                  secondary: const SettingsIcon(
-                    HugeIcons.strokeRoundedAudioWave02,
-                  ),
+                  secondary: const SettingsIcon(KubaiLineIcons.audioLines),
                   title: const Text('允许与其他应用同时播放'),
                   subtitle: Text('重启后生效', style: theme.textTheme.bodySmall),
                   value: allowMixWithOthers,
@@ -64,7 +62,7 @@ class PlayerSettingsPage extends ConsumerWidget {
                   },
                 ),
               SettingsTile(
-                icon: HugeIcons.strokeRoundedAudioWave01,
+                icon: KubaiLineIcons.audioWaveform,
                 title: '默认音质',
                 value: audioQualityPreference.title,
                 onTap: () => _showAudioQualitySheet(context, ref),
@@ -75,7 +73,7 @@ class PlayerSettingsPage extends ConsumerWidget {
             title: '曲目信息显示',
             children: <Widget>[
               SwitchListTile.adaptive(
-                secondary: const SettingsIcon(HugeIcons.strokeRoundedScanImage),
+                secondary: const SettingsIcon(KubaiLineIcons.scanSearch),
                 title: const Text('优先使用元信息'),
                 subtitle: Text(
                   '默认显示元信息中的封面、歌曲名和歌手，双击封面可切换为 B站信息',
@@ -94,7 +92,7 @@ class PlayerSettingsPage extends ConsumerWidget {
             title: '歌词源',
             children: <Widget>[
               SettingsTile(
-                icon: HugeIcons.strokeRoundedMusicNote01,
+                icon: KubaiLineIcons.music,
                 title: '默认音源',
                 value: sourcePreference.defaultServer.label,
                 onTap: () => _showDefaultServerSheet(
@@ -124,9 +122,7 @@ class PlayerSettingsPage extends ConsumerWidget {
                       subtitle: Text(rule.server.label),
                       trailing: IconButton(
                         visualDensity: VisualDensity.compact,
-                        icon: const SettingsIcon(
-                          HugeIcons.strokeRoundedDelete02,
-                        ),
+                        icon: const SettingsIcon(KubaiLineIcons.trash),
                         tooltip: '删除',
                         onPressed: () => ref
                             .read(metingSourcePreferenceLogicProvider.notifier)
@@ -134,7 +130,7 @@ class PlayerSettingsPage extends ConsumerWidget {
                       ),
                     ),
                   SettingsTile(
-                    icon: HugeIcons.strokeRoundedAdd01,
+                    icon: KubaiLineIcons.plus,
                     title: '添加规则',
                     onTap: () => _addRule(context, ref),
                   ),
@@ -181,7 +177,7 @@ Future<void> _showAudioQualitySheet(BuildContext context, WidgetRef ref) async {
               subtitle: Text(preference.description),
               trailing: isSelected
                   ? SettingsIcon(
-                      HugeIcons.strokeRoundedTick01,
+                      KubaiLineIcons.check,
                       color: theme.colorScheme.primary,
                     )
                   : null,
@@ -223,7 +219,7 @@ Future<void> _showDefaultServerSheet(
                 title: Text(server.label),
                 trailing: server == currentServer
                     ? SettingsIcon(
-                        HugeIcons.strokeRoundedTick01,
+                        KubaiLineIcons.check,
                         color: theme.colorScheme.primary,
                       )
                     : null,

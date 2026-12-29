@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 
 class BadgedIconButton extends StatefulWidget {
   const BadgedIconButton({
@@ -94,15 +95,16 @@ class _BadgedIconButtonState extends State<BadgedIconButton> {
       ),
     );
 
+    final Widget target = KubaiMotionArea(enabled: _isEnabled, child: button);
     final String? tooltip = widget.tooltip;
     if (tooltip == null) {
-      return button;
+      return target;
     }
 
     return Tooltip(
       waitDuration: const Duration(milliseconds: 600),
       message: tooltip,
-      child: button,
+      child: target,
     );
   }
 

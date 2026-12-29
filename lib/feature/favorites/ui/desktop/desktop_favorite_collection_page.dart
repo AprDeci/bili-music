@@ -34,7 +34,7 @@ import 'package:bilimusic/feature/player/ui/components/player_collection_sheet.d
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 class DesktopFavoriteCollectionPage extends ConsumerStatefulWidget {
   const DesktopFavoriteCollectionPage({super.key, required this.collectionId});
@@ -553,8 +553,8 @@ class _DesktopFavoriteCollectionPageState
                               height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : HugeIcon(
-                              icon: HugeIcons.strokeRoundedRefresh03,
+                          : KubaiLineIcon(
+                              KubaiLineIcons.sync,
                               size: 22,
                               strokeWidth: 1.8,
                             ),

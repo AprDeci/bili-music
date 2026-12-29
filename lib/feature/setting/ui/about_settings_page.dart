@@ -1,7 +1,7 @@
 import 'package:bilimusic/common/components/settings_group.dart';
 import 'package:bilimusic/feature/updater/logic/update_checker.dart';
 import 'package:flutter/material.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -27,7 +27,7 @@ class AboutSettingsPage extends StatelessWidget {
                 builder: (context, snapshot) {
                   final PackageInfo? info = snapshot.data;
                   return SettingsTile(
-                    icon: HugeIcons.strokeRoundedGitCommit,
+                    icon: KubaiLineIcons.gitCommit,
                     title: '版本信息',
                     value: info == null
                         ? (snapshot.hasError ? '读取失败' : '读取中')
@@ -36,7 +36,7 @@ class AboutSettingsPage extends StatelessWidget {
                 },
               ),
               SettingsTile(
-                icon: HugeIcons.strokeRoundedSystemUpdate01,
+                icon: KubaiLineIcons.sync,
                 title: '检查更新',
                 onTap: () =>
                     UpdateChecker.checkAndPrompt(context, manual: true),
@@ -47,12 +47,12 @@ class AboutSettingsPage extends StatelessWidget {
             title: '反馈与开源',
             children: <Widget>[
               SettingsTile(
-                icon: HugeIcons.strokeRoundedBubbleChatQuestion,
+                icon: KubaiLineIcons.messageCircleQuestion,
                 title: '问题反馈',
                 onTap: () => launchUrl(Uri.parse(issueUrl)),
               ),
               SettingsTile(
-                icon: HugeIcons.strokeRoundedSourceCode,
+                icon: KubaiLineIcons.code,
                 title: '源代码',
                 onTap: () => launchUrl(Uri.parse(sourceCodeUrl)),
               ),

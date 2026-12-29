@@ -49,7 +49,7 @@ import 'package:bilimusic/feature/player/logic/utils/player_ui_helpers.dart';
 import 'package:bilimusic/router/util/player_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 import 'package:window_manager/window_manager.dart';
 
 class DesktopPlayerPage extends ConsumerStatefulWidget {
@@ -662,9 +662,7 @@ class _DesktopLyricToolRail extends StatelessWidget {
                 ),
               const SizedBox(height: 4),
               BarIconButton(
-                icon: const HugeIcon(
-                  icon: HugeIcons.strokeRoundedPreferenceHorizontal,
-                ),
+                icon: const KubaiLineIcon(KubaiLineIcons.sliders),
                 tooltip: '歌词外观',
                 onPressed: onAppearance,
               ),
@@ -795,8 +793,8 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                         BarIconButton(
                           width: 40,
                           height: 40,
-                          icon: const HugeIcon(
-                            icon: HugeIcons.strokeRoundedArrowShrink02,
+                          icon: const KubaiLineIcon(
+                            KubaiLineIcons.shrink,
                             size: 20,
                             strokeWidth: 2,
                           ),
@@ -813,8 +811,8 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                           iconSize: 22,
                           enabledColor: colorScheme.onSurfaceVariant,
                           noBadgeIcon: const Center(
-                            child: HugeIcon(
-                              icon: HugeIcons.strokeRoundedComment01,
+                            child: KubaiLineIcon(
+                              KubaiLineIcons.messageSquareText,
                               size: 20,
                               strokeWidth: 2,
                             ),
@@ -830,8 +828,8 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                         BarIconButton(
                           width: 40,
                           height: 40,
-                          icon: const HugeIcon(
-                            icon: HugeIcons.strokeRoundedShare01,
+                          icon: const KubaiLineIcon(
+                            KubaiLineIcons.share,
                             size: 20,
                             strokeWidth: 2,
                           ),
@@ -936,8 +934,8 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
                         BarIconButton(
-                          icon: const HugeIcon(
-                            icon: HugeIcons.strokeRoundedTurntable,
+                          icon: const KubaiLineIcon(
+                            KubaiLineIcons.disc,
                             size: 22,
                           ),
                           tooltip: '播放器风格',
@@ -959,8 +957,8 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                           onSelected: onSelectQuality,
                         ),
                         BadgedIconButton(
-                          noBadgeIcon: const HugeIcon(
-                            icon: HugeIcons.strokeRoundedListVideo,
+                          noBadgeIcon: const KubaiLineIcon(
+                            KubaiLineIcons.listVideo,
                             size: 22,
                           ),
                           badgeIcon: const Icon(
@@ -977,8 +975,8 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                           onPressed: onPartTap,
                         ),
                         BarIconButton(
-                          icon: HugeIcon(
-                            icon: HugeIcons.strokeRoundedListMusic,
+                          icon: KubaiLineIcon(
+                            KubaiLineIcons.playlist,
                             size: 22,
                           ),
                           tooltip: '播放队列',

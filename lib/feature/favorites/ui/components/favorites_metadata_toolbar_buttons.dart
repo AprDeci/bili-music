@@ -6,7 +6,7 @@ import 'package:bilimusic/feature/metadata/logic/metadata_backfill_controller.da
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 import 'package:popover/popover.dart';
 
 const double _scanPopupWidth = 268;
@@ -40,10 +40,9 @@ class MetadataViewModeButton extends StatelessWidget {
           width: buttonSize,
           height: buttonSize,
         ),
-        icon: HugeIcon(
-          icon: isMetadata
-              ? HugeIcons.strokeRoundedMusicNoteSquare01
-              : HugeIcons.strokeRoundedPlaySquare,
+        icon: KubaiLineIcon(
+          isMetadata ? KubaiLineIcons.musicPlayer : KubaiLineIcons.squarePlay,
+          trigger: viewMode,
           size: iconSize,
           strokeWidth: 1.8,
         ),
@@ -93,8 +92,8 @@ class MetadataBackfillButton extends ConsumerWidget {
             padding: EdgeInsets.zero,
             visualDensity: VisualDensity.compact,
             constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-            icon: HugeIcon(
-              icon: HugeIcons.strokeRoundedMagicWand01,
+            icon: const KubaiLineIcon(
+              KubaiLineIcons.wandSparkles,
               size: 22,
               strokeWidth: 1.8,
             ),

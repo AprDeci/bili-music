@@ -6,11 +6,13 @@ import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 void main() {
   for (final FavoriteListViewMode mode in FavoriteListViewMode.values) {
-    testWidgets('toolbar uses selected Hugeicons for $mode', (tester) async {
+    testWidgets('toolbar shows the current view mode for $mode', (
+      tester,
+    ) async {
       int calls = 0;
       await tester.pumpWidget(
         ProviderScope(
@@ -34,17 +36,18 @@ void main() {
           ),
         ),
       );
-      final List<HugeIcon> icons = tester
-          .widgetList<HugeIcon>(find.byType(HugeIcon))
+      final List<KubaiLineIcon> icons = tester
+          .widgetList<KubaiLineIcon>(find.byType(KubaiLineIcon))
           .toList();
       expect(icons, hasLength(2));
+      expect(icons.first.trigger, mode);
       expect(
         icons.first.icon,
         mode == FavoriteListViewMode.metadata
-            ? HugeIcons.strokeRoundedMusicNoteSquare01
-            : HugeIcons.strokeRoundedPlaySquare,
+            ? KubaiLineIcons.musicPlayer
+            : KubaiLineIcons.squarePlay,
       );
-      expect(icons.last.icon, HugeIcons.strokeRoundedMagicWand01);
+      expect(icons.last.icon, KubaiLineIcons.wandSparkles);
       expect(
         find.byTooltip(
           mode == FavoriteListViewMode.metadata ? '切换到视频视图' : '切换到元信息视图',

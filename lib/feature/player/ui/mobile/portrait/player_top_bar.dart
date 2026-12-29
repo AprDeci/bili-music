@@ -1,6 +1,6 @@
 import 'package:bilimusic/core/theme/theme_colors.dart';
 import 'package:flutter/material.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 class PlayerTopBar extends StatelessWidget {
   const PlayerTopBar({
@@ -11,10 +11,7 @@ class PlayerTopBar extends StatelessWidget {
     required this.onOpenMenu,
     this.foregroundColor,
     this.padding = EdgeInsets.zero,
-    this.menuIcon = const HugeIcon(
-      icon: HugeIcons.strokeRoundedMenu01,
-      size: 20,
-    ),
+    this.menuIcon = const KubaiLineIcon(KubaiLineIcons.menu, size: 20),
   });
 
   static const double height = 48;
@@ -53,8 +50,8 @@ class PlayerTopBar extends StatelessWidget {
                   onPressed: onToggleOrientation,
                   color: foregroundColor,
                   tooltip: '切换到横屏',
-                  icon: const HugeIcon(
-                    icon: HugeIcons.strokeRoundedOrientationPotraitToLandscape,
+                  icon: const KubaiLineIcon(
+                    KubaiLineIcons.rectangleHorizontal,
                     size: 22,
                   ),
                 ),

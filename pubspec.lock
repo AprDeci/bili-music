@@ -597,14 +597,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "5.3.2"
-  flutter_svg:
-    dependency: transitive
-    description:
-      name: flutter_svg
-      sha256: "5b0dd02de78d110e4acaca042e3be80c9b2ec04c1f41a83ca39a717497c7e2d2"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.5.1"
   flutter_test:
     dependency: "direct dev"
     description: flutter
@@ -727,14 +719,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.1.3"
-  hugeicons:
-    dependency: "direct main"
-    description:
-      name: hugeicons
-      sha256: cbbc4c6ab916736a73e06d9372d43fda1e0fa37a80193bf30a7e1321a4ea6d81
-      url: "https://pub.dev"
-    source: hosted
-    version: "4.5.0"
   icon_font_generator:
     dependency: "direct dev"
     description:
@@ -823,6 +807,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.15.2"
+  kubai_icons:
+    dependency: "direct main"
+    description:
+      name: kubai_icons
+      sha256: "4047e93dc7d0dc0f717a6724dedcae84ec774fdca057cf9f7ceeaeada47ca88b"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.38.0"
   leak_tracker:
     dependency: transitive
     description:
@@ -1637,30 +1629,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.7.0"
-  vector_graphics:
-    dependency: transitive
-    description:
-      name: vector_graphics
-      sha256: "51a00c9930636deb1c03e2ea7d47145fcc86e04a8824184f60596f4c94fd125a"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.3.2"
-  vector_graphics_codec:
-    dependency: transitive
-    description:
-      name: vector_graphics_codec
-      sha256: "023f3afd1b08d040406e7ccc324f5173c04762a59e374f29d04cef00a4940742"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.2.0"
-  vector_graphics_compiler:
-    dependency: transitive
-    description:
-      name: vector_graphics_compiler
-      sha256: "4c9d2e7121eea8b4f160e6e435900a0ae7214cfc97c2d6cf84c25532b789b50d"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.3.4"
   vector_math:
     dependency: transitive
     description:

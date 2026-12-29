@@ -1,7 +1,7 @@
 import 'package:bilimusic/feature/player/domain/player_share.dart';
 import 'package:bilimusic/feature/player/logic/utils/player_ui_helpers.dart';
 import 'package:flutter/material.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 class PlayerSharePoster extends StatelessWidget {
@@ -34,10 +34,13 @@ class PlayerSharePoster extends StatelessWidget {
                   children: [
                     ColoredBox(
                       color: ink,
-                      child: HugeIcon(
-                        icon: HugeIcons.strokeRoundedCd,
-                        size: 108,
-                        color: accent,
+                      child: Center(
+                        child: KubaiLineIcon(
+                          KubaiLineIcons.disc,
+                          interactive: false,
+                          size: 108,
+                          color: accent,
+                        ),
                       ),
                     ),
                     if (cover != null)
@@ -58,8 +61,9 @@ class PlayerSharePoster extends StatelessWidget {
                           padding: const EdgeInsets.fromLTRB(8, 5, 12, 5),
                           child: Row(
                             children: [
-                              const HugeIcon(
-                                icon: HugeIcons.strokeRoundedPlay,
+                              const KubaiLineIcon(
+                                KubaiLineIcons.play,
+                                interactive: false,
                                 size: 18,
                                 color: Colors.white,
                               ),
@@ -107,28 +111,12 @@ class PlayerSharePoster extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Row(
-                      //   children: [
-                      //     HugeIcon(
-                      //       icon: HugeIcons.strokeRoundedMusicNote01,
-                      //       color: ink,
-                      //     ),
-                      //     const SizedBox(width: 4),
-                      //     Text(
-                      //       'BiliMusic',
-                      //       style: text.titleMedium?.copyWith(
-                      //         fontWeight: FontWeight.w800,
-                      //         color: ink,
-                      //       ),
-                      //     ),
-                      //   ],
-                      // ),
                       const SizedBox(height: 5),
                       Text(
                         PlayerShare.slogan,
                         style: text.bodySmall?.copyWith(color: ink),
                       ),
-                                            const SizedBox(height: 5),
+                      const SizedBox(height: 5),
                       Text(
                         'GitHub: ${PlayerShare.project}',
                         style: text.bodySmall?.copyWith(

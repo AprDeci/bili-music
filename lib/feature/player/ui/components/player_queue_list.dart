@@ -5,7 +5,7 @@ import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:bilimusic/feature/player/ui/components/player_playback_waveform.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
 
 class PlayerQueueList extends ConsumerStatefulWidget {
@@ -210,8 +210,8 @@ class _PlayerQueueListState extends ConsumerState<PlayerQueueList> {
                                   await widget.onClose();
                                 }
                               },
-                              icon: HugeIcon(
-                                icon: HugeIcons.strokeRoundedCancel01,
+                              icon: KubaiLineIcon(
+                                KubaiLineIcons.x,
                                 color: colors.onSurfaceVariant,
                                 size: 18,
                               ),

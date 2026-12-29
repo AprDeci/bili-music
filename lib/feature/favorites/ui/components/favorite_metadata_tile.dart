@@ -8,7 +8,7 @@ import 'package:bilimusic/feature/player/logic/chapters/chapter_cache_provider.d
 import 'package:bilimusic/feature/statistics/logic/statistics_tracker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 // 元信息视图的行：与视频视图共用同一套 ListTile 结构（同尺寸、同内边距），
 // 只替换封面/标题/副标题的内容，保证两种视图布局一致。
@@ -107,8 +107,9 @@ class FavoriteMetadataTile extends ConsumerWidget {
                 color: Colors.grey.withValues(alpha: 0.2),
                 textColor: const Color.fromARGB(255, 134, 134, 134),
                 size: TagSize.small,
-                icon: const HugeIcon(
-                  icon: HugeIcons.strokeRoundedHeadphones,
+                icon: const KubaiLineIcon(
+                  KubaiLineIcons.headphones,
+                  interactive: false,
                   size: 12,
                 ),
               ),

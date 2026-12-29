@@ -11,7 +11,7 @@ import 'package:bilimusic/router/util/player_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 class MobileShellScaffold extends ConsumerStatefulWidget {
@@ -182,11 +182,11 @@ class _MobileShellScaffoldState extends ConsumerState<MobileShellScaffold> {
           .withValues(alpha: 0.2),
       tabs: const <GlassTab>[
         GlassTab(
-          icon: HugeIcon(icon: HugeIcons.strokeRoundedHome07, size: 20),
+          icon: KubaiLineIcon(KubaiLineIcons.home, size: 20),
           label: '首页',
         ),
         GlassTab(
-          icon: HugeIcon(icon: HugeIcons.strokeRoundedUser, size: 20),
+          icon: KubaiLineIcon(KubaiLineIcons.userRound, size: 20),
           label: '我的',
         ),
       ],

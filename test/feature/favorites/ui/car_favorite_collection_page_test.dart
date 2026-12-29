@@ -21,7 +21,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 const _items = <PlayableItem>[
   PlayableItem(aid: 1, bvid: 'BV1', title: '视频一', author: '作者一', coverUrl: ''),
@@ -49,9 +49,9 @@ void main() {
       expect(tester.getCenter(button).dy, tester.getCenter(buttons.first).dy);
     }
     final icons = [
-      find.descendant(of: buttons[0], matching: find.byType(HugeIcon)),
+      find.descendant(of: buttons[0], matching: find.byType(KubaiLineIcon)),
       find.byIcon(Icons.copy_all_rounded),
-      find.descendant(of: buttons[2], matching: find.byType(HugeIcon)),
+      find.descendant(of: buttons[2], matching: find.byType(KubaiLineIcon)),
       find.byIcon(Icons.sync_rounded),
     ];
     for (var i = 0; i < icons.length; i++) {

@@ -6,7 +6,7 @@ import 'package:bilimusic/feature/player/domain/player_state.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 class MiniPlayerContent extends ConsumerWidget {
   const MiniPlayerContent({
@@ -81,7 +81,10 @@ class MiniPlayerContent extends ConsumerWidget {
               tooltip: '播放队列',
               onPressed: state.hasQueue ? onOpenQueue : null,
               constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-              icon: const HugeIcon(icon: HugeIcons.strokeRoundedListMusic),
+              icon: KubaiLineIcon(
+                KubaiLineIcons.playlist,
+                interactive: state.hasQueue,
+              ),
               color: colorScheme.primary,
             ),
           ),

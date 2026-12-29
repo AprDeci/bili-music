@@ -5,7 +5,7 @@ import 'package:bilimusic/feature/favorites/logic/favorite_sort.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_view_mode_logic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 class FavoriteSortButton extends ConsumerWidget {
   const FavoriteSortButton({
@@ -27,8 +27,8 @@ class FavoriteSortButton extends ConsumerWidget {
     return PopupMenuButton<FavoriteSort>(
       tooltip: '排序方式',
       position: PopupMenuPosition.under,
-      icon: HugeIcon(
-        icon: HugeIcons.strokeRoundedSorting04,
+      icon: KubaiLineIcon(
+        KubaiLineIcons.sort,
         size: iconSize,
         strokeWidth: 1.8,
         color: selectedSort != FavoriteSort.original

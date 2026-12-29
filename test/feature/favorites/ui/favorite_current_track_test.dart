@@ -22,7 +22,7 @@ import 'package:bilimusic/feature/statistics/logic/statistics_tracker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 final DateTime _now = DateTime(2026);
 final FavoriteCollection _collection = FavoriteCollection(
@@ -116,11 +116,11 @@ void main() {
           expect(tester.getSize(button), const Size(48, 48));
           final Finder icon = find.descendant(
             of: button,
-            matching: find.byType(HugeIcon),
+            matching: find.byType(KubaiLineIcon),
           );
           expect(
-            tester.widget<HugeIcon>(icon).icon,
-            HugeIcons.strokeRoundedCircleDot,
+            tester.widget<KubaiLineIcon>(icon).icon,
+            KubaiLineIcons.circleDot,
           );
           final Finder surface = find
               .ancestor(of: icon, matching: find.byType(Material))
@@ -132,7 +132,7 @@ void main() {
               .primary;
           expect(material.color, primary.withValues(alpha: 0.12));
           expect(material.elevation, 0);
-          expect(tester.widget<HugeIcon>(icon).size, 18);
+          expect(tester.widget<KubaiLineIcon>(icon).size, 18);
           expect(tester.getSemantics(button).tooltip, '定位当前播放');
           final Rect buttonRect = tester.getRect(button);
           expect(buttonRect.bottom, lessThanOrEqualTo(640));

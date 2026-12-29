@@ -13,7 +13,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 import 'package:pasteboard/pasteboard.dart';
 import 'package:saver_gallery/saver_gallery.dart';
 import 'package:share_plus/share_plus.dart';
@@ -47,16 +47,16 @@ Future<void> showPlayerShareSheet(
 }
 
 enum _Action {
-  link('复制链接', HugeIcon(icon: HugeIcons.strokeRoundedLink01)),
-  poster('图片分享', HugeIcon(icon: HugeIcons.strokeRoundedImage01)),
-  system('系统分享', HugeIcon(icon: HugeIcons.strokeRoundedShare02)),
-  open('外部应用打开', HugeIcon(icon: HugeIcons.strokeRoundedLinkSquare02)),
-  copy('复制图片', HugeIcon(icon: HugeIcons.strokeRoundedCopy01)),
-  save('保存图片', HugeIcon(icon: HugeIcons.strokeRoundedDownload04));
+  link('复制链接', KubaiLineIcon(KubaiLineIcons.link)),
+  poster('图片分享', KubaiLineIcon(KubaiLineIcons.image)),
+  system('系统分享', KubaiLineIcon(KubaiLineIcons.share2)),
+  open('外部应用打开', KubaiLineIcon(KubaiLineIcons.externalLink)),
+  copy('复制图片', KubaiLineIcon(KubaiLineIcons.copy)),
+  save('保存图片', KubaiLineIcon(KubaiLineIcons.download));
 
   const _Action(this.label, this.icon);
   final String label;
-  final HugeIcon icon;
+  final KubaiLineIcon icon;
 }
 
 class _SharePanel extends StatefulWidget {
@@ -230,9 +230,7 @@ class _SharePanelState extends State<_SharePanel> {
                 if (_preview)
                   IconButton(
                     tooltip: '返回',
-                    icon: const HugeIcon(
-                      icon: HugeIcons.strokeRoundedArrowLeft01,
-                    ),
+                    icon: const KubaiLineIcon(KubaiLineIcons.chevronLeft),
                     onPressed: _busy
                         ? null
                         : () => setState(() => _preview = false),

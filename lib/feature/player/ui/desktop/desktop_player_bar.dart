@@ -27,7 +27,7 @@ import 'package:bilimusic/router/util/player_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 class DesktopPlayerBar extends ConsumerWidget {
   const DesktopPlayerBar({super.key});
@@ -204,8 +204,8 @@ class _TrackSection extends StatelessWidget {
                   const SizedBox(width: 10),
                   BadgedIconButton(
                     noBadgeIcon: const Center(
-                      child: HugeIcon(
-                        icon: HugeIcons.strokeRoundedComment01,
+                      child: KubaiLineIcon(
+                        KubaiLineIcons.messageSquareText,
                         size: 19,
                       ),
                     ),
@@ -445,10 +445,7 @@ class _ActionSection extends ConsumerWidget {
         DesktopQualityAttach(qualities: qualities, onSelected: onSelectQuality),
         const SizedBox(width: 10),
         BadgedIconButton(
-          noBadgeIcon: HugeIcon(
-            icon: HugeIcons.strokeRoundedListVideo,
-            size: 22,
-          ),
+          noBadgeIcon: const KubaiLineIcon(KubaiLineIcons.listVideo, size: 22),
           badgeIcon: const Icon(BmIcons.partListWithBadge, size: 26),
           badge: formatJumpBadge(
             item: item,
@@ -461,7 +458,7 @@ class _ActionSection extends ConsumerWidget {
         const SizedBox(width: 10),
         BarIconButton(
           onPressed: state.hasQueue ? onOpenQueue : null,
-          icon: HugeIcon(icon: HugeIcons.strokeRoundedListMusic, size: 22),
+          icon: const KubaiLineIcon(KubaiLineIcons.playlist, size: 22),
         ),
       ],
     );

@@ -22,7 +22,7 @@ import 'package:bilimusic/feature/player/logic/lyrics/player_lyric_settings_logi
 import 'package:bilimusic/feature/player/ui/sleep_timer_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 enum _CarPlayerMenuAction {
   sleep,
@@ -311,10 +311,7 @@ class _CarPlayerPageState extends ConsumerState<CarPlayerPage> {
             tooltip: '播放器菜单',
             constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
             onPressed: _showMenu,
-            icon: const HugeIcon(
-              icon: HugeIcons.strokeRoundedMenuSquare,
-              size: 30,
-            ),
+            icon: const KubaiLineIcon(KubaiLineIcons.menu, size: 30),
           ),
           const SizedBox(width: 16),
         ],

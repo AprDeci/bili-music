@@ -6,7 +6,7 @@ import 'package:bilimusic/feature/setting/logic/hotkey_settings_logic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:kubai_icons/line.dart';
 
 class HotkeySettingsPage extends ConsumerWidget {
   const HotkeySettingsPage({super.key});
@@ -138,7 +138,7 @@ Future<void> _showHotkeySheet(
                   padding: const EdgeInsets.all(16),
                   child: Row(
                     children: <Widget>[
-                      const SettingsIcon(HugeIcons.strokeRoundedKeyboard),
+                      const SettingsIcon(KubaiLineIcons.keyboard),
                       const SizedBox(width: 12),
                       Expanded(
                         child: HotKeyRecorder(
@@ -164,9 +164,7 @@ Future<void> _showHotkeySheet(
                         Navigator.of(context).pop();
                       }
                     },
-                    icon: const SettingsIcon(
-                      HugeIcons.strokeRoundedUnavailable,
-                    ),
+                    icon: const SettingsIcon(KubaiLineIcons.ban),
                     label: const Text('禁用'),
                   ),
                   const Spacer(),
@@ -189,7 +187,7 @@ Future<void> _showHotkeySheet(
                         Navigator.of(context).pop();
                       }
                     },
-                    icon: const SettingsIcon(HugeIcons.strokeRoundedFloppyDisk),
+                    icon: const SettingsIcon(KubaiLineIcons.save),
                     label: const Text('保存'),
                   ),
                 ],
