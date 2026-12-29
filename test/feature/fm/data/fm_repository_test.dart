@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:bilimusic/core/net/bili_client.dart';
@@ -19,6 +20,8 @@ const _song = <String, dynamic>{
 
 class _Client implements BiliHttpClient {
   int calls = 0;
+  final seeds = <String>[];
+  Completer<void>? gate;
   int code = 0;
   int status = 200;
   @override
@@ -30,6 +33,8 @@ class _Client implements BiliHttpClient {
     BiliRequestMode mode = BiliRequestMode.defaultCookie,
   }) async {
     calls++;
+    seeds.add(queryParameters!['bvid'] as String);
+    await gate?.future;
     expect(path, '/x/web-interface/archive/related');
     expect(mode, BiliRequestMode.anonymous);
     expect(options?.followRedirects, false);
@@ -57,6 +62,8 @@ class _Client implements BiliHttpClient {
           {..._song, 'bvid': 'BV1234567892', 'videos': 4},
           {..._song, 'bvid': 'BV1234567893', 'duration': 20},
           {..._song, 'bvid': 'BV1234567894', 'tname': '鬼畜'},
+          {..._song, 'bvid': 'BV1234567895', 'tname': '翻唱'},
+          {..._song, 'bvid': 'BV1234567896', 'title': '夜曲【翻唱】'},
         ],
       } as T,
     );
@@ -73,6 +80,17 @@ void main() {
   late _Client client;
   FmRepository repo() =>
       FmRepository(client: client, prefs: prefs, now: () => now);
+  DailyRepository daily({Future<void> Function(Duration)? wait}) =>
+      DailyRepository(
+        client: client,
+        prefs: prefs,
+        now: () => now,
+        wait:
+            wait ??
+            (duration) async {
+              now = now.add(duration);
+            },
+      );
   const seed = 'BV0000000001';
   const other = 'BV0000000002';
   final rejected = throwsA(isA<FmException>());
@@ -102,11 +120,11 @@ void main() {
     await r.related(seed);
     expect(client.calls, 2);
   });
-  test('even clearing cache cannot bypass the global gap', () async {
+  test('even clearing cache cannot bypass the FM gap', () async {
     final r = repo();
     await r.related(seed);
     await r.clearCache();
-    now = now.add(const Duration(seconds: 14));
+    now = now.add(const Duration(seconds: 4));
     await expectLater(repo().related(seed), rejected);
     now = now.add(const Duration(seconds: 1));
     await repo().related(other);
@@ -122,6 +140,7 @@ void main() {
       await expectLater(repo().related(seed), rejected);
       now = now.add(const Duration(minutes: 59));
       await expectLater(repo().related(other), rejected);
+      await expectLater(daily().related(other), rejected);
       expect(client.calls, 1);
       now = now.add(const Duration(minutes: 1));
       client.status = 200;
@@ -138,15 +157,84 @@ void main() {
     }
     expect(client.calls, 2);
   });
-  test('rolling budget caps new requests at twenty per hour', () async {
-    for (var i = 0; i < 20; i++) {
+  test('rolling budget caps FM requests at forty per hour', () async {
+    for (var i = 0; i < 40; i++) {
       await repo().related('BV${i.toString().padLeft(10, '0')}');
       now = now.add(const Duration(minutes: 1));
     }
     await expectLater(repo().related('BV9999999999'), rejected);
-    expect(client.calls, 20);
-    now = now.add(const Duration(minutes: 40));
+    expect(client.calls, 40);
+    now = now.add(const Duration(minutes: 20));
     await repo().related('BV9999999999');
-    expect(client.calls, 21);
+    expect(client.calls, 41);
+  });
+
+  test('daily quota persists until local midnight, separate from FM', () async {
+    now = DateTime(2026, 5, 4, 23, 59);
+    for (var i = 0; i < 25; i++) {
+      await daily().related('BV${i.toString().padLeft(10, '0')}');
+    }
+    expect(now.second, 24);
+    await expectLater(daily().related('BV9999999999'), rejected);
+    await repo().related('BV8888888888');
+    await daily().related('BV8888888888');
+    expect(client.calls, 26);
+    now = DateTime(2026, 5, 5);
+    await daily().related('BV9999999999');
+    expect(client.calls, 27);
+  });
+
+  test('same seed coalesces, FM goes before pending daily work', () async {
+    final first = daily().related(seed);
+    final copy = repo().related(seed);
+    final fm = repo().related(other);
+    await Future.wait([first, copy, fm]);
+    expect(client.seeds, [other, seed]);
+    expect(await repo().related(seed), await first);
+    expect(client.calls, 2);
+  });
+
+  test(
+    'running daily fetch finishes before queued FM and next daily',
+    () async {
+      client.gate = Completer<void>();
+      final first = daily().related(seed);
+      await Future<void>.delayed(Duration.zero);
+      final next = daily().related(other);
+      final fm = repo().related('BV3333333333');
+      client.gate!.complete();
+      await Future.wait([first, next, fm]);
+      expect(client.seeds, [seed, 'BV3333333333', other]);
+    },
+  );
+
+  test('FM can interrupt a pending daily gap', () async {
+    await daily().related(seed);
+    final waiting = Completer<void>();
+    final pending = daily(
+      wait: (duration) async {
+        if (!waiting.isCompleted) {
+          waiting.complete();
+          return Completer<void>().future;
+        }
+        now = now.add(duration);
+      },
+    ).related(other);
+    await waiting.future;
+    await repo().related('BV3333333333');
+    await pending;
+    expect(client.seeds, [seed, 'BV3333333333', other]);
+  });
+
+  test('daily risk is shared but ordinary failure is isolated', () async {
+    client.status = 500;
+    await expectLater(daily().related(seed), rejected);
+    client.status = 200;
+    await repo().related(other);
+    now = now.add(const Duration(minutes: 1));
+    client.code = -352;
+    await expectLater(daily().related(seed), rejected);
+    await expectLater(repo().related(seed), rejected);
+    expect(client.calls, 3);
   });
 }
