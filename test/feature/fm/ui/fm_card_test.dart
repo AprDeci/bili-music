@@ -20,6 +20,10 @@ class _Fm extends FmController {
   _Fm({this.preview});
   final PlayableItem? preview;
   bool? refreshRequested;
+  int checks = 0;
+
+  @override
+  void checkSession() => checks++;
 
   @override
   FmState build() => (
@@ -76,6 +80,40 @@ class _Pictures extends MetingRepository {
 }
 
 void main() {
+  testWidgets('checks expiry on home re-entry and foreground without playing', (
+    tester,
+  ) async {
+    final fm = _Fm();
+    final visible = ValueNotifier(true);
+    addTearDown(visible.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [fmControllerProvider.overrideWith(() => fm)],
+        child: MaterialApp(
+          home: Scaffold(
+            body: ValueListenableBuilder<bool>(
+              valueListenable: visible,
+              builder: (_, enabled, child) =>
+                  TickerMode(enabled: enabled, child: child!),
+              child: const FmCard(),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(fm.checks, 1);
+    visible.value = false;
+    await tester.pump();
+    visible.value = true;
+    await tester.pump();
+    expect(fm.checks, 2);
+    final observer =
+        tester.state(find.byType(FmCard)) as WidgetsBindingObserver;
+    observer.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    expect(fm.checks, 3);
+    expect(fm.refreshRequested, isNull);
+  });
+
   for (final source in ['album', 'cached', 'video']) {
     testWidgets('idle FM card displays $source artwork without playing', (
       tester,

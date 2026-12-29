@@ -28,6 +28,32 @@ void main() {
   });
 
   test(
+    'new sessions rotate five seeds but keep feedback and recent tracks',
+    () async {
+      engine.boost(song(44));
+      engine.dislike(song(45));
+      for (var i = 0; i < 7; i++) {
+        engine = engine.newSession();
+        final items = await engine.batch(
+          favorites: roots.take(6).toList(),
+          exclude: [],
+          count: 10,
+          refresh: true,
+          related: (seed) async => [song(45), song(80), ...await related(seed)],
+        );
+        expect(items, isNot(contains(song(45))));
+        expect(engine.isBoosted(song(44)), isTrue);
+        expect(calls.last, isNot('BV44'));
+        expect(calls.skip(max(0, i - 5)).toSet(), hasLength(min(i + 1, 6)));
+        expect(
+          items.every((song) => song.aid == 80 || song.aid >= 100 * (i + 1)),
+          isTrue,
+        );
+      }
+    },
+  );
+
+  test(
     'one fetch feeds multiple batches without repeats or favorites',
     () async {
       Future<List<PlayableItem>> next() => engine.batch(

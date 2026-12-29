@@ -12,13 +12,50 @@ import 'package:bilimusic/router/util/player_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class FmCard extends ConsumerWidget {
+class FmCard extends ConsumerStatefulWidget {
   const FmCard({super.key, this.car = false});
 
   final bool car;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FmCard> createState() => _FmCardState();
+}
+
+class _FmCardState extends ConsumerState<FmCard> with WidgetsBindingObserver {
+  bool _visible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (visible && !_visible) {
+      ref.read(fmControllerProvider.notifier).checkSession();
+    }
+    _visible = visible;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.read(fmControllerProvider.notifier).checkSession();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final car = widget.car;
     final FmState state = ref.watch(fmControllerProvider);
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;

@@ -71,7 +71,7 @@ class FmController extends _$FmController {
   String _status = '';
   int _favoriteCount = 0;
   bool _hasMusic = false;
-  List<PlayableItem> _preview = const [];
+  int get nowMs => DateTime.now().millisecondsSinceEpoch;
   Future<void>? _prefetching;
   FmRepository? _source;
   PlayerState get _player => ref.read(playerControllerProvider);
@@ -101,52 +101,69 @@ class FmController extends _$FmController {
     _tag = 'private-fm:$account';
     _store = FmSessionStore(Hive.box<String>(HiveBoxNames.prefs), account);
     _engine = FmEngine()..restore(_store.load());
-    _preview = const [];
     _prefetching = null;
     ref.listen(playerControllerProvider, _onPlayback);
     ref.listen(favoritesControllerProvider, _onFavorites);
     _hasMusic = _musicIds(ref.read(favoritesControllerProvider)).isNotEmpty;
-    _schedulePreview();
+    checkSession();
     return _snapshot();
   }
 
-  void _schedulePreview() {
+  void checkSession() {
     final epoch = _epoch;
     scheduleMicrotask(() {
-      if (!_valid(epoch) ||
-          _busy ||
-          _prefetching != null ||
-          _owns(_player) ||
-          _store.queue.isNotEmpty ||
-          _preview.isNotEmpty) {
-        return;
-      }
-      _prefetching = _loadPreview(epoch);
+      if (epoch != 0 && _valid(epoch) && !_busy) unawaited(_ensurePreview());
     });
+  }
+
+  Future<void> _ensurePreview() async {
+    if (_prefetching != null) return _prefetching;
+    final p = _player;
+    final now = nowMs;
+    if ((_owns(p) && (p.isPlaying || p.isLoading)) ||
+        !_store.expired(now) ||
+        !_store.canRetry(now)) {
+      return;
+    }
+    await (_prefetching = _loadPreview(_epoch));
   }
 
   Future<void> _loadPreview(int epoch) async {
     final hasMusic = _hasMusic;
+    final previous = _engine;
+    final candidate = previous.newSession();
+    final activity = _store.lastActivityMs;
     try {
-      final items = await _batch(10);
+      final items = await _batch(
+        10,
+        refresh: _store.queue.isNotEmpty,
+        engine: candidate,
+      );
       if (!_valid(epoch) ||
           hasMusic != _hasMusic ||
-          _owns(_player) ||
-          _store.queue.isNotEmpty) {
+          previous != _engine ||
+          activity != _store.lastActivityMs ||
+          (_owns(_player) && (_player.isPlaying || _player.isLoading))) {
         return;
       }
-      _preview = items;
+      _engine = candidate;
+      _store.replacePreview(items, nowMs);
       _status = '';
       state = _snapshot();
+      await _save();
     } on Object catch (error) {
-      if (_valid(epoch) && hasMusic == _hasMusic) {
+      if (_valid(epoch) &&
+          hasMusic == _hasMusic &&
+          activity == _store.lastActivityMs) {
+        _store.failedAtMs = nowMs;
         _status = error is FmException ? error.message : '私人 FM 预加载失败';
         state = _snapshot();
+        await _save();
       }
     } finally {
       if (_valid(epoch)) {
         _prefetching = null;
-        if (hasMusic != _hasMusic) _schedulePreview();
+        if (hasMusic != _hasMusic) checkSession();
       }
     }
   }
@@ -158,15 +175,15 @@ class FmController extends _$FmController {
 
   FmState _snapshot() {
     final p = _player;
-    final active = _owns(p);
+    final active = _owns(p) && (!_store.preview || p.isPlaying);
     return (
       track: active
           ? p.currentQueueItem
-          : _store.queue.elementAtOrNull(_store.index) ?? _preview.firstOrNull,
+          : _store.queue.elementAtOrNull(_store.index),
       playing: active && p.isPlaying,
       busy: _busy,
       active: active,
-      hasSession: active || _store.queue.isNotEmpty,
+      hasSession: active || (!_store.preview && _store.queue.isNotEmpty),
       boosted: active && _engine.isBoosted(p.currentQueueItem!),
       diagnostics:
           '收藏 $_favoriteCount · 队列 ${active ? p.queue.length : _store.queue.length}\n${_engine.diagnostics}\n请求 ${_source?.requests ?? 0} · 缓存命中 ${_source?.hits ?? 0}\n$_status'
@@ -189,18 +206,29 @@ class FmController extends _$FmController {
     if (next.queueSourceLabel != label && old?.queueSourceLabel != label) {
       return;
     }
+    final wasPlaying = old != null && _owns(old) && old.isPlaying;
+    if (wasPlaying && (!_owns(next) || !next.isPlaying)) {
+      _store.lastActivityMs = nowMs;
+    }
     if (!_owns(next)) {
       if (old != null && _owns(old)) {
-        if (!_engine.blocked(old.currentQueueItem!)) _store.capture(old);
+        if (!_store.preview && !_engine.blocked(old.currentQueueItem!)) {
+          _store.capture(old);
+        }
         unawaited(_save());
         state = _snapshot();
       }
       return;
     }
+    if (_store.preview && !next.isPlaying) return;
     if (old?.queue != next.queue ||
         old?.currentQueueIndex != next.currentQueueIndex ||
         old?.isPlaying != next.isPlaying ||
         (old?.position.inSeconds ?? 0) ~/ 15 != next.position.inSeconds ~/ 15) {
+      if (next.isPlaying) {
+        _store.lastActivityMs = nowMs;
+        _store.failedAtMs = null;
+      }
       _store.capture(next);
       unawaited(_save());
       state = _snapshot();
@@ -227,11 +255,11 @@ class FmController extends _$FmController {
     final hasMusic = _musicIds(next).isNotEmpty;
     if (_hasMusic != hasMusic) {
       _hasMusic = hasMusic;
-      _preview = const [];
+      _store.failedAtMs = null;
+      if (_store.preview && !_owns(_player)) _store.queue = const [];
       state = _snapshot();
       if (!_owns(_player) && _store.queue.isEmpty && !_busy) {
-        _engine = FmEngine()..restore(_store.load());
-        _schedulePreview();
+        checkSession();
       }
     }
     if (old == null || !_owns(_player)) return;
@@ -290,7 +318,11 @@ class FmController extends _$FmController {
     return null;
   }
 
-  Future<List<PlayableItem>> _batch(int count, {bool refresh = false}) async {
+  Future<List<PlayableItem>> _batch(
+    int count, {
+    bool refresh = false,
+    FmEngine? engine,
+  }) async {
     final epoch = _epoch;
     final favorites = ref.read(favoritesControllerProvider);
     final ids = _musicIds(favorites).toSet().toList()..shuffle();
@@ -305,17 +337,17 @@ class FmController extends _$FmController {
     if (ids.isNotEmpty && roots.isEmpty) throw const FmException('暂时无法读取收藏的歌曲');
     final source = ref.read(fmRepositoryProvider);
     _source = source;
-    final items = await _engine.batch(
+    final items = await (engine ?? _engine).batch(
       favorites: roots,
       fallbackSeed: _chartSeed,
       isCollected: _collectionFilter(favorites),
-      exclude: _owns(_player) ? _player.queue : _store.queue,
+      exclude: _owns(_player) && !_store.preview ? _player.queue : _store.queue,
       count: count,
       refresh: refresh,
       related: source.related,
     );
     if (!_valid(epoch)) return [];
-    if (items.isEmpty) throw const FmException('暂时没有合适的推荐，试试换一批');
+    if (items.isEmpty) throw const FmException('暂时没有合适的推荐，请稍后再试');
     return items.map((i) => i.copyWith(collectionId: _tag)).toList();
   }
 
@@ -346,18 +378,18 @@ class FmController extends _$FmController {
   Future<void> start({bool refresh = false}) => _run(() async {
     final initial = _player;
     final epoch = _epoch;
-    final active = _owns(initial);
-    if (_prefetching != null) {
-      await _prefetching;
-      if (!_valid(epoch)) return;
+    if (!refresh) await _ensurePreview();
+    if (!_valid(epoch) ||
+        _player.queue != initial.queue ||
+        _player.currentQueueIndex != initial.currentQueueIndex ||
+        _player.queueSourceLabel != initial.queueSourceLabel ||
+        (_owns(_player) && _player.isPlaying && !initial.isPlaying)) {
+      return;
     }
+    final active = _owns(initial) && !_store.preview;
     final position = active ? initial.position : _store.position;
-    final previewing = !active && _store.queue.isEmpty;
-    final queue = active
-        ? initial.queue
-        : previewing
-        ? _preview
-        : _store.queue;
+    final queue = active ? initial.queue : _store.queue;
+    if (!refresh && queue.isEmpty && !_store.canRetry(nowMs)) return;
     final items = <PlayableItem>[];
     PlayableItem? saved;
     if (!refresh && queue.isNotEmpty) {
@@ -366,7 +398,7 @@ class FmController extends _$FmController {
       );
       saved = active
           ? initial.currentQueueItem
-          : previewing
+          : _store.preview
           ? null
           : queue[_store.index];
       for (final item in queue) {
@@ -388,7 +420,6 @@ class FmController extends _$FmController {
     }
     final index = items.indexWhere((i) => i.stableId == saved?.stableId);
     _lastRefill = null;
-    _preview = const [];
     _controls.setQueueMode(PlayerQueueMode.sequence);
     await _controls.setQueue(
       items,

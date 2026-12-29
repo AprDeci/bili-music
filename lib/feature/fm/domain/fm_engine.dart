@@ -58,6 +58,16 @@ class FmEngine {
   bool blocked(PlayableItem item) => _matches(_negative, item);
   bool isBoosted(PlayableItem item) => _positive.contains(item.bvid);
 
+  FmEngine newSession() {
+    final next = FmEngine()..restore(toJson());
+    next._frontier.clear();
+    next._priority = null;
+    while (next._expanded.length > 5) {
+      next._expanded.remove(next._expanded.first);
+    }
+    return next;
+  }
+
   void boost(PlayableItem item) {
     if (!_valid(item) || isBoosted(item)) return;
     _remember(_positive, item.bvid, 64);
@@ -109,6 +119,13 @@ class FmEngine {
 
   String? _seed(Set<String> roots, bool refresh) {
     if (_priority != null && !_negative.contains(_priority)) return _priority;
+    if (refresh && roots.isNotEmpty) {
+      final fresh = roots.difference(_expanded);
+      if (fresh.isNotEmpty) {
+        return fresh.elementAt(_random.nextInt(fresh.length));
+      }
+      return _expanded.firstWhere(roots.contains);
+    }
     final freshRoots = {
       ...roots,
       ..._positive,
@@ -155,12 +172,15 @@ class FmEngine {
         if (favorites.isEmpty &&
             fallbackSeed != null &&
             (seed == null || (refresh && _priority == null))) {
-          final track = await fallbackSeed(
-            (item) =>
-                _valid(item) &&
-                !excluded(item) &&
-                !_expanded.contains(item.bvid),
-          );
+          PlayableItem? repeated;
+          final track =
+              await fallbackSeed((item) {
+                if (!_valid(item) || excluded(item)) return false;
+                if (!_expanded.contains(item.bvid)) return true;
+                if (refresh) repeated ??= item;
+                return false;
+              }) ??
+              repeated;
           if (track != null) {
             seed = track.bvid;
             used.add(_song(track));

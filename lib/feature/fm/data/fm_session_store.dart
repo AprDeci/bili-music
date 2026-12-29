@@ -13,6 +13,33 @@ class FmSessionStore {
   List<PlayableItem> queue = const [];
   int index = 0;
   Duration position = Duration.zero;
+  bool preview = false;
+  int? lastActivityMs;
+  int? failedAtMs;
+
+  bool expired(int now) {
+    final last = lastActivityMs;
+    return queue.isEmpty ||
+        last == null ||
+        now < last ||
+        now - last >= const Duration(minutes: 30).inMilliseconds;
+  }
+
+  bool canRetry(int now) {
+    final last = failedAtMs;
+    return last == null ||
+        now < last ||
+        now - last >= const Duration(minutes: 5).inMilliseconds;
+  }
+
+  void replacePreview(List<PlayableItem> items, int now) {
+    queue = items;
+    index = 0;
+    position = Duration.zero;
+    preview = true;
+    lastActivityMs = now;
+    failedAtMs = null;
+  }
 
   Map<String, dynamic> load() {
     final raw = _prefs.get(_key);
@@ -35,6 +62,9 @@ class FmSessionStore {
         milliseconds: (json['position'] as int).clamp(0, 86400000),
       );
       queue = items;
+      preview = json['preview'] == true;
+      lastActivityMs = json['lastActivityMs'] as int?;
+      failedAtMs = json['failedAtMs'] as int?;
       return json['engine'] as Map<String, dynamic>;
     } on Object {
       queue = const [];
@@ -46,6 +76,7 @@ class FmSessionStore {
 
   void capture(PlayerState player) {
     if (!player.hasActiveQueueIndex) return;
+    preview = false;
     final current = player.currentQueueIndex!;
     final start = (current - 24).clamp(0, current);
     queue = player.queue.skip(start).take(64).toList();
@@ -61,6 +92,9 @@ class FmSessionStore {
           .toList(),
       'index': index,
       'position': position.inMilliseconds,
+      'preview': preview,
+      'lastActivityMs': lastActivityMs,
+      'failedAtMs': failedAtMs,
       'engine': engine,
     }),
   );

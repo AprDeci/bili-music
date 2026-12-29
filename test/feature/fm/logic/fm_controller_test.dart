@@ -91,7 +91,15 @@ class _Matches extends ChartMatches {
       ++calls <= misses ? null : song(42);
 }
 
+class _TimedFm extends FmController {
+  _TimedFm(this.clock);
+  final int Function() clock;
+  @override
+  int get nowMs => clock();
+}
+
 class _Radio implements FmRepository {
+  bool offline = false;
   final seeds = <String>[];
   final started = Completer<void>();
   Completer<void>? gate;
@@ -107,11 +115,17 @@ class _Radio implements FmRepository {
     requests++;
     if (!started.isCompleted) started.complete();
     await gate?.future;
+    if (offline) throw const FmException('offline');
     return List.generate(30, (i) => song(100 * requests + i));
   }
 }
 
 class _Player extends PlayerController {
+  void playing(bool value) => state = state.copyWith(isPlaying: value);
+
+  @override
+  Future<void> play() async => playing(true);
+
   @override
   PlayerState build() => const PlayerState();
   @override
@@ -158,8 +172,11 @@ void main() {
   late _Player player;
   late _Favorites favorites;
   late _Matches matches;
+  int minutes = 0;
+  Future<void> settle() => Future<void>.delayed(Duration.zero);
   FmController initFm() => container.read(fmControllerProvider.notifier);
   setUp(() async {
+    minutes = 0;
     dir = await Directory.systemTemp.createTemp('fm-controller-');
     Hive.init(dir.path);
     await Hive.openBox<String>('prefs');
@@ -169,6 +186,9 @@ void main() {
     matches = _Matches();
     container = ProviderContainer(
       overrides: [
+        fmControllerProvider.overrideWith(
+          () => _TimedFm(() => Duration(minutes: minutes).inMilliseconds),
+        ),
         biliSessionControllerProvider.overrideWith(_Account.new),
         playerControllerProvider.overrideWith(() => player),
         favoritesControllerProvider.overrideWith(() => favorites),
@@ -194,6 +214,100 @@ void main() {
     await Hive.close();
     await dir.delete(recursive: true);
   });
+  test(
+    'preview survives restart without extending its 30 minute lifetime',
+    () async {
+      initFm();
+      await settle();
+      final first = container.read(fmControllerProvider).track!;
+      minutes = 29;
+      container.invalidate(fmControllerProvider);
+      initFm().checkSession();
+      await settle();
+      expect(container.read(fmControllerProvider).track?.bvid, first.bvid);
+      expect(radio.requests, 1);
+      minutes = 30;
+      container.invalidate(fmControllerProvider);
+      final fm = initFm();
+      fm.checkSession();
+      await fm.start();
+      expect(radio.requests, 2);
+      expect(
+        container.read(playerControllerProvider).currentItem!.aid,
+        greaterThanOrEqualTo(200),
+      );
+    },
+  );
+
+  test(
+    'continuous playback never expires and pause starts a fresh window',
+    () async {
+      final fm = initFm();
+      await fm.start();
+      final old = container.read(playerControllerProvider).queue;
+      minutes = 120;
+      fm.checkSession();
+      await settle();
+      player.playing(false);
+      minutes = 149;
+      fm.checkSession();
+      await settle();
+      expect(radio.requests, 1);
+      minutes = 150;
+      fm.checkSession();
+      await settle();
+      expect(radio.requests, 2);
+      expect(container.read(playerControllerProvider).queue, old);
+      final preview = container.read(fmControllerProvider).track!;
+      expect(preview.aid, greaterThanOrEqualTo(200));
+      await fm.start();
+      expect(container.read(playerControllerProvider).currentItem, preview);
+      expect(container.read(playerControllerProvider).position, Duration.zero);
+    },
+  );
+
+  test(
+    'failed refresh retains progress and backs off across restart',
+    () async {
+      final fm = initFm();
+      await fm.start();
+      await player.seek(const Duration(seconds: 42));
+      final first = container.read(playerControllerProvider).currentItem;
+      await player.setQueue([song(9)], sourceLabel: '普通');
+      minutes = 30;
+      radio.offline = true;
+      fm.checkSession();
+      await settle();
+      expect(radio.requests, 2);
+      minutes = 34;
+      container.invalidate(fmControllerProvider);
+      await initFm().start();
+      expect(radio.requests, 2);
+      expect(container.read(playerControllerProvider).currentItem, first);
+      expect(
+        container.read(playerControllerProvider).position,
+        const Duration(seconds: 42),
+      );
+    },
+  );
+
+  test('resuming paused playback supersedes an in-flight refresh', () async {
+    final fm = initFm();
+    await fm.start();
+    final first = container.read(playerControllerProvider).currentItem;
+    player.playing(false);
+    minutes = 31;
+    radio.gate = Completer<void>();
+    fm.checkSession();
+    await settle();
+    expect(radio.requests, 2);
+    player.playing(true);
+    radio.gate!.complete();
+    await settle();
+    expect(container.read(fmControllerProvider).track, first);
+    expect(container.read(fmControllerProvider).playing, isTrue);
+  });
+
   test(
     'preview leaves normal playback alone and starts the displayed song',
     () async {
