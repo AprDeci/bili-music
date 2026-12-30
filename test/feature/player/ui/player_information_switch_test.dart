@@ -28,7 +28,6 @@ import 'package:bilimusic/feature/player/ui/components/player_controls.dart';
 import 'package:bilimusic/feature/player/ui/components/player_dynamic_backdrop.dart';
 import 'package:bilimusic/feature/player/ui/desktop/desktop_player_bar.dart';
 import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_page.dart';
-import 'package:bilimusic/feature/player/ui/mini/mini_player_bar.dart';
 import 'package:bilimusic/feature/player/ui/mini/mini_player_content.dart';
 import 'package:bilimusic/feature/player/ui/mini/mini_player_glass_bar.dart';
 import 'package:bilimusic/feature/player/ui/mobile/landscape/player_cover_browser_page.dart';
@@ -375,66 +374,6 @@ void main() {
     expect(find.byType(PlayerPage), findsOneWidget);
     expect(controller.offset, lessThan(before));
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-
-  for (final double textScale in <double>[1, 2]) {
-    testWidgets(
-      'slim minibar fits text at scale $textScale and keeps actions',
-      (WidgetTester tester) async {
-        int openCalls = 0;
-        int toggleCalls = 0;
-        await _pumpPlayer(
-          tester,
-          _metadata,
-          textScaler: TextScaler.linear(textScale),
-          home: Scaffold(
-            body: Align(
-              alignment: Alignment.bottomCenter,
-              child: MiniPlayerBar(
-                state: const PlayerState(currentItem: _item),
-                onTap: () => openCalls++,
-                onTogglePlayback: () => toggleCalls++,
-              ),
-            ),
-          ),
-        );
-
-        final double height = tester.getSize(find.byType(MiniPlayerBar)).height;
-        expect(height, textScale == 1 ? 50 : greaterThan(50));
-        expect(
-          tester.getSize(find.byType(MiniPlayerArtwork)),
-          const Size(36, 36),
-        );
-        expect(
-          tester.getSize(find.byType(MiniPlayerPlaybackButton)),
-          const Size(44, 44),
-        );
-        await tester.tap(
-          find.descendant(
-            of: find.byType(MiniPlayerPlaybackButton),
-            matching: find.byType(IconButton),
-          ),
-        );
-        expect(toggleCalls, 1);
-        expect(openCalls, 0);
-        expect(
-          tester
-              .widget<IconButton>(
-                find.byWidgetPredicate(
-                  (Widget widget) =>
-                      widget is IconButton && widget.tooltip == '播放队列',
-                ),
-              )
-              .onPressed,
-          isNull,
-        );
-        await tester.tap(find.byTooltip('播放队列'));
-        expect(openCalls, 0);
-        await tester.tap(find.byType(MiniPlayerArtwork));
-        expect(openCalls, 1);
-        expect(tester.takeException(), isNull);
-      },
-    );
-  }
 
   for (final double textScale in <double>[1, 2]) {
     testWidgets(

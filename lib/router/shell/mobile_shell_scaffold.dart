@@ -3,9 +3,7 @@ import 'package:bilimusic/core/layout/shell_content_insets.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:bilimusic/feature/player/ui/components/player_queue_sheet.dart';
-import 'package:bilimusic/feature/player/ui/mini/mini_player_bar.dart';
 import 'package:bilimusic/feature/player/ui/mini/mini_player_glass_bar.dart';
-import 'package:bilimusic/feature/setting/logic/appearance_setting_logic.dart';
 import 'package:bilimusic/router/util/mobile_chrome_config.dart';
 import 'package:bilimusic/router/util/player_navigation.dart';
 import 'package:flutter/material.dart';
@@ -35,7 +33,6 @@ class _MobileShellScaffoldState extends ConsumerState<MobileShellScaffold> {
   static const Duration _animationDuration = Duration(milliseconds: 200);
   static const Curve _animationCurve = Curves.easeInOutCubic;
 
-  static const double _bottomBarCornerRadius = 40;
   static const double _bottomBarHeight = 52;
 
   bool _queueSheetOpen = false;
@@ -52,7 +49,6 @@ class _MobileShellScaffoldState extends ConsumerState<MobileShellScaffold> {
 
   Widget _buildScaffold(BuildContext context, bool isPlayerPageVisible) {
     final PlayerState playerState = ref.watch(playerControllerProvider);
-    final bool useGlassBar = ref.watch(appearanceSettingLogicProvider);
     final bool showTabs = widget.chrome.showBottomTabs && !isPlayerPageVisible;
     final bool showMiniPlayer =
         widget.chrome.showMiniPlayer &&
@@ -82,34 +78,25 @@ class _MobileShellScaffoldState extends ConsumerState<MobileShellScaffold> {
                     if (showMiniPlayer)
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: useGlassBar
-                            ? MiniPlayerGlassBar(
-                                state: playerState,
-                                onTap: _openMiniPlayer,
-                                onTogglePlayback: _togglePlayback,
-                                onOpenQueue: _openQueue,
-                              )
-                            : MiniPlayerBar(
-                                state: playerState,
-                                onTap: _openMiniPlayer,
-                                onTogglePlayback: _togglePlayback,
-                                onOpenQueue: _openQueue,
-                              ),
+                        child: MiniPlayerGlassBar(
+                          state: playerState,
+                          onTap: _openMiniPlayer,
+                          onTogglePlayback: _togglePlayback,
+                          onOpenQueue: _openQueue,
+                        ),
                       ),
                     _animateChrome(
                       visible: showTabs,
                       child: () => Padding(
                         padding: EdgeInsets.only(
                           top: showMiniPlayer ? 10 : 0,
-                          bottom: useGlassBar ? 11 : 0,
+                          bottom: 11,
                         ),
                         child: FractionallySizedBox(
                           widthFactor: 0.85,
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 64),
-                            child: useGlassBar
-                                ? _buildGlassTabBar(context)
-                                : _buildFallbackTabBar(context),
+                            child: _buildGlassTabBar(context),
                           ),
                         ),
                       ),
@@ -195,44 +182,6 @@ class _MobileShellScaffoldState extends ConsumerState<MobileShellScaffold> {
     );
   }
 
-  Widget _buildFallbackTabBar(BuildContext context) {
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(_bottomBarCornerRadius),
-        border: Border.all(color: colorScheme.primary.withValues(alpha: 0.08)),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(_bottomBarCornerRadius),
-        child: SizedBox(
-          height: _bottomBarHeight,
-          child: Row(
-            children: <Widget>[
-              _BottomNavItem(
-                icon: Icons.home_outlined,
-                selectedIcon: Icons.home,
-                selected: widget.navigationShell.currentIndex == 0,
-                selectedColor: colorScheme.primary,
-                indicatorColor: colorScheme.primary.withValues(alpha: 0.12),
-                onTap: () => _selectBranch(0),
-              ),
-              _BottomNavItem(
-                icon: Icons.person_outlined,
-                selectedIcon: Icons.person,
-                selected: widget.navigationShell.currentIndex == 1,
-                selectedColor: colorScheme.primary,
-                indicatorColor: colorScheme.primary.withValues(alpha: 0.12),
-                onTap: () => _selectBranch(1),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   void _selectBranch(int index) {
     widget.navigationShell.goBranch(
       index,
@@ -263,51 +212,5 @@ class _MobileShellScaffoldState extends ConsumerState<MobileShellScaffold> {
 
   void _togglePlayback() {
     ref.read(playerControllerProvider.notifier).togglePlayback();
-  }
-}
-
-class _BottomNavItem extends StatelessWidget {
-  const _BottomNavItem({
-    required this.icon,
-    required this.selectedIcon,
-    required this.selected,
-    required this.selectedColor,
-    required this.indicatorColor,
-    required this.onTap,
-  });
-
-  static const Color _unselectedColor = Color(0xFF7B8698);
-
-  final IconData icon;
-  final IconData selectedIcon;
-  final bool selected;
-  final Color selectedColor;
-  final Color indicatorColor;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(40),
-        child: Center(
-          child: AnimatedContainer(
-            duration: _MobileShellScaffoldState._animationDuration,
-            curve: _MobileShellScaffoldState._animationCurve,
-            width: 64,
-            height: 32,
-            decoration: BoxDecoration(
-              color: selected ? indicatorColor : Colors.transparent,
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Icon(
-              selected ? selectedIcon : icon,
-              color: selected ? selectedColor : _unselectedColor,
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

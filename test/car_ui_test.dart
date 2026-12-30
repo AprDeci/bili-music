@@ -9,7 +9,6 @@ import 'package:bilimusic/feature/player/domain/audio_stream_info.dart';
 import 'package:bilimusic/core/layout/app_layout.dart';
 import 'package:bilimusic/feature/player/logic/lyrics/desktop_lyrics_controller.dart';
 import 'package:bilimusic/feature/player/ui/desktop/desktop_player_page.dart';
-import 'package:bilimusic/feature/player/ui/mini/mini_player_bar.dart';
 import 'package:bilimusic/feature/player/ui/mini/mini_player_glass_bar.dart';
 import 'package:bilimusic/feature/player/ui/mobile/player_page.dart';
 import 'package:bilimusic/router/util/player_navigation.dart';
@@ -32,7 +31,6 @@ import 'package:bilimusic/core/hive/hive_keys.dart';
 import 'package:bilimusic/core/theme/car_theme.dart';
 import 'package:bilimusic/core/theme/theme_logic.dart';
 import 'package:bilimusic/core/theme/theme_ui_model.dart';
-import 'package:bilimusic/feature/setting/logic/appearance_setting_logic.dart';
 import 'package:bilimusic/feature/setting/ui/theme_settings_page.dart';
 import 'package:bilimusic/core/settings/app_settings_store.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
@@ -504,7 +502,6 @@ void main() {
               routerProvider.overrideWithValue(router),
               carUiSettingLogicProvider.overrideWith(_Mode.new),
               themeLogicProvider.overrideWithValue(const ThemeUiModel()),
-              appearanceSettingLogicProvider.overrideWithValue(false),
               listeningProgressControllerProvider.overrideWithValue(
                 const ListeningState(),
               ),
@@ -586,7 +583,6 @@ void main() {
       overrides: [
         carUiSettingLogicProvider.overrideWith(_Mode.new),
         themeLogicProvider.overrideWithValue(const ThemeUiModel()),
-        appearanceSettingLogicProvider.overrideWithValue(false),
         listeningProgressControllerProvider.overrideWithValue(
           const ListeningState(),
         ),
@@ -721,7 +717,6 @@ void main() {
             overrides: [
               routerProvider.overrideWithValue(router),
               carUiSettingLogicProvider.overrideWithValue(true),
-              appearanceSettingLogicProvider.overrideWithValue(false),
               biliSessionControllerProvider.overrideWith(_Session.new),
               themeLogicProvider.overrideWithValue(const ThemeUiModel()),
               listeningProgressControllerProvider.overrideWithValue(
@@ -744,7 +739,9 @@ void main() {
         );
         await tester.pumpAndSettle();
         if (fromMiniPlayer) {
-          tester.widget<MiniPlayerBar>(find.byType(MiniPlayerBar)).onTap();
+          tester
+              .widget<MiniPlayerGlassBar>(find.byType(MiniPlayerGlassBar))
+              .onTap();
         } else {
           await tester.tap(find.text('打开播放器'));
         }
@@ -791,7 +788,6 @@ void main() {
           expect(playerRect.height, closeTo(screenSize.height, 0.01));
           expect(find.byType(CarPlayerPanel), findsNothing);
           expect(playerPageVisibilityListenable.value, isTrue);
-          expect(find.byType(MiniPlayerBar), findsNothing);
           expect(find.byType(MiniPlayerGlassBar), findsNothing);
           expect(tester.takeException(), isNull);
         }
@@ -855,7 +851,6 @@ void main() {
         routerProvider.overrideWithValue(router),
         carUiSettingLogicProvider.overrideWith(_Mode.new),
         themeLogicProvider.overrideWithValue(const ThemeUiModel()),
-        appearanceSettingLogicProvider.overrideWithValue(false),
         listeningProgressControllerProvider.overrideWithValue(
           const ListeningState(),
         ),
@@ -946,7 +941,6 @@ void main() {
         routerProvider.overrideWithValue(router),
         carUiSettingLogicProvider.overrideWithValue(true),
         themeLogicProvider.overrideWithValue(const ThemeUiModel()),
-        appearanceSettingLogicProvider.overrideWithValue(false),
         listeningProgressControllerProvider.overrideWithValue(
           const ListeningState(),
         ),
