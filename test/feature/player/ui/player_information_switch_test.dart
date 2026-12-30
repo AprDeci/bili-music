@@ -718,6 +718,16 @@ void main() {
       expect(find.text(_item.author), findsNothing);
       expect(find.text('Song artist'), findsNothing);
       expect(tester.getSize(bar).height, 76);
+      final add = find.byTooltip('添加到歌单');
+      expect(
+        tester.getCenter(add).dy,
+        tester.getCenter(find.byTooltip('评论')).dy,
+      );
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      expect(find.text('添加 1 首到歌单'), findsOneWidget);
+      expect(find.text('网络歌单'), findsOneWidget);
+      expect(find.text('本地歌单'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
