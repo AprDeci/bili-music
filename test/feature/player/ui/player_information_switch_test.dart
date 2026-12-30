@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bilimusic/common/components/badged_icon_button.dart';
+import 'package:bilimusic/feature/player/ui/mobile/player_orientation_button.dart';
 import 'package:bilimusic/feature/favorites/domain/favorites_state.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/metadata/domain/metadata.dart';
@@ -1234,6 +1235,33 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('orientation button skips motion and cancels on removal', (
+    tester,
+  ) async {
+    int calls = 0;
+    Widget button(bool reduced) => MaterialApp(
+      home: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduced),
+        child: Material(
+          child: PlayerOrientationButton(
+            orientation: Orientation.portrait,
+            size: 22,
+            onPressed: () => calls++,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(button(true));
+    await tester.tap(find.byType(PlayerOrientationButton));
+    expect(calls, 1);
+    await tester.pumpWidget(button(false));
+    await tester.tap(find.byType(PlayerOrientationButton));
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(calls, 1);
+  });
+
   testWidgets('player switches orientation and releases it on exit', (
     tester,
   ) async {
@@ -1261,6 +1289,10 @@ void main() {
     );
     expect(tester.getCenter(find.byType(PlayerPageIndicator)).dx, 160);
     await tester.tap(landscape);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(requests, isEmpty);
+    await tester.tap(landscape);
     await tester.pumpAndSettle();
     expect(requests.single, [
       'DeviceOrientation.landscapeLeft',
@@ -1276,6 +1308,9 @@ void main() {
       lessThan(tester.getCenter(find.byTooltip('喜欢')).dx),
     );
     await tester.tap(portrait);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(requests, hasLength(1));
     await tester.pumpAndSettle();
     expect(requests.last, ['DeviceOrientation.portraitUp']);
     tester.view.physicalSize = const Size(320, 568);
