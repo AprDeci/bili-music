@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bilimusic/common/icons/track_metadata_icon.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_view_mode_logic.dart';
 import 'package:bilimusic/feature/metadata/domain/metadata_backfill_state.dart';
 import 'package:bilimusic/feature/metadata/logic/metadata_backfill_controller.dart';
@@ -28,6 +29,10 @@ class MetadataViewModeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isMetadata = viewMode == FavoriteListViewMode.metadata;
+    final bool reduced = MediaQuery.disableAnimationsOf(context);
+    final Duration duration = isMetadata
+        ? TrackMetadataIcon.duration
+        : const Duration(milliseconds: 420);
     return Tooltip(
       message: isMetadata ? '切换到视频视图' : '切换到元信息视图',
       child: IconButton(
@@ -40,11 +45,17 @@ class MetadataViewModeButton extends StatelessWidget {
           width: buttonSize,
           height: buttonSize,
         ),
-        icon: KubaiLineIcon(
-          isMetadata ? KubaiLineIcons.musicPlayer : KubaiLineIcons.squarePlay,
-          trigger: viewMode,
-          size: iconSize,
-          strokeWidth: 1.8,
+        icon: TweenAnimationBuilder<double>(
+          tween: Tween(end: isMetadata ? 1.0 : 0.0),
+          duration: reduced ? Duration.zero : duration,
+          builder: (context, value, _) => isMetadata
+              ? TrackMetadataIcon(size: iconSize, progress: value)
+              : KubaiLineIcon(
+                  KubaiLineIcons.squarePlay,
+                  size: iconSize,
+                  strokeWidth: 1.8,
+                  progress: reduced ? 1 : 1 - value,
+                ),
         ),
       ),
     );

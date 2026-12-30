@@ -1,3 +1,4 @@
+import 'package:bilimusic/common/icons/track_metadata_icon.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_view_mode_logic.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorites_metadata_toolbar_buttons.dart';
 import 'package:bilimusic/feature/metadata/domain/metadata_backfill_state.dart';
@@ -40,13 +41,13 @@ void main() {
           .widgetList<KubaiLineIcon>(find.byType(KubaiLineIcon))
           .toList();
       expect(icons, hasLength(2));
-      expect(icons.first.trigger, mode);
       expect(
-        icons.first.icon,
-        mode == FavoriteListViewMode.metadata
-            ? KubaiLineIcons.musicPlayer
-            : KubaiLineIcons.squarePlay,
+        find.byType(TrackMetadataIcon),
+        mode == FavoriteListViewMode.metadata ? findsOneWidget : findsNothing,
       );
+      if (mode == FavoriteListViewMode.video) {
+        expect(icons.first.icon, KubaiLineIcons.squarePlay);
+      }
       expect(icons.last.icon, KubaiLineIcons.wandSparkles);
       expect(
         find.byTooltip(
@@ -59,6 +60,71 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets(
+    'metadata draws both fields on entry and respects reduced motion',
+    (tester) async {
+      Future<void> show(
+        FavoriteListViewMode mode, {
+        bool reduced = false,
+      }) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: MediaQueryData(disableAnimations: reduced),
+              child: Material(
+                child: Center(
+                  child: MetadataViewModeButton(
+                    viewMode: mode,
+                    buttonSize: 56,
+                    iconSize: 32,
+                    onPressed: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+
+      final icon = find.byType(TrackMetadataIcon);
+      void expectDetails() {
+        expect(
+          icon,
+          paints
+            ..something(
+              (method, args) =>
+                  method == #drawOval &&
+                  args.first == const Rect.fromLTRB(11.5, 14.2, 16, 17.8),
+            )
+            ..line(p1: const Offset(8, 7), p2: const Offset(16, 7))
+            ..line(p1: const Offset(8, 12), p2: const Offset(10, 12)),
+        );
+      }
+
+      await show(FavoriteListViewMode.video);
+      await tester.pumpAndSettle();
+      await show(FavoriteListViewMode.metadata);
+      expect(tester.getSize(icon), const Size.square(32));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(icon, paints..line(p1: const Offset(8, 7)));
+      expect(icon, isNot(paints..line(p1: const Offset(8, 12))));
+      await tester.pumpAndSettle();
+      expectDetails();
+      await show(FavoriteListViewMode.metadata);
+      expect(tester.hasRunningAnimations, isFalse);
+      await show(FavoriteListViewMode.video);
+      expect(tester.hasRunningAnimations, isTrue);
+      await tester.pump(const Duration(milliseconds: 210));
+      final video = tester.widget<KubaiLineIcon>(find.byType(KubaiLineIcon));
+      expect(video.icon, KubaiLineIcons.squarePlay);
+      expect(video.progress, closeTo(0.5, 0.01));
+      await tester.pumpAndSettle();
+      await show(FavoriteListViewMode.metadata, reduced: true);
+      expectDetails();
+      expect(tester.hasRunningAnimations, isFalse);
+    },
+  );
 
   testWidgets('backfill passes the collection playback context unchanged', (
     tester,
