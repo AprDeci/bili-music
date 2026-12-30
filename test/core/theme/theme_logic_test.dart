@@ -4,7 +4,6 @@ import 'package:bilimusic/core/hive/hive_keys.dart';
 import 'package:bilimusic/core/theme/theme_logic.dart';
 import 'package:bilimusic/core/theme/theme_ui_model.dart';
 import 'package:bilimusic/core/layout/app_layout.dart';
-import 'package:bilimusic/feature/setting/logic/appearance_setting_logic.dart';
 import 'package:bilimusic/feature/setting/logic/car_ui_setting_logic.dart';
 import 'package:bilimusic/feature/setting/ui/theme_settings_page.dart';
 import 'package:flutter/material.dart';
@@ -39,9 +38,6 @@ void main() {
       addTearDown(container.dispose);
       await tester.runAsync(() async {
         container.read(themeLogicProvider.notifier).setThemeVariant('skyBlue');
-        await container
-            .read(appearanceSettingLogicProvider.notifier)
-            .setUseGlassBar(true);
       });
       await tester.pumpWidget(
         UncontrolledProviderScope(
@@ -58,7 +54,7 @@ void main() {
       );
       expect(find.text('主题颜色'), findsOneWidget);
       expect(find.byType(RadioListTile<String>), findsNWidgets(6));
-      expect(find.text('启用玻璃导航栏/播放栏'), findsOneWidget);
+      expect(find.text('启用玻璃导航栏/播放栏'), findsNothing);
       await tester.runAsync(
         () => container
             .read(carUiSettingLogicProvider.notifier)
@@ -68,7 +64,6 @@ void main() {
       expect(container.read(carUiSettingLogicProvider), isTrue);
       expect(find.text('主题颜色'), findsNothing);
       expect(find.byType(RadioListTile<String>), findsNothing);
-      expect(find.text('启用玻璃导航栏/播放栏'), findsNothing);
       expect(find.text('主题模式'), findsOneWidget);
       expect(find.byType(RadioListTile<ThemeMode>), findsNWidgets(3));
       await tester.runAsync(
@@ -79,9 +74,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('主题颜色'), findsOneWidget);
       expect(find.byType(RadioListTile<String>), findsNWidgets(6));
-      expect(find.text('启用玻璃导航栏/播放栏'), findsOneWidget);
       expect(container.read(themeLogicProvider).themeVariantId, 'skyBlue');
-      expect(container.read(appearanceSettingLogicProvider), isTrue);
       expect(tester.takeException(), isNull);
     },
   );

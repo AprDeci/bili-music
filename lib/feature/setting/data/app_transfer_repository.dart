@@ -38,10 +38,6 @@ class AppTransferRepository {
     _TransferSettingKey(key: HiveKeys.themeVariant, defaultValue: ''),
     _TransferSettingKey(key: HiveKeys.lightThemeVariant, defaultValue: ''),
     _TransferSettingKey(
-      key: HiveKeys.appearanceUseGlassBar,
-      defaultValue: 'true',
-    ),
-    _TransferSettingKey(
       key: HiveKeys.playerAllowMixWithOthers,
       defaultValue: 'false',
     ),

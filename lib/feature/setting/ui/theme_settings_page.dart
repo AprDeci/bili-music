@@ -3,7 +3,6 @@ import 'package:bilimusic/core/layout/app_layout.dart';
 import 'package:bilimusic/core/theme/theme_catalog.dart';
 import 'package:bilimusic/core/theme/theme_logic.dart';
 import 'package:bilimusic/core/theme/theme_ui_model.dart';
-import 'package:bilimusic/feature/setting/logic/appearance_setting_logic.dart';
 import 'package:bilimusic/feature/setting/logic/car_ui_setting_logic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,7 +16,6 @@ class ThemeSettingsPage extends ConsumerWidget {
     final ThemeUiModel themeState = ref.watch(themeLogicProvider);
     final bool carUi = ref.watch(carUiSettingLogicProvider);
     final bool useCarLayout = AppLayoutScope.of(context) == AppLayout.car;
-    final bool useGlassBar = ref.watch(appearanceSettingLogicProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('外观设置')),
@@ -46,16 +44,6 @@ class ThemeSettingsPage extends ConsumerWidget {
                     }
                   },
                 ),
-                if (!useCarLayout)
-                  SwitchListTile.adaptive(
-                    title: const Text('启用玻璃导航栏/播放栏'),
-                    value: useGlassBar,
-                    onChanged: (bool value) async {
-                      await ref
-                          .read(appearanceSettingLogicProvider.notifier)
-                          .setUseGlassBar(value);
-                    },
-                  ),
               ],
             ),
           RadioGroup<ThemeMode>(
