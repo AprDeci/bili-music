@@ -1,9 +1,9 @@
-import 'package:bilimusic/common/bm_icons.dart';
 import 'package:bilimusic/common/components/bottom_page_spacer.dart';
 import 'package:bilimusic/common/components/cached_image.dart';
 import 'package:bilimusic/common/components/login_required.dart';
 import 'package:bilimusic/common/components/search_bar.dart';
 import 'package:bilimusic/common/domain/collection_kind.dart';
+import 'package:bilimusic/common/icons/bm_icon.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
 import 'package:bilimusic/core/bili/session/bili_session.dart';
 import 'package:bilimusic/core/bili/session/bili_session_controller.dart';
@@ -531,7 +531,7 @@ class _ProfileQuickActions extends StatelessWidget {
       children: <Widget>[
         Expanded(
           child: _ProfileQuickActionCard(
-            icon: Icons.favorite_rounded,
+            icon: const Icon(Icons.favorite_rounded),
             title: '收藏',
             count: likedCount,
             onTap: onLikedTap,
@@ -541,7 +541,7 @@ class _ProfileQuickActions extends StatelessWidget {
         const SizedBox(width: 4),
         Expanded(
           child: _ProfileQuickActionCard(
-            icon: Icons.history_rounded,
+            icon: const Icon(Icons.history_rounded),
             title: '最近播放',
             count: recentCount,
             onTap: onRecentTap,
@@ -550,7 +550,7 @@ class _ProfileQuickActions extends StatelessWidget {
         const SizedBox(width: 4),
         Expanded(
           child: _ProfileQuickActionCard(
-            icon: BmIcons.bilier,
+            icon: const BmIcon.bilier(),
             title: 'UP主',
             count: favoriteUpCount,
             onTap: onFavoriteUpTap,
@@ -559,7 +559,7 @@ class _ProfileQuickActions extends StatelessWidget {
         const SizedBox(width: 4),
         Expanded(
           child: _ProfileQuickActionCard(
-            icon: Icons.library_music_rounded,
+            icon: const Icon(Icons.library_music_rounded),
             title: '本地',
             count: downloadCount,
             onTap: onDownloadTap,
@@ -579,7 +579,7 @@ class _ProfileQuickActionCard extends StatelessWidget {
     this.onLongPressStart,
   });
 
-  final IconData icon;
+  final Widget icon;
   final String title;
   final int count;
   final VoidCallback? onTap;
@@ -600,7 +600,10 @@ class _ProfileQuickActionCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Column(
             children: <Widget>[
-              Icon(icon, color: colorScheme.primary, size: 26),
+              IconTheme.merge(
+                data: IconThemeData(color: colorScheme.primary, size: 26),
+                child: icon,
+              ),
               const SizedBox(height: 4),
               FittedBox(
                 fit: BoxFit.scaleDown,
@@ -666,8 +669,7 @@ class _ProfileSectionHeader extends StatelessWidget {
           borderRadius: BorderRadius.circular(999),
           // 导入外部歌单
           onTap: onImportPressed,
-          child: Icon(
-            BmIcons.importright,
+          child: BmIcon.importRight(
             size: 20,
             color: Colors.grey.withValues(alpha: 0.9),
           ),

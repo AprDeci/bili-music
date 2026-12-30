@@ -1,9 +1,9 @@
-import 'package:bilimusic/common/bm_icons.dart';
 import 'package:bilimusic/common/components/badged_icon_button.dart';
 import 'package:bilimusic/common/components/bar_icon_button.dart';
 import 'package:bilimusic/common/components/cached_image.dart';
 import 'package:bilimusic/common/components/desktop/desktop_side_panel.dart';
 import 'package:bilimusic/common/components/desktop/volumn_attach.dart';
+import 'package:bilimusic/common/icons/bm_icon.dart';
 import 'package:bilimusic/common/util/platform_util.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
 import 'package:bilimusic/core/window/desktop_app_lifecycle.dart';
@@ -640,7 +640,7 @@ class _DesktopLyricToolRail extends StatelessWidget {
               if (toggleTranslation != null) ...<Widget>[
                 BarIconButton(
                   iconSize: 28,
-                  icon: BmIcons.translate,
+                  icon: const BmIcon.translate(),
                   tooltip: showTranslation ? '隐藏译文' : '显示译文',
                   onPressed: toggleTranslation,
                   isActive: showTranslation,
@@ -817,10 +817,7 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                               strokeWidth: 2,
                             ),
                           ),
-                          badgeIcon: const Icon(
-                            BmIcons.commentWithBadge,
-                            size: 22,
-                          ),
+                          badgeIcon: const BmIcon.commentBadge(),
                           badge: formatCommentBadgeCount(item?.replyCount),
                           tooltip: '评论',
                           onPressed: onOpenComments,
@@ -944,7 +941,7 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                         if (PlatformUtil.isDesktopLyricsSupported) ...[
                           BarIconButton(
                             iconSize: 28,
-                            icon: BmIcons.desktopLyrics,
+                            icon: const BmIcon.desktopLyrics(),
                             tooltip: isDesktopLyricsEnabled
                                 ? '关闭桌面歌词'
                                 : '开启桌面歌词',
@@ -957,14 +954,8 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                           onSelected: onSelectQuality,
                         ),
                         BadgedIconButton(
-                          noBadgeIcon: const KubaiLineIcon(
-                            KubaiLineIcons.listVideo,
-                            size: 22,
-                          ),
-                          badgeIcon: const Icon(
-                            BmIcons.partListWithBadge,
-                            size: 26,
-                          ),
+                          noBadgeIcon: const BmIcon.parts(),
+                          badgeIcon: const BmIcon.parts(badge: true),
                           badge: formatJumpBadge(
                             item: item,
                             chapters: state.chapters,

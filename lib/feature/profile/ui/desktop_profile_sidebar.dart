@@ -1,10 +1,10 @@
-import 'package:bilimusic/common/bm_icons.dart';
 import 'package:bilimusic/common/components/bar_icon_button.dart';
 import 'package:bilimusic/common/components/cached_avatar.dart';
 import 'package:bilimusic/common/components/cached_image.dart';
 import 'package:bilimusic/common/components/common_attach_menu.dart';
 import 'package:bilimusic/common/components/login_required.dart';
 import 'package:bilimusic/common/domain/collection_kind.dart';
+import 'package:bilimusic/common/icons/bm_icon.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
 import 'package:bilimusic/core/bili/session/bili_auth_required_exception.dart';
 import 'package:bilimusic/core/bili/session/bili_session.dart';
@@ -159,8 +159,7 @@ class _DesktopProfileSidebarState extends ConsumerState<DesktopProfileSidebar> {
           ),
           const SizedBox(height: 8),
           _SidebarListItem(
-            leading: Icon(
-              BmIcons.bilier,
+            leading: BmIcon.bilier(
               size: 24,
               color: isFavoriteUpSelected
                   ? Colors.black
@@ -1055,8 +1054,7 @@ class _CollectionHeader extends StatelessWidget {
           child: IconButton(
             padding: EdgeInsets.zero,
             onPressed: onImportPressed,
-            icon: Icon(
-              BmIcons.importright,
+            icon: BmIcon.importRight(
               color: colorScheme.onSurfaceVariant,
               size: 18,
             ),

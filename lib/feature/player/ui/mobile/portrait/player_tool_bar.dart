@@ -1,5 +1,5 @@
-import 'package:bilimusic/common/bm_icons.dart';
 import 'package:bilimusic/common/components/badged_icon_button.dart';
+import 'package:bilimusic/common/icons/bm_icon.dart';
 import 'package:bilimusic/feature/player/domain/audio_stream_info.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
@@ -85,7 +85,7 @@ class _PlayerCommentToolButton extends StatelessWidget {
       noBadgeIcon: const Center(
         child: KubaiLineIcon(KubaiLineIcons.messageSquareText, size: 21),
       ),
-      badgeIcon: const Icon(BmIcons.commentWithBadge, size: 26),
+      badgeIcon: const BmIcon.commentBadge(),
       badge: badgeLabel,
       onPressed: isEnabled ? onTap : null,
     );
@@ -190,8 +190,8 @@ class _PlayerPartToolButton extends ConsumerWidget {
     );
 
     return BadgedIconButton(
-      noBadgeIcon: const KubaiLineIcon(KubaiLineIcons.listVideo),
-      badgeIcon: const Icon(BmIcons.partListWithBadge, size: 26),
+      noBadgeIcon: const BmIcon.parts(),
+      badgeIcon: const BmIcon.parts(badge: true),
       badge: badge,
       onPressed: isEnabled ? onTap : null,
     );

@@ -45,11 +45,10 @@ class _BadgedIconButtonState extends State<BadgedIconButton> {
   bool _isHovered = false;
 
   bool get _isEnabled => widget.onPressed != null;
-  bool get _hasBadge => widget.badge != null;
 
   @override
   Widget build(BuildContext context) {
-    final Object? badge = widget.badge;
+    final Object? badge = _isEnabled ? widget.badge : null;
     final Color iconColor = _resolveIconColor(context);
     final Offset badgeOffset = _resolveBadgeOffset(badge);
 
@@ -77,13 +76,18 @@ class _BadgedIconButtonState extends State<BadgedIconButton> {
                       size: widget.iconSize,
                       color: iconColor,
                     ),
-                    child: _hasBadge ? widget.badgeIcon : widget.noBadgeIcon,
+                    child: IgnorePointer(
+                      ignoring: !_isEnabled,
+                      child: badge == null
+                          ? widget.noBadgeIcon
+                          : widget.badgeIcon,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-          if (_isEnabled && badge != null)
+          if (badge != null)
             Positioned(
               top: badgeOffset.dy,
               right: badgeOffset.dx,

@@ -1,7 +1,7 @@
-import 'package:bilimusic/common/bm_icons.dart';
 import 'package:bilimusic/common/components/cached_image.dart';
 import 'package:bilimusic/common/components/selectable_auto_scroll_list_view.dart';
 import 'package:bilimusic/common/components/tag.dart';
+import 'package:bilimusic/common/icons/bm_icon.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_entry.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_view_mode_logic.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorite_entry_subtitle.dart';
@@ -239,7 +239,7 @@ class DesktopFavoriteCollectionItemsList extends ConsumerWidget {
           visualDensity: VisualDensity.compact,
           tooltip: '播放',
           onPressed: index < 0 ? null : () => onPlayItem(index, item),
-          icon: const Icon(BmIcons.addPlaylist),
+          icon: const BmIcon.playAdd(),
         ),
         IconButton(
           padding: EdgeInsets.zero,

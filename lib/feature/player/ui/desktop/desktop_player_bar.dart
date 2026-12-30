@@ -1,9 +1,9 @@
-import 'package:bilimusic/common/bm_icons.dart';
 import 'package:bilimusic/common/components/badged_icon_button.dart';
 import 'package:bilimusic/common/components/bar_icon_button.dart';
 import 'package:bilimusic/common/components/cached_image.dart';
 import 'package:bilimusic/common/components/desktop/pingpong_marquee_plus.dart';
 import 'package:bilimusic/common/components/desktop/volumn_attach.dart';
+import 'package:bilimusic/common/icons/bm_icon.dart';
 import 'package:bilimusic/common/util/color_util.dart';
 import 'package:bilimusic/common/util/platform_util.dart';
 import 'package:bilimusic/feature/comment/domain/comment_target.dart';
@@ -209,7 +209,7 @@ class _TrackSection extends StatelessWidget {
                         size: 19,
                       ),
                     ),
-                    badgeIcon: const Icon(BmIcons.commentWithBadge, size: 24),
+                    badgeIcon: const BmIcon.commentBadge(),
                     badge: formatCommentBadgeCount(item?.replyCount),
                     onPressed: onCommentPressed,
                     tooltip: '评论',
@@ -436,7 +436,7 @@ class _ActionSection extends ConsumerWidget {
             iconSize: 28,
             onPressed: () =>
                 ref.read(desktopLyricsControllerProvider.notifier).toggle(),
-            icon: BmIcons.desktopLyrics,
+            icon: const BmIcon.desktopLyrics(),
             tooltip: isDesktopLyricsEnabled ? '关闭桌面歌词' : '开启桌面歌词',
             isActive: isDesktopLyricsEnabled,
           ),
@@ -445,8 +445,8 @@ class _ActionSection extends ConsumerWidget {
         DesktopQualityAttach(qualities: qualities, onSelected: onSelectQuality),
         const SizedBox(width: 10),
         BadgedIconButton(
-          noBadgeIcon: const KubaiLineIcon(KubaiLineIcons.listVideo, size: 22),
-          badgeIcon: const Icon(BmIcons.partListWithBadge, size: 26),
+          noBadgeIcon: const BmIcon.parts(),
+          badgeIcon: const BmIcon.parts(badge: true),
           badge: formatJumpBadge(
             item: item,
             chapters: state.chapters,

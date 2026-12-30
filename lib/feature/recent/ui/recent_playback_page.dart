@@ -1,8 +1,8 @@
-import 'package:bilimusic/common/bm_icons.dart';
 import 'package:bilimusic/common/components/bottom_page_spacer.dart';
 import 'package:bilimusic/common/components/cached_image.dart';
 import 'package:bilimusic/common/components/selectable_auto_scroll_list_view.dart';
 import 'package:bilimusic/common/components/status_view.dart';
+import 'package:bilimusic/common/icons/bm_icon.dart';
 import 'package:bilimusic/common/util/player_util.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/recent/domain/recent_playback_entry.dart';
@@ -249,7 +249,7 @@ class _RecentPlaybackPageState extends ConsumerState<RecentPlaybackPage> {
                                 visualDensity: VisualDensity.compact,
                                 tooltip: '播放',
                                 onPressed: () => play(item),
-                                icon: const Icon(BmIcons.addPlaylist),
+                                icon: const BmIcon.playAdd(),
                               ),
                               onTap: state.handleTap,
                               onLongPress: state.enterMultiSelectAndToggle,

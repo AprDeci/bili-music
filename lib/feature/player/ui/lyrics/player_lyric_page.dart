@@ -1,4 +1,4 @@
-import 'package:bilimusic/common/bm_icons.dart';
+import 'package:bilimusic/common/icons/bm_icon.dart';
 import 'package:bilimusic/common/util/color_util.dart';
 import 'package:bilimusic/feature/metadata/domain/metadata_state.dart';
 import 'package:bilimusic/feature/metadata/logic/metadata_controller.dart';
@@ -389,7 +389,7 @@ class _PlayerLyricToolbar extends StatelessWidget {
                       color: iconColor.withValues(
                         alpha: showTranslation ? 1 : 0.45,
                       ),
-                      icon: const Icon(BmIcons.translate, size: 30),
+                      icon: const BmIcon.translate(size: 30),
                     ),
                   if (onSubtitles != null)
                     IconButton(

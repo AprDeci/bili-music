@@ -1,6 +1,6 @@
-import 'package:bilimusic/common/bm_icons.dart';
 import 'package:bilimusic/common/components/cached_image.dart';
 import 'package:bilimusic/common/components/tag.dart';
+import 'package:bilimusic/common/icons/bm_icon.dart';
 import 'package:bilimusic/feature/favorites/domain/favorite_entry.dart';
 import 'package:bilimusic/feature/favorites/logic/favorite_entry_metadata.dart';
 import 'package:bilimusic/feature/metadata/domain/metadata.dart';
@@ -145,7 +145,7 @@ class FavoriteMetadataTile extends ConsumerWidget {
           visualDensity: VisualDensity.compact,
           tooltip: '播放',
           onPressed: onPlay,
-          icon: const Icon(BmIcons.addPlaylist),
+          icon: const BmIcon.playAdd(),
         ),
         IconButton(
           padding: EdgeInsets.zero,
