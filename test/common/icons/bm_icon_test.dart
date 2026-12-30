@@ -45,6 +45,33 @@ void main() {
     }
   });
 
+  testWidgets('playlist folder uses the toolbar theme and a rotating plus', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const Center(
+        child: IconTheme(
+          data: IconThemeData(size: 20, color: Colors.green),
+          child: BmIcon.folderPlus(),
+        ),
+      ),
+    );
+    final icon = find.byType(BmIcon);
+    expect(tester.getSize(icon), const Size.square(20));
+    expect(
+      icon,
+      paints
+        ..path(style: PaintingStyle.stroke, color: Colors.green, strokeWidth: 2)
+        ..translate(x: 19, y: 19)
+        ..line(p1: const Offset(-3, 0), p2: const Offset(3, 0))
+        ..line(p1: const Offset(0, -3), p2: const Offset(0, 3)),
+    );
+    await tester.tap(icon);
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isTrue);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('part triangles are outlines with and without a number', (
     tester,
   ) async {
