@@ -339,6 +339,7 @@ class PlayerTransportControls extends StatelessWidget {
         PlayerCircleActionButton(
           icon: KubaiLineIcon(
             KubaiLineIcons.playlist,
+            size: 22,
             interactive: state.hasQueue,
           ),
           color: iconColor,
