@@ -610,7 +610,7 @@ class _ProfileQuickActionCard extends StatelessWidget {
                 child: Text(
                   title,
                   style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w400,
                     color: colorScheme.onSurface,
                   ),
                 ),
@@ -620,7 +620,7 @@ class _ProfileQuickActionCard extends StatelessWidget {
                 '$count',
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
             ],
@@ -720,7 +720,7 @@ class _PlaylistTabButton extends StatelessWidget {
             color: selected
                 ? colorScheme.onSurface
                 : colorScheme.onSurfaceVariant,
-            fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
           ),
         ),
       ),
@@ -771,7 +771,7 @@ class _PlaylistTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium?.copyWith(
                           color: colorScheme.onSurface,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w400,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -779,7 +779,7 @@ class _PlaylistTile extends StatelessWidget {
                         '$count 首',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w400,
                         ),
                       ),
                     ],

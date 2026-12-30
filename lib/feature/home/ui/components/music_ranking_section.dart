@@ -215,7 +215,7 @@ class _MusicRankingGroup extends StatelessWidget {
         Text(
           title,
           style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             color: colorScheme.onSurfaceVariant,
           ),
         ),
@@ -351,7 +351,7 @@ class _RankingCardRow extends StatelessWidget {
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontSize: 15,
                         height: 1.2,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w400,
                         color: colors.onSurface,
                       ),
                     ),

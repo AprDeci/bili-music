@@ -1,4 +1,5 @@
 import 'package:bilimusic/common/components/group_card.dart';
+import 'package:bilimusic/core/layout/app_layout.dart';
 import 'package:flutter/material.dart';
 
 class RecommendationCard extends StatelessWidget {
@@ -28,6 +29,9 @@ class RecommendationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final mobile = !car && AppLayoutScope.of(context) == AppLayout.mobile;
+    final labelWeight = mobile ? FontWeight.w400 : FontWeight.w500;
+    final titleWeight = mobile ? FontWeight.w600 : FontWeight.w900;
     final ink = theme.brightness == Brightness.light
         ? Colors.black
         : theme.colorScheme.onSurface;
@@ -81,7 +85,7 @@ class RecommendationCard extends StatelessWidget {
                                         ?.copyWith(
                                           fontSize: 23 * scale,
                                           height: 1.25,
-                                          fontWeight: FontWeight.w500,
+                                          fontWeight: labelWeight,
                                           color: ink,
                                         ),
                                   ),
@@ -101,7 +105,7 @@ class RecommendationCard extends StatelessWidget {
                                           ?.copyWith(
                                             fontSize: 34 * scale,
                                             height: 1.15,
-                                            fontWeight: FontWeight.w900,
+                                            fontWeight: titleWeight,
                                             color: ink,
                                           ),
                                     ),
