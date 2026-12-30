@@ -720,6 +720,9 @@ class _DesktopArtwork extends StatelessWidget {
 }
 
 class _DesktopPlayerControlDeck extends StatelessWidget {
+  static const double _slot = 40;
+  static const double _sideWidth = 5 * _slot;
+
   const _DesktopPlayerControlDeck({
     this.accent,
     required this.state,
@@ -781,202 +784,203 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(26, 0, 26, 10),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
           children: <Widget>[
-            Expanded(
-              child: Row(
-                children: <Widget>[
-                  SizedBox(
-                    width: 200,
-                    child: Row(
-                      spacing: 2,
-                      children: <Widget>[
-                        BarIconButton(
-                          width: 40,
-                          height: 40,
-                          icon: const KubaiLineIcon(
-                            KubaiLineIcons.shrink,
-                            size: 20,
-                            strokeWidth: 2,
-                          ),
-                          tooltip: '收起播放页',
-                          onPressed: () => Navigator.of(context).maybePop(),
+            Row(
+              children: <Widget>[
+                SizedBox(
+                  width: _sideWidth,
+                  child: Row(
+                    children: <Widget>[
+                      BarIconButton(
+                        width: _slot,
+                        height: _slot,
+                        icon: const KubaiLineIcon(
+                          KubaiLineIcons.shrink,
+                          size: 20,
+                          strokeWidth: 2,
                         ),
-                        FavoriteLikeBarButton(
-                          size: 40,
-                          isLiked: isFavorite,
-                          onPressed: onFavoriteToggle,
+                        tooltip: '收起播放页',
+                        onPressed: () => Navigator.of(context).maybePop(),
+                      ),
+                      FavoriteLikeBarButton(
+                        size: _slot,
+                        isLiked: isFavorite,
+                        onPressed: onFavoriteToggle,
+                      ),
+                      const FmDislikeButton(bar: true, barSize: _slot),
+                      BadgedIconButton(
+                        size: _slot,
+                        iconSize: 20,
+                        enabledColor: colorScheme.onSurfaceVariant,
+                        noBadgeIcon: const KubaiLineIcon(
+                          KubaiLineIcons.messageSquareText,
+                          strokeWidth: 2,
                         ),
-                        const FmDislikeButton(bar: true),
-                        BadgedIconButton(
+                        badgeIcon: const BmIcon.commentBadge(),
+                        badge: formatCommentBadgeCount(item?.replyCount),
+                        tooltip: '评论',
+                        onPressed: onOpenComments,
+                      ),
+                      BarIconButton(
+                        width: _slot,
+                        height: _slot,
+                        icon: const KubaiLineIcon(
+                          KubaiLineIcons.share,
+                          size: 20,
+                          strokeWidth: 2,
+                        ),
+                        tooltip: '分享',
+                        onPressed: onShare,
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: 8,
+                    children: <Widget>[
+                      SizedBox(
+                        width: _slot,
+                        child: DesktopQueueModeAttach(
+                          mode: state.queueMode,
+                          enabled: state.hasQueue,
+                          onSelected: onSelectQueueMode,
                           iconSize: 22,
-                          enabledColor: colorScheme.onSurfaceVariant,
-                          noBadgeIcon: const Center(
-                            child: KubaiLineIcon(
-                              KubaiLineIcons.messageSquareText,
-                              size: 20,
-                              strokeWidth: 2,
-                            ),
-                          ),
-                          badgeIcon: const BmIcon.commentBadge(),
-                          badge: formatCommentBadgeCount(item?.replyCount),
-                          tooltip: '评论',
-                          onPressed: onOpenComments,
                         ),
-                        BarIconButton(
-                          width: 40,
-                          height: 40,
-                          icon: const KubaiLineIcon(
-                            KubaiLineIcons.share,
-                            size: 20,
-                            strokeWidth: 2,
-                          ),
-                          tooltip: '分享',
-                          onPressed: onShare,
+                      ),
+                      BarIconButton(
+                        width: _slot,
+                        icon: Icons.skip_previous_rounded,
+                        tooltip: '上一首',
+                        iconSize: 28,
+                        onPressed: canGoPrevious ? onPrevious : null,
+                      ),
+                      DesktopPlayPauseButton(
+                        isPlaying: state.isPlaying,
+                        onPressed: canTogglePlayback ? onTogglePlayback : null,
+                        backgroundColor: accent ?? colorScheme.primary,
+                        disabledBackgroundColor: (accent ?? colorScheme.primary)
+                            .withValues(alpha: 0.32),
+                        foregroundColor: accent == null
+                            ? colorScheme.onPrimary
+                            : ThemeData.estimateBrightnessForColor(accent!) ==
+                                  Brightness.dark
+                            ? Colors.white
+                            : Colors.black87,
+                      ),
+                      BarIconButton(
+                        width: _slot,
+                        icon: Icons.skip_next_rounded,
+                        tooltip: '下一首',
+                        iconSize: 28,
+                        onPressed: canGoNext ? onNext : null,
+                      ),
+                      SizedBox(
+                        width: _slot,
+                        child: DesktopVolumnAttach(
+                          enabled: state.hasQueue,
+                          volume: state.volume,
+                          onVolumeChanged: onVolumeChanged,
+                          onToggleMute: onToggleMute,
+                          iconSize: 22,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: <Widget>[
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            DesktopQueueModeAttach(
-                              mode: state.queueMode,
-                              enabled: state.hasQueue,
-                              onSelected: onSelectQueueMode,
-                              iconSize: 22,
-                            ),
-                            const SizedBox(width: 28),
-                            BarIconButton(
-                              icon: Icons.skip_previous_rounded,
-                              tooltip: '上一首',
-                              iconSize: 26,
-                              onPressed: canGoPrevious ? onPrevious : null,
-                            ),
-                            const SizedBox(width: 14),
-                            DesktopPlayPauseButton(
-                              isPlaying: state.isPlaying,
-                              onPressed: canTogglePlayback
-                                  ? onTogglePlayback
-                                  : null,
-                              backgroundColor: accent ?? colorScheme.primary,
-                              disabledBackgroundColor:
-                                  (accent ?? colorScheme.primary).withValues(
-                                    alpha: 0.32,
-                                  ),
-                              foregroundColor: accent == null
-                                  ? colorScheme.onPrimary
-                                  : ThemeData.estimateBrightnessForColor(
-                                          accent!,
-                                        ) ==
-                                        Brightness.dark
-                                  ? Colors.white
-                                  : Colors.black87,
-                            ),
-                            const SizedBox(width: 14),
-                            BarIconButton(
-                              icon: Icons.skip_next_rounded,
-                              tooltip: '下一首',
-                              iconSize: 26,
-                              onPressed: canGoNext ? onNext : null,
-                            ),
-                            const SizedBox(width: 28),
-                            DesktopVolumnAttach(
-                              enabled: state.hasQueue,
-                              volume: state.volume,
-                              onVolumeChanged: onVolumeChanged,
-                              onToggleMute: onToggleMute,
-                              iconSize: 22,
-                            ),
-                          ],
+                ),
+                SizedBox(
+                  width: _sideWidth,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: <Widget>[
+                      BarIconButton(
+                        width: _slot,
+                        height: _slot,
+                        icon: const KubaiLineIcon(
+                          KubaiLineIcons.disc,
+                          size: 20,
+                          strokeWidth: 2,
                         ),
-                        const SizedBox(height: 4),
-                        PlayerProgressSection(
-                          key: ValueKey<String?>(state.currentItem?.stableId),
-                          position: state.position,
-                          duration: total,
-                          isReady: state.isReady,
-                          chapters: state.chapters,
-                          onChanged: onSeek,
-                          inlineTimeWidth: 44,
-                          maxTrackWidth: 300,
-                          sliderTheme: SliderTheme.of(context).copyWith(
-                            trackHeight: 1,
-                            inactiveTrackColor: colorScheme.onSurface
-                                .withValues(alpha: 0.14),
-                            activeTrackColor: colorScheme.onSurface.withValues(
-                              alpha: 0.82,
-                            ),
-                            thumbColor: colorScheme.onSurface,
-                            thumbShape: const RoundSliderThumbShape(
-                              enabledThumbRadius: 3.5,
-                            ),
-                            overlayShape: const RoundSliderOverlayShape(
-                              overlayRadius: 10,
-                            ),
-                            overlayColor: colorScheme.onSurface.withValues(
-                              alpha: 0.08,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                    width: 200,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
+                        tooltip: '播放器风格',
+                        onPressed: () => showDesktopPlayerStylePanel(context),
+                      ),
+                      if (PlatformUtil.isDesktopLyricsSupported)
                         BarIconButton(
-                          icon: const KubaiLineIcon(
-                            KubaiLineIcons.disc,
-                            size: 22,
-                          ),
-                          tooltip: '播放器风格',
-                          onPressed: () => showDesktopPlayerStylePanel(context),
+                          width: _slot,
+                          height: _slot,
+                          iconSize: 25,
+                          icon: const BmIcon.desktopLyrics(),
+                          tooltip: isDesktopLyricsEnabled ? '关闭桌面歌词' : '开启桌面歌词',
+                          isActive: isDesktopLyricsEnabled,
+                          onPressed: onDesktopLyricsToggle,
                         ),
-                        if (PlatformUtil.isDesktopLyricsSupported) ...[
-                          BarIconButton(
-                            iconSize: 28,
-                            icon: const BmIcon.desktopLyrics(),
-                            tooltip: isDesktopLyricsEnabled
-                                ? '关闭桌面歌词'
-                                : '开启桌面歌词',
-                            isActive: isDesktopLyricsEnabled,
-                            onPressed: onDesktopLyricsToggle,
-                          ),
-                        ],
-                        DesktopQualityAttach(
+                      SizedBox.square(
+                        dimension: _slot,
+                        child: DesktopQualityAttach(
                           qualities: qualities,
                           onSelected: onSelectQuality,
                         ),
-                        BadgedIconButton(
-                          noBadgeIcon: const BmIcon.parts(),
-                          badgeIcon: const BmIcon.parts(badge: true),
-                          badge: formatJumpBadge(
-                            item: item,
-                            chapters: state.chapters,
-                            position: state.position,
-                          ),
-                          badgeOffset: const Offset(-4, -2),
-                          tooltip: '选择分 P',
-                          onPressed: onPartTap,
+                      ),
+                      BadgedIconButton(
+                        size: _slot,
+                        iconSize: 22,
+                        enabledColor: colorScheme.onSurfaceVariant,
+                        noBadgeIcon: const BmIcon.parts(),
+                        badgeIcon: const BmIcon.parts(badge: true),
+                        badge: formatJumpBadge(
+                          item: item,
+                          chapters: state.chapters,
+                          position: state.position,
                         ),
-                        BarIconButton(
-                          icon: KubaiLineIcon(
-                            KubaiLineIcons.playlist,
-                            size: 22,
-                          ),
-                          tooltip: '播放队列',
-                          onPressed: state.hasQueue ? onOpenQueue : null,
+                        tooltip: '选择分 P',
+                        onPressed: onPartTap,
+                      ),
+                      BarIconButton(
+                        width: _slot,
+                        height: _slot,
+                        icon: const KubaiLineIcon(
+                          KubaiLineIcons.playlist,
+                          size: 20,
+                          strokeWidth: 2,
                         ),
-                      ],
-                    ),
+                        tooltip: '播放队列',
+                        onPressed: state.hasQueue ? onOpenQueue : null,
+                      ),
+                    ],
                   ),
-                ],
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: _sideWidth),
+              child: PlayerProgressSection(
+                key: ValueKey<String?>(state.currentItem?.stableId),
+                position: state.position,
+                duration: total,
+                isReady: state.isReady,
+                chapters: state.chapters,
+                onChanged: onSeek,
+                inlineTimeWidth: 44,
+                maxTrackWidth: 300,
+                sliderTheme: SliderTheme.of(context).copyWith(
+                  trackHeight: 1,
+                  inactiveTrackColor: colorScheme.onSurface.withValues(
+                    alpha: 0.14,
+                  ),
+                  activeTrackColor: colorScheme.onSurface.withValues(
+                    alpha: 0.82,
+                  ),
+                  thumbColor: colorScheme.onSurface,
+                  thumbShape: const RoundSliderThumbShape(
+                    enabledThumbRadius: 3.5,
+                  ),
+                  overlayShape: const RoundSliderOverlayShape(
+                    overlayRadius: 10,
+                  ),
+                  overlayColor: colorScheme.onSurface.withValues(alpha: 0.08),
+                ),
               ),
             ),
           ],

@@ -10,11 +10,13 @@ class FmDislikeButton extends ConsumerWidget {
     this.iconSize = 26,
     this.color,
     this.bar = false,
+    this.barSize = 30,
   });
 
   final double iconSize;
   final Color? color;
   final bool bar;
+  final double barSize;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,6 +29,8 @@ class FmDislikeButton extends ConsumerWidget {
         : ref.read(fmControllerProvider.notifier).dislike;
     if (bar) {
       return BarIconButton(
+        width: barSize,
+        height: barSize,
         tooltip: '不喜欢',
         icon: CupertinoIcons.heart_slash,
         onPressed: onPressed,

@@ -698,6 +698,13 @@ void main() {
       expect(find.text('Song title'), findsOneWidget);
       expect(find.text('Song artist'), findsNothing);
       expect(tester.getSize(find.byTooltip('评论')), const Size(40, 40));
+      final comment = tester.widget<BadgedIconButton>(
+        find.ancestor(
+          of: find.byTooltip('评论'),
+          matching: find.byType(BadgedIconButton),
+        ),
+      );
+      expect(comment.iconSize, 19);
       expect(
         tester.getRect(find.text('Song title')).bottom,
         lessThanOrEqualTo(tester.getRect(find.byTooltip('评论')).top),

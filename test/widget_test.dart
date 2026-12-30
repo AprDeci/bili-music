@@ -1,3 +1,4 @@
+import 'package:bilimusic/common/util/platform_util.dart';
 import 'package:bilimusic/core/hive/hive_keys.dart';
 import 'package:bilimusic/core/settings/app_settings_store.dart';
 import 'package:bilimusic/feature/favorites/domain/favorites_state.dart';
@@ -95,6 +96,26 @@ void main() {
       );
       await tester.pump();
       final style = find.byTooltip('播放器风格');
+      final Offset play = tester.getCenter(find.byTooltip('播放'));
+      void checkRow(List<String> labels, double step) {
+        final centers = labels
+            .map((label) => tester.getCenter(find.byTooltip(label).last))
+            .toList();
+        for (int i = 0; i < centers.length; i++) {
+          expect(centers[i].dy, play.dy, reason: labels[i]);
+          expect(centers[i].dx, centers.first.dx + i * step, reason: labels[i]);
+        }
+      }
+
+      checkRow(['收起播放页', '我喜欢', '评论', '分享'], 40);
+      checkRow(['播放模式', '上一首', '播放', '下一首', '音量'], 48);
+      checkRow([
+        '播放器风格',
+        if (PlatformUtil.isDesktopLyricsSupported) '开启桌面歌词',
+        '音质',
+        '选择分 P',
+        '播放队列',
+      ], 40);
       expect(
         tester
             .widget<KubaiLineIcon>(

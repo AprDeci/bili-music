@@ -201,13 +201,12 @@ class _TrackSection extends StatelessWidget {
                     isActive: isFavorite,
                   ),
                   const FmDislikeButton(bar: true),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 5),
                   BadgedIconButton(
-                    noBadgeIcon: const Center(
-                      child: KubaiLineIcon(
-                        KubaiLineIcons.messageSquareText,
-                        size: 19,
-                      ),
+                    iconSize: 19,
+                    enabledColor: theme.colorScheme.onSurfaceVariant,
+                    noBadgeIcon: const KubaiLineIcon(
+                      KubaiLineIcons.messageSquareText,
                     ),
                     badgeIcon: const BmIcon.commentBadge(),
                     badge: formatCommentBadgeCount(item?.replyCount),
