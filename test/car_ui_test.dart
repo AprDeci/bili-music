@@ -508,6 +508,7 @@ void main() {
               listeningProgressControllerProvider.overrideWithValue(
                 const ListeningState(),
               ),
+              favoritesControllerProvider.overrideWith(_Favorites.new),
               playerControllerProvider.overrideWith(_Player.new),
               playerDisplayProvider.overrideWithValue(
                 const PlayerDisplayInfo(title: '音乐'),
@@ -589,6 +590,7 @@ void main() {
         listeningProgressControllerProvider.overrideWithValue(
           const ListeningState(),
         ),
+        favoritesControllerProvider.overrideWith(_Favorites.new),
         playerControllerProvider.overrideWith(_Player.new),
         playerDisplayProvider.overrideWithValue(
           const PlayerDisplayInfo(title: '音乐'),
@@ -857,6 +859,7 @@ void main() {
         listeningProgressControllerProvider.overrideWithValue(
           const ListeningState(),
         ),
+        favoritesControllerProvider.overrideWith(_Favorites.new),
         playerControllerProvider.overrideWith(_Player.new),
         playerDisplayProvider.overrideWithValue(
           const PlayerDisplayInfo(title: '音乐'),
@@ -1070,6 +1073,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          favoritesControllerProvider.overrideWith(_Favorites.new),
           playerControllerProvider.overrideWith(_Player.new),
           playerDisplayProvider.overrideWithValue(
             const PlayerDisplayInfo(title: '音乐'),
@@ -1241,6 +1245,7 @@ void main() {
           ProviderScope(
             overrides: [
               playerCoverColorControllerProvider.overrideWith(() => cover),
+              favoritesControllerProvider.overrideWith(_Favorites.new),
               playerControllerProvider.overrideWith(_Player.new),
               playerDisplayProvider.overrideWithValue(
                 const PlayerDisplayInfo(title: '音乐'),
@@ -1307,6 +1312,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            favoritesControllerProvider.overrideWith(_Favorites.new),
             playerControllerProvider.overrideWith(_Player.new),
             playerDisplayProvider.overrideWithValue(
               const PlayerDisplayInfo(title: '音乐'),
@@ -1342,10 +1348,12 @@ void main() {
       expect(leftPanel.top - content.top, closeTo(8 * scale, 0.01));
       expect(content.bottom - leftPanel.bottom, closeTo(24 * scale, 0.01));
       final Rect progress = tester.getRect(find.byTooltip('播放进度'));
-      for (final label in ['手动匹配歌词', '歌词偏移']) {
+      expect(find.byTooltip('不喜欢'), findsNothing);
+      for (final label in ['手动匹配歌词', '歌词偏移', '我喜欢']) {
         final Finder button = find.byTooltip(label);
         expect(button.hitTestable(), findsOneWidget);
         final Rect bounds = tester.getRect(button);
+        expect(bounds.center.dy, tester.getCenter(find.byTooltip('歌词偏移')).dy);
         expect(bounds.bottom, lessThanOrEqualTo(progress.top));
         expect(bounds.shortestSide, greaterThanOrEqualTo(56));
       }
@@ -1373,6 +1381,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          favoritesControllerProvider.overrideWith(_Favorites.new),
           playerControllerProvider.overrideWith(_Player.new),
           playerDisplayProvider.overrideWithValue(
             const PlayerDisplayInfo(title: '音乐'),
@@ -1635,6 +1644,10 @@ void main() {
     final artwork = tester.getRect(find.byType(PlayerArtworkFrame));
     final title = tester.getRect(find.text('旅途中的音乐'));
     final slider = tester.getRect(find.byType(Slider));
+    final like = tester.getRect(find.byTooltip('我喜欢'));
+    expect(find.byTooltip('不喜欢'), findsNothing);
+    expect(like.center.dy, title.center.dy);
+    expect(like.left, greaterThanOrEqualTo(title.right));
     expect(title.left, closeTo(artwork.left, 0.01));
     expect(slider.left, closeTo(artwork.left, 0.01));
     expect(slider.right, closeTo(artwork.right, 0.01));

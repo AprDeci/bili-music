@@ -421,11 +421,19 @@ class _CarPlayerPageState extends ConsumerState<CarPlayerPage> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    if (state.currentItem != null)
-                      PlayerLyricToolbar(
-                        item: state.currentItem!,
-                        activeColor: coverColor,
-                        carMode: true,
+                    if (state.currentItem case final item?)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Expanded(
+                            child: PlayerLyricToolbar(
+                              item: item,
+                              activeColor: coverColor,
+                              carMode: true,
+                            ),
+                          ),
+                          CarTrackActions(item: item),
+                        ],
                       ),
                     Hero(
                       tag: 'car-player-controls',
