@@ -109,7 +109,7 @@ void main() {
         }
       }
 
-      checkRow(['收起播放页', '我喜欢', '评论', '分享'], 40);
+      checkRow(['收起播放页', '我喜欢', '添加到歌单', '评论', '分享'], 40);
       checkRow(['播放模式', '上一首', '播放', '下一首', '音量'], 48);
       checkRow([
         '播放器风格',
@@ -126,6 +126,11 @@ void main() {
             .icon,
         KubaiLineIcons.disc,
       );
+      await tester.tap(find.byTooltip('添加到歌单'));
+      await tester.pumpAndSettle();
+      expect(find.text('添加 1 首到歌单'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       await tester.tap(style);
       await tester.pumpAndSettle();
       expect(find.text('经典'), findsOneWidget);

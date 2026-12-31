@@ -6,9 +6,11 @@ import 'package:bilimusic/core/bili/session/bili_session_controller.dart';
 import 'package:bilimusic/feature/download/data/download_repository.dart';
 import 'package:bilimusic/feature/download/domain/download_task.dart';
 import 'package:bilimusic/feature/download/domain/downloaded_track.dart';
+import 'package:bilimusic/feature/download/logic/download_worker.dart';
 import 'package:bilimusic/feature/player/data/bili_player_repository.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_audio_quality_preference.dart';
+import 'package:bilimusic/feature/player/logic/playback/audio_cache_provider.dart';
 import 'package:bilimusic/feature/player/logic/playback/player_audio_quality_preference_logic.dart';
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -20,12 +22,14 @@ class DownloadState {
     this.tracks = const <DownloadedTrack>[],
     this.tasks = const <String, DownloadTask>{},
     this.totalBytes = 0,
+    this.queueRevision = 0,
     this.errorMessage,
   });
 
   final List<DownloadedTrack> tracks;
   final Map<String, DownloadTask> tasks;
   final int totalBytes;
+  final int queueRevision;
   final String? errorMessage;
 
   bool contains(String contentId) {
@@ -51,11 +55,15 @@ class DownloadState {
     List<DownloadedTrack>? tracks,
     Map<String, DownloadTask>? tasks,
     int? totalBytes,
+    bool progressOnly = false,
   }) {
     return DownloadState(
       tracks: tracks ?? this.tracks,
       tasks: tasks ?? this.tasks,
       totalBytes: totalBytes ?? this.totalBytes,
+      queueRevision: tasks == null || progressOnly
+          ? queueRevision
+          : queueRevision + 1,
       errorMessage: errorMessage,
     );
   }
@@ -66,16 +74,22 @@ class DownloadController extends _$DownloadController {
   final AppLogger _logger = AppLogger('DownloadController');
   Future<void> _mutations = Future<void>.value();
   bool _enabled = false;
-  bool _draining = false;
-  CancelToken? _activeToken;
-  String? _activeContentId;
+  final Map<String, CancelToken> _active = {};
+  late DownloadRepository _repository;
 
-  DownloadRepository get _repository => ref.read(downloadRepositoryProvider);
+  int get concurrentDownloads => 2;
 
   @override
   DownloadState build() {
-    ref.onDispose(() => _activeToken?.cancel());
     try {
+      _repository = ref.watch(downloadRepositoryProvider);
+      if (!_repository.usesNativeTasks) {
+        ref.onDispose(() {
+          for (final token in _active.values) {
+            token.cancel('pause');
+          }
+        });
+      }
       return _loadState();
     } on Object {
       _logger.w('download queue could not be loaded');
@@ -107,6 +121,32 @@ class DownloadController extends _$DownloadController {
   }
 
   Future<void> initialize() async {
+    if (state.errorMessage != null) return;
+    if (state.tracks.isNotEmpty) {
+      await _mutate(() async {
+        final valid = <DownloadedTrack>[];
+        for (final track in state.tracks) {
+          try {
+            final current = await _repository.validTrack(track);
+            if (current == null) {
+              await _repository.forget(track.contentId);
+            } else {
+              valid.add(current);
+            }
+          } on Object {
+            valid.add(track);
+            _logger.w('download verification unavailable');
+          }
+        }
+        if (ref.mounted) {
+          state = state.copyWith(
+            tracks: valid,
+            totalBytes: _totalBytesOf(valid),
+          );
+        }
+      });
+    }
+    if (!ref.mounted) return;
     _enabled = true;
     _start();
   }
@@ -119,20 +159,33 @@ class DownloadController extends _$DownloadController {
   Future<int> downloadAll(List<PlayableItem> items) async {
     final int added = await _mutate(() async {
       final Map<String, DownloadTask> tasks = Map.of(state.tasks);
+      final existing = {
+        for (final track in state.tracks) track.contentId: track,
+      };
       int count = 0;
       for (final PlayableItem item in items) {
         if (!item.hasIdentity || (item.page != null && item.page! <= 0)) {
-          throw ArgumentError('歌曲信息无效，无法下载');
-        }
-        if (state.contains(item.contentId) ||
-            (tasks[item.contentId]?.isActive ?? false)) {
+          if (items.length == 1) throw ArgumentError('歌曲信息无效，无法下载');
           continue;
+        }
+        if (tasks[item.contentId]?.isActive ?? false) continue;
+        if (existing[item.contentId] case final DownloadedTrack track) {
+          if (await _repository.validTrack(track) != null) continue;
+          await _repository.forget(item.contentId);
+          existing.remove(item.contentId);
         }
         tasks.remove(item.contentId);
         tasks[item.contentId] = DownloadTask(item: item);
         count++;
       }
       if (count > 0) {
+        if (existing.length != state.tracks.length) {
+          final tracks = existing.values.toList();
+          state = state.copyWith(
+            tracks: tracks,
+            totalBytes: _totalBytesOf(tracks),
+          );
+        }
         await _saveTasks(tasks);
       }
       return count;
@@ -147,16 +200,49 @@ class DownloadController extends _$DownloadController {
       return;
     }
     final DownloadTask task = state.tasks[contentId]!;
-    if (_activeContentId != contentId) {
+    final token = _active[contentId];
+    if (token == null || token.isCancelled) {
       await _repository.discardPartial(task.item);
     }
     final Map<String, DownloadTask> tasks = Map.of(state.tasks)
       ..remove(contentId);
     await _saveTasks(tasks);
-    if (_activeContentId == contentId) {
-      _activeToken?.cancel();
-    }
+    token?.cancel();
   });
+
+  Future<void> pause(String contentId) => _setPaused(true, contentId);
+  Future<void> resume(String contentId) => _setPaused(false, contentId);
+  Future<void> pauseAll() => _setPaused(true);
+  Future<void> resumeAll() => _setPaused(false);
+
+  Future<void> _setPaused(bool paused, [String? contentId]) async {
+    await _mutate(() async {
+      final tasks = Map.of(state.tasks);
+      final changed = <String>[];
+      for (final task in state.tasks.values) {
+        if (contentId != null && task.contentId != contentId) continue;
+        if (!task.isActive ||
+            (task.status == DownloadTaskStatus.paused) == paused) {
+          continue;
+        }
+        changed.add(task.contentId);
+        tasks[task.contentId] = task.copyWith(
+          status: paused
+              ? DownloadTaskStatus.paused
+              : DownloadTaskStatus.queued,
+          errorMessage: null,
+        );
+      }
+      if (changed.isEmpty) return;
+      await _saveTasks(tasks);
+      if (paused) {
+        for (final key in changed) {
+          _active[key]?.cancel('pause');
+        }
+      }
+    });
+    if (!paused) _start();
+  }
 
   Future<bool> retry(String contentId) async {
     final DownloadTask? task = state.tasks[contentId];
@@ -227,43 +313,28 @@ class DownloadController extends _$DownloadController {
   }
 
   void _start() {
-    if (!_enabled || _draining || !ref.mounted || state.errorMessage != null) {
+    if (!_enabled || !ref.mounted || state.errorMessage != null) {
       return;
     }
-    unawaited(_drain());
-  }
-
-  Future<void> _drain() async {
-    _draining = true;
-    try {
-      while (ref.mounted) {
-        DownloadTask? next;
-        for (final DownloadTask task in state.tasks.values) {
-          if (task.status == DownloadTaskStatus.queued) {
-            next = task;
-            break;
-          }
-        }
-        if (next == null) {
-          return;
-        }
-        await _runDownload(next);
+    for (final task in state.tasks.values) {
+      if (_active.length >= concurrentDownloads) return;
+      if (task.status != DownloadTaskStatus.queued ||
+          _active.containsKey(task.contentId)) {
+        continue;
       }
-    } finally {
-      _draining = false;
+      final token = CancelToken();
+      _active[task.contentId] = token;
+      unawaited(_runDownload(task, token));
     }
   }
 
-  Future<void> _runDownload(DownloadTask task) async {
+  Future<void> _runDownload(DownloadTask task, CancelToken token) async {
     final String contentId = task.contentId;
-    final CancelToken token = CancelToken();
     try {
       final bool claimed = await _mutate(() async {
         if (!identical(state.tasks[contentId], task)) {
           return false;
         }
-        _activeContentId = contentId;
-        _activeToken = token;
         state = state.copyWith(
           tasks: Map<String, DownloadTask>.of(state.tasks)
             ..[contentId] = task.copyWith(status: DownloadTaskStatus.running),
@@ -273,44 +344,54 @@ class DownloadController extends _$DownloadController {
       if (!claimed || !ref.mounted || token.isCancelled) {
         return;
       }
-      await _repository.discardPartial(task.item);
-      if (!ref.mounted || token.isCancelled) {
-        return;
-      }
-      final BiliSession? session = ref.read(biliSessionControllerProvider);
       final PlayerAudioQualityPreference preference = ref.read(
         playerAudioQualityPreferenceLogicProvider,
       );
-      final PlayerLoadResult result = await Future.any<PlayerLoadResult>([
-        ref
-            .read(biliPlayerRepositoryProvider)
-            .resolveAudioStream(
-              task.item,
-              session: session,
-              qualityPreference: preference,
-            ),
-        token.whenCancel.then((error) => throw error),
-      ]);
-      if (!ref.mounted || token.isCancelled) {
-        return;
-      }
-      final DownloadedTrack track = await _repository.downloadTrack(
-        item: result.item,
-        stream: result.audioStream,
+      final clock = Stopwatch()..start();
+      final DownloadedTrack track = await DownloadWorker(
+        repository: _repository,
+        item: task.item,
         cancelToken: token,
-        onProgress: (int received, int total) {
-          _updateProgress(contentId, token, received, total);
+        resolve: () {
+          final BiliSession? session = ref.read(biliSessionControllerProvider);
+          return ref
+              .read(biliPlayerRepositoryProvider)
+              .resolveAudioStream(
+                task.item,
+                session: session,
+                qualityPreference: preference,
+              );
         },
-      );
+        lookupCache: (result) => ref
+            .read(playerAudioCacheRepositoryProvider)
+            .completedOrPendingFile(
+              item: result.item,
+              audioStream: result.audioStream,
+            ),
+        onStatus: (message) {
+          if (!ref.mounted || token.isCancelled) return;
+          final current = state.tasks[contentId];
+          if (current == null || current.errorMessage == message) return;
+          state = state.copyWith(
+            tasks: Map.of(state.tasks)
+              ..[contentId] = current.copyWith(errorMessage: message),
+          );
+        },
+        onProgress: (int received, int total) {
+          _updateProgress(contentId, token, received, total, clock);
+        },
+      ).run();
+      if (!ref.mounted) return;
       await _mutate(() async {
         if (token.isCancelled || !state.tasks.containsKey(contentId)) {
           await _repository.remove(track);
           return;
         }
-        final Map<String, DownloadTask> tasks = Map.of(state.tasks)
-          ..remove(contentId);
         try {
-          await _repository.saveTasks(tasks.values.toList(growable: false));
+          await _repository.saveTasks([
+            for (final pending in state.tasks.values)
+              if (pending.contentId != contentId) pending,
+          ]);
         } on Object {
           _logger.w('completed task cleanup could not be persisted');
         }
@@ -324,7 +405,7 @@ class DownloadController extends _$DownloadController {
         state = state.copyWith(
           tracks: tracks,
           totalBytes: _totalBytesOf(tracks),
-          tasks: tasks,
+          tasks: Map.of(state.tasks)..remove(contentId),
         );
       });
     } on Object catch (error) {
@@ -335,17 +416,9 @@ class DownloadController extends _$DownloadController {
         if (token.isCancelled || !state.tasks.containsKey(contentId)) {
           return;
         }
-        final String message = switch (error) {
-          DioException(type: DioExceptionType.connectionTimeout) ||
-          DioException(
-            type: DioExceptionType.receiveTimeout,
-          ) => '下载超时，请检查网络后重试',
-          DioException(type: DioExceptionType.connectionError) =>
-            '网络连接失败，请检查网络后重试',
-          _ => '下载失败，请检查网络、登录状态或存储空间后重试',
-        };
+        final String message = DownloadWorker.message(error).text;
         final Map<String, DownloadTask> tasks = Map.of(state.tasks)
-          ..[contentId] = task.copyWith(
+          ..[contentId] = state.tasks[contentId]!.copyWith(
             status: DownloadTaskStatus.failed,
             errorMessage: message,
           );
@@ -354,7 +427,7 @@ class DownloadController extends _$DownloadController {
         } on Object {
           if (ref.mounted) {
             state = state.copyWith(
-              tasks: tasks
+              tasks: Map.of(state.tasks)
                 ..[contentId] = tasks[contentId]!.copyWith(
                   errorMessage: '$message（队列保存失败）',
                 ),
@@ -364,10 +437,24 @@ class DownloadController extends _$DownloadController {
         }
       });
     } finally {
-      if (identical(_activeToken, token)) {
-        _activeToken = null;
-        _activeContentId = null;
+      if (ref.mounted) {
+        final current = state.tasks[contentId];
+        if (current == null ||
+            (token.isCancelled && token.cancelError?.error != 'pause') ||
+            (current.status == DownloadTaskStatus.failed &&
+                !_repository.usesNativeTasks)) {
+          try {
+            await _repository.cleanAfterAttempt(
+              task.item,
+              preserveResume: current?.status == DownloadTaskStatus.failed,
+            );
+          } on Object {
+            _logger.w('download cleanup failed');
+          }
+        }
       }
+      _active.remove(contentId);
+      _start();
     }
   }
 
@@ -376,20 +463,27 @@ class DownloadController extends _$DownloadController {
     CancelToken token,
     int received,
     int total,
+    Stopwatch clock,
   ) {
-    if (!ref.mounted || token.isCancelled || !identical(_activeToken, token)) {
+    if (!ref.mounted ||
+        token.isCancelled ||
+        !identical(_active[contentId], token)) {
       return;
     }
     final DownloadTask? task = state.tasks[contentId];
     if (task == null || task.status != DownloadTaskStatus.running) {
       return;
     }
-    if (task.receivedBytes ~/ 65536 == received ~/ 65536 &&
+    if (clock.elapsedMilliseconds < 250 &&
+        task.receivedBytes > 0 &&
         task.totalBytes == total &&
+        received >= task.receivedBytes &&
         received != total) {
       return;
     }
+    clock.reset();
     state = state.copyWith(
+      progressOnly: true,
       tasks: Map<String, DownloadTask>.of(state.tasks)
         ..[contentId] = task.copyWith(
           receivedBytes: received,

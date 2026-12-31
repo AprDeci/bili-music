@@ -72,10 +72,9 @@ class _DesktopProfileSidebarState extends ConsumerState<DesktopProfileSidebar> {
     );
     final int recentCount = ref.watch(recentPlaybackControllerProvider).length;
     final int favoriteUpCount = ref.watch(favoriteUpControllerProvider).length;
-    final int downloadCount = ref
-        .watch(downloadControllerProvider)
-        .tracks
-        .length;
+    final int downloadCount = ref.watch(
+      downloadControllerProvider.select((state) => state.tracks.length),
+    );
     final bool isLikedSelected =
         widget.currentLocation ==
         '/profile/favorites/${FavoriteCollection.likedCollectionId}';

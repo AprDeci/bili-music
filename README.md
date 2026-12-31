@@ -10,11 +10,15 @@ flutter 制作的 B站音乐客户端
 - 多平台支持
 - etc...
 
-## 图片
+## 界面预览
 
-![showcase](https://github.com/AprDeci/bili-music/blob/main/pics/mobileShowcase.webp)
+![移动端：首页、收藏夹、沉浸式播放器和歌词](pics/showcase/01-mobile.webp)
 
-![showcase_desktop](https://github.com/AprDeci/bili-music/blob/main/pics/desktop/v1.5.0.jpeg)
+![播放器风格：经典、彩胶和沉浸式](pics/showcase/02-players.webp)
+
+![车机 UI：首页和全屏播放器](pics/showcase/03-car.webp)
+
+![桌面端：首页和彩胶播放器](pics/showcase/04-desktop.webp)
 
 ## 支持平台
 📱 Android

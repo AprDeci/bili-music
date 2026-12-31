@@ -16,6 +16,7 @@ import 'package:bilimusic/feature/player/domain/player_state.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_provider.dart';
 import 'package:bilimusic/feature/player/logic/lyrics/desktop_lyrics_controller.dart';
+import 'package:bilimusic/feature/player/ui/desktop/components/add_to_playlist_button.dart';
 import 'package:bilimusic/feature/player/ui/desktop/components/quality_attach.dart';
 import 'package:bilimusic/feature/player/ui/desktop/components/play_pause_button.dart';
 import 'package:bilimusic/feature/player/ui/desktop/components/queue_mode_attach.dart';
@@ -205,6 +206,7 @@ class _TrackSection extends StatelessWidget {
                     isActive: isFavorite,
                   ),
                   const FmDislikeButton(bar: true),
+                  DesktopAddToPlaylistButton(item: item, iconSize: 18),
                   const SizedBox(width: 5),
                   BadgedIconButton(
                     iconSize: 19,

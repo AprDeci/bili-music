@@ -423,6 +423,35 @@ void main() {
           0.5,
         );
         expect(find.byType(CommonCachedImage), findsNWidgets(3));
+        final waitingRow = find.byKey(ValueKey<String>(_queuedItem.contentId));
+        final unchanged = tester.widget<ListTile>(waitingRow);
+        controller.updateProgress('running', 60, '等待网络恢复');
+        await tester.pump();
+        expect(find.textContaining('等待网络恢复 · 60 B / 100 B'), findsOneWidget);
+        expect(tester.widget<ListTile>(waitingRow), same(unchanged));
+        final runningRow = find.byKey(ValueKey<String>(_item.contentId));
+        await tester.tap(
+          find.descendant(of: runningRow, matching: find.byTooltip('暂停下载')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.textContaining('已暂停 · 60 B / 100 B'), findsOneWidget);
+        expect(find.byTooltip('全部继续'), findsOneWidget);
+        expect(find.byTooltip('全部暂停'), findsOneWidget);
+        await tester.tap(
+          find.descendant(of: runningRow, matching: find.byTooltip('继续下载')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byTooltip('继续下载'), findsNothing);
+        await tester.tap(find.byTooltip('全部暂停'));
+        await tester.pumpAndSettle();
+        expect(find.byTooltip('继续下载'), findsNWidgets(2));
+        expect(find.byTooltip('重试下载'), findsOneWidget);
+        expect(find.byTooltip('全部暂停'), findsNothing);
+        await tester.tap(find.byTooltip('全部继续'));
+        await tester.pumpAndSettle();
+        expect(find.byTooltip('暂停下载'), findsNWidgets(2));
+        expect(find.byTooltip('重试下载'), findsOneWidget);
+        expect(find.byTooltip('全部继续'), findsNothing);
         for (final item in <PlayableItem>[_queuedItem, _item]) {
           await tester.tap(
             find.descendant(
@@ -439,6 +468,26 @@ void main() {
       });
     }
   }
+
+  testWidgets('paused downloads keep a visible, non-animated queue entry', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const DownloadState(
+        tasks: {
+          'paused': DownloadTask(
+            item: _item,
+            status: DownloadTaskStatus.paused,
+          ),
+        },
+      ),
+    );
+    expect(find.text('已暂停 1 首歌曲'), findsOneWidget);
+    expect(find.text('正在下载 1 首歌曲'), findsNothing);
+    expect(find.text('还没有下载的歌曲'), findsNothing);
+    expect(findLineIcon(KubaiLineIcons.pause), findsOneWidget);
+  });
 
   testWidgets('failed-only tasks stay discoverable and retry or cancel', (
     tester,
@@ -614,6 +663,38 @@ class _DownloadController extends DownloadController {
     if (failActions) throw StateError('storage unavailable');
   }
 
+  void _setPaused(bool paused, [String? contentId]) {
+    _checkFailure();
+    state = state.copyWith(
+      tasks: state.tasks.map((key, task) {
+        if (!task.isActive ||
+            (contentId != null && task.contentId != contentId)) {
+          return MapEntry(key, task);
+        }
+        return MapEntry(
+          key,
+          task.copyWith(
+            status: paused
+                ? DownloadTaskStatus.paused
+                : DownloadTaskStatus.queued,
+          ),
+        );
+      }),
+    );
+  }
+
+  @override
+  Future<void> pause(String contentId) async => _setPaused(true, contentId);
+
+  @override
+  Future<void> resume(String contentId) async => _setPaused(false, contentId);
+
+  @override
+  Future<void> pauseAll() async => _setPaused(true);
+
+  @override
+  Future<void> resumeAll() async => _setPaused(false);
+
   @override
   Future<void> cancel(String contentId) async {
     _checkFailure();
@@ -643,7 +724,24 @@ class _DownloadController extends DownloadController {
   @override
   DownloadState build() => initialState;
 
-  void replace(DownloadState next) => state = next;
+  void replace(DownloadState next) => state = state.copyWith(
+    tracks: next.tracks,
+    tasks: next.tasks,
+    totalBytes: next.totalBytes,
+  );
+
+  void updateProgress(String id, int bytes, String message) {
+    state = DownloadState(
+      queueRevision: state.queueRevision,
+      tasks: {
+        ...state.tasks,
+        id: state.tasks[id]!.copyWith(
+          receivedBytes: bytes,
+          errorMessage: message,
+        ),
+      },
+    );
+  }
 
   @override
   Future<void> removeTrack(DownloadedTrack track) async {

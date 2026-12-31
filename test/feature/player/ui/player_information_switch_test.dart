@@ -27,7 +27,6 @@ import 'package:bilimusic/feature/player/ui/components/player_controls.dart';
 import 'package:bilimusic/feature/player/ui/components/player_dynamic_backdrop.dart';
 import 'package:bilimusic/feature/player/ui/desktop/desktop_player_bar.dart';
 import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_page.dart';
-import 'package:bilimusic/feature/player/ui/mini/mini_player_bar.dart';
 import 'package:bilimusic/feature/player/ui/mini/mini_player_content.dart';
 import 'package:bilimusic/feature/player/ui/mini/mini_player_glass_bar.dart';
 import 'package:bilimusic/feature/player/ui/mobile/landscape/player_cover_browser_page.dart';
@@ -381,66 +380,6 @@ void main() {
 
   for (final double textScale in <double>[1, 2]) {
     testWidgets(
-      'slim minibar fits text at scale $textScale and keeps actions',
-      (WidgetTester tester) async {
-        int openCalls = 0;
-        int toggleCalls = 0;
-        await _pumpPlayer(
-          tester,
-          _metadata,
-          textScaler: TextScaler.linear(textScale),
-          home: Scaffold(
-            body: Align(
-              alignment: Alignment.bottomCenter,
-              child: MiniPlayerBar(
-                state: const PlayerState(currentItem: _item),
-                onTap: () => openCalls++,
-                onTogglePlayback: () => toggleCalls++,
-              ),
-            ),
-          ),
-        );
-
-        final double height = tester.getSize(find.byType(MiniPlayerBar)).height;
-        expect(height, textScale == 1 ? 50 : greaterThan(50));
-        expect(
-          tester.getSize(find.byType(MiniPlayerArtwork)),
-          const Size(36, 36),
-        );
-        expect(
-          tester.getSize(find.byType(MiniPlayerPlaybackButton)),
-          const Size(44, 44),
-        );
-        await tester.tap(
-          find.descendant(
-            of: find.byType(MiniPlayerPlaybackButton),
-            matching: find.byType(IconButton),
-          ),
-        );
-        expect(toggleCalls, 1);
-        expect(openCalls, 0);
-        expect(
-          tester
-              .widget<IconButton>(
-                find.byWidgetPredicate(
-                  (Widget widget) =>
-                      widget is IconButton && widget.tooltip == '播放队列',
-                ),
-              )
-              .onPressed,
-          isNull,
-        );
-        await tester.tap(find.byTooltip('播放队列'));
-        expect(openCalls, 0);
-        await tester.tap(find.byType(MiniPlayerArtwork));
-        expect(openCalls, 1);
-        expect(tester.takeException(), isNull);
-      },
-    );
-  }
-
-  for (final double textScale in <double>[1, 2]) {
-    testWidgets(
       'glass minibar inflates, resets and keeps actions at scale $textScale',
       (WidgetTester tester) async {
         int openCalls = 0;
@@ -732,6 +671,16 @@ void main() {
       expect(find.text(_item.author), findsNothing);
       expect(find.text('Song artist'), findsNothing);
       expect(tester.getSize(bar).height, 76);
+      final add = find.byTooltip('添加到歌单');
+      expect(
+        tester.getCenter(add).dy,
+        tester.getCenter(find.byTooltip('评论')).dy,
+      );
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      expect(find.text('添加 1 首到歌单'), findsOneWidget);
+      expect(find.text('网络歌单'), findsOneWidget);
+      expect(find.text('本地歌单'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

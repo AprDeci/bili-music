@@ -11,7 +11,6 @@ import 'package:bilimusic/feature/recent/domain/recent_playback_entry.dart';
 import 'package:bilimusic/feature/recent/logic/recent_playback_controller.dart';
 import 'package:bilimusic/feature/search/domain/search_state.dart';
 import 'package:bilimusic/feature/search/logic/search_controller.dart';
-import 'package:bilimusic/feature/setting/logic/appearance_setting_logic.dart';
 import 'package:bilimusic/feature/up/domain/favorite_up.dart';
 import 'package:bilimusic/feature/up/logic/favorite_up_controller.dart';
 import 'package:bilimusic/feature/updater/logic/update_checker.dart';
@@ -125,7 +124,6 @@ Future<void> _pumpShell(WidgetTester tester, {required bool wide}) async {
       overrides: [
         playerControllerProvider.overrideWith(_Player.new),
         playerDisplayProvider.overrideWithValue(const PlayerDisplayInfo()),
-        appearanceSettingLogicProvider.overrideWithValue(false),
         desktopLyricsControllerProvider.overrideWithValue(false),
         biliSessionControllerProvider.overrideWithValue(null),
         favoritesControllerProvider.overrideWith(_Favorites.new),

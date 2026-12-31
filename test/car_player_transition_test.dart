@@ -1,5 +1,8 @@
 import 'package:bilimusic/core/layout/app_layout.dart';
 import 'package:bilimusic/core/theme/car_theme.dart';
+import 'package:bilimusic/feature/favorites/domain/favorites_state.dart';
+import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
+import 'package:bilimusic/feature/fm/logic/fm_controller.dart';
 import 'package:bilimusic/feature/metadata/domain/metadata_state.dart';
 import 'package:bilimusic/feature/metadata/logic/metadata_controller.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
@@ -48,9 +51,13 @@ void main() {
         ],
       );
       addTearDown(router.dispose);
+      final fm = _Fm();
+      final favorites = _Favorites();
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            favoritesControllerProvider.overrideWith(() => favorites),
+            fmControllerProvider.overrideWith(() => fm),
             playerControllerProvider.overrideWith(_Player.new),
             playerDisplayProvider.overrideWithValue(
               const PlayerDisplayInfo(title: '音乐', artist: '歌手'),
@@ -79,6 +86,20 @@ void main() {
       );
       expect(artworkHero, findsOneWidget);
       expect(controlsHero, findsOneWidget);
+      void checkActions(Finder leading) {
+        final left = tester.getRect(leading);
+        final dislike = tester.getRect(find.byTooltip('不喜欢'));
+        final like = tester.getRect(find.byTooltip('我喜欢'));
+        expect(dislike.center.dy, closeTo(left.center.dy, 0.01));
+        expect(like.center.dy, closeTo(left.center.dy, 0.01));
+        expect(dislike.left, greaterThanOrEqualTo(left.right - 0.01));
+        expect(like.left, greaterThanOrEqualTo(dislike.right - 0.01));
+      }
+
+      checkActions(find.text('音乐'));
+      await tester.tap(find.byTooltip('我喜欢'));
+      expect(favorites.likedItem, _item);
+      expect(fm.dislikes, 0);
       final source = tester.getRect(find.byType(PlayerArtworkFrame));
       final sourceControls = tester.getRect(find.byType(CarPlayerControls));
       expect(
@@ -108,6 +129,9 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.pumpAndSettle();
       expect(find.byType(CarPlayerPage), findsOneWidget);
+      checkActions(find.byTooltip('歌词偏移'));
+      await tester.tap(find.byTooltip('不喜欢'));
+      expect(fm.dislikes, 1);
       final pageContext = tester.element(find.byType(CarPlayerPage));
       final route = ModalRoute.of(pageContext)!;
       expect(route, isA<MaterialPageRoute<void>>());
@@ -163,6 +187,39 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+}
+
+class _Favorites extends FavoritesController {
+  PlayableItem? likedItem;
+
+  @override
+  FavoritesState build() => const FavoritesState();
+
+  @override
+  Future<bool> toggleLiked(PlayableItem item) async {
+    likedItem = item;
+    return true;
+  }
+}
+
+class _Fm extends FmController {
+  int dislikes = 0;
+
+  @override
+  FmState build() => (
+    track: _item,
+    active: true,
+    playing: true,
+    busy: false,
+    hasSession: true,
+    boosted: false,
+    diagnostics: '',
+  );
+
+  @override
+  Future<void> dislike() async {
+    dislikes++;
+  }
 }
 
 class _Player extends PlayerController {

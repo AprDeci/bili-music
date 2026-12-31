@@ -4,7 +4,29 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'download_task.freezed.dart';
 
-enum DownloadTaskStatus { queued, running, failed }
+enum DownloadTaskStatus { queued, running, paused, failed }
+
+enum DownloadMessage {
+  timeout('下载超时，请检查网络后重试'),
+  network('网络连接失败，请检查网络后重试'),
+  storage('写入失败，请检查存储空间和目录权限'),
+  unavailable('无法获取音频，请检查内容是否可用'),
+  unauthorized('无法访问音频，请检查登录状态和访问权限'),
+  limited('请求过于频繁，请稍后重试'),
+  invalid('音频文件不完整或格式异常，请重试'),
+  server('音频服务器响应异常，请稍后重试'),
+  unknown('下载失败，请重试');
+
+  const DownloadMessage(this.text);
+  final String text;
+
+  static String safe(String? value) {
+    if (value == '下载失败，请检查网络、登录状态或存储空间后重试') return value!;
+    return values
+        .firstWhere((e) => e.text == value, orElse: () => unknown)
+        .text;
+  }
+}
 
 @freezed
 abstract class DownloadTask with _$DownloadTask {
@@ -23,9 +45,7 @@ abstract class DownloadTask with _$DownloadTask {
   double? get progress =>
       totalBytes <= 0 ? null : (receivedBytes / totalBytes).clamp(0.0, 1.0);
 
-  bool get isActive =>
-      status == DownloadTaskStatus.queued ||
-      status == DownloadTaskStatus.running;
+  bool get isActive => status != DownloadTaskStatus.failed;
 
   Map<String, Object?> toJson() => <String, Object?>{
     'item': <String, Object?>{
@@ -45,13 +65,7 @@ abstract class DownloadTask with _$DownloadTask {
     'totalBytes': totalBytes,
     'errorMessage': status != DownloadTaskStatus.failed
         ? null
-        : const <String>{
-            '下载超时，请检查网络后重试',
-            '网络连接失败，请检查网络后重试',
-            '下载失败，请检查网络、登录状态或存储空间后重试',
-          }.contains(errorMessage)
-        ? errorMessage
-        : '下载失败，请重试',
+        : DownloadMessage.safe(errorMessage),
   };
 
   static DownloadTask? fromJson(Object? value) {
@@ -67,6 +81,7 @@ abstract class DownloadTask with _$DownloadTask {
       final int? page = json['page'] as int?;
       final int receivedBytes = value['receivedBytes'] as int? ?? 0;
       final int totalBytes = value['totalBytes'] as int? ?? 0;
+      final String? errorMessage = value['errorMessage'] as String?;
       if (aid < 0 ||
           (aid == 0 && bvid.isEmpty) ||
           (cid != null && cid < 0) ||
@@ -96,7 +111,9 @@ abstract class DownloadTask with _$DownloadTask {
         ),
         receivedBytes: receivedBytes,
         totalBytes: totalBytes,
-        errorMessage: value['errorMessage'] as String?,
+        errorMessage: value['status'] == DownloadTaskStatus.failed.name
+            ? DownloadMessage.safe(errorMessage)
+            : null,
       );
     } on Object {
       return null;

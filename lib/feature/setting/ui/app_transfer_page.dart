@@ -13,7 +13,6 @@ import 'package:bilimusic/feature/player/logic/playback/player_settings_logic.da
 import 'package:bilimusic/feature/setting/data/webdav_repository.dart';
 import 'package:bilimusic/feature/setting/domain/app_import_preview.dart';
 import 'package:bilimusic/feature/setting/domain/webdav_config.dart';
-import 'package:bilimusic/feature/setting/logic/appearance_setting_logic.dart';
 import 'package:bilimusic/feature/setting/logic/app_transfer_controller.dart';
 import 'package:bilimusic/feature/setting/logic/webdav_logic.dart';
 import 'package:file_picker/file_picker.dart';
@@ -516,7 +515,6 @@ class _AppTransferPageState extends ConsumerState<AppTransferPage> {
       return;
     }
     ref.invalidate(themeLogicProvider);
-    ref.invalidate(appearanceSettingLogicProvider);
     ref.invalidate(playerSettingsLogicProvider);
     ref.invalidate(playerAudioQualityPreferenceLogicProvider);
   }

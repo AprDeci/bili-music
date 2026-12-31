@@ -31,11 +31,11 @@ import 'package:bilimusic/feature/player/logic/display/player_cover_color_provid
 import 'package:bilimusic/feature/player/domain/player_display_info.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_provider.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_source_logic.dart';
+import 'package:bilimusic/feature/player/ui/desktop/components/add_to_playlist_button.dart';
 import 'package:bilimusic/feature/player/ui/desktop/components/play_pause_button.dart';
 import 'package:bilimusic/feature/player/ui/desktop/components/player_style_panel.dart';
 import 'package:bilimusic/feature/player/ui/desktop/components/quality_attach.dart';
 import 'package:bilimusic/feature/player/ui/desktop/components/queue_mode_attach.dart';
-import 'package:bilimusic/feature/player/ui/components/player_collection_sheet.dart';
 import 'package:bilimusic/feature/player/ui/components/player_controls.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_metadata.dart';
 import 'package:bilimusic/feature/player/ui/components/player_dynamic_backdrop.dart';
@@ -254,12 +254,6 @@ class _DesktopPlayerPageState extends ConsumerState<DesktopPlayerPage> {
                           item,
                           state.position,
                           display,
-                        ),
-                  onOpenCollectionSheet: item == null
-                      ? null
-                      : () => showPlayerCollectionSheet(
-                          context: context,
-                          item: item,
                         ),
                   onPartTap:
                       item == null ||
@@ -723,7 +717,7 @@ class _DesktopArtwork extends StatelessWidget {
 
 class _DesktopPlayerControlDeck extends StatelessWidget {
   static const double _slot = 40;
-  static const double _sideWidth = 5 * _slot;
+  static const double _sideWidth = 6 * _slot;
 
   const _DesktopPlayerControlDeck({
     this.accent,
@@ -733,7 +727,6 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
     required this.onFavoriteToggle,
     required this.onOpenComments,
     required this.onShare,
-    required this.onOpenCollectionSheet,
     required this.onPartTap,
     required this.onOpenQueue,
     required this.onSelectQuality,
@@ -755,7 +748,6 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
   final VoidCallback? onFavoriteToggle;
   final VoidCallback? onOpenComments;
   final VoidCallback? onShare;
-  final VoidCallback? onOpenCollectionSheet;
   final VoidCallback? onPartTap;
   final VoidCallback onOpenQueue;
   final ValueChanged<int?> onSelectQuality;
@@ -811,6 +803,7 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                         onPressed: onFavoriteToggle,
                       ),
                       const FmDislikeButton(bar: true, barSize: _slot),
+                      DesktopAddToPlaylistButton(item: item, size: _slot),
                       BadgedIconButton(
                         size: _slot,
                         iconSize: 20,

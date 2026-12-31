@@ -42,7 +42,7 @@ final class DownloadControllerProvider
 }
 
 String _$downloadControllerHash() =>
-    r'ad627df84a982970b810d9c5268bafc0a23b86a1';
+    r'18e1d7db3fce8146acf9ab5863dfd6b8d2b4c34b';
 
 abstract class _$DownloadController extends $Notifier<DownloadState> {
   DownloadState build();

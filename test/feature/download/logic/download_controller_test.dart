@@ -1,24 +1,291 @@
 import 'dart:async';
 import 'dart:convert';
-
-import 'package:crypto/crypto.dart';
 import 'dart:io';
 
 import 'package:bilimusic/core/bili/session/bili_session.dart';
 import 'package:bilimusic/core/bili/session/bili_session_controller.dart';
 import 'package:bilimusic/feature/download/data/download_repository.dart';
-import 'package:bilimusic/feature/download/logic/download_controller.dart';
+import 'package:bilimusic/feature/download/data/download_transport.dart';
 import 'package:bilimusic/feature/download/domain/download_task.dart';
-import 'package:dio/dio.dart';
+import 'package:bilimusic/feature/download/logic/download_controller.dart';
+import 'package:bilimusic/feature/player/data/audio_cache_repository.dart';
 import 'package:bilimusic/feature/player/data/bili_player_repository.dart';
 import 'package:bilimusic/feature/player/domain/audio_stream_info.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_audio_quality_preference.dart';
+import 'package:bilimusic/feature/player/logic/playback/audio_cache_provider.dart';
 import 'package:bilimusic/feature/player/logic/playback/player_audio_quality_preference_logic.dart';
+import 'package:crypto/crypto.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('batch skips invalid entries and re-downloads a missing file', () async {
+    final container = await _container();
+    addTearDown(container.dispose);
+    final controller = container.read(downloadControllerProvider.notifier);
+    final invalid = _item().copyWith(aid: 0, bvid: '');
+    expect(await controller.downloadAll([_item(), invalid, _item()]), 1);
+    await _waitFor(
+      () => container.read(downloadControllerProvider).tracks.isNotEmpty,
+    );
+    final track = container.read(downloadControllerProvider).tracks.single;
+    await File(track.filePath).delete();
+    expect(await controller.download(_item()), isTrue);
+    await _waitFor(
+      () => container.read(downloadControllerProvider).tasks.isEmpty,
+    );
+    expect(await File(track.filePath).length(), track.byteLength);
+  });
+
+  test('pause all persists running and waiting items, resume restarts only selected items', () async {
+    final tasks = _MemoryIndexStore();
+    final tokens = <CancelToken>[];
+    final container = await _container(
+      taskStore: tasks,
+      fetcher:
+          ({
+            required url,
+            required savePath,
+            required headers,
+            required cancelToken,
+            onProgress,
+          }) async {
+            tokens.add(cancelToken);
+            if (tokens.length <= 2) {
+              onProgress?.call(2, 3);
+              throw await cancelToken.whenCancel;
+            }
+            await _writeAudio(
+              url: url,
+              savePath: savePath,
+              headers: headers,
+              cancelToken: cancelToken,
+              onProgress: onProgress,
+            );
+          },
+    );
+    addTearDown(container.dispose);
+    final controller = container.read(downloadControllerProvider.notifier);
+    await controller.downloadAll([_item(), _item(page: 2), _item(page: 3)]);
+    await _waitFor(() => tokens.length == 2);
+    await controller.pauseAll();
+    expect(tokens.every((t) => t.cancelError?.error == 'pause'), isTrue);
+    final snapshot = DownloadRepository(
+      _MemoryIndexStore(),
+      taskStore: tasks,
+    ).loadTasks();
+    expect(snapshot, hasLength(3));
+    expect(
+      snapshot.every((t) => t.status == DownloadTaskStatus.paused),
+      isTrue,
+    );
+    expect(snapshot.first.receivedBytes, 2);
+    await controller.resume(_item().contentId);
+    await _waitFor(
+      () => container.read(downloadControllerProvider).tracks.length == 1,
+    );
+    expect(tokens, hasLength(3));
+    await controller.resumeAll();
+    await _waitFor(
+      () => container.read(downloadControllerProvider).tracks.length == 3,
+    );
+    expect(tokens, hasLength(5));
+  });
+
+  test('refreshes an expired address once and retries the transfer', () async {
+    final player = _FakePlayerRepository();
+    int calls = 0;
+    final container = await _container(
+      playerRepository: player,
+      fetcher:
+          ({
+            required url,
+            required savePath,
+            required headers,
+            required cancelToken,
+            onProgress,
+          }) async {
+            if (++calls == 1) {
+              throw const DownloadFailure(DownloadIssue.http, statusCode: 403);
+            }
+            await _writeAudio(
+              url: url,
+              savePath: savePath,
+              headers: headers,
+              cancelToken: cancelToken,
+              onProgress: onProgress,
+            );
+          },
+    );
+    addTearDown(container.dispose);
+    await container.read(downloadControllerProvider.notifier).download(_item());
+    await _waitFor(
+      () => container.read(downloadControllerProvider).tracks.isNotEmpty,
+    );
+    expect(calls, 2);
+    expect(player.calls, 2);
+  });
+
+  test('uses a distinct backup CDN without resolving again', () async {
+    final player = _FakePlayerRepository()
+      ..backups = [
+        'https://example.com/audio.m4a',
+        'https://backup.invalid/file',
+      ];
+    final urls = <String>[];
+    final container = await _container(
+      playerRepository: player,
+      fetcher:
+          ({
+            required url,
+            required savePath,
+            required headers,
+            required cancelToken,
+            onProgress,
+          }) async {
+            urls.add(url);
+            if (urls.length == 1) {
+              throw const DownloadFailure(DownloadIssue.network);
+            }
+            await _writeAudio(
+              url: url,
+              savePath: savePath,
+              headers: headers,
+              cancelToken: cancelToken,
+              onProgress: onProgress,
+            );
+          },
+    );
+    addTearDown(container.dispose);
+    await container.read(downloadControllerProvider.notifier).download(_item());
+    await _waitFor(
+      () => container.read(downloadControllerProvider).tracks.isNotEmpty,
+    );
+    expect(urls, player.backups);
+    expect(player.calls, 1);
+  });
+
+  test(
+    'copies validated matching cache without another audio transfer',
+    () async {
+      final root = await Directory.systemTemp.createTemp('cache_copy_');
+      addTearDown(() => root.delete(recursive: true));
+      final cached = await File('${root.path}/cached').writeAsBytes([4, 5, 6]);
+      String index = '[]';
+      final cache = PlayerAudioCacheRepository(
+        null,
+        readIndex: () async => index,
+        writeIndex: (value) async => index = value,
+        readCachedFile: (_) async => cached,
+        downloadFile: (_, _, _) async => cached,
+        removeFile: (_) async {},
+      );
+      final resolved = await _FakePlayerRepository().resolveAudioStream(
+        _item(),
+        session: null,
+        qualityPreference: PlayerAudioQualityPreference.auto,
+      );
+      await cache.cacheAudio(item: _item(), audioStream: resolved.audioStream);
+      final container = await _container(cache: cache);
+      addTearDown(container.dispose);
+      await container
+          .read(downloadControllerProvider.notifier)
+          .download(_item());
+      await _waitFor(
+        () => container.read(downloadControllerProvider).tracks.isNotEmpty,
+      );
+      final track = container.read(downloadControllerProvider).tracks.single;
+      await cached.delete();
+      expect(await File(track.filePath).readAsBytes(), [4, 5, 6]);
+    },
+  );
+
+  test(
+    'rechecks a pending playback cache and rejects same-size corruption',
+    () async {
+      final root = await Directory.systemTemp.createTemp('pending_cache_');
+      addTearDown(() => root.delete(recursive: true));
+      final cached = await File('${root.path}/cached').writeAsBytes([4, 5, 6]);
+      String index = '[]';
+      final started = Completer<void>();
+      final finish = Completer<File>();
+      final cache = PlayerAudioCacheRepository(
+        null,
+        readIndex: () async => index,
+        writeIndex: (value) async => index = value,
+        readCachedFile: (_) async => cached,
+        downloadFile: (_, _, _) {
+          started.complete();
+          return finish.future;
+        },
+        removeFile: (_) async => cached.delete(),
+      );
+      final resolved = await _FakePlayerRepository().resolveAudioStream(
+        _item(),
+        session: null,
+        qualityPreference: PlayerAudioQualityPreference.auto,
+      );
+      final playback = cache.cacheAudio(
+        item: _item(),
+        audioStream: resolved.audioStream,
+      );
+      await started.future;
+      final pending = cache.completedOrPendingFile(
+        item: _item(),
+        audioStream: resolved.audioStream,
+      );
+      finish.complete(cached);
+      await playback;
+      expect((await pending)?.path, cached.path);
+      await cached.writeAsBytes([7, 8, 9]);
+      final container = await _container(cache: cache);
+      addTearDown(container.dispose);
+      await container
+          .read(downloadControllerProvider.notifier)
+          .download(_item());
+      await _waitFor(
+        () => container.read(downloadControllerProvider).tracks.isNotEmpty,
+      );
+      expect(await cached.exists(), isFalse);
+      final track = container.read(downloadControllerProvider).tracks.single;
+      expect(await File(track.filePath).readAsBytes(), [1, 2, 3]);
+    },
+  );
+
+  test('startup repairs relocated files and forgets truncated ones', () async {
+    final root = await Directory.systemTemp.createTemp('relocated_download_');
+    final store = _MemoryIndexStore();
+    final repo = DownloadRepository(
+      store,
+      readDirectory: () async => root,
+      fetcher: _writeAudio,
+    );
+    final stream = (await _FakePlayerRepository().resolveAudioStream(
+      _item(),
+      session: null,
+      qualityPreference: PlayerAudioQualityPreference.auto,
+    )).audioStream;
+    final valid = await repo.downloadTrack(item: _item(), stream: stream);
+    final broken = await repo.downloadTrack(
+      item: _item(page: 2),
+      stream: stream,
+    );
+    await store.put(
+      valid.contentId,
+      jsonEncode(valid.toJson()..['filePath'] = '${root.path}/old/missing.m4a'),
+    );
+    await File(broken.filePath).writeAsBytes([1]);
+    final container = await _container(trackStore: store, readDirectory: root);
+    addTearDown(container.dispose);
+    await container.read(downloadControllerProvider.notifier).initialize();
+    final state = container.read(downloadControllerProvider);
+    expect(state.tracks.single.filePath, valid.filePath);
+    expect(state.totalBytes, valid.byteLength);
+    expect(repo.loadAll().single.filePath, valid.filePath);
+  });
+
   test('download stores a track and clears the task', () async {
     final ProviderContainer container = await _container();
     addTearDown(container.dispose);
@@ -74,7 +341,7 @@ void main() {
   });
 
   test(
-    'queue is serial, deduplicates, cancels waiting and running tasks',
+    'queue limits concurrency, deduplicates, cancels waiting and running tasks',
     () async {
       final List<CancelToken> tokens = <CancelToken>[];
       final List<Completer<void>> completions = <Completer<void>>[];
@@ -116,22 +383,23 @@ void main() {
         ]),
         3,
       );
-      await _waitFor(() => tokens.length == 1);
+      await _waitFor(() => tokens.length == 2);
       expect(container.read(downloadControllerProvider).activeTaskCount, 3);
       expect(await controller.download(_item()), isFalse);
-      await controller.cancel(_item(page: 2).contentId);
-      expect(tokens, hasLength(1));
+      await controller.cancel(_item(page: 3).contentId);
+      expect(tokens, hasLength(2));
       await controller.cancel(_item().contentId);
-      await _waitFor(() => tokens.length == 2);
-      expect(tokens.first.isCancelled, isTrue);
+      expect(tokens.where((t) => t.isCancelled), hasLength(1));
       expect(container.read(downloadControllerProvider).tasks.keys, [
-        _item(page: 3).contentId,
+        _item(page: 2).contentId,
       ]);
-      completions.last.complete();
+      for (final gate in completions) {
+        gate.complete();
+      }
       await _waitFor(
         () => container.read(downloadControllerProvider).tracks.length == 1,
       );
-      expect(container.read(downloadControllerProvider).tracks.single.page, 3);
+      expect(container.read(downloadControllerProvider).tracks.single.page, 2);
     },
   );
 
@@ -170,21 +438,27 @@ void main() {
       );
       await controller.downloadAll([_item(), _item(page: 2)]);
       await _waitFor(
-        () => container.read(downloadControllerProvider).tracks.length == 1,
+        () =>
+            container.read(downloadControllerProvider).tracks.length == 1 &&
+            container
+                    .read(downloadControllerProvider)
+                    .tasks
+                    .values
+                    .single
+                    .status ==
+                DownloadTaskStatus.failed,
       );
+      final failed = container
+          .read(downloadControllerProvider)
+          .tasks
+          .values
+          .single;
+      expect(failed.errorMessage, isNot(contains('secret-url')));
       expect(
-        container
-            .read(downloadControllerProvider)
-            .taskFor(_item().contentId)!
-            .status,
-        DownloadTaskStatus.failed,
-      );
-      expect(
-        container
-            .read(downloadControllerProvider)
-            .taskFor(_item().contentId)!
-            .errorMessage,
-        isNot(contains('secret-url')),
+        failed.contentId,
+        isNot(
+          container.read(downloadControllerProvider).tracks.single.contentId,
+        ),
       );
       expect(await controller.retryFailed(), 1);
       await _waitFor(
@@ -205,9 +479,10 @@ void main() {
     final DownloadController controller = container.read(
       downloadControllerProvider.notifier,
     );
-    await controller.downloadAll([_item(), _item(page: 2)]);
+    await controller.download(_item());
     await _waitFor(() => player.calls == 1);
     await controller.cancel(_item().contentId);
+    await controller.download(_item(page: 2));
     await _waitFor(
       () => container.read(downloadControllerProvider).tracks.length == 1,
     );
@@ -217,51 +492,48 @@ void main() {
     expect(container.read(downloadControllerProvider).tasks, isEmpty);
   });
 
-  test(
-    'restores waiting tasks only after initialization and preserves failed tasks',
-    () async {
-      final _MemoryIndexStore tasks = _MemoryIndexStore();
-      final DownloadRepository persistence = DownloadRepository(
-        _MemoryIndexStore(),
-        taskStore: tasks,
-      );
-      await persistence.saveTasks([
-        DownloadTask(
-          item: _item(),
-          status: DownloadTaskStatus.running,
-          receivedBytes: 10,
-        ),
-        DownloadTask(item: _item(page: 2)),
-        DownloadTask(
-          item: _item(page: 3),
-          status: DownloadTaskStatus.failed,
-          errorMessage: '失败',
-        ),
-      ]);
-      final _FakePlayerRepository player = _FakePlayerRepository();
-      final ProviderContainer container = await _container(
-        taskStore: tasks,
-        playerRepository: player,
-      );
-      addTearDown(container.dispose);
-      final DownloadController controller = container.read(
-        downloadControllerProvider.notifier,
-      );
-      await Future<void>.delayed(Duration.zero);
-      expect(player.calls, 0);
-      expect(container.read(downloadControllerProvider).activeTaskCount, 2);
-      await controller.initialize();
-      await _waitFor(
-        () => container.read(downloadControllerProvider).tracks.length == 2,
-      );
-      expect(persistence.loadTasks().single.status, DownloadTaskStatus.failed);
-      expect(await controller.retry(_item(page: 3).contentId), isTrue);
-      await _waitFor(
-        () => container.read(downloadControllerProvider).tracks.length == 3,
-      );
-      expect(persistence.loadTasks(), isEmpty);
-    },
-  );
+  test('restores waiting tasks only after initialization and preserves failed tasks', () async {
+    final _MemoryIndexStore tasks = _MemoryIndexStore();
+    final DownloadRepository persistence = DownloadRepository(
+      _MemoryIndexStore(),
+      taskStore: tasks,
+    );
+    await persistence.saveTasks([
+      DownloadTask(
+        item: _item(),
+        status: DownloadTaskStatus.running,
+        receivedBytes: 10,
+      ),
+      DownloadTask(item: _item(page: 2)),
+      DownloadTask(
+        item: _item(page: 3),
+        status: DownloadTaskStatus.failed,
+        errorMessage: '失败',
+      ),
+    ]);
+    final _FakePlayerRepository player = _FakePlayerRepository();
+    final ProviderContainer container = await _container(
+      taskStore: tasks,
+      playerRepository: player,
+    );
+    addTearDown(container.dispose);
+    final DownloadController controller = container.read(
+      downloadControllerProvider.notifier,
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(player.calls, 0);
+    expect(container.read(downloadControllerProvider).activeTaskCount, 2);
+    await controller.initialize();
+    await _waitFor(
+      () => container.read(downloadControllerProvider).tracks.length == 2,
+    );
+    expect(persistence.loadTasks().single.status, DownloadTaskStatus.failed);
+    expect(await controller.retry(_item(page: 3).contentId), isTrue);
+    await _waitFor(
+      () => container.read(downloadControllerProvider).tracks.length == 3,
+    );
+    expect(persistence.loadTasks(), isEmpty);
+  });
 
   test(
     'queue persistence failure rejects enqueue and cancel without losing state',
@@ -426,6 +698,54 @@ void main() {
       expect(track.page, 2);
       expect(await File(track.filePath).exists(), isTrue);
       expect(tracks.loadAll().keys, [_item(page: 2).contentId]);
+    },
+  );
+
+  test(
+    'completion snapshot preserves progress of another running task',
+    () async {
+      final tasks = _DelayedWriteStore();
+      final finish = Completer<void>();
+      final progress = Completer<void Function(int, int)>();
+      int calls = 0;
+      final container = await _container(
+        taskStore: tasks,
+        fetcher:
+            ({
+              required url,
+              required savePath,
+              required headers,
+              required cancelToken,
+              onProgress,
+            }) async {
+              if (++calls == 1) {
+                await finish.future;
+                await File(savePath).writeAsBytes([1, 2, 3]);
+              } else {
+                progress.complete(onProgress!);
+                throw await cancelToken.whenCancel;
+              }
+            },
+      );
+      addTearDown(container.dispose);
+      final controller = container.read(downloadControllerProvider.notifier);
+      await controller.downloadAll([_item(), _item(page: 2)]);
+      final report = await progress.future;
+      tasks.delay = true;
+      finish.complete();
+      await _waitFor(() => tasks.writing);
+      report(42, 100);
+      tasks.gate.complete();
+      await _waitFor(
+        () => container.read(downloadControllerProvider).tracks.isNotEmpty,
+      );
+      final active = container
+          .read(downloadControllerProvider)
+          .tasks
+          .values
+          .single;
+      expect(active.receivedBytes, 42);
+      await controller.cancel(active.contentId);
     },
   );
 
@@ -651,6 +971,7 @@ void main() {
 }
 
 Future<ProviderContainer> _container({
+  PlayerAudioCacheRepository? cache,
   DownloadFetcher? fetcher,
   DownloadIndexStore? taskStore,
   DownloadIndexStore? trackStore,
@@ -673,6 +994,9 @@ Future<ProviderContainer> _container({
   final ProviderContainer container = ProviderContainer(
     overrides: [
       downloadRepositoryProvider.overrideWithValue(repository),
+      playerAudioCacheRepositoryProvider.overrideWithValue(
+        cache ?? PlayerAudioCacheRepository(null),
+      ),
       biliPlayerRepositoryProvider.overrideWithValue(
         playerRepository ?? _FakePlayerRepository(),
       ),
@@ -726,6 +1050,7 @@ PlayableItem _item({int page = 1, int cid = 10}) {
 
 class _FakePlayerRepository implements BiliPlayerRepository {
   int calls = 0;
+  List<String> backups = const [];
 
   @override
   Future<PlayerLoadResult> resolveAudioStream(
@@ -740,7 +1065,7 @@ class _FakePlayerRepository implements BiliPlayerRepository {
       availableParts: const <PlayableItem>[],
       audioStream: AudioStreamInfo(
         streamUrl: 'https://example.com/audio.m4a',
-        backupUrls: const <String>[],
+        backupUrls: backups,
         headers: const <String, String>{},
         cid: item.cid ?? 10,
         duration: const Duration(seconds: 225),

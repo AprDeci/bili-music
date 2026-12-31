@@ -1,8 +1,8 @@
 import 'package:bilimusic/common/components/queue_mode_icon.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/favorites/ui/components/favorite_like_button.dart';
-import 'package:bilimusic/feature/fm/logic/fm_controller.dart';
 import 'package:bilimusic/feature/fm/ui/fm_controls.dart';
+import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
 import 'package:bilimusic/feature/player/logic/display/player_display_provider.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
@@ -23,8 +23,8 @@ class CarPlayerPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
     final display = ref.watch(playerDisplayProvider);
-    final bool hasItem = ref.watch(
-      playerControllerProvider.select((state) => state.hasItem),
+    final PlayableItem? item = ref.watch(
+      playerControllerProvider.select((state) => state.currentItem),
     );
 
     return Material(
@@ -38,9 +38,9 @@ class CarPlayerPanel extends ConsumerWidget {
             child: Semantics(
               button: true,
               label: '打开完整播放器',
-              enabled: hasItem,
+              enabled: item != null,
               child: InkWell(
-                onTap: hasItem ? () => openPlayerPage(context) : null,
+                onTap: item != null ? () => openPlayerPage(context) : null,
                 borderRadius: BorderRadius.circular(8),
                 child: Hero(
                   tag: 'car-player-artwork',
@@ -66,13 +66,20 @@ class CarPlayerPanel extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                display.title ?? '还没有播放内容',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleLarge,
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      display.title ?? '还没有播放内容',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleLarge,
+                    ),
+                  ),
+                  if (item != null) CarTrackActions(item: item),
+                ],
               ),
-              const SizedBox(height: 4),
+              if (item == null) const SizedBox(height: 4),
               Text(
                 display.artist ?? '选一首音乐，开始旅程',
                 maxLines: 1,
@@ -128,6 +135,40 @@ class CarPlayerPanel extends ConsumerWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class CarTrackActions extends ConsumerWidget {
+  const CarTrackActions({super.key, required this.item});
+
+  final PlayableItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bool isLiked = ref.watch(
+      favoritesControllerProvider.select((state) => state.isLiked(item)),
+    );
+    return IconButtonTheme(
+      data: IconButtonThemeData(
+        style: IconButton.styleFrom(minimumSize: const Size.square(56)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          FmDislikeButton(
+            color: Theme.of(context).colorScheme.onSurface
+                .withValues(alpha: .55),
+            iconSize: 28,
+          ),
+          FavoriteLikeIconButton(
+            isLiked: isLiked,
+            onPressed: () => ref
+                .read(favoritesControllerProvider.notifier)
+                .toggleLiked(item),
+          ),
+        ],
       ),
     );
   }
@@ -196,32 +237,6 @@ class CarPlayerControls extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        if (ref.watch(fmControllerProvider.select((fm) => fm.active)) &&
-            state.currentItem != null)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SizedBox.square(
-                dimension: 56,
-                child: FmDislikeButton(
-                  color: theme.colorScheme.onSurface.withValues(alpha: .55),
-                  iconSize: 28,
-                ),
-              ),
-              const SizedBox(width: 12),
-              SizedBox.square(
-                dimension: 56,
-                child: FavoriteLikeIconButton(
-                  isLiked: ref
-                      .watch(favoritesControllerProvider)
-                      .isLiked(state.currentItem!),
-                  onPressed: () => ref
-                      .read(favoritesControllerProvider.notifier)
-                      .toggleLiked(state.currentItem!),
-                ),
-              ),
-            ],
-          ),
         Tooltip(
           message: '播放进度',
           child: Semantics(

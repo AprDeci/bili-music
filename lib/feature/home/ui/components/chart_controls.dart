@@ -1,5 +1,6 @@
 import 'package:bilimusic/common/util/player_util.dart';
 import 'package:bilimusic/common/util/toast_util.dart';
+import 'package:bilimusic/core/layout/app_layout.dart';
 import 'package:bilimusic/feature/home/domain/chart_track.dart';
 import 'package:bilimusic/feature/home/logic/netease_hot_chart.dart';
 import 'package:bilimusic/feature/home/logic/qq_hot_chart.dart';
@@ -15,6 +16,9 @@ class ChartSelector extends ConsumerWidget {
     final selected = ref.watch(chartSelectionProvider);
     final matching = ref.watch(chartMatchesProvider) != null;
     final theme = Theme.of(context);
+    final mobile = AppLayoutScope.of(context) == AppLayout.mobile;
+    final selectedWeight = mobile ? FontWeight.w600 : FontWeight.w800;
+    final normalWeight = mobile ? FontWeight.w400 : FontWeight.w500;
     return Wrap(
       spacing: 12,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -29,9 +33,7 @@ class ChartSelector extends ConsumerWidget {
                   ? theme.colorScheme.primary
                   : theme.colorScheme.onSurfaceVariant,
               textStyle: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: selected == source
-                    ? FontWeight.w800
-                    : FontWeight.w500,
+                fontWeight: selected == source ? selectedWeight : normalWeight,
               ),
             ),
             child: Text(source.label),
