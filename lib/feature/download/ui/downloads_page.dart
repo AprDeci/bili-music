@@ -43,9 +43,23 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final DownloadState state = ref.watch(downloadControllerProvider);
-    ref.listen(downloadControllerProvider, (_, next) {
-      final Set<String> availableIds = next.tracks
+    ref.watch(
+      downloadControllerProvider.select(
+        (state) => (
+          state.queueRevision,
+          state.tracks,
+          state.totalBytes,
+          state.errorMessage,
+        ),
+      ),
+    );
+    final DownloadState state = ref.read(downloadControllerProvider);
+    ref.listen(downloadControllerProvider.select((state) => state.tracks), (
+      _,
+      next,
+    ) {
+      if (!_selectionMode) return;
+      final Set<String> availableIds = next
           .map((DownloadedTrack track) => track.contentId)
           .toSet();
       setState(() {
@@ -56,10 +70,18 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
       });
     });
     final bool desktop = AppLayoutScope.of(context) == AppLayout.desktop;
-    final int activeCount = state.activeTaskCount;
-    final int failedCount = state.tasks.values
-        .where((DownloadTask task) => task.status == DownloadTaskStatus.failed)
-        .length;
+    int pausedCount = 0;
+    int failedCount = 0;
+    for (final task in state.tasks.values) {
+      if (task.status == DownloadTaskStatus.paused) pausedCount++;
+      if (task.status == DownloadTaskStatus.failed) failedCount++;
+    }
+    final int activeCount = state.tasks.length - pausedCount - failedCount;
+    final summary = <String>[
+      if (activeCount > 0) '正在下载 $activeCount 首歌曲',
+      if (pausedCount > 0) '已暂停 $pausedCount 首歌曲',
+      if (failedCount > 0) '$failedCount 首歌曲下载失败',
+    ];
 
     return Scaffold(
       appBar: desktop ? null : AppBar(title: const Text('离线下载')),
@@ -79,7 +101,7 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
               leading: const Icon(Icons.error_outline_rounded),
               title: Text(state.errorMessage!),
             ),
-          if (activeCount > 0 || failedCount > 0)
+          if (summary.isNotEmpty)
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 14),
               leading: activeCount > 0
@@ -101,19 +123,13 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
                       ),
                     )
                   : Icon(
-                      failedCount > 0
-                          ? Icons.error_outline_rounded
-                          : Icons.download_rounded,
+                      pausedCount > 0
+                          ? Icons.pause_rounded
+                          : Icons.error_outline_rounded,
                     ),
-              title: Text(
-                activeCount > 0
-                    ? '正在下载 $activeCount 首歌曲'
-                    : failedCount > 0
-                    ? '$failedCount 首歌曲下载失败'
-                    : '暂无下载任务',
-              ),
-              subtitle: activeCount > 0 && failedCount > 0
-                  ? Text('$failedCount 首歌曲下载失败')
+              title: Text(summary.first),
+              subtitle: summary.length > 1
+                  ? Text(summary.skip(1).join(' · '))
                   : null,
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () =>

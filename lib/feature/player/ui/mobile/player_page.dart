@@ -461,17 +461,26 @@ class _PlayerDownloadTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final DownloadState state = ref.watch(downloadControllerProvider);
-    final bool downloaded = state.contains(item.contentId);
-    final DownloadTask? task = state.taskFor(item.contentId);
+    final bool downloaded = ref.watch(
+      downloadControllerProvider.select(
+        (state) => state.contains(item.contentId),
+      ),
+    );
+    final DownloadTask? task = ref.watch(
+      downloadControllerProvider.select(
+        (state) => state.taskFor(item.contentId),
+      ),
+    );
     final String? subtitle = downloaded
         ? '已下载，可离线播放'
         : switch (task?.status) {
             DownloadTaskStatus.queued => '等待下载',
             DownloadTaskStatus.running =>
-              task?.progress == null
-                  ? '下载中'
-                  : '下载中 ${(task!.progress! * 100).toStringAsFixed(0)}%',
+              task?.errorMessage ??
+                  (task?.progress == null
+                      ? '下载中'
+                      : '下载中 ${(task!.progress! * 100).toStringAsFixed(0)}%'),
+            DownloadTaskStatus.paused => '已暂停，点按继续',
             DownloadTaskStatus.failed => '下载失败，点按重试',
             null => null,
           };
@@ -486,6 +495,16 @@ class _PlayerDownloadTile extends ConsumerWidget {
       onTap: () async {
         if (downloaded) {
           ToastUtil.show('已经下载过了');
+          return;
+        }
+        if (task?.status == DownloadTaskStatus.paused) {
+          final controller = ref.read(downloadControllerProvider.notifier);
+          onDone();
+          try {
+            await controller.resume(item.contentId);
+          } on Object {
+            ToastUtil.show('继续下载失败，请重试');
+          }
           return;
         }
         if (task?.isActive ?? false) {

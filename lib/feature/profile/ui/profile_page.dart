@@ -65,10 +65,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       FavoriteCollection.likedCollectionId,
     );
     final int favoriteUpCount = ref.watch(favoriteUpControllerProvider).length;
-    final int downloadCount = ref
-        .watch(downloadControllerProvider)
-        .tracks
-        .length;
+    final int downloadCount = ref.watch(
+      downloadControllerProvider.select((state) => state.tracks.length),
+    );
     final List<FavoriteCollection> remoteCollections = favoritesState
         .collections
         .where((FavoriteCollection collection) => collection.isRemote)

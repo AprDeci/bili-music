@@ -12,6 +12,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class DownloadQueuePage extends ConsumerWidget {
   const DownloadQueuePage({super.key});
 
+  Future<void> _setPaused(
+    WidgetRef ref,
+    bool paused, [
+    String? contentId,
+  ]) async {
+    try {
+      final controller = ref.read(downloadControllerProvider.notifier);
+      if (contentId == null) {
+        await (paused ? controller.pauseAll() : controller.resumeAll());
+      } else {
+        await (paused
+            ? controller.pause(contentId)
+            : controller.resume(contentId));
+      }
+    } on Object {
+      ToastUtil.show(paused ? '暂停下载失败，请重试' : '继续下载失败，请重试');
+    }
+  }
+
   Future<void> _cancel(WidgetRef ref, String contentId) async {
     try {
       await ref.read(downloadControllerProvider.notifier).cancel(contentId);
@@ -44,24 +63,40 @@ class DownloadQueuePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final DownloadState state = ref.watch(downloadControllerProvider);
-    final List<DownloadTask> tasks = state.tasks.values.toList(growable: false);
-    final bool hasFailed = tasks.any(
-      (DownloadTask task) => task.status == DownloadTaskStatus.failed,
+    ref.watch(
+      downloadControllerProvider.select(
+        (state) => (state.queueRevision, state.errorMessage),
+      ),
     );
+    final DownloadState state = ref.read(downloadControllerProvider);
+    final taskIds = state.tasks.keys.toList(growable: false);
+    final statuses = state.tasks.values.map((task) => task.status).toSet();
     final bool desktop = AppLayoutScope.of(context) == AppLayout.desktop;
-    final Widget retryAll = TextButton(
-      onPressed: () => _retryFailed(ref),
-      child: const Text('重试失败项'),
-    );
+    final actions = <Widget>[
+      if (statuses.contains(DownloadTaskStatus.running) ||
+          statuses.contains(DownloadTaskStatus.queued))
+        IconButton(
+          tooltip: '全部暂停',
+          onPressed: () => _setPaused(ref, true),
+          icon: const Icon(Icons.pause_rounded),
+        ),
+      if (statuses.contains(DownloadTaskStatus.paused))
+        IconButton(
+          tooltip: '全部继续',
+          onPressed: () => _setPaused(ref, false),
+          icon: const Icon(Icons.play_arrow_rounded),
+        ),
+      if (statuses.contains(DownloadTaskStatus.failed))
+        TextButton(
+          onPressed: () => _retryFailed(ref),
+          child: const Text('重试失败项'),
+        ),
+    ];
 
     return Scaffold(
       appBar: desktop
           ? null
-          : AppBar(
-              title: const Text('正在下载'),
-              actions: <Widget>[if (hasFailed) retryAll],
-            ),
+          : AppBar(title: const Text('正在下载'), actions: actions),
       body: Column(
         children: <Widget>[
           if (desktop)
@@ -77,12 +112,12 @@ class DownloadQueuePage extends ConsumerWidget {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
-                  if (hasFailed) retryAll,
+                  ...actions,
                 ],
               ),
             ),
           Expanded(
-            child: tasks.isEmpty
+            child: taskIds.isEmpty
                 ? StatusView(
                     icon: state.errorMessage == null
                         ? Icons.download_done_rounded
@@ -91,16 +126,19 @@ class DownloadQueuePage extends ConsumerWidget {
                   )
                 : ListView.builder(
                     padding: EdgeInsets.zero,
-                    itemCount: tasks.length + 1,
+                    itemCount: taskIds.length + 1,
                     itemBuilder: (BuildContext context, int index) {
-                      if (index == tasks.length) {
+                      if (index == taskIds.length) {
                         return const BottomPageSpacer();
                       }
-                      final DownloadTask task = tasks[index];
+                      final String id = taskIds[index];
+                      final String contentId = state.tasks[id]!.contentId;
                       return _DownloadTaskTile(
-                        task: task,
-                        onCancel: () => _cancel(ref, task.contentId),
-                        onRetry: () => _retry(ref, task.contentId),
+                        taskId: id,
+                        onCancel: () => _cancel(ref, contentId),
+                        onRetry: () => _retry(ref, contentId),
+                        onPauseChanged: (paused) =>
+                            _setPaused(ref, paused, contentId),
                       );
                     },
                   ),
@@ -111,21 +149,28 @@ class DownloadQueuePage extends ConsumerWidget {
   }
 }
 
-class _DownloadTaskTile extends StatelessWidget {
+class _DownloadTaskTile extends ConsumerWidget {
   const _DownloadTaskTile({
-    required this.task,
+    required this.taskId,
     required this.onCancel,
     required this.onRetry,
+    required this.onPauseChanged,
   });
 
-  final DownloadTask task;
+  final String taskId;
   final VoidCallback onCancel;
   final VoidCallback onRetry;
+  final ValueChanged<bool> onPauseChanged;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final DownloadTask? task = ref.watch(
+      downloadControllerProvider.select((state) => state.taskFor(taskId)),
+    );
+    if (task == null) return const SizedBox.shrink();
     final ThemeData theme = Theme.of(context);
     final bool failed = task.status == DownloadTaskStatus.failed;
+    final bool paused = task.status == DownloadTaskStatus.paused;
     final double? progress = task.progress;
     final String partTitle = task.item.pageTitle?.trim() ?? '';
     final String title = <String>[
@@ -136,9 +181,11 @@ class _DownloadTaskTile extends StatelessWidget {
     final String status = switch (task.status) {
       DownloadTaskStatus.queued => '等待下载',
       DownloadTaskStatus.running =>
-        progress == null
-            ? '下载中'
-            : '下载中 ${(progress * 100).toStringAsFixed(0)}%',
+        task.errorMessage ??
+            (progress == null
+                ? '下载中'
+                : '下载中 ${(progress * 100).toStringAsFixed(0)}%'),
+      DownloadTaskStatus.paused => '已暂停',
       DownloadTaskStatus.failed => '下载失败',
     };
     final String bytes = task.totalBytes > 0
@@ -174,7 +221,8 @@ class _DownloadTaskTile extends StatelessWidget {
                 color: theme.colorScheme.error,
               ),
             ),
-          if (task.status == DownloadTaskStatus.running)
+          if (task.status == DownloadTaskStatus.running ||
+              (paused && progress != null))
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: LinearProgressIndicator(
@@ -193,6 +241,14 @@ class _DownloadTaskTile extends StatelessWidget {
               tooltip: '重试下载',
               icon: const Icon(Icons.refresh_rounded),
               onPressed: onRetry,
+            )
+          else
+            IconButton(
+              tooltip: paused ? '继续下载' : '暂停下载',
+              icon: Icon(
+                paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+              ),
+              onPressed: () => onPauseChanged(!paused),
             ),
           IconButton(
             tooltip: '取消下载',
