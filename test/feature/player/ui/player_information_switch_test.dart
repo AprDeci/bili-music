@@ -33,6 +33,7 @@ import 'package:bilimusic/feature/player/ui/mini/mini_player_glass_bar.dart';
 import 'package:bilimusic/feature/player/ui/mobile/landscape/player_cover_browser_page.dart';
 import 'package:bilimusic/feature/player/ui/mobile/landscape/player_landscape_controls.dart';
 import 'package:bilimusic/feature/player/ui/mobile/landscape/player_landscape_page.dart';
+import 'package:bilimusic/feature/player/ui/mobile/player_orientation_button.dart';
 import 'package:bilimusic/feature/player/ui/mobile/player_page.dart';
 import 'package:bilimusic/feature/player/ui/mobile/player_style_page.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/vinyl/vinyl_record.dart';
@@ -51,7 +52,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_lyric/flutter_lyric.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kubai_icons/line.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+
+import '../../../support/line_icon_finder.dart';
 
 const PlayableItem _item = PlayableItem(
   aid: 1,
@@ -695,6 +699,16 @@ void main() {
 
       final Finder bar = find.byType(DesktopPlayerBar);
       expect(tester.getSize(bar).height, 76);
+      expect(
+        tester.getSize(findLineIcon(KubaiLineIcons.heart)),
+        const Size.square(18),
+      );
+      for (final icon in [
+        Icons.skip_previous_rounded,
+        Icons.skip_next_rounded,
+      ]) {
+        expect(tester.getSize(find.byIcon(icon)), const Size.square(24));
+      }
       expect(find.text('Song title'), findsOneWidget);
       expect(find.text('Song artist'), findsNothing);
       expect(tester.getSize(find.byTooltip('评论')), const Size(40, 40));
@@ -1224,6 +1238,33 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('orientation button skips motion and cancels on removal', (
+    tester,
+  ) async {
+    int calls = 0;
+    Widget button(bool reduced) => MaterialApp(
+      home: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduced),
+        child: Material(
+          child: PlayerOrientationButton(
+            orientation: Orientation.portrait,
+            size: 22,
+            onPressed: () => calls++,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(button(true));
+    await tester.tap(find.byType(PlayerOrientationButton));
+    expect(calls, 1);
+    await tester.pumpWidget(button(false));
+    await tester.tap(find.byType(PlayerOrientationButton));
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(calls, 1);
+  });
+
   testWidgets('player switches orientation and releases it on exit', (
     tester,
   ) async {
@@ -1251,6 +1292,10 @@ void main() {
     );
     expect(tester.getCenter(find.byType(PlayerPageIndicator)).dx, 160);
     await tester.tap(landscape);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(requests, isEmpty);
+    await tester.tap(landscape);
     await tester.pumpAndSettle();
     expect(requests.single, [
       'DeviceOrientation.landscapeLeft',
@@ -1266,6 +1311,9 @@ void main() {
       lessThan(tester.getCenter(find.byTooltip('喜欢')).dx),
     );
     await tester.tap(portrait);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(requests, hasLength(1));
     await tester.pumpAndSettle();
     expect(requests.last, ['DeviceOrientation.portraitUp']);
     tester.view.physicalSize = const Size(320, 568);
@@ -1893,7 +1941,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('倍速播放'), findsNothing);
       expect(find.text('1.5x'), findsOneWidget);
-      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+      expect(findLineIcon(KubaiLineIcons.check), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -1952,7 +2000,7 @@ void main() {
       tester.widget<Slider>(slider).onChanged!(0);
       await tester.pumpAndSettle();
       expect(find.text('0%'), findsOneWidget);
-      expect(find.byIcon(Icons.volume_off_rounded), findsOneWidget);
+      expect(findLineIcon(KubaiLineIcons.volumeX), findsOneWidget);
       tester.widget<Slider>(slider).onChanged!(1);
       await tester.pumpAndSettle();
       expect(find.text('100%'), findsOneWidget);

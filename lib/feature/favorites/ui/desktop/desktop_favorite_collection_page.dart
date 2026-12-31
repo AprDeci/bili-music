@@ -31,6 +31,7 @@ import 'package:bilimusic/feature/favorites/ui/components/remote_collection_sync
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:bilimusic/feature/player/ui/components/player_collection_sheet.dart';
+import 'package:bilimusic/common/icons/bm_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -300,7 +301,7 @@ class _DesktopFavoriteCollectionPageState
     if (collection == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('歌单')),
-        body: const StatusView(icon: Icons.folder_off_outlined, title: '歌单不存在'),
+        body: const StatusView(icon: KubaiLineIcons.folderX, title: '歌单不存在'),
       );
     }
 
@@ -340,7 +341,7 @@ class _DesktopFavoriteCollectionPageState
               ? const Center(child: CircularProgressIndicator())
               : !entries.hasValue && entries.hasError
               ? StatusView(
-                  icon: Icons.error_outline_rounded,
+                  icon: KubaiLineIcons.circleAlert,
                   iconColor: colorScheme.error,
                   title: '加载歌单失败',
                   onRetry: () => ref.invalidate(
@@ -373,7 +374,7 @@ class _DesktopFavoriteCollectionPageState
                               slivers: <Widget>[
                                 SliverStatusView(
                                   child: StatusView(
-                                    icon: Icons.search_off_rounded,
+                                    icon: KubaiLineIcons.searchX,
                                     title: '没有结果？前往在线搜索试试',
                                     actions: <Widget>[
                                       TextButton.icon(
@@ -648,7 +649,7 @@ class _DesktopFavoriteCollectionPageState
                       height: 44,
                       fit: BoxFit.cover,
                       borderRadius: BorderRadius.circular(14),
-                      fallbackIcon: Icons.music_note_rounded,
+                      fallbackIcon: KubaiLineIcons.music,
                       iconColor: colorScheme.primary,
                       backgroundColor: colorScheme.primary.withValues(
                         alpha: 0.14,
@@ -841,20 +842,20 @@ class _DesktopFavoriteBatchActionBar extends StatelessWidget {
         const SizedBox(width: 8),
         FilledButton.icon(
           onPressed: hasSelection ? onAdd : null,
-          icon: const Icon(Icons.playlist_add_rounded, size: 18),
+          icon: const BmIcon.folderPlus(size: 18),
           label: const Text('添加'),
         ),
         const SizedBox(width: 8),
         OutlinedButton.icon(
           onPressed: hasSelection ? onDownload : null,
-          icon: const Icon(Icons.download_rounded, size: 18),
+          icon: const KubaiLineIcon(KubaiLineIcons.download, size: 18),
           label: const Text('下载'),
         ),
         if (onDelete != null) ...[
           const SizedBox(width: 8),
           OutlinedButton.icon(
             onPressed: hasSelection ? onDelete : null,
-            icon: const Icon(Icons.delete_outline_rounded, size: 18),
+            icon: const KubaiLineIcon(KubaiLineIcons.trash, size: 18),
             label: const Text('删除'),
             style: OutlinedButton.styleFrom(
               foregroundColor: colorScheme.error,
@@ -865,7 +866,7 @@ class _DesktopFavoriteBatchActionBar extends StatelessWidget {
         const Spacer(),
         TextButton.icon(
           onPressed: onExit,
-          icon: const Icon(Icons.close_rounded, size: 18),
+          icon: const KubaiLineIcon(KubaiLineIcons.x, size: 18),
           label: const Text('退出批量操作'),
         ),
       ],

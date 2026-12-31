@@ -5,6 +5,7 @@ import 'package:bilimusic/common/components/cached_image.dart';
 import 'package:bilimusic/core/cache/cache_util.dart';
 import 'package:bilimusic/feature/comment/domain/comment_item.dart';
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 
@@ -182,7 +183,11 @@ class _CommentPictureGalleryPageState extends State<CommentPictureGalleryPage> {
             maxScale: PhotoViewComputedScale.covered * 3.0,
             heroAttributes: PhotoViewHeroAttributes(tag: "comment_pic_$index"),
             errorBuilder: (_, _, _) => const Center(
-              child: Icon(Icons.broken_image, color: Colors.white, size: 80),
+              child: KubaiLineIcon(
+                KubaiLineIcons.imageOff,
+                color: Colors.white,
+                size: 80,
+              ),
             ),
           );
         },

@@ -4,6 +4,7 @@ import 'package:bilimusic/feature/player/ui/components/player_parts_list.dart';
 import 'package:bilimusic/feature/player/ui/components/player_queue_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 Future<void> showCarPlayerQueuePanel({required BuildContext context}) =>
     showCarSidePanel<void>(
@@ -41,7 +42,7 @@ class _CarPlayerQueueContentState extends ConsumerState<CarPlayerQueueContent> {
                 tooltip: '关闭',
                 constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close_rounded),
+                icon: const KubaiLineIcon(KubaiLineIcons.x),
               ),
               const SizedBox(width: 20),
               Flexible(
@@ -52,13 +53,13 @@ class _CarPlayerQueueContentState extends ConsumerState<CarPlayerQueueContent> {
                       label: Text(
                         state.queueSourceLabel == '私人 FM' ? '私人 FM' : '播放队列',
                       ),
-                      icon: const Icon(Icons.queue_music_rounded),
+                      icon: const KubaiLineIcon(KubaiLineIcons.playlist),
                       enabled: true,
                     ),
                     ButtonSegment<_CarQueueTab>(
                       value: _CarQueueTab.parts,
                       label: Text('分P'),
-                      icon: const Icon(Icons.playlist_play_rounded),
+                      icon: const KubaiLineIcon(KubaiLineIcons.listVideo),
                       enabled: hasParts,
                     ),
                   ],

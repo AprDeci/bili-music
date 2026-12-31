@@ -4,6 +4,7 @@ import 'package:bilimusic/feature/player/logic/lyrics/player_subtitle_controller
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 Future<void> showPlayerSubtitleSheet(BuildContext context) async {
   final ProviderContainer container = ProviderScope.containerOf(
@@ -72,7 +73,10 @@ class _PlayerSubtitleSheet extends ConsumerWidget {
               title: Text(currentItem?.isSpoken == true ? '关闭字幕' : 'Meting歌词'),
               selected: isCurrent && !state.usesSubtitles,
               trailing: isCurrent && !state.usesSubtitles
-                  ? Icon(Icons.check_rounded, color: colorScheme.primary)
+                  ? KubaiLineIcon(
+                      KubaiLineIcons.check,
+                      color: colorScheme.primary,
+                    )
                   : null,
               onTap: !isCurrent
                   ? null
@@ -95,7 +99,10 @@ class _PlayerSubtitleSheet extends ConsumerWidget {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : isCurrent && state.selectedTrackId == track.id
-                    ? Icon(Icons.check_rounded, color: colorScheme.primary)
+                    ? KubaiLineIcon(
+                        KubaiLineIcons.check,
+                        color: colorScheme.primary,
+                      )
                     : null,
                 onTap: !isCurrent || state.pendingTrackId != null
                     ? null

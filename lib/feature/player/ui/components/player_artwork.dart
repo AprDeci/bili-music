@@ -1,5 +1,6 @@
 import 'package:bilimusic/common/components/cached_image.dart';
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 
 double playerArtworkSize(Size screenSize) {
   final double height = screenSize.longestSide;
@@ -65,7 +66,12 @@ class PlayerArtworkFallback extends StatelessWidget {
         ),
       ),
       child: const Center(
-        child: Icon(Icons.music_note_rounded, size: 84, color: Colors.white),
+        child: KubaiLineIcon(
+          KubaiLineIcons.music,
+          interactive: false,
+          size: 84,
+          color: Colors.white,
+        ),
       ),
     );
   }

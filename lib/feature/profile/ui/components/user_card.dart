@@ -4,6 +4,7 @@ import 'package:bilimusic/common/components/cached_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kubai_icons/line.dart';
 
 class UserCard extends ConsumerWidget {
   const UserCard({super.key, this.onLogoutPressed});
@@ -43,7 +44,7 @@ class UserCard extends ConsumerWidget {
                 imageUrl: isLoggedIn ? face : null,
                 radius: 24,
                 backgroundColor: const Color(0xFFF2F6FA),
-                fallbackIcon: Icons.person,
+                fallbackIcon: KubaiLineIcons.userRound,
                 iconColor: themeColor,
                 iconSize: 24,
               ),
@@ -85,14 +86,14 @@ class UserCard extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),
-                  child: Icon(
-                    Icons.logout_rounded,
+                  child: KubaiLineIcon(
+                    KubaiLineIcons.logOut,
                     size: 20,
                     color: themeColor,
                   ),
                 )
               else
-                Icon(Icons.chevron_right_rounded, color: themeColor),
+                KubaiLineIcon(KubaiLineIcons.chevronRight, color: themeColor),
             ],
           ),
         ),

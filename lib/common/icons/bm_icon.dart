@@ -9,6 +9,9 @@ enum _Symbol {
   translate(BmIcons.translate),
   importRight(BmIcons.importright),
   playAdd,
+  folderPlus,
+  portrait,
+  landscape,
   commentBadge,
   parts,
   partsBadge;
@@ -19,21 +22,41 @@ enum _Symbol {
 
 class BmIcon extends StatefulWidget {
   const BmIcon.bilier({super.key, this.size, this.color})
-    : _symbol = _Symbol.bilier;
+    : turn = null,
+      _symbol = _Symbol.bilier;
   const BmIcon.desktopLyrics({super.key, this.size, this.color})
-    : _symbol = _Symbol.lyrics;
+    : turn = null,
+      _symbol = _Symbol.lyrics;
   const BmIcon.translate({super.key, this.size, this.color})
-    : _symbol = _Symbol.translate;
+    : turn = null,
+      _symbol = _Symbol.translate;
   const BmIcon.importRight({super.key, this.size, this.color})
-    : _symbol = _Symbol.importRight;
+    : turn = null,
+      _symbol = _Symbol.importRight;
   const BmIcon.playAdd({super.key, this.size, this.color})
-    : _symbol = _Symbol.playAdd;
+    : turn = null,
+      _symbol = _Symbol.playAdd;
+  const BmIcon.folderPlus({super.key, this.size, this.color})
+    : turn = null,
+      _symbol = _Symbol.folderPlus;
+  const BmIcon.orientation({
+    super.key,
+    required Orientation orientation,
+    this.size,
+    this.color,
+    this.turn = kAlwaysDismissedAnimation,
+  }) : _symbol = orientation == Orientation.landscape
+           ? _Symbol.landscape
+           : _Symbol.portrait;
   const BmIcon.commentBadge({super.key, this.size, this.color})
-    : _symbol = _Symbol.commentBadge;
+    : turn = null,
+      _symbol = _Symbol.commentBadge;
   const BmIcon.parts({super.key, this.size, this.color, bool badge = false})
-    : _symbol = badge ? _Symbol.partsBadge : _Symbol.parts;
+    : turn = null,
+      _symbol = badge ? _Symbol.partsBadge : _Symbol.parts;
 
   final _Symbol _symbol;
+  final Animation<double>? turn;
   final double? size;
   final Color? color;
 
@@ -68,6 +91,16 @@ class _BmIconState extends State<BmIcon> with SingleTickerProviderStateMixin {
         widget.color ?? theme.color ?? Theme.of(context).colorScheme.onSurface;
     final bool reduced = MediaQuery.disableAnimationsOf(context);
     final _Symbol symbol = widget._symbol;
+    if (widget.turn case final turn?) {
+      return CustomPaint(
+        size: Size.square(size),
+        painter: _OrientationPainter(
+          turn,
+          landscape: symbol == _Symbol.landscape,
+          color: color.withValues(alpha: color.a * (theme.opacity ?? 1)),
+        ),
+      );
+    }
     final IconData? glyph = symbol.glyph;
     return MouseRegion(
       opaque: false,
@@ -198,10 +231,31 @@ class _BadgePainter extends CustomPainter {
             ..cubicTo(7.4, 21, 8.4, 20.6, 10.1, 19.7),
           ink,
         );
-        canvas.translate(16, 16.5);
-        canvas.rotate(Curves.easeInOut.transform(t) * math.pi / 2);
-        canvas.drawLine(const Offset(-3.5, 0), const Offset(3.5, 0), ink);
-        canvas.drawLine(const Offset(0, -3.5), const Offset(0, 3.5), ink);
+        _drawPlus(canvas, ink, const Offset(16, 16.5), 3.5);
+      case _Symbol.folderPlus:
+        ink.strokeWidth = 2;
+        canvas.drawPath(
+          Path()
+            ..moveTo(12.8, 21)
+            ..lineTo(7.85, 21)
+            ..cubicTo(5.435, 21, 3.904, 21, 2.952, 20.048)
+            ..cubicTo(2, 19.096, 2, 17.565, 2, 15.15)
+            ..lineTo(2, 6.06)
+            ..cubicTo(2, 4.797, 2, 3.996, 2.498, 3.498)
+            ..cubicTo(2.996, 3, 3.797, 3, 5.06, 3)
+            ..lineTo(7.602, 3)
+            ..cubicTo(8.138, 3, 8.521, 3, 8.829, 3.148)
+            ..cubicTo(9.137, 3.296, 9.376, 3.595, 9.711, 4.013)
+            ..lineTo(10.76, 5.324)
+            ..cubicTo(10.983, 5.603, 11.142, 5.803, 11.347, 5.901)
+            ..cubicTo(11.553, 6, 11.808, 6, 12.165, 6)
+            ..lineTo(17.05, 6)
+            ..cubicTo(19.093, 6, 20.389, 6, 21.195, 6.805)
+            ..cubicTo(22, 7.611, 22, 8.907, 22, 10.95)
+            ..lineTo(22, 13.717),
+          ink,
+        );
+        _drawPlus(canvas, ink, const Offset(19, 19), 3);
       case _Symbol.commentBadge:
         canvas.drawPath(
           Path()
@@ -255,9 +309,100 @@ class _BadgePainter extends CustomPainter {
     canvas.restore();
   }
 
+  void _drawPlus(Canvas canvas, Paint ink, Offset center, double radius) {
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(Curves.easeInOut.transform(t) * math.pi / 2);
+    canvas.drawLine(Offset(-radius, 0), Offset(radius, 0), ink);
+    canvas.drawLine(Offset(0, -radius), Offset(0, radius), ink);
+  }
+
   @override
   bool shouldRepaint(_BadgePainter oldDelegate) =>
       symbol != oldDelegate.symbol ||
       color != oldDelegate.color ||
       t != oldDelegate.t;
+}
+
+class _OrientationPainter extends CustomPainter {
+  _OrientationPainter(this.turn, {required this.landscape, required this.color})
+    : super(repaint: turn);
+
+  final Animation<double> turn;
+  final bool landscape;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double progress = Curves.easeInOut.transform(turn.value);
+    final double t = landscape ? 1 - progress : progress;
+    final Paint ink = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    canvas.save();
+    canvas.scale(size.width / 24);
+    canvas.save();
+    canvas.translate(7.5 + 3.5 * t, 13 + 3.5 * t);
+    canvas.rotate(t * math.pi / 2);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset.zero, width: 9, height: 18),
+        const Radius.circular(3),
+      ),
+      ink,
+    );
+    canvas.restore();
+
+    final double scale = (1 - 2 * t).abs();
+    if (scale > 0) {
+      if (t > .5) {
+        canvas.translate(24, 24);
+        canvas.rotate(math.pi / 2);
+        canvas.scale(-1, 1);
+      }
+      _drawDetails(canvas, ink, scale);
+    }
+    canvas.restore();
+  }
+
+  void _drawDetails(Canvas canvas, Paint ink, double scale) {
+    ink.strokeWidth *= scale;
+    canvas.save();
+    canvas.translate(21, 17);
+    canvas.scale(scale);
+    canvas.translate(-21, -17);
+    canvas.drawPath(
+      Path()
+        ..moveTo(15.75, 12)
+        ..lineTo(18, 12)
+        ..quadraticBezierTo(21, 12, 21, 15)
+        ..lineTo(21, 19)
+        ..quadraticBezierTo(21, 22, 18, 22)
+        ..lineTo(15.75, 22),
+      ink,
+    );
+    canvas.restore();
+    canvas.translate(20, 5);
+    canvas.scale(scale);
+    canvas.translate(-20, -5);
+    canvas.drawPath(
+      Path()
+        ..moveTo(15.75, 2)
+        ..lineTo(16.5, 2)
+        ..quadraticBezierTo(20, 2, 20, 5.5)
+        ..lineTo(20, 8)
+        ..moveTo(18, 6)
+        ..lineTo(20, 8)
+        ..lineTo(22, 6),
+      ink,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_OrientationPainter oldDelegate) =>
+      oldDelegate.turn != turn ||
+      oldDelegate.landscape != landscape ||
+      oldDelegate.color != color;
 }

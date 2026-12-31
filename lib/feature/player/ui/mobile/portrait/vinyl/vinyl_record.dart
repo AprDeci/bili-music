@@ -4,6 +4,7 @@ import 'package:bilimusic/common/components/cached_image.dart';
 import 'package:bilimusic/feature/player/domain/player_assets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:kubai_icons/line.dart';
 
 class VinylRecord extends StatefulWidget {
   const VinylRecord({
@@ -170,7 +171,7 @@ class _VinylRecordState extends State<VinylRecord>
                           height: coverSize,
                           thumbnailHeight: coverSize,
                           backgroundColor: Colors.black26,
-                          fallbackIcon: Icons.music_note_rounded,
+                          fallbackIcon: KubaiLineIcons.music,
                           iconColor: Colors.white70,
                           iconSize: coverSize * .25,
                         ),

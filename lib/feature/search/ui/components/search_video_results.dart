@@ -9,6 +9,7 @@ import 'package:bilimusic/feature/search/domain/search_sort.dart';
 import 'package:bilimusic/feature/search/ui/components/search_results_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class SearchVideoResults extends StatelessWidget {
   const SearchVideoResults({
@@ -49,7 +50,7 @@ class SearchVideoResults extends StatelessWidget {
     if (!hasQuery) {
       return SliverStatusView(
         child: StatusView(
-          icon: Icons.search_rounded,
+          icon: KubaiLineIcons.search,
           iconColor: Theme.of(context).colorScheme.primary,
           title: '输入关键词开始搜索',
         ),
@@ -63,7 +64,7 @@ class SearchVideoResults extends StatelessWidget {
     if (errorMessage != null && errorMessage!.isNotEmpty) {
       return SliverStatusView(
         child: StatusView(
-          icon: Icons.error_outline_rounded,
+          icon: KubaiLineIcons.circleAlert,
           iconColor: Theme.of(context).colorScheme.error,
           title: '搜索失败',
           onRetry: onRetryLoadMore,
@@ -73,7 +74,7 @@ class SearchVideoResults extends StatelessWidget {
 
     if (results.isEmpty) {
       return const SliverStatusView(
-        child: StatusView(icon: Icons.search_off_rounded, title: '没有找到相关视频'),
+        child: StatusView(icon: KubaiLineIcons.searchX, title: '没有找到相关视频'),
       );
     }
 

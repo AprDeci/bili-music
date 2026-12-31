@@ -13,6 +13,7 @@ import 'package:bilimusic/feature/recent/logic/recent_playback_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kubai_icons/line.dart';
 
 class CarProfilePage extends ConsumerStatefulWidget {
   const CarProfilePage({super.key});
@@ -95,7 +96,7 @@ class _CarProfilePageState extends ConsumerState<CarProfilePage> {
                       CarContentCard(
                         title: '最近播放',
                         subtitle: '${recent.length} 首歌曲',
-                        icon: Icons.history_rounded,
+                        icon: KubaiLineIcons.history,
                         coverUrl: recent.firstOrNull?.coverUrl,
                         onTap: () => context.push('/profile/recent'),
                       ),
@@ -103,7 +104,7 @@ class _CarProfilePageState extends ConsumerState<CarProfilePage> {
                         title: '我喜欢',
                         subtitle:
                             '${favorites.itemCountForCollection(FavoriteCollection.likedCollectionId)} 首歌曲',
-                        icon: Icons.favorite_rounded,
+                        icon: KubaiLineIcons.heart,
                         onTap: () => context.push('/profile/favorites/liked'),
                       ),
                     ]),
@@ -173,7 +174,7 @@ class _CarProfilePageState extends ConsumerState<CarProfilePage> {
                 ref: ref,
                 remote: remote,
               ),
-              icon: const Icon(Icons.add_rounded),
+              icon: const KubaiLineIcon(KubaiLineIcons.plus),
             ),
           ],
         ),
@@ -210,8 +211,8 @@ class _CarProfilePageState extends ConsumerState<CarProfilePage> {
                 title: collection.name,
                 subtitle: '$count ${collection.isSpoken ? '集' : '首歌曲'}',
                 icon: collection.isRemote
-                    ? Icons.cloud_queue_rounded
-                    : Icons.queue_music_rounded,
+                    ? KubaiLineIcons.cloud
+                    : KubaiLineIcons.playlist,
                 coverUrl: cover?.isNotEmpty ?? false
                     ? cover
                     : ref

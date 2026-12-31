@@ -25,6 +25,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kubai_icons/duotone.dart';
+import 'package:kubai_icons/line.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
@@ -97,7 +99,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         ),
         actions: <Widget>[
           IconButton(
-            icon: const Icon(Icons.settings),
+            icon: const KubaiLineIcon(KubaiLineIcons.settings),
             onPressed: () => context.push('/settings'),
           ),
         ],
@@ -167,10 +169,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   });
                 },
                 iconAlignment: IconAlignment.end,
-                icon: Icon(
+                icon: KubaiLineIcon(
                   _showAllCollections
-                      ? Icons.keyboard_arrow_up_rounded
-                      : Icons.keyboard_arrow_down_rounded,
+                      ? KubaiLineIcons.chevronUp
+                      : KubaiLineIcons.chevronDown,
                   size: 22,
                 ),
                 label: Text(_showAllCollections ? '收起歌单' : '展开全部歌单'),
@@ -262,7 +264,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           PopupMenuItem<_CollectionAction>(
             value: _CollectionAction.rename,
             child: ListTile(
-              leading: Icon(Icons.drive_file_rename_outline_rounded),
+              leading: KubaiLineIcon(KubaiLineIcons.pencil),
               title: Text('重命名'),
               contentPadding: EdgeInsets.zero,
             ),
@@ -271,7 +273,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           PopupMenuItem<_CollectionAction>(
             value: _CollectionAction.remove,
             child: ListTile(
-              leading: Icon(Icons.remove_circle_outline_rounded),
+              leading: KubaiLineIcon(KubaiLineIcons.circleMinus),
               title: Text('移除'),
               contentPadding: EdgeInsets.zero,
             ),
@@ -280,7 +282,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           PopupMenuItem<_CollectionAction>(
             value: _CollectionAction.delete,
             child: ListTile(
-              leading: Icon(Icons.delete_outline_rounded),
+              leading: KubaiLineIcon(KubaiLineIcons.trash),
               title: Text('删除'),
               contentPadding: EdgeInsets.zero,
             ),
@@ -290,7 +292,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         const PopupMenuItem<_CollectionAction>(
           value: _CollectionAction.changeKind,
           child: ListTile(
-            leading: Icon(Icons.category_outlined),
+            leading: KubaiLineIcon(KubaiLineIcons.shapes),
             title: Text('修改类型'),
             contentPadding: EdgeInsets.zero,
           ),
@@ -531,7 +533,7 @@ class _ProfileQuickActions extends StatelessWidget {
       children: <Widget>[
         Expanded(
           child: _ProfileQuickActionCard(
-            icon: const Icon(Icons.favorite_rounded),
+            icon: const KubaiDuotoneIcon(KubaiDuotoneIcons.heart),
             title: '收藏',
             count: likedCount,
             onTap: onLikedTap,
@@ -541,7 +543,7 @@ class _ProfileQuickActions extends StatelessWidget {
         const SizedBox(width: 4),
         Expanded(
           child: _ProfileQuickActionCard(
-            icon: const Icon(Icons.history_rounded),
+            icon: const KubaiDuotoneIcon(KubaiDuotoneIcons.history),
             title: '最近播放',
             count: recentCount,
             onTap: onRecentTap,
@@ -559,7 +561,7 @@ class _ProfileQuickActions extends StatelessWidget {
         const SizedBox(width: 4),
         Expanded(
           child: _ProfileQuickActionCard(
-            icon: const Icon(Icons.library_music_rounded),
+            icon: const KubaiDuotoneIcon(KubaiDuotoneIcons.musicLibrary),
             title: '本地',
             count: downloadCount,
             onTap: onDownloadTap,
@@ -682,9 +684,12 @@ class _ProfileSectionHeader extends StatelessWidget {
             child: SizedBox(
               width: 38,
               height: 38,
-              child: Icon(
-                Icons.add_rounded,
-                color: Colors.grey.withValues(alpha: 0.9),
+              child: Center(
+                child: KubaiLineIcon(
+                  KubaiLineIcons.plus,
+                  size: 20,
+                  color: Colors.grey.withValues(alpha: 0.9),
+                ),
               ),
             ),
           ),
@@ -786,8 +791,8 @@ class _PlaylistTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Icon(
-                  Icons.chevron_right_rounded,
+                KubaiLineIcon(
+                  KubaiLineIcons.chevronRight,
                   color: colorScheme.onSurfaceVariant,
                 ),
               ],
@@ -841,7 +846,13 @@ class _PlaylistPlaceholder extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Icon(Icons.queue_music_rounded, color: primary, size: 28),
+      alignment: Alignment.center,
+      child: KubaiLineIcon(
+        KubaiLineIcons.playlist,
+        color: primary,
+        size: 28,
+        interactive: false,
+      ),
     );
   }
 }

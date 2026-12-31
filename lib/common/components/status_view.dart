@@ -9,22 +9,19 @@ class StatusView extends StatelessWidget {
     required this.title,
     this.imageAsset,
     this.icon,
-    this.lineIcon,
     this.iconColor,
     this.onRetry,
     this.retryLabel = '重试',
     this.isRetrying = false,
     this.actions = const <Widget>[],
-  }) : assert(icon == null || lineIcon == null),
-       assert(imageAsset == null || (icon == null && lineIcon == null));
+  }) : assert(imageAsset == null || icon == null);
 
   static const double _iconBoxSize = 72;
   static const double _iconSize = 32;
 
   final String title;
   final String? imageAsset;
-  final IconData? icon;
-  final KubaiLineIconData? lineIcon;
+  final KubaiLineIconData? icon;
 
   // 错误态传 colorScheme.error，其余用主题主色
   final Color? iconColor;
@@ -61,7 +58,7 @@ class StatusView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-            ] else if (icon != null || lineIcon != null) ...<Widget>[
+            ] else if (icon != null) ...<Widget>[
               Container(
                 width: _iconBoxSize,
                 height: _iconBoxSize,
@@ -70,14 +67,12 @@ class StatusView extends StatelessWidget {
                   color: tint.withValues(alpha: 0.12),
                 ),
                 alignment: Alignment.center,
-                child: lineIcon != null
-                    ? KubaiLineIcon(
-                        lineIcon!,
-                        interactive: false,
-                        size: _iconSize,
-                        color: tint,
-                      )
-                    : Icon(icon, size: _iconSize, color: tint),
+                child: KubaiLineIcon(
+                  icon!,
+                  interactive: false,
+                  size: _iconSize,
+                  color: tint,
+                ),
               ),
               const SizedBox(height: 20),
             ],

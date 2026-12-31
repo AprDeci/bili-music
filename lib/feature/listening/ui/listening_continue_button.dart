@@ -5,6 +5,7 @@ import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class ListeningContinueButton extends ConsumerStatefulWidget {
   const ListeningContinueButton({
@@ -69,12 +70,9 @@ class _ListeningContinueButtonState
                 height: 16,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : Icon(
-                warning == null
-                    ? Icons.play_arrow_rounded
-                    : Icons.cloud_off_outlined,
-                size: 18,
-              ),
+            : warning == null
+            ? const Icon(Icons.play_arrow_rounded, size: 18)
+            : const KubaiLineIcon(KubaiLineIcons.cloudOff, size: 18),
         label: const Text('继续收听'),
         style: TextButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 6),

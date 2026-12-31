@@ -1,6 +1,7 @@
 import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
 import 'package:bilimusic/common/components/status_view.dart';
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 
 class RemoteCollectionImportDialog extends StatelessWidget {
   const RemoteCollectionImportDialog({
@@ -33,7 +34,7 @@ class RemoteCollectionImportDialog extends StatelessWidget {
 
                 if (snapshot.hasError) {
                   return _DialogMessage(
-                    icon: Icons.error_outline_rounded,
+                    icon: KubaiLineIcons.circleAlert,
                     isError: true,
                     text: snapshot.error?.toString() ?? '拉取收藏夹失败',
                   );
@@ -43,7 +44,7 @@ class RemoteCollectionImportDialog extends StatelessWidget {
                     snapshot.data ?? <FavoriteCollection>[];
                 if (collections.isEmpty) {
                   return const _DialogMessage(
-                    icon: Icons.library_music_outlined,
+                    icon: KubaiLineIcons.library,
                     text: '没有可导入的收藏夹',
                   );
                 }
@@ -59,7 +60,7 @@ class RemoteCollectionImportDialog extends StatelessWidget {
                       final FavoriteCollection collection = collections[index];
                       return ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.folder_open_rounded),
+                        leading: const KubaiLineIcon(KubaiLineIcons.folderOpen),
                         title: Text(
                           collection.name,
                           maxLines: 1,
@@ -91,7 +92,7 @@ class _DialogMessage extends StatelessWidget {
     this.isError = false,
   });
 
-  final IconData icon;
+  final KubaiLineIconData icon;
   final String text;
   final bool isError;
 

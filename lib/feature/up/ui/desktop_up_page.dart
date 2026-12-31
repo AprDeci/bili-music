@@ -12,6 +12,7 @@ import 'package:bilimusic/feature/up/ui/components/up_collection_list.dart';
 import 'package:bilimusic/feature/up/ui/components/up_video_playback.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class DesktopUpPage extends ConsumerStatefulWidget {
   const DesktopUpPage({super.key, required this.mid});
@@ -75,7 +76,7 @@ class _DesktopUpPageState extends ConsumerState<DesktopUpPage>
         child: state.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (Object error, StackTrace stackTrace) => StatusView(
-            icon: Icons.error_outline_rounded,
+            icon: KubaiLineIcons.circleAlert,
             iconColor: Theme.of(context).colorScheme.error,
             title: 'UP 主空间加载失败',
             onRetry: () => ref.invalidate(upPageControllerProvider(widget.mid)),
@@ -120,7 +121,7 @@ class _DesktopUpPageState extends ConsumerState<DesktopUpPage>
               floating: true,
               snap: true,
               leading: IconButton(
-                icon: const Icon(Icons.arrow_back),
+                icon: const KubaiLineIcon(KubaiLineIcons.arrowLeft),
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ),
@@ -218,7 +219,7 @@ class _DesktopUpVideoSliverList extends ConsumerWidget {
       return SliverFillRemaining(
         hasScrollBody: false,
         child: StatusView(
-          icon: Icons.error_outline_rounded,
+          icon: KubaiLineIcons.circleAlert,
           iconColor: Theme.of(context).colorScheme.error,
           title: '投稿加载失败',
           onRetry: () => ref.invalidate(upPageControllerProvider(mid)),
@@ -228,7 +229,7 @@ class _DesktopUpVideoSliverList extends ConsumerWidget {
     if (items.isEmpty) {
       return const SliverFillRemaining(
         hasScrollBody: false,
-        child: StatusView(icon: Icons.video_library_outlined, title: '暂无投稿'),
+        child: StatusView(icon: KubaiLineIcons.videoLibrary, title: '暂无投稿'),
       );
     }
 

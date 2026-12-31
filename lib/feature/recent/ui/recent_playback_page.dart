@@ -9,6 +9,7 @@ import 'package:bilimusic/feature/recent/domain/recent_playback_entry.dart';
 import 'package:bilimusic/feature/recent/logic/recent_playback_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class RecentPlaybackPage extends ConsumerStatefulWidget {
   const RecentPlaybackPage({super.key, this.desktop = false});
@@ -105,7 +106,7 @@ class _RecentPlaybackPageState extends ConsumerState<RecentPlaybackPage> {
       height: 44,
       fit: BoxFit.cover,
       borderRadius: BorderRadius.circular(widget.desktop ? 14 : 8),
-      fallbackIcon: Icons.music_note_rounded,
+      fallbackIcon: KubaiLineIcons.music,
       iconColor: colorScheme.primary,
       backgroundColor: colorScheme.primary.withValues(alpha: 0.14),
     );
@@ -136,7 +137,7 @@ class _RecentPlaybackPageState extends ConsumerState<RecentPlaybackPage> {
       appBar: widget.desktop ? null : AppBar(title: const Text(_sourceLabel)),
       body: items.isEmpty
           ? StatusView(
-              icon: Icons.history_rounded,
+              icon: KubaiLineIcons.history,
               iconColor: colorScheme.primary,
               title: '还没有最近播放',
             )
@@ -180,19 +181,19 @@ class _RecentPlaybackPageState extends ConsumerState<RecentPlaybackPage> {
                               ? null
                               : () => _deleteSelected(selectedIds),
                           color: colorScheme.error,
-                          icon: const Icon(Icons.delete_outline_rounded),
+                          icon: const KubaiLineIcon(KubaiLineIcons.trash),
                         ),
                         IconButton(
                           tooltip: '退出批量操作',
                           onPressed: _deleting
                               ? null
                               : () => _setSelectionMode(false),
-                          icon: const Icon(Icons.close_rounded),
+                          icon: const KubaiLineIcon(KubaiLineIcons.x),
                         ),
                       ] else
                         TextButton.icon(
                           onPressed: () => _setSelectionMode(true),
-                          icon: const Icon(Icons.checklist_rounded),
+                          icon: const KubaiLineIcon(KubaiLineIcons.listChecks),
                           label: const Text('多选'),
                         ),
                     ],

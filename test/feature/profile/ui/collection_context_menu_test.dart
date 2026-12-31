@@ -18,6 +18,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kubai_icons/line.dart';
+
+import '../../../support/line_icon_finder.dart';
 
 void main() {
   for (final bool desktop in <bool>[true, false]) {
@@ -230,7 +233,9 @@ void main() {
               await tester.pumpAndSettle();
             }
             await tester.tap(
-              desktop ? find.byTooltip('新建歌单') : find.byIcon(Icons.add_rounded),
+              desktop
+                  ? find.byTooltip('新建歌单')
+                  : findLineIcon(KubaiLineIcons.plus),
             );
             await tester.pumpAndSettle();
             if (flow != 'local') {

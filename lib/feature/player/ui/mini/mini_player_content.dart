@@ -149,7 +149,7 @@ class MiniPlayerArtwork extends StatelessWidget {
                 imageUrl: coverUrl,
                 thumbnailHeight: _imageSize,
                 fit: BoxFit.cover,
-                fallbackIcon: Icons.music_note_rounded,
+                fallbackIcon: KubaiLineIcons.music,
                 iconColor: colorScheme.onSurfaceVariant,
                 backgroundColor: colorScheme.surfaceContainerHigh,
               ),

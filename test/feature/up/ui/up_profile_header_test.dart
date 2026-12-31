@@ -8,6 +8,9 @@ import 'package:bilimusic/feature/up/ui/components/up_profile_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kubai_icons/line.dart';
+
+import '../../../support/line_icon_finder.dart';
 
 void main() {
   const profile = UpProfile(
@@ -73,7 +76,10 @@ void main() {
       await tester.tap(find.byTooltip('收藏UP主'));
       await tester.pump();
       expect(find.byTooltip('取消收藏'), findsOneWidget);
-      expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+      expect(
+        findLineIcon(KubaiLineIcons.heart, variant: KubaiLineVariant.fill),
+        findsOneWidget,
+      );
     });
   }
 

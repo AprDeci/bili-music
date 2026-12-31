@@ -239,7 +239,7 @@ final List<Map<String, dynamic>> desktopTabs = [
   {
     'path': '/search',
     'builder': (context, state) => const SearchPage(),
-    'icon': Icons.search,
+    'icon': const KubaiLineIcon(KubaiLineIcons.search),
     'label': '搜索',
   },
   {
@@ -281,7 +281,7 @@ final List<Map<String, dynamic>> desktopTabs = [
         builder: (context, state) => const AboutSettingsPage(),
       ),
     ],
-    'icon': Icons.settings,
+    'icon': const KubaiLineIcon(KubaiLineIcons.settings),
     'label': '设置',
   },
   {

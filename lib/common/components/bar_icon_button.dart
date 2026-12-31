@@ -1,4 +1,3 @@
-import 'package:bilimusic/common/components/icon_and_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:kubai_icons/line.dart';
 
@@ -16,7 +15,7 @@ class BarIconButton extends StatefulWidget {
   });
 
   final VoidCallback? onPressed;
-  final Object icon;
+  final Widget icon;
   final String? tooltip;
   final double iconSize;
   final double width;
@@ -71,10 +70,9 @@ class _BarIconButtonState extends State<BarIconButton> {
               duration: const Duration(milliseconds: 90),
               curve: Curves.easeOut,
               offset: _isPressed ? const Offset(0.05, 0.05) : Offset.zero,
-              child: IconAndWidget(
-                icon: widget.icon,
-                size: widget.iconSize,
-                color: iconColor,
+              child: IconTheme.merge(
+                data: IconThemeData(size: widget.iconSize, color: iconColor),
+                child: widget.icon,
               ),
             ),
           ),

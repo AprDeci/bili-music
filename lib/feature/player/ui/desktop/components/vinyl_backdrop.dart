@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:bilimusic/common/components/cached_image.dart';
 import 'package:bilimusic/feature/player/domain/player_assets.dart';
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 
 class VinylBackdrop extends StatelessWidget {
   const VinylBackdrop({
@@ -99,7 +100,7 @@ class VinylBackdrop extends StatelessWidget {
                                   width: coverSize,
                                   height: coverSize,
                                   thumbnailHeight: coverSize,
-                                  fallbackIcon: Icons.music_note_rounded,
+                                  fallbackIcon: KubaiLineIcons.music,
                                   iconSize: coverSize * 0.25,
                                   backgroundColor: Colors.black26,
                                   iconColor: Colors.white70,

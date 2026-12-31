@@ -5,6 +5,7 @@ import 'package:bilimusic/feature/statistics/domain/song_statistics.dart';
 import 'package:bilimusic/feature/statistics/logic/statistics_tracker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class SongStatisticsPage extends ConsumerWidget {
   const SongStatisticsPage({super.key, required this.item});
@@ -30,7 +31,7 @@ class SongStatisticsPage extends ConsumerWidget {
               const SizedBox(height: 28),
               if (statistics == null || statistics.playCount == 0)
                 StatusView(
-                  icon: Icons.bar_chart_rounded,
+                  icon: KubaiLineIcons.chartBar,
                   iconColor: colors.primary,
                   title: '还没有播放记录',
                 )
@@ -62,7 +63,7 @@ class _SongHeader extends StatelessWidget {
           width: 88,
           height: 88,
           borderRadius: BorderRadius.circular(12),
-          fallbackIcon: Icons.music_note_rounded,
+          fallbackIcon: KubaiLineIcons.music,
           iconColor: theme.colorScheme.primary,
           backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.12),
         ),
@@ -116,22 +117,22 @@ class _StatisticsGrid extends StatelessWidget {
       childAspectRatio: 3.1,
       children: <Widget>[
         _StatisticTile(
-          icon: Icons.play_arrow_rounded,
+          icon: KubaiLineIcons.play,
           label: '播放次数',
           value: '${statistics.playCount} 次',
         ),
         _StatisticTile(
-          icon: Icons.schedule_rounded,
+          icon: KubaiLineIcons.clock,
           label: '累计收听时长',
           value: _formatDuration(statistics.totalPlayedMs),
         ),
         _StatisticTile(
-          icon: Icons.first_page_rounded,
+          icon: KubaiLineIcons.calendar,
           label: '首次播放时间',
           value: _formatDate(statistics.firstPlayedAtEpochMs),
         ),
         _StatisticTile(
-          icon: Icons.update_rounded,
+          icon: KubaiLineIcons.history,
           label: '最近播放时间',
           value: _formatDate(statistics.lastPlayedAtEpochMs),
         ),
@@ -147,7 +148,7 @@ class _StatisticTile extends StatelessWidget {
     required this.value,
   });
 
-  final IconData icon;
+  final KubaiLineIconData icon;
   final String label;
   final String value;
 
@@ -165,7 +166,7 @@ class _StatisticTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
           children: <Widget>[
-            Icon(icon, color: theme.colorScheme.primary),
+            KubaiLineIcon(icon, color: theme.colorScheme.primary),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

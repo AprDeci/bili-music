@@ -19,6 +19,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kubai_icons/line.dart';
+
+import '../../../../support/line_icon_finder.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -203,7 +206,7 @@ void main() {
     expect(chinese, findsOneWidget);
     expect(english, findsOneWidget);
     expect(find.widgetWithText(FilterChip, '《'), findsNothing);
-    expect(find.byIcon(Icons.add_rounded), findsNothing);
+    expect(findLineIcon(KubaiLineIcons.plus), findsNothing);
 
     await tester.enterText(keyword, '稻香');
     expect(selected(chinese), isFalse);

@@ -11,6 +11,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:kubai_icons/line.dart';
+
+import '../../../support/line_icon_finder.dart';
 
 void main() {
   late Directory tempDirectory;
@@ -110,7 +113,7 @@ void main() {
       (Widget widget) => widget is Image && widget.semanticLabel == '经典风格预览',
     );
     final Finder label = find.text('经典');
-    final Finder check = find.byIcon(Icons.check_rounded);
+    final Finder check = findLineIcon(KubaiLineIcons.check);
     expect(preview, findsOneWidget);
     final immersive = find.byWidgetPredicate(
       (widget) => widget is Image && widget.semanticLabel == '沉浸式封面风格预览',

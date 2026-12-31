@@ -1,5 +1,6 @@
 import 'package:bilimusic/common/components/cached_image.dart';
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 
 class CommonCachedAvatar extends StatelessWidget {
   const CommonCachedAvatar({
@@ -9,7 +10,7 @@ class CommonCachedAvatar extends StatelessWidget {
     this.size,
     this.backgroundColor,
     this.backgroundGradient,
-    this.fallbackIcon = Icons.person_rounded,
+    this.fallbackIcon = KubaiLineIcons.userRound,
     this.iconColor,
     this.iconSize,
   }) : assert(radius != null || size != null);
@@ -19,7 +20,7 @@ class CommonCachedAvatar extends StatelessWidget {
   final double? size;
   final Color? backgroundColor;
   final Gradient? backgroundGradient;
-  final IconData fallbackIcon;
+  final KubaiLineIconData fallbackIcon;
   final Color? iconColor;
   final double? iconSize;
 

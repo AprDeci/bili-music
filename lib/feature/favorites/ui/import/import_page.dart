@@ -22,6 +22,7 @@ import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/router/util/player_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class ImportPage extends ConsumerStatefulWidget {
   const ImportPage({super.key});
@@ -265,7 +266,7 @@ class _ImportFormView extends ConsumerWidget {
                       );
                     }
                   : null,
-              icon: const Icon(Icons.playlist_add_check_rounded),
+              icon: const KubaiLineIcon(KubaiLineIcons.listCheck),
               label: Text(state.isRunning ? '正在导入' : '开始导入'),
             ),
             if (state.errorMessage != null) ...<Widget>[
@@ -353,7 +354,7 @@ class _ImportQueueView extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         if (state.results.isEmpty)
-          const StatusView(icon: Icons.search_off_rounded, title: '暂无匹配结果')
+          const StatusView(icon: KubaiLineIcons.searchX, title: '暂无匹配结果')
         else
           ...state.results.reversed.map(
             (FavoritesImportResult result) => _ResultTile(result),
@@ -402,7 +403,7 @@ class _ImportProgressCard extends StatelessWidget {
                   const SizedBox(width: 12),
                   FilledButton.icon(
                     onPressed: isSavingImport ? null : onImportPressed,
-                    icon: const Icon(Icons.library_add_rounded),
+                    icon: const KubaiLineIcon(KubaiLineIcons.layersPlus),
                     label: Text(isSavingImport ? '正在导入' : '导入歌单'),
                   ),
                 ],
@@ -471,10 +472,10 @@ class _ResultTile extends ConsumerWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Icon(
+                KubaiLineIcon(
                   matched
-                      ? Icons.check_circle_rounded
-                      : Icons.error_outline_rounded,
+                      ? KubaiLineIcons.circleCheck
+                      : KubaiLineIcons.circleAlert,
                   color: matched ? Colors.green : colorScheme.error,
                 ),
                 const SizedBox(width: 12),
@@ -561,7 +562,7 @@ class _MatchedCandidateSummary extends StatelessWidget {
           width: 56,
           height: 56,
           borderRadius: BorderRadius.circular(8),
-          fallbackIcon: Icons.music_video_rounded,
+          fallbackIcon: KubaiLineIcons.squarePlay,
           iconColor: colorScheme.primary,
         ),
         const SizedBox(width: 10),
@@ -844,8 +845,7 @@ class _ImportDestinationDialogState extends State<_ImportDestinationDialog> {
       });
       return;
     }
-    Navigator.of(
-      context,
-    ).pop(_ImportDestination.newCollection(target: _target, name: name));
+    Navigator.of(context)
+        .pop(_ImportDestination.newCollection(target: _target, name: name));
   }
 }

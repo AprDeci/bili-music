@@ -211,16 +211,14 @@ class _MobileShellScaffoldState extends ConsumerState<MobileShellScaffold> {
           child: Row(
             children: <Widget>[
               _BottomNavItem(
-                icon: Icons.home_outlined,
-                selectedIcon: Icons.home,
+                icon: KubaiLineIcons.home,
                 selected: widget.navigationShell.currentIndex == 0,
                 selectedColor: colorScheme.primary,
                 indicatorColor: colorScheme.primary.withValues(alpha: 0.12),
                 onTap: () => _selectBranch(0),
               ),
               _BottomNavItem(
-                icon: Icons.person_outlined,
-                selectedIcon: Icons.person,
+                icon: KubaiLineIcons.userRound,
                 selected: widget.navigationShell.currentIndex == 1,
                 selectedColor: colorScheme.primary,
                 indicatorColor: colorScheme.primary.withValues(alpha: 0.12),
@@ -269,7 +267,6 @@ class _MobileShellScaffoldState extends ConsumerState<MobileShellScaffold> {
 class _BottomNavItem extends StatelessWidget {
   const _BottomNavItem({
     required this.icon,
-    required this.selectedIcon,
     required this.selected,
     required this.selectedColor,
     required this.indicatorColor,
@@ -278,8 +275,7 @@ class _BottomNavItem extends StatelessWidget {
 
   static const Color _unselectedColor = Color(0xFF7B8698);
 
-  final IconData icon;
-  final IconData selectedIcon;
+  final KubaiLineIconData icon;
   final bool selected;
   final Color selectedColor;
   final Color indicatorColor;
@@ -301,9 +297,14 @@ class _BottomNavItem extends StatelessWidget {
               color: selected ? indicatorColor : Colors.transparent,
               borderRadius: BorderRadius.circular(24),
             ),
-            child: Icon(
-              selected ? selectedIcon : icon,
-              color: selected ? selectedColor : _unselectedColor,
+            child: Center(
+              child: KubaiLineIcon(
+                icon,
+                variant: selected
+                    ? KubaiLineVariant.fill
+                    : KubaiLineVariant.outline,
+                color: selected ? selectedColor : _unselectedColor,
+              ),
             ),
           ),
         ),

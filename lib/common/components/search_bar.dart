@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 
 class CommonSearchBar extends StatelessWidget {
   const CommonSearchBar({
@@ -35,8 +36,8 @@ class CommonSearchBar extends StatelessWidget {
             ),
             child: Row(
               children: <Widget>[
-                Icon(
-                  Icons.search_rounded,
+                KubaiLineIcon(
+                  KubaiLineIcons.search,
                   size: 16,
                   color: colorScheme.onSurfaceVariant,
                 ),

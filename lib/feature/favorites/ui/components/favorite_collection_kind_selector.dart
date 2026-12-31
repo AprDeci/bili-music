@@ -4,6 +4,7 @@ import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
 import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class FavoriteCollectionKindSelector extends ConsumerWidget {
   const FavoriteCollectionKindSelector({super.key, required this.collection});
@@ -37,15 +38,15 @@ class FavoriteCollectionKindSelector extends ConsumerWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(
+            KubaiLineIcon(
               collection.kind == CollectionKind.spoken
-                  ? Icons.headphones_rounded
-                  : Icons.music_note_rounded,
+                  ? KubaiLineIcons.headphones
+                  : KubaiLineIcons.music,
               size: 18,
             ),
             const SizedBox(width: 4),
             Text(collection.kind.label),
-            const Icon(Icons.arrow_drop_down_rounded, size: 18),
+            const KubaiLineIcon(KubaiLineIcons.chevronDown, size: 18),
           ],
         ),
       ),

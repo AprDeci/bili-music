@@ -10,6 +10,7 @@ import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 Future<bool?> showPlayerCollectionSheet({
   required BuildContext context,
@@ -275,7 +276,7 @@ class _PlayerCollectionSheetState
         )
         .toList(growable: false);
     if (itemsToAdd.isEmpty) {
-      ToastUtil.showCenter('已经添加过了', icon: Icons.error_outline_rounded);
+      ToastUtil.showCenter('已经添加过了', icon: KubaiLineIcons.circleAlert);
       return;
     }
     final FavoritesController controller = ref.read(
@@ -410,7 +411,7 @@ class _CollectionTile extends StatelessWidget {
                   iconColor: colorScheme.onSurfaceVariant.withValues(
                     alpha: 0.45,
                   ),
-                  fallbackIcon: Icons.library_music_outlined,
+                  fallbackIcon: KubaiLineIcons.library,
                   iconSize: 24,
                 ),
                 const SizedBox(width: 12),

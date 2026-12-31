@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:kubai_icons/line.dart';
+
+import '../../../support/line_icon_finder.dart';
 
 void main() {
   setUpAll(() async {
@@ -31,10 +34,10 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byIcon(Icons.remove_rounded), findsNothing);
-      expect(find.byIcon(Icons.crop_square_rounded), findsNothing);
-      expect(find.byIcon(Icons.filter_none_rounded), findsNothing);
-      expect(find.byIcon(Icons.close_rounded), findsNothing);
+      expect(findLineIcon(KubaiLineIcons.minus), findsNothing);
+      expect(findLineIcon(KubaiLineIcons.square), findsNothing);
+      expect(findLineIcon(KubaiLineIcons.copy), findsNothing);
+      expect(findLineIcon(KubaiLineIcons.x), findsNothing);
       expect(find.text('搜索音乐'), findsOneWidget);
     },
     // 该断言只针对 macOS 布局，其他平台跳过。

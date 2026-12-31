@@ -14,8 +14,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kubai_icons/duotone.dart';
 
 void main() {
+  final heart = find.byWidgetPredicate(
+    (widget) =>
+        widget is KubaiDuotoneIcon && widget.icon == KubaiDuotoneIcons.heart,
+  );
+  final history = find.byWidgetPredicate(
+    (widget) =>
+        widget is KubaiDuotoneIcon && widget.icon == KubaiDuotoneIcons.history,
+  );
+  final musicLibrary = find.byWidgetPredicate(
+    (widget) =>
+        widget is KubaiDuotoneIcon &&
+        widget.icon == KubaiDuotoneIcons.musicLibrary,
+  );
+
   testWidgets(
     '最近播放 is the second shortcut and opens history on narrow screens',
     (tester) async {
@@ -42,6 +57,9 @@ void main() {
   ) async {
     await _pump(tester, desktop: false);
     expect(find.text('本地'), findsOneWidget);
+    expect(tester.getSize(musicLibrary), const Size.square(26));
+    expect(tester.getSize(history), const Size.square(26));
+    expect(tester.getSize(heart), const Size.square(26));
     await tester.tap(find.text('本地'));
     await tester.pumpAndSettle();
     expect(find.text('还没有下载的歌曲'), findsOneWidget);
@@ -66,6 +84,9 @@ void main() {
   ) async {
     await _pump(tester, desktop: true);
     expect(find.text('本地·0'), findsOneWidget);
+    expect(tester.getSize(musicLibrary), const Size.square(22));
+    expect(tester.getSize(history), const Size.square(22));
+    expect(tester.getSize(heart), const Size.square(22));
     await tester.tap(find.text('本地·0'));
     await tester.pumpAndSettle();
     expect(find.text('还没有下载的歌曲'), findsOneWidget);

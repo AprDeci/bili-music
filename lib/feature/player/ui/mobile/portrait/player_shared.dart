@@ -2,6 +2,7 @@ import 'package:bilimusic/feature/favorites/ui/components/favorite_like_button.d
 import 'package:bilimusic/feature/fm/ui/fm_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kubai_icons/line.dart';
 
 class PlayerTrackHeader extends StatelessWidget {
   const PlayerTrackHeader({
@@ -118,8 +119,8 @@ class SwipeHint extends StatelessWidget {
 
     return Row(
       children: <Widget>[
-        Icon(
-          Icons.swipe_left_alt_rounded,
+        KubaiLineIcon(
+          KubaiLineIcons.arrowLeft,
           size: 18,
           color: colorScheme.primary.withValues(alpha: 0.72),
         ),

@@ -10,6 +10,7 @@ import 'package:bilimusic/router/routers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class DevOverlay extends ConsumerWidget {
   const DevOverlay({super.key});
@@ -23,7 +24,7 @@ class DevOverlay extends ConsumerWidget {
         child: FloatingActionButton.small(
           heroTag: 'dev_overlay_fab',
           onPressed: () => _showDevPanel(context, ref),
-          child: const Icon(Icons.developer_mode_rounded),
+          child: const KubaiLineIcon(KubaiLineIcons.code),
         ),
       ),
     );
@@ -103,7 +104,7 @@ class _DevOverlayPanelState extends ConsumerState<_DevOverlayPanel> {
                   onPressed: _currentPageIndex == 2
                       ? null
                       : () => _copySummary(context, session),
-                  icon: const Icon(Icons.content_copy_rounded),
+                  icon: const KubaiLineIcon(KubaiLineIcons.copy),
                 ),
               ],
             ),
@@ -477,10 +478,8 @@ class _FieldTileState extends State<_FieldTile> {
                       _revealed = !_revealed;
                     });
                   },
-                  icon: Icon(
-                    _revealed
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
+                  icon: KubaiLineIcon(
+                    _revealed ? KubaiLineIcons.eyeOff : KubaiLineIcons.eye,
                   ),
                 ),
               IconButton(
@@ -497,7 +496,7 @@ class _FieldTileState extends State<_FieldTile> {
                         }
                         ToastUtil.show('已复制 ${widget.label}');
                       },
-                icon: const Icon(Icons.copy_all_rounded),
+                icon: const KubaiLineIcon(KubaiLineIcons.copy),
               ),
             ],
           ),

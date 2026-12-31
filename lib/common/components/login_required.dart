@@ -2,6 +2,7 @@ import 'package:bilimusic/common/components/status_view.dart';
 import 'package:bilimusic/core/bili/session/bili_auth_required_exception.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kubai_icons/line.dart';
 
 bool isAuthRequired(Object error) => error is BiliAuthRequiredException;
 
@@ -59,11 +60,11 @@ class LoginRequiredView extends StatelessWidget {
   const LoginRequiredView({
     super.key,
     this.description = '登录后可用',
-    this.icon = Icons.lock_outline_rounded,
+    this.icon = KubaiLineIcons.lock,
   });
 
   final String description;
-  final IconData icon;
+  final KubaiLineIconData icon;
 
   @override
   Widget build(BuildContext context) {

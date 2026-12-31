@@ -7,6 +7,7 @@ import 'package:bilimusic/feature/search/domain/search_user_item.dart';
 import 'package:bilimusic/feature/search/ui/components/search_user_results.dart';
 import 'package:bilimusic/feature/search/ui/components/search_video_results.dart';
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 
 class SearchResultsView extends StatelessWidget {
   const SearchResultsView({
@@ -139,7 +140,7 @@ class SearchResultFooter extends StatelessWidget {
         child: Center(
           child: TextButton.icon(
             onPressed: onRetry,
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const KubaiLineIcon(KubaiLineIcons.rotateCw),
             label: Text(
               '加载更多失败，点击重试',
               style: theme.textTheme.bodyMedium?.copyWith(

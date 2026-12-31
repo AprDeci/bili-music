@@ -74,7 +74,7 @@ class FavoriteMetadataTile extends ConsumerWidget {
           thumbnailHeight: 44,
           fit: BoxFit.cover,
           borderRadius: BorderRadius.circular(coverRadius),
-          fallbackIcon: Icons.music_note_rounded,
+          fallbackIcon: KubaiLineIcons.music,
           iconColor: colorScheme.primary,
           backgroundColor: colorScheme.primary.withValues(alpha: 0.14),
         ),
@@ -152,7 +152,7 @@ class FavoriteMetadataTile extends ConsumerWidget {
           visualDensity: VisualDensity.compact,
           tooltip: '更多',
           onPressed: onMore,
-          icon: const Icon(Icons.more_vert_outlined),
+          icon: const KubaiLineIcon(KubaiLineIcons.moreVertical),
         ),
       ],
     );

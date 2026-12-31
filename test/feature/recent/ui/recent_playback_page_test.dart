@@ -12,6 +12,9 @@ import 'package:bilimusic/feature/recent/ui/recent_playback_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kubai_icons/line.dart';
+
+import '../../../support/line_icon_finder.dart';
 
 const List<RecentPlaybackEntry> _entries = <RecentPlaybackEntry>[
   RecentPlaybackEntry(
@@ -72,7 +75,10 @@ void main() {
         final Finder entry = _textButton('多选');
         expect(entry, findsOneWidget);
         expect(
-          find.descendant(of: entry, matching: find.byType(Icon)),
+          find.descendant(
+            of: entry,
+            matching: findLineIcon(KubaiLineIcons.listChecks),
+          ),
           findsOneWidget,
         );
 

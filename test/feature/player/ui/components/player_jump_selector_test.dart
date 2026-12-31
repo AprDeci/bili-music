@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kubai_icons/line.dart';
 
 const PlayableItem _first = PlayableItem(
   aid: 1,
@@ -52,7 +53,7 @@ void main() {
       Theme.of(tester.element(_tabs)).textTheme.titleSmall,
     );
     expect(
-      find.descendant(of: _tabs, matching: find.byType(Icon)),
+      find.descendant(of: _tabs, matching: find.byType(KubaiLineIcon)),
       findsNothing,
     );
     final Finder indicators = find.descendant(

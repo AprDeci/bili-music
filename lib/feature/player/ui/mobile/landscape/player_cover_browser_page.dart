@@ -10,6 +10,7 @@ import 'package:bilimusic/feature/player/ui/components/player_dynamic_backdrop.d
 import 'package:coverflow_carousel/coverflow_carousel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class PlayerCoverBrowserPage extends ConsumerStatefulWidget {
   const PlayerCoverBrowserPage({
@@ -119,7 +120,7 @@ class _PlayerCoverBrowserPageState
               child: IconButton(
                 tooltip: '返回播放器',
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.arrow_back_rounded),
+                icon: const KubaiLineIcon(KubaiLineIcons.arrowLeft),
               ),
             ),
           ),

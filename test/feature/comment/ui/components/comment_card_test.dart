@@ -2,6 +2,9 @@ import 'package:bilimusic/feature/comment/domain/comment_item.dart';
 import 'package:bilimusic/feature/comment/ui/components/comment_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kubai_icons/line.dart';
+
+import '../../../../support/line_icon_finder.dart';
 
 void main() {
   testWidgets('点击卡片触发回复，点点赞只触发点赞', (WidgetTester tester) async {
@@ -24,7 +27,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(cardTaps, 1);
 
-    await tester.tap(find.byIcon(Icons.thumb_up_alt_outlined));
+    await tester.tap(
+      findLineIcon(KubaiLineIcons.thumbsUp, variant: KubaiLineVariant.outline),
+    );
     await tester.pumpAndSettle();
     expect(likeTaps, 1);
     expect(cardTaps, 1);

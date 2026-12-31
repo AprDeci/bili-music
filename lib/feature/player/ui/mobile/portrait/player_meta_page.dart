@@ -5,6 +5,7 @@ import 'package:bilimusic/feature/player/logic/display/player_cover_color_provid
 import 'package:bilimusic/feature/player/logic/utils/player_ui_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class PlayerMetaPage extends ConsumerWidget {
   const PlayerMetaPage({
@@ -184,42 +185,42 @@ class PlayerStatsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<PlayerStatEntry> stats = <PlayerStatEntry>[
       PlayerStatEntry(
-        icon: Icons.play_circle_outline_rounded,
+        icon: KubaiLineIcons.playCircle,
         label: '播放',
         value: item?.playCountText ?? '--',
       ),
       PlayerStatEntry(
-        icon: Icons.subtitles_outlined,
+        icon: KubaiLineIcons.subtitles,
         label: '弹幕',
         value: item?.danmakuCountText ?? '--',
       ),
       PlayerStatEntry(
-        icon: Icons.thumb_up_alt_outlined,
+        icon: KubaiLineIcons.thumbsUp,
         label: '点赞',
         value: item?.likeCountText ?? '--',
       ),
       PlayerStatEntry(
-        icon: Icons.monetization_on_outlined,
+        icon: KubaiLineIcons.coin,
         label: '投币',
         value: item?.coinCountText ?? '--',
       ),
       PlayerStatEntry(
-        icon: Icons.star_border_rounded,
+        icon: KubaiLineIcons.star,
         label: '收藏',
         value: item?.favoriteCountText ?? '--',
       ),
       PlayerStatEntry(
-        icon: Icons.reply_all_rounded,
+        icon: KubaiLineIcons.share,
         label: '分享',
         value: item?.shareCountText ?? '--',
       ),
       PlayerStatEntry(
-        icon: Icons.chat_bubble_outline_rounded,
+        icon: KubaiLineIcons.messageSquareText,
         label: '评论',
         value: item?.replyCountText ?? '--',
       ),
       PlayerStatEntry(
-        icon: Icons.timelapse_rounded,
+        icon: KubaiLineIcons.clockFading,
         label: '时长',
         value: item?.durationText ?? '--:--',
       ),
@@ -249,7 +250,7 @@ class PlayerStatEntry {
     required this.value,
   });
 
-  final IconData icon;
+  final KubaiLineIconData icon;
   final String label;
   final String value;
 }
@@ -285,8 +286,10 @@ class PlayerStatCard extends StatelessWidget {
               color: activeColor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(
+            alignment: Alignment.center,
+            child: KubaiLineIcon(
               entry.icon,
+              interactive: false,
               color: ColorUtil.getShade(activeColor, 600),
               size: 20,
             ),

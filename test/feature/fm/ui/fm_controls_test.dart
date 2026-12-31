@@ -1,9 +1,11 @@
 import 'package:bilimusic/feature/fm/logic/fm_controller.dart';
 import 'package:bilimusic/feature/player/ui/mobile/portrait/player_shared.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kubai_icons/line.dart';
+
+import '../../../support/line_icon_finder.dart';
 
 class _Fm extends FmController {
   int dislikes = 0;
@@ -62,7 +64,7 @@ void main() {
         ),
       ),
     );
-    final dislike = find.byIcon(CupertinoIcons.heart_slash);
+    final dislike = findLineIcon(KubaiLineIcons.thumbsDown);
     final like = find.byTooltip('我喜欢');
     expect(dislike, findsNothing);
     fm.activate();

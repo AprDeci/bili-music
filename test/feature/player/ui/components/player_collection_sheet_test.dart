@@ -14,6 +14,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kubai_icons/line.dart';
+
+import '../../../../support/line_icon_finder.dart';
 
 void main() {
   for (final layout in [AppLayout.mobile, AppLayout.car]) {
@@ -237,7 +240,7 @@ void main() {
     expect(find.text('29 首'), findsOneWidget);
     expect(find.text('已添加'), findsNothing);
     expect(find.byType(CircleAvatar), findsNothing);
-    expect(find.byIcon(Icons.add_circle_outline_rounded), findsNothing);
+    expect(findLineIcon(KubaiLineIcons.circlePlus), findsNothing);
     expect(
       tester.getSize(find.byType(CommonCachedImage).first),
       const Size(48, 48),
@@ -296,9 +299,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('已经添加过了'), findsOneWidget);
-    final Finder errorIcon = find.byIcon(Icons.error_outline_rounded);
+    final Finder errorIcon = findLineIcon(KubaiLineIcons.circleAlert);
     expect(errorIcon, findsOneWidget);
-    expect(tester.widget<Icon>(errorIcon).size, 40);
+    expect(tester.widget<KubaiLineIcon>(errorIcon).size, 40);
     expect(
       tester.getBottomLeft(errorIcon).dy,
       lessThan(tester.getTopLeft(find.text('已经添加过了')).dy),
@@ -375,7 +378,7 @@ void main() {
       expect(find.text('纯音乐'), findsOneWidget);
       expect(find.text('0 首'), findsOneWidget);
       expect(find.text('多选'), findsNothing);
-      expect(find.byIcon(Icons.library_music_outlined), findsOneWidget);
+      expect(findLineIcon(KubaiLineIcons.library), findsOneWidget);
       expect(
         tester.widget<Text>(find.text('本地歌单')).style?.color,
         theme.colorScheme.primary,
@@ -386,9 +389,10 @@ void main() {
       );
       expect(
         tester.widget<Text>(find.text('纯音乐')).style?.fontSize,
-        Theme.of(
-          tester.element(find.text('纯音乐')),
-        ).textTheme.bodyMedium?.fontSize,
+        Theme.of(tester.element(find.text('纯音乐')))
+            .textTheme
+            .bodyMedium
+            ?.fontSize,
       );
       final Finder tile = find.ancestor(
         of: find.text('纯音乐'),

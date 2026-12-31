@@ -1,6 +1,6 @@
-import 'package:bilimusic/common/components/icon_and_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:kubai_icons/line.dart';
 
 class CommonAttachMenuItem<T> {
   const CommonAttachMenuItem({
@@ -13,7 +13,7 @@ class CommonAttachMenuItem<T> {
 
   final T value;
   final String label;
-  final Object icon;
+  final Widget icon;
   final bool selected;
   final bool enabled;
 }
@@ -47,9 +47,8 @@ class CommonAttachMenu<T> extends StatelessWidget {
             Divider(
               height: 1,
               thickness: 1,
-              color: Theme.of(
-                context,
-              ).colorScheme.outlineVariant.withValues(alpha: 0.45),
+              color: Theme.of(context).colorScheme.outlineVariant
+                  .withValues(alpha: 0.45),
             ),
         ],
       ],
@@ -109,7 +108,10 @@ class _CommonAttachMenuTileState<T> extends State<_CommonAttachMenuTile<T>> {
           color: backgroundColor,
           child: Row(
             children: <Widget>[
-              IconAndWidget(icon: item.icon, size: 19, color: foregroundColor),
+              IconTheme.merge(
+                data: IconThemeData(size: 19, color: foregroundColor),
+                child: item.icon,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -124,7 +126,11 @@ class _CommonAttachMenuTileState<T> extends State<_CommonAttachMenuTile<T>> {
               ),
               if (item.selected) ...<Widget>[
                 const SizedBox(width: 8),
-                Icon(Icons.check_rounded, size: 17, color: foregroundColor),
+                KubaiLineIcon(
+                  KubaiLineIcons.check,
+                  size: 17,
+                  color: foregroundColor,
+                ),
               ],
             ],
           ),

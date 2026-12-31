@@ -7,6 +7,7 @@ import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lyric/flutter_lyric.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 Future<void> showPlayerLyricSettings(
   BuildContext context, {
@@ -118,7 +119,7 @@ class _PlayerLyricSettingsPanelState
                     IconButton(
                       tooltip: '关闭歌词外观',
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close_rounded),
+                      icon: const KubaiLineIcon(KubaiLineIcons.x),
                     ),
                   ],
                 ),
@@ -561,7 +562,10 @@ class _PlayerLyricSettingsPanelState
                   underline: const SizedBox.shrink(),
                   icon: const Padding(
                     padding: EdgeInsets.only(left: 4),
-                    child: Icon(Icons.unfold_more_rounded, size: 18),
+                    child: KubaiLineIcon(
+                      KubaiLineIcons.chevronsUpDown,
+                      size: 18,
+                    ),
                   ),
                   borderRadius: BorderRadius.circular(16),
                   selectedItemBuilder: (_) => [
@@ -677,8 +681,10 @@ class _LyricColorEditorState extends State<_LyricColorEditor> {
                       ? () => widget.onChanged(color)
                       : null,
                   style: IconButton.styleFrom(backgroundColor: Color(color)),
-                  icon: Icon(
-                    widget.color == color ? Icons.check_rounded : Icons.circle,
+                  icon: KubaiLineIcon(
+                    widget.color == color
+                        ? KubaiLineIcons.check
+                        : KubaiLineIcons.circle,
                     color: widget.color == color
                         ? (Color(color).computeLuminance() > 0.5
                               ? Colors.black
@@ -702,7 +708,7 @@ class _LyricColorEditorState extends State<_LyricColorEditor> {
             suffixIcon: IconButton(
               tooltip: widget.applyTooltip,
               onPressed: widget.enabled ? _apply : null,
-              icon: const Icon(Icons.check_rounded),
+              icon: const KubaiLineIcon(KubaiLineIcons.check),
             ),
           ),
           validator: (String? value) =>

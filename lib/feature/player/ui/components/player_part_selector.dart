@@ -6,6 +6,7 @@ import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:bilimusic/feature/player/ui/components/player_parts_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:kubai_icons/line.dart';
 
 Future<void> showPlayerPartSelector({
   required BuildContext context,
@@ -163,7 +164,7 @@ class PlayerPartSelectorContent extends StatelessWidget {
                   tooltip: '下载全部分P',
                   visualDensity: VisualDensity.compact,
                   onPressed: onDownloadAll,
-                  icon: const Icon(Icons.download_rounded, size: 20),
+                  icon: const KubaiLineIcon(KubaiLineIcons.download, size: 20),
                 ),
               ],
             ],

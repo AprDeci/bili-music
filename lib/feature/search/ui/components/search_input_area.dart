@@ -2,6 +2,7 @@ import 'package:bilimusic/common/components/bottom_page_spacer.dart';
 import 'package:bilimusic/common/util/color_util.dart';
 import 'package:bilimusic/feature/search/ui/components/highlight_text.dart';
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 
 class SearchInputBar extends StatelessWidget {
   const SearchInputBar({
@@ -34,7 +35,7 @@ class SearchInputBar extends StatelessWidget {
         children: <Widget>[
           IconButton(
             onPressed: onBack,
-            icon: const Icon(Icons.arrow_back_rounded),
+            icon: const KubaiLineIcon(KubaiLineIcons.arrowLeft),
           ),
           Expanded(
             child: Container(
@@ -62,16 +63,21 @@ class SearchInputBar extends StatelessWidget {
                   hintStyle: theme.textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
-                  prefixIcon: Icon(
-                    Icons.search_rounded,
-                    color: colorScheme.onSurfaceVariant,
-                    size: 20,
+                  prefixIcon: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: KubaiLineIcon(
+                      KubaiLineIcons.search,
+                      interactive: false,
+                      color: colorScheme.onSurfaceVariant,
+                      size: 20,
+                    ),
                   ),
                   suffixIcon: query.isEmpty
                       ? null
                       : IconButton(
                           onPressed: onClear,
-                          icon: const Icon(Icons.close_rounded),
+                          icon: const KubaiLineIcon(KubaiLineIcons.x),
                         ),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(

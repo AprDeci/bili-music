@@ -1,5 +1,6 @@
 import 'package:bilimusic/feature/favorites/domain/remote_collection_sync_state.dart';
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 
 class RemoteCollectionSyncStatusBar extends StatelessWidget {
   const RemoteCollectionSyncStatusBar({super.key, required this.status});
@@ -61,10 +62,10 @@ class RemoteCollectionSyncStatusBar extends StatelessWidget {
                           ),
                         )
                       else
-                        Icon(
+                        KubaiLineIcon(
                           isFailure
-                              ? Icons.warning_amber_rounded
-                              : Icons.check_rounded,
+                              ? KubaiLineIcons.triangleAlert
+                              : KubaiLineIcons.check,
                           size: 16,
                           color: isFailure
                               ? colors.onTertiaryContainer

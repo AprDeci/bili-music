@@ -11,6 +11,7 @@ import 'package:bilimusic/feature/up/logic/collection_detail_controller.dart';
 import 'package:bilimusic/feature/favorites/logic/favorited_season_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class CollectionDetailPage extends ConsumerWidget {
   const CollectionDetailPage({
@@ -40,7 +41,7 @@ class CollectionDetailPage extends ConsumerWidget {
       body: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (Object error, StackTrace stackTrace) => StatusView(
-          icon: Icons.error_outline_rounded,
+          icon: KubaiLineIcons.circleAlert,
           iconColor: Theme.of(context).colorScheme.error,
           title: '合集加载失败',
           onRetry: () =>
@@ -49,7 +50,7 @@ class CollectionDetailPage extends ConsumerWidget {
         data: (CollectionDetailState data) {
           if (data.error != null && data.items.isEmpty) {
             return StatusView(
-              icon: Icons.error_outline_rounded,
+              icon: KubaiLineIcons.circleAlert,
               iconColor: Theme.of(context).colorScheme.error,
               title: '合集加载失败',
               onRetry: () => ref.invalidate(
@@ -208,7 +209,7 @@ class _CollectionHeader extends StatelessWidget {
                 width: 108,
                 height: 72,
                 borderRadius: BorderRadius.circular(14),
-                fallbackIcon: Icons.queue_music_rounded,
+                fallbackIcon: KubaiLineIcons.playlist,
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -234,10 +235,13 @@ class _CollectionHeader extends StatelessWidget {
                 color: isFavorited
                     ? Theme.of(context).colorScheme.primary
                     : Theme.of(context).colorScheme.onSurfaceVariant,
-                icon: Icon(
+                icon: KubaiLineIcon(
                   isFavorited
-                      ? Icons.bookmark_rounded
-                      : Icons.bookmark_add_outlined,
+                      ? KubaiLineIcons.bookmark
+                      : KubaiLineIcons.bookmarkPlus,
+                  variant: isFavorited
+                      ? KubaiLineVariant.fill
+                      : KubaiLineVariant.outline,
                 ),
               ),
             ],
@@ -264,7 +268,7 @@ class _CollectionFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     if (state.items.isEmpty) {
       return const StatusView(
-        icon: Icons.video_collection_outlined,
+        icon: KubaiLineIcons.videoLibrary,
         title: '合集暂无内容',
       );
     }

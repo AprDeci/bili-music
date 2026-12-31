@@ -12,6 +12,7 @@ import 'package:bilimusic/feature/comment/ui/comment_reply_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class CommentPage extends ConsumerStatefulWidget {
   const CommentPage({super.key, required this.target});
@@ -105,7 +106,7 @@ class _CommentPageState extends ConsumerState<CommentPage> {
               borderRadius: BorderRadius.circular(16),
             ),
             onPressed: state.isReadOnly ? null : _openComposer,
-            child: const Icon(Icons.mode_edit_outline_rounded),
+            child: const KubaiLineIcon(KubaiLineIcons.pencil),
           ),
         ),
       ),
@@ -140,7 +141,7 @@ class _CommentPageState extends ConsumerState<CommentPage> {
                   state.topItem == null)
                 SliverStatusView(
                   child: StatusView(
-                    icon: Icons.error_outline_rounded,
+                    icon: KubaiLineIcons.circleAlert,
                     iconColor: Theme.of(context).colorScheme.error,
                     title: '评论加载失败',
                     onRetry: controller.loadInitial,
@@ -307,7 +308,7 @@ class _CommentHeader extends StatelessWidget {
             child: CommonCachedImage(
               imageUrl: target.coverUrl,
               fit: BoxFit.cover,
-              fallbackIcon: Icons.music_video_outlined,
+              fallbackIcon: KubaiLineIcons.squarePlay,
               iconColor: colorScheme.onSurfaceVariant,
               iconSize: 28,
               backgroundColor: colorScheme.surfaceContainerHigh,

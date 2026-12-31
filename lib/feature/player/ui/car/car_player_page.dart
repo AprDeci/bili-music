@@ -20,6 +20,7 @@ import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_panel.dart';
 import 'package:bilimusic/feature/player/ui/lyrics/player_lyric_page.dart';
 import 'package:bilimusic/feature/player/logic/lyrics/player_lyric_settings_logic.dart';
 import 'package:bilimusic/feature/player/ui/sleep_timer_page.dart';
+import 'package:bilimusic/common/icons/bm_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kubai_icons/line.dart';
@@ -116,69 +117,85 @@ class _CarPlayerPageState extends ConsumerState<CarPlayerPage> {
     final PlayableItem? item = state.currentItem;
     final List<AudioQualityOption> qualities =
         state.audioStream?.availableQualities ?? const <AudioQualityOption>[];
-    final _CarPlayerMenuAction?
-    action = await showCarSidePanel<_CarPlayerMenuAction>(
-      context: context,
-      width: 360,
-      height: 392,
-      alignment: Alignment.topRight,
-      slideFrom: const Offset(0, 1),
-      builder: (context) => GridView(
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          mainAxisExtent: 112 * MediaQuery.textScalerOf(context).scale(16) / 16,
-        ),
-        padding: const EdgeInsets.all(16),
-        children: <Widget>[
-          for (final (action, icon, label, enabled) in [
-            (_CarPlayerMenuAction.sleep, Icons.timer_outlined, '定时关闭', true),
-            (_CarPlayerMenuAction.speed, Icons.speed_rounded, '倍速播放', true),
-            (_CarPlayerMenuAction.lyrics, Icons.lyrics_outlined, '歌词设置', true),
-            (
-              _CarPlayerMenuAction.quality,
-              Icons.high_quality_outlined,
-              '音质设置',
-              item != null && qualities.isNotEmpty,
+    final _CarPlayerMenuAction? action =
+        await showCarSidePanel<_CarPlayerMenuAction>(
+          context: context,
+          width: 360,
+          height: 392,
+          alignment: Alignment.topRight,
+          slideFrom: const Offset(0, 1),
+          builder: (context) => GridView(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              mainAxisExtent:
+                  112 * MediaQuery.textScalerOf(context).scale(16) / 16,
             ),
-            (
-              _CarPlayerMenuAction.collection,
-              Icons.playlist_add_rounded,
-              '添加到歌单',
-              item != null,
-            ),
-            (
-              _CarPlayerMenuAction.comments,
-              Icons.comment_outlined,
-              '查看评论',
-              item != null && item.aid > 0,
-            ),
-          ])
-            FilledButton.tonal(
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.all(8),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+            padding: const EdgeInsets.all(16),
+            children: <Widget>[
+              for (final (action, icon, label, enabled) in [
+                (
+                  _CarPlayerMenuAction.sleep,
+                  const KubaiLineIcon(KubaiLineIcons.timer),
+                  '定时关闭',
+                  true,
                 ),
-              ),
-              onPressed: enabled
-                  ? () => Navigator.of(context).pop(action)
-                  : null,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Icon(icon),
-                  const SizedBox(height: 8),
-                  Text(label, textAlign: TextAlign.center),
-                  if (action == _CarPlayerMenuAction.speed)
-                    Text(formatPlaybackSpeed(state.speed)),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
+                (
+                  _CarPlayerMenuAction.speed,
+                  const KubaiLineIcon(KubaiLineIcons.gauge),
+                  '倍速播放',
+                  true,
+                ),
+                (
+                  _CarPlayerMenuAction.lyrics,
+                  const KubaiLineIcon(KubaiLineIcons.fileMusic),
+                  '歌词设置',
+                  true,
+                ),
+                (
+                  _CarPlayerMenuAction.quality,
+                  const KubaiLineIcon(KubaiLineIcons.hd),
+                  '音质设置',
+                  item != null && qualities.isNotEmpty,
+                ),
+                (
+                  _CarPlayerMenuAction.collection,
+                  const BmIcon.folderPlus(),
+                  '添加到歌单',
+                  item != null,
+                ),
+                (
+                  _CarPlayerMenuAction.comments,
+                  const KubaiLineIcon(KubaiLineIcons.messageSquareText),
+                  '查看评论',
+                  item != null && item.aid > 0,
+                ),
+              ])
+                FilledButton.tonal(
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.all(8),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: enabled
+                      ? () => Navigator.of(context).pop(action)
+                      : null,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      icon,
+                      const SizedBox(height: 8),
+                      Text(label, textAlign: TextAlign.center),
+                      if (action == _CarPlayerMenuAction.speed)
+                        Text(formatPlaybackSpeed(state.speed)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        );
     if (!mounted || action == null) return;
     switch (action) {
       case _CarPlayerMenuAction.sleep:
@@ -205,7 +222,7 @@ class _CarPlayerPageState extends ConsumerState<CarPlayerPage> {
                   title: Text(formatPlaybackSpeed(speed)),
                   selected: speed == state.speed,
                   trailing: speed == state.speed
-                      ? const Icon(Icons.check_rounded)
+                      ? const KubaiLineIcon(KubaiLineIcons.check)
                       : null,
                   onTap: () => Navigator.of(context).pop(speed),
                 ),
@@ -240,7 +257,7 @@ class _CarPlayerPageState extends ConsumerState<CarPlayerPage> {
                       title: Text(option.label),
                       selected: option.isSelected,
                       trailing: option.isSelected
-                          ? const Icon(Icons.check_rounded)
+                          ? const KubaiLineIcon(KubaiLineIcons.check)
                           : null,
                       onTap: () => Navigator.of(context).pop(option),
                     ),
@@ -304,7 +321,7 @@ class _CarPlayerPageState extends ConsumerState<CarPlayerPage> {
           tooltip: '返回',
           constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
           onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.arrow_back_rounded),
+          icon: const KubaiLineIcon(KubaiLineIcons.arrowLeft),
         ),
         actions: <Widget>[
           IconButton(
@@ -346,10 +363,13 @@ class _CarPlayerPageState extends ConsumerState<CarPlayerPage> {
                           coverUrl: display.coverUrl ?? '',
                           fallback: ColoredBox(
                             color: theme.colorScheme.surfaceContainerHighest,
-                            child: Icon(
-                              Icons.music_note_rounded,
-                              size: 84,
-                              color: theme.colorScheme.onSurfaceVariant,
+                            child: Center(
+                              child: KubaiLineIcon(
+                                KubaiLineIcons.music,
+                                interactive: false,
+                                size: 84,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
                             ),
                           ),
                         ),
@@ -386,7 +406,7 @@ class _CarPlayerPageState extends ConsumerState<CarPlayerPage> {
                             foregroundColor: theme.colorScheme.error,
                           ),
                           onPressed: _loadInitialItem,
-                          icon: const Icon(Icons.refresh_rounded),
+                          icon: const KubaiLineIcon(KubaiLineIcons.rotateCw),
                           label: Text(_initialError!),
                         ),
                       ),

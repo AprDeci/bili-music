@@ -196,8 +196,8 @@ class MetadataScanPopup extends ConsumerWidget {
                   width: 28,
                   height: 28,
                 ),
-                icon: Icon(
-                  Icons.close_rounded,
+                icon: KubaiLineIcon(
+                  KubaiLineIcons.x,
                   color: colorScheme.onPrimary,
                   size: 18,
                 ),

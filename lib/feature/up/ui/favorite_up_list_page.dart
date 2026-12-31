@@ -7,6 +7,7 @@ import 'package:bilimusic/feature/up/logic/favorite_up_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kubai_icons/line.dart';
 
 class FavoriteUpListPage extends ConsumerWidget {
   const FavoriteUpListPage({super.key});
@@ -20,7 +21,7 @@ class FavoriteUpListPage extends ConsumerWidget {
           ? AppBar(title: const Text('收藏UP主'))
           : null,
       body: ups.isEmpty
-          ? const StatusView(icon: Icons.person_off_outlined, title: '还没有收藏UP主')
+          ? const StatusView(icon: KubaiLineIcons.userRoundX, title: '还没有收藏UP主')
           : ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               itemCount: ups.length + 1,
@@ -76,7 +77,10 @@ class _FavoriteUpTile extends ConsumerWidget {
       ),
       trailing: IconButton(
         tooltip: '取消收藏',
-        icon: const Icon(Icons.favorite_rounded),
+        icon: const KubaiLineIcon(
+          KubaiLineIcons.heart,
+          variant: KubaiLineVariant.fill,
+        ),
         color: colorScheme.primary,
         onPressed: () {
           ref.read(favoriteUpControllerProvider.notifier).remove(up.mid);

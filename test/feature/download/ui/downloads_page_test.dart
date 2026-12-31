@@ -16,7 +16,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kubai_icons/line.dart';
 import 'package:lottie/lottie.dart';
+
+import '../../../support/line_icon_finder.dart';
 
 void main() {
   testWidgets(
@@ -68,7 +71,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(320, 700));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final controller = await _pump(tester, DownloadState(tracks: _tracks));
-    expect(find.byIcon(Icons.ios_share_rounded), findsNothing);
+    expect(findLineIcon(KubaiLineIcons.share), findsNothing);
     await tester.longPress(find.text('夜曲'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('导出所选音频'));
@@ -184,7 +187,7 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(find.byType(Lottie), findsNothing);
-          expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
+          expect(findLineIcon(KubaiLineIcons.circleAlert), findsOneWidget);
 
           controller.replace(const DownloadState());
           await tester.pumpAndSettle();
@@ -213,7 +216,7 @@ void main() {
       expect(find.textContaining('周杰伦'), findsNWidgets(2));
       expect(find.byType(TextField), findsNothing);
       expect(find.byTooltip('删除下载'), findsNothing);
-      expect(find.byIcon(Icons.delete_outline_rounded), findsNothing);
+      expect(findLineIcon(KubaiLineIcons.trash), findsNothing);
       final CommonCachedImage image = tester.widget<CommonCachedImage>(
         find.byType(CommonCachedImage).first,
       );

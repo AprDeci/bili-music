@@ -10,6 +10,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kubai_icons/line.dart';
 import 'package:window_manager/window_manager.dart';
 
 class DesktopTopBar extends ConsumerStatefulWidget {
@@ -214,7 +215,7 @@ class _DesktopTopBarState extends ConsumerState<DesktopTopBar> {
                 waitDuration: const Duration(seconds: 1),
                 message: '最小化',
                 child: BarIconButton(
-                  icon: Icons.remove_rounded,
+                  icon: const KubaiLineIcon(KubaiLineIcons.minus),
                   iconSize: 18,
                   onPressed: _window?.minimize,
                 ),
@@ -223,9 +224,9 @@ class _DesktopTopBarState extends ConsumerState<DesktopTopBar> {
                 waitDuration: const Duration(seconds: 1),
                 message: _isMaximized ? '还原' : '最大化',
                 child: BarIconButton(
-                  icon: _isMaximized
-                      ? Icons.filter_none_rounded
-                      : Icons.crop_square_rounded,
+                  icon: KubaiLineIcon(
+                    _isMaximized ? KubaiLineIcons.copy : KubaiLineIcons.square,
+                  ),
                   iconSize: 16,
                   onPressed: _toggleMaximize,
                 ),
@@ -234,7 +235,7 @@ class _DesktopTopBarState extends ConsumerState<DesktopTopBar> {
                 waitDuration: const Duration(seconds: 1),
                 message: '关闭',
                 child: BarIconButton(
-                  icon: Icons.close_rounded,
+                  icon: const KubaiLineIcon(KubaiLineIcons.x),
                   iconSize: 18,
                   onPressed: DesktopAppLifecycle.current?.hideWindow,
                 ),

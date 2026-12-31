@@ -26,6 +26,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kubai_icons/line.dart';
 
+import 'support/line_icon_finder.dart';
+
 const PlayableItem _testItem = PlayableItem(
   aid: 1,
   bvid: 'BV1xx411c7mD',
@@ -229,7 +231,7 @@ void main() {
     expect(toolbarRect.left, lyricsRect.left + padding);
     expect(toolbarRect.right, toolbarBounds.right - padding);
     expect(
-      tester.getRect(find.byIcon(Icons.search_rounded)).left,
+      tester.getRect(findLineIcon(KubaiLineIcons.search)).left,
       greaterThanOrEqualTo(toolbarRect.left),
     );
     expect(

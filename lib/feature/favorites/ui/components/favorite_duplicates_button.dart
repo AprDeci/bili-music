@@ -2,6 +2,7 @@ import 'package:bilimusic/feature/favorites/domain/favorite_collection.dart';
 import 'package:bilimusic/router/routers.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kubai_icons/line.dart';
 
 class FavoriteDuplicatesButton extends StatelessWidget {
   const FavoriteDuplicatesButton({
@@ -17,7 +18,7 @@ class FavoriteDuplicatesButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       tooltip: '查找重复歌曲',
-      icon: const Icon(Icons.copy_all_rounded),
+      icon: const KubaiLineIcon(KubaiLineIcons.copy),
       iconSize: iconSize,
       onPressed: () => context.pushNamed<void>(
         favoriteDuplicatesRouteName,

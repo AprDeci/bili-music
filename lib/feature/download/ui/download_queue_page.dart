@@ -8,6 +8,7 @@ import 'package:bilimusic/feature/download/domain/download_task.dart';
 import 'package:bilimusic/feature/download/logic/download_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class DownloadQueuePage extends ConsumerWidget {
   const DownloadQueuePage({super.key});
@@ -85,8 +86,8 @@ class DownloadQueuePage extends ConsumerWidget {
             child: tasks.isEmpty
                 ? StatusView(
                     icon: state.errorMessage == null
-                        ? Icons.download_done_rounded
-                        : Icons.error_outline_rounded,
+                        ? KubaiLineIcons.circleCheck
+                        : KubaiLineIcons.circleAlert,
                     title: state.errorMessage ?? '暂无下载任务',
                   )
                 : ListView.builder(
@@ -154,7 +155,7 @@ class _DownloadTaskTile extends StatelessWidget {
         height: 44,
         fit: BoxFit.cover,
         borderRadius: BorderRadius.circular(8),
-        fallbackIcon: Icons.music_note_rounded,
+        fallbackIcon: KubaiLineIcons.music,
       ),
       title: Text(
         title,
@@ -191,12 +192,12 @@ class _DownloadTaskTile extends StatelessWidget {
           if (failed)
             IconButton(
               tooltip: '重试下载',
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const KubaiLineIcon(KubaiLineIcons.rotateCw),
               onPressed: onRetry,
             ),
           IconButton(
             tooltip: '取消下载',
-            icon: const Icon(Icons.close_rounded),
+            icon: const KubaiLineIcon(KubaiLineIcons.x),
             onPressed: onCancel,
           ),
         ],

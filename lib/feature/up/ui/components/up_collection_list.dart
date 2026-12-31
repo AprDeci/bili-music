@@ -5,6 +5,7 @@ import 'package:bilimusic/feature/up/logic/up_page_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kubai_icons/line.dart';
 
 class UpCollectionList extends ConsumerWidget {
   const UpCollectionList({
@@ -30,17 +31,14 @@ class UpCollectionList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (items.isEmpty && error != null) {
       return StatusView(
-        icon: Icons.error_outline_rounded,
+        icon: KubaiLineIcons.circleAlert,
         iconColor: Theme.of(context).colorScheme.error,
         title: '合集加载失败',
         onRetry: () => ref.invalidate(upPageControllerProvider(mid)),
       );
     }
     if (items.isEmpty) {
-      return const StatusView(
-        icon: Icons.video_collection_outlined,
-        title: '暂无合集',
-      );
+      return const StatusView(icon: KubaiLineIcons.videoLibrary, title: '暂无合集');
     }
 
     return NotificationListener<ScrollNotification>(
@@ -91,7 +89,7 @@ class UpCollectionList extends ConsumerWidget {
               width: 88,
               height: 56,
               borderRadius: BorderRadius.circular(10),
-              fallbackIcon: Icons.queue_music_rounded,
+              fallbackIcon: KubaiLineIcons.playlist,
             ),
             title: Text(
               item.title,
@@ -99,7 +97,7 @@ class UpCollectionList extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
             ),
             subtitle: Text('共 ${item.total} 个视频'),
-            trailing: const Icon(Icons.chevron_right_rounded),
+            trailing: const KubaiLineIcon(KubaiLineIcons.chevronRight),
             onTap: () => context.push(
               '/up/$mid/collection/${item.seasonId}',
               extra: ownerName,

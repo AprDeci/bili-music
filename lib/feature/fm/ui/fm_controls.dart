@@ -1,8 +1,8 @@
 import 'package:bilimusic/common/components/bar_icon_button.dart';
 import 'package:bilimusic/feature/fm/logic/fm_controller.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class FmDislikeButton extends ConsumerWidget {
   const FmDislikeButton({
@@ -32,7 +32,7 @@ class FmDislikeButton extends ConsumerWidget {
         width: barSize,
         height: barSize,
         tooltip: '不喜欢',
-        icon: CupertinoIcons.heart_slash,
+        icon: const KubaiLineIcon(KubaiLineIcons.thumbsDown),
         onPressed: onPressed,
       );
     }
@@ -41,7 +41,7 @@ class FmDislikeButton extends ConsumerWidget {
       onPressed: onPressed,
       color: color,
       iconSize: iconSize,
-      icon: const Icon(CupertinoIcons.heart_slash),
+      icon: const KubaiLineIcon(KubaiLineIcons.thumbsDown),
     );
   }
 }

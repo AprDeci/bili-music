@@ -5,6 +5,7 @@ import 'package:bilimusic/feature/up/domain/up_profile.dart';
 import 'package:bilimusic/feature/up/logic/favorite_up_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class UpProfileHeader extends ConsumerWidget {
   const UpProfileHeader({
@@ -78,8 +79,11 @@ class UpProfileHeader extends ConsumerWidget {
               tooltip: isFavorited ? '取消收藏' : '收藏UP主',
               style: _actionStyle,
               isSelected: isFavorited,
-              icon: const Icon(Icons.favorite_border_rounded),
-              selectedIcon: const Icon(Icons.favorite_rounded),
+              icon: const KubaiLineIcon(KubaiLineIcons.heart),
+              selectedIcon: const KubaiLineIcon(
+                KubaiLineIcons.heart,
+                variant: KubaiLineVariant.fill,
+              ),
               onPressed: value == null
                   ? null
                   : () => ref
@@ -155,7 +159,7 @@ class _ProfileBackdrop extends StatelessWidget {
       imageUrl: avatarUrl,
       width: photoWidth,
       height: double.infinity,
-      fallbackIcon: Icons.person_rounded,
+      fallbackIcon: KubaiLineIcons.userRound,
       iconSize: 88,
       iconColor: colors.onSurfaceVariant.withValues(alpha: .3),
       backgroundColor: colors.surfaceContainerHigh,

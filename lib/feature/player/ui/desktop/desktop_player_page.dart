@@ -389,7 +389,7 @@ class _DesktopPlayerTopBarState extends State<_DesktopPlayerTopBar> {
                   waitDuration: const Duration(seconds: 1),
                   message: '收起播放页',
                   child: BarIconButton(
-                    icon: Icons.keyboard_arrow_down_rounded,
+                    icon: const KubaiLineIcon(KubaiLineIcons.chevronDown),
                     iconSize: 30,
                     onPressed: widget.onBack,
                   ),
@@ -401,7 +401,7 @@ class _DesktopPlayerTopBarState extends State<_DesktopPlayerTopBar> {
                     waitDuration: const Duration(seconds: 1),
                     message: '最小化',
                     child: BarIconButton(
-                      icon: Icons.remove_rounded,
+                      icon: const KubaiLineIcon(KubaiLineIcons.minus),
                       iconSize: 18,
                       onPressed: _window?.minimize,
                     ),
@@ -410,9 +410,11 @@ class _DesktopPlayerTopBarState extends State<_DesktopPlayerTopBar> {
                     waitDuration: const Duration(seconds: 1),
                     message: _isMaximized ? '还原' : '最大化',
                     child: BarIconButton(
-                      icon: _isMaximized
-                          ? Icons.filter_none_rounded
-                          : Icons.crop_square_rounded,
+                      icon: KubaiLineIcon(
+                        _isMaximized
+                            ? KubaiLineIcons.copy
+                            : KubaiLineIcons.square,
+                      ),
                       iconSize: 16,
                       onPressed: _toggleMaximize,
                     ),
@@ -421,7 +423,7 @@ class _DesktopPlayerTopBarState extends State<_DesktopPlayerTopBar> {
                     waitDuration: const Duration(seconds: 1),
                     message: '关闭',
                     child: BarIconButton(
-                      icon: Icons.close_rounded,
+                      icon: const KubaiLineIcon(KubaiLineIcons.x),
                       iconSize: 18,
                       onPressed: DesktopAppLifecycle.current?.hideWindow,
                     ),
@@ -632,7 +634,7 @@ class _DesktopLyricToolRail extends StatelessWidget {
             children: <Widget>[
               if (onSubtitles != null)
                 BarIconButton(
-                  icon: Icons.subtitles_outlined,
+                  icon: const KubaiLineIcon(KubaiLineIcons.subtitles),
                   tooltip: '字幕',
                   onPressed: onSubtitles,
                   isActive: usesSubtitles,
@@ -649,14 +651,14 @@ class _DesktopLyricToolRail extends StatelessWidget {
               const SizedBox(height: 6),
               if (onSearch != null)
                 BarIconButton(
-                  icon: Icons.search_rounded,
+                  icon: const KubaiLineIcon(KubaiLineIcons.search),
                   tooltip: '手动匹配歌词',
                   onPressed: onSearch,
                 ),
               const SizedBox(height: 4),
               if (onOffset != null)
                 BarIconButton(
-                  icon: Icons.hourglass_empty_rounded,
+                  icon: const KubaiLineIcon(KubaiLineIcons.hourglass),
                   tooltip: '歌词偏移',
                   onPressed: onOffset,
                 ),
@@ -702,7 +704,7 @@ class _DesktopArtwork extends StatelessWidget {
           imageUrl: coverUrl,
           thumbnailHeight: size,
           fit: BoxFit.cover,
-          fallbackIcon: Icons.music_note_rounded,
+          fallbackIcon: KubaiLineIcons.music,
           iconSize: 72,
           iconColor: colorScheme.primary.withValues(alpha: 0.58),
           backgroundGradient: LinearGradient(
@@ -852,7 +854,7 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                       ),
                       BarIconButton(
                         width: _slot,
-                        icon: Icons.skip_previous_rounded,
+                        icon: const Icon(Icons.skip_previous_rounded),
                         tooltip: '上一首',
                         iconSize: 28,
                         onPressed: canGoPrevious ? onPrevious : null,
@@ -872,7 +874,7 @@ class _DesktopPlayerControlDeck extends StatelessWidget {
                       ),
                       BarIconButton(
                         width: _slot,
-                        icon: Icons.skip_next_rounded,
+                        icon: const Icon(Icons.skip_next_rounded),
                         tooltip: '下一首',
                         iconSize: 28,
                         onPressed: canGoNext ? onNext : null,

@@ -276,7 +276,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                 if (leading != null) leading(context),
                 ListTile(
                   key: const Key('sleepTimerMenuEntry'),
-                  leading: const Icon(Icons.timer_outlined),
+                  leading: const KubaiLineIcon(KubaiLineIcons.timer),
                   title: const Text('定时关闭'),
                   onTap: () {
                     Navigator.of(context).pop();
@@ -289,7 +289,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                 ),
                 ListTile(
                   key: const Key('playbackSpeedMenuEntry'),
-                  leading: const Icon(Icons.speed_rounded),
+                  leading: const KubaiLineIcon(KubaiLineIcons.gauge),
                   title: const Text('倍速播放'),
                   trailing: Text(
                     formatPlaybackSpeed(
@@ -363,8 +363,8 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                     : null,
                 title: Text(formatPlaybackSpeed(speed)),
                 trailing: isSelected
-                    ? Icon(
-                        Icons.check_rounded,
+                    ? KubaiLineIcon(
+                        KubaiLineIcons.check,
                         color: theme.colorScheme.primary,
                       )
                     : null,
@@ -399,8 +399,8 @@ class _PlayerVolumeTile extends ConsumerWidget {
       playerControllerProvider.select((state) => state.volume),
     );
     return ListTile(
-      leading: Icon(
-        volume == 0 ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+      leading: KubaiLineIcon(
+        volume == 0 ? KubaiLineIcons.volumeX : KubaiLineIcons.volume2,
       ),
       title: Row(
         children: <Widget>[
@@ -478,8 +478,8 @@ class _PlayerDownloadTile extends ConsumerWidget {
 
     return ListTile(
       key: const Key('downloadMenuEntry'),
-      leading: Icon(
-        downloaded ? Icons.download_done_rounded : Icons.download_rounded,
+      leading: KubaiLineIcon(
+        downloaded ? KubaiLineIcons.circleCheck : KubaiLineIcons.download,
       ),
       title: const Text('下载'),
       subtitle: subtitle == null ? null : Text(subtitle),

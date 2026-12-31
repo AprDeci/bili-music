@@ -6,6 +6,7 @@ import 'package:bilimusic/feature/player/logic/lyrics/player_subtitle_controller
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 Future<void> showLyricOffsetSheet(BuildContext context) async {
   await showModalBottomSheet<void>(
@@ -96,7 +97,7 @@ class _LyricOffsetSheetState extends ConsumerState<_LyricOffsetSheet> {
               IconButton(
                 tooltip: '歌词延后 0.5 秒',
                 onPressed: _busy ? null : () => adjustOffset(-_stepMs),
-                icon: const Icon(Icons.remove_rounded),
+                icon: const KubaiLineIcon(KubaiLineIcons.minus),
               ),
               SizedBox(
                 width: 96,
@@ -113,7 +114,7 @@ class _LyricOffsetSheetState extends ConsumerState<_LyricOffsetSheet> {
               IconButton(
                 tooltip: '歌词提前 0.5 秒',
                 onPressed: _busy ? null : () => adjustOffset(_stepMs),
-                icon: const Icon(Icons.add_rounded),
+                icon: const KubaiLineIcon(KubaiLineIcons.plus),
               ),
             ],
           ),
@@ -133,7 +134,7 @@ class _LyricOffsetSheetState extends ConsumerState<_LyricOffsetSheet> {
                 children: [
                   TextButton.icon(
                     onPressed: _busy ? null : _calibrate,
-                    icon: const Icon(Icons.auto_fix_high_rounded),
+                    icon: const KubaiLineIcon(KubaiLineIcons.wandSparkles),
                     label: Text(_busy ? '校准中…' : '自动校准'),
                   ),
                   if (_message != null)

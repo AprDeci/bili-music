@@ -11,6 +11,7 @@ import 'package:bilimusic/common/components/car/car_content_widgets.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class CarHomePage extends ConsumerWidget {
   const CarHomePage({super.key});
@@ -84,7 +85,7 @@ class CarHomePage extends ConsumerWidget {
                           onPressed: ranking.isLoading
                               ? null
                               : selection.refresh,
-                          icon: const Icon(Icons.refresh_rounded),
+                          icon: const KubaiLineIcon(KubaiLineIcons.rotateCw),
                         ),
                       ],
                     ),
@@ -124,7 +125,7 @@ class CarHomePage extends ConsumerWidget {
       return SliverToBoxAdapter(
         child: StatusView(
           title: '暂无排行榜内容',
-          icon: Icons.music_note_rounded,
+          icon: KubaiLineIcons.music,
           onRetry: () =>
               ref.read(musicRankingControllerProvider.notifier).refresh(),
         ),

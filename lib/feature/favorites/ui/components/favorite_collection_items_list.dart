@@ -148,7 +148,7 @@ class FavoriteCollectionItemsList extends ConsumerWidget {
       height: 44,
       fit: BoxFit.cover,
       borderRadius: BorderRadius.circular(8),
-      fallbackIcon: Icons.music_note_rounded,
+      fallbackIcon: KubaiLineIcons.music,
       iconColor: primary,
       backgroundColor: primary.withValues(alpha: 0.14),
     );
@@ -235,7 +235,7 @@ class FavoriteCollectionItemsList extends ConsumerWidget {
           visualDensity: VisualDensity.compact,
           tooltip: '更多',
           onPressed: index < 0 ? null : () => onMoreItem(index, item),
-          icon: const Icon(Icons.more_vert_outlined),
+          icon: const KubaiLineIcon(KubaiLineIcons.moreVertical),
         ),
       ],
     );

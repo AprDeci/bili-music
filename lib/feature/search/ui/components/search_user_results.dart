@@ -3,6 +3,7 @@ import 'package:bilimusic/common/components/user_avatar.dart';
 import 'package:bilimusic/feature/search/domain/search_user_item.dart';
 import 'package:bilimusic/feature/search/ui/components/search_results_view.dart';
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 
 class SearchUserResults extends StatelessWidget {
   const SearchUserResults({
@@ -35,7 +36,7 @@ class SearchUserResults extends StatelessWidget {
     if (!hasQuery) {
       return SliverStatusView(
         child: StatusView(
-          icon: Icons.person_search_rounded,
+          icon: KubaiLineIcons.userRoundSearch,
           iconColor: Theme.of(context).colorScheme.primary,
           title: '输入关键词搜索 UP 主',
         ),
@@ -49,7 +50,7 @@ class SearchUserResults extends StatelessWidget {
     if (errorMessage != null && errorMessage!.isNotEmpty) {
       return SliverStatusView(
         child: StatusView(
-          icon: Icons.error_outline_rounded,
+          icon: KubaiLineIcons.circleAlert,
           iconColor: Theme.of(context).colorScheme.error,
           title: '搜索失败',
           onRetry: onRetryLoadMore,
@@ -59,7 +60,10 @@ class SearchUserResults extends StatelessWidget {
 
     if (results.isEmpty) {
       return const SliverStatusView(
-        child: StatusView(icon: Icons.person_off_rounded, title: '没有找到相关 UP 主'),
+        child: StatusView(
+          icon: KubaiLineIcons.userRoundX,
+          title: '没有找到相关 UP 主',
+        ),
       );
     }
 
@@ -160,8 +164,8 @@ class _SearchUserTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(
-                Icons.chevron_right_rounded,
+              KubaiLineIcon(
+                KubaiLineIcons.chevronRight,
                 color: colorScheme.onSurfaceVariant,
               ),
             ],

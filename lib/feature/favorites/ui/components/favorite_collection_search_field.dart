@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 
 class FavoriteCollectionSearchField extends StatelessWidget {
   const FavoriteCollectionSearchField({
@@ -40,10 +41,13 @@ class FavoriteCollectionSearchField extends StatelessWidget {
           hintStyle: theme.textTheme.bodyMedium?.copyWith(
             color: colorScheme.onSurfaceVariant,
           ),
-          prefixIcon: Icon(
-            Icons.search_rounded,
-            color: colorScheme.onSurfaceVariant,
-            size: 18,
+          prefixIcon: Center(
+            child: KubaiLineIcon(
+              KubaiLineIcons.search,
+              interactive: false,
+              color: colorScheme.onSurfaceVariant,
+              size: 18,
+            ),
           ),
           prefixIconConstraints: const BoxConstraints.tightFor(
             width: 34,
@@ -59,7 +63,7 @@ class FavoriteCollectionSearchField extends StatelessWidget {
                     height: 30,
                   ),
                   onPressed: onClear,
-                  icon: const Icon(Icons.close_rounded, size: 18),
+                  icon: const KubaiLineIcon(KubaiLineIcons.x, size: 18),
                 ),
           suffixIconConstraints: const BoxConstraints.tightFor(
             width: 34,

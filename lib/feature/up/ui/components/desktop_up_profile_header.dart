@@ -5,6 +5,7 @@ import 'package:bilimusic/feature/up/domain/up_profile.dart';
 import 'package:bilimusic/feature/up/logic/favorite_up_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class DesktopUpProfileHeader extends ConsumerWidget {
   const DesktopUpProfileHeader({
@@ -36,7 +37,10 @@ class DesktopUpProfileHeader extends ConsumerWidget {
       child: Row(
         children: <Widget>[
           if (value == null)
-            const CircleAvatar(radius: 34, child: Icon(Icons.person_rounded))
+            const CircleAvatar(
+              radius: 34,
+              child: KubaiLineIcon(KubaiLineIcons.userRound),
+            )
           else
             UserAvatar(
               avatarUrl: value.avatarUrl,
@@ -92,10 +96,11 @@ class DesktopUpProfileHeader extends ConsumerWidget {
             const SizedBox(width: 8),
             IconButton.filledTonal(
               tooltip: isFavorited ? '取消收藏' : '收藏UP主',
-              icon: Icon(
-                isFavorited
-                    ? Icons.favorite_rounded
-                    : Icons.favorite_border_rounded,
+              icon: KubaiLineIcon(
+                KubaiLineIcons.heart,
+                variant: isFavorited
+                    ? KubaiLineVariant.fill
+                    : KubaiLineVariant.outline,
               ),
               onPressed: () =>
                   ref.read(favoriteUpControllerProvider.notifier).toggle(value),

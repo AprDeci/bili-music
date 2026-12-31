@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:bilimusic/common/components/status_view.dart';
 
 import 'package:bilimusic/common/components/cached_image.dart';
@@ -7,6 +8,7 @@ import 'package:bilimusic/feature/favorites/domain/import/favorites_import_resul
 import 'package:bilimusic/feature/favorites/logic/import/favorites_import_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class ManualMatchSheet extends ConsumerStatefulWidget {
   const ManualMatchSheet({
@@ -70,7 +72,7 @@ class _ManualMatchSheetState extends ConsumerState<ManualMatchSheet> {
                   ),
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const KubaiLineIcon(KubaiLineIcons.x),
                   ),
                 ],
               ),
@@ -88,7 +90,14 @@ class _ManualMatchSheetState extends ConsumerState<ManualMatchSheet> {
                     decoration: InputDecoration(
                       labelText: '搜索视频',
                       hintText: '输入视频关键词',
-                      prefixIcon: const Icon(Icons.search_rounded),
+                      prefixIcon: const Center(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: KubaiLineIcon(
+                          KubaiLineIcons.search,
+                          interactive: false,
+                        ),
+                      ),
                       suffixIcon: _searchController.text.trim().isEmpty
                           ? null
                           : IconButton(
@@ -96,7 +105,7 @@ class _ManualMatchSheetState extends ConsumerState<ManualMatchSheet> {
                                 _searchController.clear();
                                 setState(() {});
                               },
-                              icon: const Icon(Icons.close_rounded),
+                              icon: const KubaiLineIcon(KubaiLineIcons.x),
                             ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -113,7 +122,7 @@ class _ManualMatchSheetState extends ConsumerState<ManualMatchSheet> {
                             height: 16,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(Icons.search_rounded),
+                        : const KubaiLineIcon(KubaiLineIcons.search),
                     label: Text(_isLoading ? '搜索中' : '搜索'),
                   ),
                   if (widget.result.candidate != null) ...<Widget>[
@@ -165,7 +174,7 @@ class _ManualMatchSheetState extends ConsumerState<ManualMatchSheet> {
                     )
                   else if (_candidates.isEmpty)
                     const StatusView(
-                      icon: Icons.search_off_rounded,
+                      icon: KubaiLineIcons.searchX,
                       title: '暂无搜索结果',
                     )
                   else
@@ -295,7 +304,7 @@ class _CandidateCard extends StatelessWidget {
               width: 72,
               height: 72,
               borderRadius: BorderRadius.circular(8),
-              fallbackIcon: Icons.music_video_rounded,
+              fallbackIcon: KubaiLineIcons.squarePlay,
               iconColor: colorScheme.primary,
             ),
             const SizedBox(width: 12),

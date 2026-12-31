@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_lyric/flutter_lyric.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kubai_icons/line.dart';
+
+import '../../../../support/line_icon_finder.dart';
 
 void main() {
   testWidgets('opens on text tab with fixed translated preview and no switch', (
@@ -254,7 +257,10 @@ void main() {
     final double rowCenter = tester.getRect(find.text('显示方式')).center.dy;
     expect(tester.getRect(find.text('多行列表')).center.dy, closeTo(rowCenter, 1));
     expect(
-      tester.getRect(find.byIcon(Icons.unfold_more_rounded).first).center.dy,
+      tester
+          .getRect(findLineIcon(KubaiLineIcons.chevronsUpDown).first)
+          .center
+          .dy,
       closeTo(rowCenter, 1),
     );
     await _choose(tester, find.byKey(const Key('lyricDisplayMode')), '仅当前句');

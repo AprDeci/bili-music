@@ -5,9 +5,21 @@ import 'package:bilimusic/core/theme/theme_catalog.dart';
 import 'package:chinese_font_library/chinese_font_library.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:kubai_icons/line.dart';
 
 final class AppTheme {
   const AppTheme._();
+
+  static final _actionIcons = ActionIconThemeData(
+    backButtonIconBuilder: (context) => KubaiLineIcon(
+      Directionality.of(context) == TextDirection.rtl
+          ? KubaiLineIcons.arrowRight
+          : KubaiLineIcons.arrowLeft,
+    ),
+    closeButtonIconBuilder: (_) => const KubaiLineIcon(KubaiLineIcons.x),
+    drawerButtonIconBuilder: (_) => const KubaiLineIcon(KubaiLineIcons.menu),
+    endDrawerButtonIconBuilder: (_) => const KubaiLineIcon(KubaiLineIcons.menu),
+  );
 
   static ThemeData lightTheme(String variantId) {
     final ThemeDefinition definition = themeDefinitionOf(variantId);
@@ -18,6 +30,7 @@ final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      actionIconTheme: _actionIcons,
       textTheme: _textTheme(Brightness.light),
       colorScheme: colorScheme,
       scaffoldBackgroundColor: definition.lightScaffoldBackgroundColor,
@@ -64,6 +77,7 @@ final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      actionIconTheme: _actionIcons,
       textTheme: _textTheme(Brightness.dark),
       colorScheme: colorScheme,
       scaffoldBackgroundColor: definition.darkScaffoldBackgroundColor,

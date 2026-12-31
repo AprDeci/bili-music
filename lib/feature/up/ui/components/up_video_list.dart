@@ -6,6 +6,7 @@ import 'package:bilimusic/feature/up/domain/up_video_item.dart';
 import 'package:bilimusic/feature/up/logic/up_page_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class UpVideoList extends ConsumerWidget {
   const UpVideoList({
@@ -35,17 +36,14 @@ class UpVideoList extends ConsumerWidget {
 
     if (items.isEmpty && error != null) {
       return StatusView(
-        icon: Icons.error_outline_rounded,
+        icon: KubaiLineIcons.circleAlert,
         iconColor: Theme.of(context).colorScheme.error,
         title: '投稿加载失败',
         onRetry: () => ref.invalidate(upPageControllerProvider(mid)),
       );
     }
     if (items.isEmpty) {
-      return const StatusView(
-        icon: Icons.video_library_outlined,
-        title: '暂无投稿',
-      );
+      return const StatusView(icon: KubaiLineIcons.videoLibrary, title: '暂无投稿');
     }
 
     return NotificationListener<ScrollNotification>(

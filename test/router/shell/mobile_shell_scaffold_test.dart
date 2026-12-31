@@ -15,8 +15,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kubai_icons/line.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+
+import '../../support/line_icon_finder.dart';
 
 const PlayableItem _item = PlayableItem(
   aid: 1,
@@ -64,7 +67,10 @@ void main() {
           final Finder tabs = glass
               ? find.byType(GlassTabBar)
               : find.ancestor(
-                  of: find.byIcon(Icons.home),
+                  of: findLineIcon(
+                    KubaiLineIcons.home,
+                    variant: KubaiLineVariant.fill,
+                  ),
                   matching: find.byType(ClipRRect),
                 );
           final Rect miniRect = tester.getRect(mini);
@@ -94,11 +100,9 @@ void main() {
           }
 
           await tester.tap(find.byType(MiniPlayerPlaybackButton));
-          final _FakePlayerController controller =
-              ProviderScope.containerOf(
-                    tester.element(mini),
-                  ).read(playerControllerProvider.notifier)
-                  as _FakePlayerController;
+          final _FakePlayerController controller = ProviderScope.containerOf(
+            tester.element(mini),
+          ).read(playerControllerProvider.notifier) as _FakePlayerController;
           expect(controller.toggleCalls, 1);
           await tester.drag(find.byKey(_viewportKey), const Offset(0, -1500));
           await tester.pumpAndSettle();
@@ -132,7 +136,7 @@ void main() {
       );
       final Finder tabs = glass
           ? find.byType(GlassTabBar)
-          : find.byIcon(Icons.home);
+          : findLineIcon(KubaiLineIcons.home, variant: KubaiLineVariant.fill);
       final double miniY = tester.getTopLeft(mini).dy;
       final double tabsY = tester.getTopLeft(tabs).dy;
       final double spacing = _spacerHeight(tester);
@@ -143,11 +147,9 @@ void main() {
       final MiniPlayerContent content = tester.widget(
         find.byType(MiniPlayerContent),
       );
-      final _FakePlayerController player =
-          ProviderScope.containerOf(
-                tester.element(mini),
-              ).read(playerControllerProvider.notifier)
-              as _FakePlayerController;
+      final _FakePlayerController player = ProviderScope.containerOf(
+        tester.element(mini),
+      ).read(playerControllerProvider.notifier) as _FakePlayerController;
       final Finder queueButton = find.byTooltip('播放队列');
       expect(tester.getSize(queueButton), const Size(48, 48));
       expect(tester.getSemantics(queueButton).tooltip, '播放队列');
@@ -215,11 +217,9 @@ void main() {
         final Finder mini = find.byType(
           glass ? MiniPlayerGlassBar : MiniPlayerBar,
         );
-        final _FakePlayerController player =
-            ProviderScope.containerOf(
-                  tester.element(mini),
-                ).read(playerControllerProvider.notifier)
-                as _FakePlayerController;
+        final _FakePlayerController player = ProviderScope.containerOf(
+          tester.element(mini),
+        ).read(playerControllerProvider.notifier) as _FakePlayerController;
         await tester.tap(find.byTooltip('播放队列'));
         await tester.pumpAndSettle();
         await tester.tap(
@@ -253,7 +253,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsNothing);
     expect(find.byType(MiniPlayerBar), findsNothing);
-    expect(find.byIcon(Icons.home), findsOneWidget);
+    expect(
+      findLineIcon(KubaiLineIcons.home, variant: KubaiLineVariant.fill),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
     await _disposeShell(tester);
   });
@@ -266,11 +269,9 @@ void main() {
       final Finder content = find.byKey(
         const ValueKey<String>('glass_tab_bar_gesture_region'),
       );
-      final _FakePlayerController controller =
-          ProviderScope.containerOf(
-                tester.element(find.byType(MiniPlayerGlassBar)),
-              ).read(playerControllerProvider.notifier)
-              as _FakePlayerController;
+      final _FakePlayerController controller = ProviderScope.containerOf(
+        tester.element(find.byType(MiniPlayerGlassBar)),
+      ).read(playerControllerProvider.notifier) as _FakePlayerController;
 
       for (final bool hasMiniPlayer in <bool>[true, false]) {
         if (!hasMiniPlayer) {
@@ -357,16 +358,12 @@ void main() {
     'chrome and spacing follow routes, playback and player visibility',
     (WidgetTester tester) async {
       final GoRouter router = await _pumpShell(tester);
-      final _FakePlayerController controller =
-          ProviderScope.containerOf(
-                tester.element(find.byType(MiniPlayerBar)),
-              ).read(playerControllerProvider.notifier)
-              as _FakePlayerController;
-      final _FakeAppearance appearance =
-          ProviderScope.containerOf(
-                tester.element(find.byType(MiniPlayerBar)),
-              ).read(appearanceSettingLogicProvider.notifier)
-              as _FakeAppearance;
+      final _FakePlayerController controller = ProviderScope.containerOf(
+        tester.element(find.byType(MiniPlayerBar)),
+      ).read(playerControllerProvider.notifier) as _FakePlayerController;
+      final _FakeAppearance appearance = ProviderScope.containerOf(
+        tester.element(find.byType(MiniPlayerBar)),
+      ).read(appearanceSettingLogicProvider.notifier) as _FakeAppearance;
       final double normalSpacing = _spacerHeight(tester);
       appearance.setGlass(true);
       await tester.pumpAndSettle();
@@ -383,7 +380,7 @@ void main() {
       await tester.pumpAndSettle();
       router.go('/search');
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.home_outlined), findsNothing);
+      expect(findLineIcon(KubaiLineIcons.home), findsNothing);
       expect(tester.getRect(find.byType(MiniPlayerBar)).bottom, 880);
       expect(_spacerHeight(tester), 86);
       expect(tester.getRect(find.byKey(_viewportKey)).bottom, 900);
@@ -403,7 +400,10 @@ void main() {
       router.go('/home');
       await tester.pumpAndSettle();
       expect(find.byType(MiniPlayerBar), findsOneWidget);
-      expect(find.byIcon(Icons.home), findsOneWidget);
+      expect(
+        findLineIcon(KubaiLineIcons.home, variant: KubaiLineVariant.fill),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
       await _disposeShell(tester);
     },

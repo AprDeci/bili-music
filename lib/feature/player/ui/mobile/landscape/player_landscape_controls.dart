@@ -1,5 +1,6 @@
 import 'package:bilimusic/core/theme/theme_colors.dart';
 import 'package:bilimusic/feature/fm/ui/fm_controls.dart';
+import 'package:bilimusic/feature/player/ui/mobile/player_orientation_button.dart';
 import 'package:flutter/material.dart';
 import 'package:kubai_icons/line.dart';
 
@@ -26,19 +27,22 @@ class PlayerLandscapeControls extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          tooltip: '切换到竖屏',
+        PlayerOrientationButton(
+          orientation: Orientation.landscape,
           onPressed: onToggleOrientation,
           style: style,
-          icon: const KubaiLineIcon(KubaiLineIcons.rectangleVertical, size: 26),
+          size: 26,
         ),
         FmDislikeButton(color: neutralColorOf(context), iconSize: 28),
         IconButton(
           tooltip: isFavorite ? '取消喜欢' : '喜欢',
           onPressed: onFavoriteToggle,
           style: style,
-          icon: Icon(
-            isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+          icon: KubaiLineIcon(
+            KubaiLineIcons.heart,
+            variant: isFavorite
+                ? KubaiLineVariant.fill
+                : KubaiLineVariant.outline,
           ),
         ),
       ],

@@ -21,6 +21,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_lyric/flutter_lyric.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kubai_icons/line.dart';
+
+import '../../../../support/line_icon_finder.dart';
 
 const _item = PlayableItem(
   aid: 1,
@@ -410,13 +413,13 @@ void main() {
               of: find.text(selectedTitle),
               matching: find.byType(ListTile),
             ),
-            matching: find.byIcon(Icons.check_rounded),
+            matching: findLineIcon(KubaiLineIcons.check),
           ),
           findsOneWidget,
         );
-        expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+        expect(findLineIcon(KubaiLineIcons.check), findsOneWidget);
         expect(
-          find.byIcon(Icons.check_rounded, skipOffstage: false),
+          findLineIcon(KubaiLineIcons.check, skipOffstage: false),
           findsOneWidget,
         );
         final retained = tester

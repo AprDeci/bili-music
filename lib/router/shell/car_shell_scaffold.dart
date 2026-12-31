@@ -7,6 +7,7 @@ import 'package:bilimusic/feature/player/ui/car/car_player_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kubai_icons/line.dart';
 
 class CarShellScaffold extends StatelessWidget {
   const CarShellScaffold({
@@ -101,9 +102,8 @@ class _CarNavigation extends ConsumerWidget {
       await ref.read(biliAuthControllerProvider.notifier).logout();
     } on Object {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('退出登录失败，请重试')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('退出登录失败，请重试')));
     }
   }
 
@@ -144,7 +144,7 @@ class _CarNavigation extends ConsumerWidget {
                     minHeight: 56,
                   ),
                   onPressed: () => context.go('/search'),
-                  icon: const Icon(Icons.search_rounded),
+                  icon: const KubaiLineIcon(KubaiLineIcons.search),
                 ),
               ],
             ),
@@ -172,7 +172,7 @@ class _CarNavigation extends ConsumerWidget {
                 context.push('/settings');
               }
             },
-            icon: const Icon(Icons.settings_outlined),
+            icon: const KubaiLineIcon(KubaiLineIcons.settings),
           ),
         ],
       ),

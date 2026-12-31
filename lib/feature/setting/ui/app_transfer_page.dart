@@ -606,7 +606,7 @@ class _RemoteImportDialogState extends ConsumerState<_RemoteImportDialog> {
     if (_items.isEmpty) {
       return const SizedBox(
         height: 160,
-        child: StatusView(lineIcon: KubaiLineIcons.cloudOff, title: '暂无远程备份'),
+        child: StatusView(icon: KubaiLineIcons.cloudOff, title: '暂无远程备份'),
       );
     }
 

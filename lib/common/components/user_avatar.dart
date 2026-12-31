@@ -1,5 +1,6 @@
 import 'package:bilimusic/common/components/cached_avatar.dart';
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 
 enum BadgeType { person, institution }
 
@@ -55,14 +56,20 @@ class UserAvatar extends StatelessWidget {
   Widget _buildAvatarImage(ColorScheme colorScheme, double avatarSize) {
     final Widget fallback = ColoredBox(
       color: colorScheme.surfaceContainerHighest,
-      child: Icon(Icons.person_rounded, color: colorScheme.onSurfaceVariant),
+      child: Center(
+        child: KubaiLineIcon(
+          KubaiLineIcons.userRound,
+          interactive: false,
+          color: colorScheme.onSurfaceVariant,
+        ),
+      ),
     );
 
     if (useCache) {
       return CommonCachedAvatar(
         imageUrl: avatarUrl,
         size: avatarSize,
-        fallbackIcon: Icons.person_rounded,
+        fallbackIcon: KubaiLineIcons.userRound,
         backgroundColor: colorScheme.surfaceContainerHighest,
         iconColor: colorScheme.onSurfaceVariant,
       );
@@ -98,6 +105,11 @@ class _BuildBadge extends StatelessWidget {
       BadgeType.institution => Colors.lightBlueAccent,
     };
 
-    return Icon(Icons.offline_bolt, size: size, color: color);
+    return KubaiLineIcon(
+      KubaiLineIcons.zap,
+      variant: KubaiLineVariant.fill,
+      size: size,
+      color: color,
+    );
   }
 }

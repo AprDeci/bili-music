@@ -8,8 +8,10 @@ import 'package:bilimusic/feature/player/data/bili_player_repository.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:bilimusic/feature/player/ui/components/player_collection_sheet.dart';
+import 'package:bilimusic/common/icons/bm_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class VideoCardData {
   const VideoCardData({
@@ -92,7 +94,7 @@ class VideoCard extends ConsumerWidget {
                       imageUrl: data.coverUrl,
                       fit: BoxFit.cover,
                       borderRadius: BorderRadius.circular(8),
-                      fallbackIcon: Icons.music_video_rounded,
+                      fallbackIcon: KubaiLineIcons.squarePlay,
                       iconColor: colorScheme.primary,
                       backgroundColor: Colors.transparent,
                       iconSize: 30,
@@ -347,9 +349,7 @@ class _VideoCardActions extends StatelessWidget {
       children: <Widget>[
         if (hasFavoriteAction)
           VideoCardIconAction(
-            icon: isFavorite
-                ? Icons.favorite_rounded
-                : Icons.favorite_border_rounded,
+            icon: KubaiLineIcons.heart,
             isActive: isFavorite,
             activeColor: Theme.of(context).colorScheme.secondary,
             tooltip: isFavorite ? '取消收藏' : '收藏',
@@ -378,7 +378,7 @@ class _VideoCardActions extends StatelessWidget {
                     const PopupMenuItem<_VideoCardQueueAction>(
                       value: _VideoCardQueueAction.playNext,
                       child: ListTile(
-                        leading: Icon(Icons.skip_next_rounded),
+                        leading: KubaiLineIcon(KubaiLineIcons.skipForward),
                         title: Text('下一首播放'),
                         contentPadding: EdgeInsets.zero,
                       ),
@@ -387,7 +387,7 @@ class _VideoCardActions extends StatelessWidget {
                     const PopupMenuItem<_VideoCardQueueAction>(
                       value: _VideoCardQueueAction.enqueue,
                       child: ListTile(
-                        leading: Icon(Icons.queue_music_rounded),
+                        leading: KubaiLineIcon(KubaiLineIcons.playlist),
                         title: Text('加入队列'),
                         contentPadding: EdgeInsets.zero,
                       ),
@@ -396,7 +396,7 @@ class _VideoCardActions extends StatelessWidget {
                     const PopupMenuItem<_VideoCardQueueAction>(
                       value: _VideoCardQueueAction.enqueueAllParts,
                       child: ListTile(
-                        leading: Icon(Icons.library_add_rounded),
+                        leading: KubaiLineIcon(KubaiLineIcons.layersPlus),
                         title: Text('添加全部分P'),
                         contentPadding: EdgeInsets.zero,
                       ),
@@ -405,14 +405,14 @@ class _VideoCardActions extends StatelessWidget {
                     const PopupMenuItem<_VideoCardQueueAction>(
                       value: _VideoCardQueueAction.addToCollection,
                       child: ListTile(
-                        leading: Icon(Icons.playlist_add_rounded),
+                        leading: BmIcon.folderPlus(),
                         title: Text('添加到歌单'),
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),
                 ],
             child: const VideoCardIconAction(
-              icon: Icons.more_horiz_rounded,
+              icon: KubaiLineIcons.moreHorizontal,
               onTap: null,
               tooltip: '队列操作',
             ),
@@ -439,7 +439,7 @@ class VideoCardIconAction extends StatelessWidget {
     this.tooltip,
   });
 
-  final IconData icon;
+  final KubaiLineIconData icon;
   final VoidCallback? onTap;
   final bool isActive;
   final Color? activeColor;
@@ -463,7 +463,13 @@ class VideoCardIconAction extends StatelessWidget {
               : colorScheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(14),
         ),
-        child: Icon(icon, color: iconColor, size: 18),
+        alignment: Alignment.center,
+        child: KubaiLineIcon(
+          icon,
+          variant: isActive ? KubaiLineVariant.fill : KubaiLineVariant.outline,
+          color: iconColor,
+          size: 18,
+        ),
       ),
     );
 

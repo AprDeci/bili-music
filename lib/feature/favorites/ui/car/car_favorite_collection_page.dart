@@ -19,8 +19,10 @@ import 'package:bilimusic/feature/favorites/ui/components/favorites_metadata_too
 import 'package:bilimusic/feature/metadata/domain/metadata.dart';
 import 'package:bilimusic/feature/player/domain/playable_item.dart';
 import 'package:bilimusic/feature/player/ui/components/player_collection_sheet.dart';
+import 'package:bilimusic/common/icons/bm_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class CarFavoriteCollectionPage extends ConsumerStatefulWidget {
   const CarFavoriteCollectionPage({super.key, required this.collectionId});
@@ -310,7 +312,7 @@ class _CarFavoriteCollectionPageState
             onPressed: _busy || selected.isEmpty
                 ? null
                 : () => _addSelected(collection, selected),
-            icon: const Icon(Icons.playlist_add_rounded),
+            icon: const BmIcon.folderPlus(),
             label: const Text('添加到歌单'),
           ),
           if (!collection.isReadOnly)
@@ -322,7 +324,7 @@ class _CarFavoriteCollectionPageState
               onPressed: _busy || _syncing || selected.isEmpty
                   ? null
                   : () => _deleteSelected(collection, selected),
-              icon: const Icon(Icons.delete_outline_rounded),
+              icon: const KubaiLineIcon(KubaiLineIcons.trash),
               label: const Text('删除'),
             ),
           TextButton(
@@ -405,7 +407,7 @@ class _CarFavoriteCollectionPageState
                             onPressed: _syncing || _busy
                                 ? null
                                 : () => _sync(force: true),
-                            icon: const Icon(Icons.sync_rounded),
+                            icon: const KubaiLineIcon(KubaiLineIcons.sync),
                           ),
                       ])
                         SizedBox.square(
@@ -444,7 +446,7 @@ class _CarFavoriteCollectionPageState
                     onPressed: _syncing || _busy
                         ? null
                         : () => _sync(force: true),
-                    icon: const Icon(Icons.refresh_rounded),
+                    icon: const KubaiLineIcon(KubaiLineIcons.rotateCw),
                     label: const Text('重试'),
                   ),
                 ],
@@ -452,16 +454,13 @@ class _CarFavoriteCollectionPageState
             ),
           Expanded(
             child: collection == null
-                ? const StatusView(
-                    title: '歌单不存在',
-                    icon: Icons.folder_off_rounded,
-                  )
+                ? const StatusView(title: '歌单不存在', icon: KubaiLineIcons.folderX)
                 : !entries.hasValue && entries.isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : !entries.hasValue && entries.hasError
                 ? StatusView(
                     title: '加载歌单失败',
-                    icon: Icons.error_outline_rounded,
+                    icon: KubaiLineIcons.circleAlert,
                     iconColor: Theme.of(context).colorScheme.error,
                     onRetry: () => ref.invalidate(entriesProvider),
                   )

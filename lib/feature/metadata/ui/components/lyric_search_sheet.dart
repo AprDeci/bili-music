@@ -17,6 +17,7 @@ import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:bilimusic/feature/player/logic/utils/player_ui_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 // 优先元数据信息-提取信息-原标题
 String resolveLyricSearchKeyword({
@@ -183,8 +184,8 @@ class _LyricSearchSheetState extends ConsumerState<_LyricSearchSheet> {
                   ),
                   TextButton.icon(
                     onPressed: _rememberCurrentSource,
-                    icon: const Icon(
-                      Icons.add_circle_outline_rounded,
+                    icon: const KubaiLineIcon(
+                      KubaiLineIcons.circlePlus,
                       size: 18,
                     ),
                     label: const Text('添加规则'),
@@ -245,8 +246,8 @@ class _LyricSearchSheetState extends ConsumerState<_LyricSearchSheet> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
                   _buildPlatformIcon(_selectedServer),
-                  Icon(
-                    Icons.keyboard_arrow_down_rounded,
+                  KubaiLineIcon(
+                    KubaiLineIcons.chevronDown,
                     size: 16,
                     color: colors.onSurfaceVariant,
                   ),
@@ -281,7 +282,7 @@ class _LyricSearchSheetState extends ConsumerState<_LyricSearchSheet> {
                       _syncTitleWords('');
                       _controller.clear();
                     },
-                    icon: const Icon(Icons.close_rounded, size: 18),
+                    icon: const KubaiLineIcon(KubaiLineIcons.x, size: 18),
                   ),
                 Container(width: 1, height: 20, color: colors.outlineVariant),
                 TextButton(
@@ -422,14 +423,14 @@ class _LyricSearchSheetState extends ConsumerState<_LyricSearchSheet> {
     if (metadataState.manualSearchError != null &&
         metadataState.manualSearchError!.isNotEmpty) {
       return StatusView(
-        icon: Icons.error_outline_rounded,
+        icon: KubaiLineIcons.circleAlert,
         iconColor: theme.colorScheme.error,
         title: '歌词搜索失败',
       );
     }
 
     if (metadataState.searchResults.isEmpty) {
-      return const StatusView(icon: Icons.search_off_rounded, title: '没有搜索到结果');
+      return const StatusView(icon: KubaiLineIcons.searchX, title: '没有搜索到结果');
     }
 
     return ListView.separated(
@@ -560,7 +561,7 @@ class _LyricSearchResultTile extends StatelessWidget {
             width: 44,
             height: 44,
             borderRadius: BorderRadius.circular(8),
-            fallbackIcon: Icons.music_note_rounded,
+            fallbackIcon: KubaiLineIcons.music,
             backgroundColor: colors.surfaceContainerHigh,
             iconColor: colors.onSurfaceVariant,
             iconSize: 20,
@@ -575,8 +576,8 @@ class _LyricSearchResultTile extends StatelessWidget {
       subtitleTextStyle: theme.textTheme.bodySmall?.copyWith(
         color: colors.onSurfaceVariant,
       ),
-      trailing: Icon(
-        Icons.chevron_right_rounded,
+      trailing: KubaiLineIcon(
+        KubaiLineIcons.chevronRight,
         size: 18,
         color: colors.onSurfaceVariant,
       ),

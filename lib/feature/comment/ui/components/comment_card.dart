@@ -2,6 +2,7 @@ import 'package:bilimusic/common/components/cached_avatar.dart';
 import 'package:bilimusic/feature/comment/domain/comment_item.dart';
 import 'package:bilimusic/feature/comment/ui/components/comment_picture_gallery.dart';
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 
 class CommentCard extends StatelessWidget {
   const CommentCard({
@@ -42,7 +43,7 @@ class CommentCard extends StatelessWidget {
               CommonCachedAvatar(
                 imageUrl: item.memberAvatarUrl,
                 size: 36,
-                fallbackIcon: Icons.person_outline_rounded,
+                fallbackIcon: KubaiLineIcons.userRound,
                 iconColor: colorScheme.onSurfaceVariant,
                 iconSize: 18,
                 backgroundColor: colorScheme.surfaceContainerHigh,
@@ -219,10 +220,8 @@ class _CommentBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: color,
-          fontWeight: FontWeight.w800,
-        ),
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: color, fontWeight: FontWeight.w800),
       ),
     );
   }
@@ -270,8 +269,9 @@ class _CommentLikeButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(
-              liked ? Icons.thumb_up_alt_rounded : Icons.thumb_up_alt_outlined,
+            KubaiLineIcon(
+              KubaiLineIcons.thumbsUp,
+              variant: liked ? KubaiLineVariant.fill : KubaiLineVariant.outline,
               size: 14,
               color: color,
             ),

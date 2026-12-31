@@ -19,6 +19,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_lyric/flutter_lyric.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kubai_icons/line.dart';
 
 enum PlayerLyricPanelVariant {
   mobile,
@@ -143,7 +144,7 @@ class _PlayerLyricPanelState extends ConsumerState<PlayerLyricPanel> {
         message: _isDesktop
             ? '从搜索或收藏中选择一首音乐后，这里会显示歌词。'
             : '从搜索页选一条视频或音频后，这里会显示歌词。',
-        icon: _isDesktop ? Icons.lyrics_outlined : Icons.music_note_outlined,
+        icon: _isDesktop ? KubaiLineIcons.fileMusic : KubaiLineIcons.music,
       );
     }
 
@@ -162,7 +163,7 @@ class _PlayerLyricPanelState extends ConsumerState<PlayerLyricPanel> {
           variant: widget.variant,
           title: '正在加载字幕',
           message: '正在获取当前视频的字幕。',
-          icon: Icons.subtitles_outlined,
+          icon: KubaiLineIcons.subtitles,
           isLoading: true,
         );
       }
@@ -172,7 +173,7 @@ class _PlayerLyricPanelState extends ConsumerState<PlayerLyricPanel> {
           variant: widget.variant,
           title: '字幕加载失败',
           message: subtitleError,
-          icon: Icons.error_outline_rounded,
+          icon: KubaiLineIcons.circleAlert,
           actionLabel: subtitles.hasTracks ? '选择字幕' : '重试',
           onAction: () => _retrySubtitles(context, itemKey),
         );
@@ -187,7 +188,7 @@ class _PlayerLyricPanelState extends ConsumerState<PlayerLyricPanel> {
         variant: widget.variant,
         title: '正在准备歌词',
         message: _isDesktop ? '歌词会在当前歌曲匹配完成后显示。' : '歌词会在当前分 P 匹配完成后显示。',
-        icon: _isDesktop ? Icons.graphic_eq_rounded : Icons.lyrics_outlined,
+        icon: _isDesktop ? KubaiLineIcons.audioLines : KubaiLineIcons.fileMusic,
       );
     }
 
@@ -197,7 +198,7 @@ class _PlayerLyricPanelState extends ConsumerState<PlayerLyricPanel> {
         variant: widget.variant,
         title: '正在查找歌词',
         message: _isDesktop ? '正在从 Meting 匹配当前歌曲。' : '已开始从 Meting 查询当前分 P 的歌词。',
-        icon: Icons.lyrics_outlined,
+        icon: KubaiLineIcons.fileMusic,
         isLoading: true,
       );
     }
@@ -257,7 +258,7 @@ class _PlayerLyricPanelState extends ConsumerState<PlayerLyricPanel> {
         variant: widget.variant,
         title: '歌词查询失败',
         message: metadataState.errorMessage!,
-        icon: Icons.error_outline_rounded,
+        icon: KubaiLineIcons.circleAlert,
         actionLabel: '重试',
         onAction: () =>
             ref.read(metadataControllerProvider.notifier).retryCurrent(),
@@ -269,7 +270,7 @@ class _PlayerLyricPanelState extends ConsumerState<PlayerLyricPanel> {
       variant: widget.variant,
       title: '当前视频没有可用歌词|字幕',
       message: '可稍后重试或切换播放内容。',
-      icon: Icons.lyrics_outlined,
+      icon: KubaiLineIcons.fileMusic,
     );
   }
 
@@ -465,7 +466,7 @@ class _PlayerLyricPanelStatus extends StatelessWidget {
   final PlayerLyricPanelVariant variant;
   final String title;
   final String message;
-  final IconData icon;
+  final KubaiLineIconData icon;
   final bool goSetting;
   final bool isLoading;
   final String? actionLabel;
@@ -517,8 +518,9 @@ class _PlayerLyricPanelStatus extends StatelessWidget {
             ),
           )
         else
-          Icon(
+          KubaiLineIcon(
             icon,
+            interactive: false,
             size: _isDesktop ? 38 : 34,
             color: _isDesktop
                 ? colorScheme.primary.withValues(alpha: 0.62)

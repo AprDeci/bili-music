@@ -373,14 +373,14 @@ class _PlayerLyricToolbar extends StatelessWidget {
                       tooltip: '手动匹配歌词',
                       onPressed: onSearch,
                       color: iconColor,
-                      icon: const Icon(Icons.search_rounded),
+                      icon: const KubaiLineIcon(KubaiLineIcons.search),
                     ),
                   if (onOffset != null)
                     IconButton(
                       tooltip: '歌词偏移',
                       onPressed: onOffset,
                       color: iconColor,
-                      icon: const Icon(Icons.hourglass_empty_rounded),
+                      icon: const KubaiLineIcon(KubaiLineIcons.hourglass),
                     ),
                   if (toggleTranslation != null)
                     IconButton(
@@ -396,7 +396,7 @@ class _PlayerLyricToolbar extends StatelessWidget {
                       tooltip: 'AI字幕',
                       onPressed: onSubtitles,
                       color: iconColor,
-                      icon: const Icon(Icons.subtitles_outlined),
+                      icon: const KubaiLineIcon(KubaiLineIcons.subtitles),
                     ),
                   if (!carMode)
                     IconButton(

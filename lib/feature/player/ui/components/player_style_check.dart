@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 
 class PlayerStyleCheck extends StatelessWidget {
   const PlayerStyleCheck({super.key});
@@ -12,7 +13,11 @@ class PlayerStyleCheck extends StatelessWidget {
       child: CircleAvatar(
         radius: 10,
         backgroundColor: colors.primary,
-        child: Icon(Icons.check_rounded, color: colors.onPrimary, size: 16),
+        child: KubaiLineIcon(
+          KubaiLineIcons.check,
+          color: colors.onPrimary,
+          size: 16,
+        ),
       ),
     );
   }

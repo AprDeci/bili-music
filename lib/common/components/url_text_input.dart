@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 
 const List<String> _supportedSchemes = <String>['https', 'http'];
 
@@ -127,6 +128,7 @@ class _SchemeDropdown extends StatelessWidget {
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: value,
+          icon: const KubaiLineIcon(KubaiLineIcons.chevronDown, size: 16),
           isDense: true,
           focusColor: Colors.transparent,
           onChanged: enabled

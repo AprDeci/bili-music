@@ -7,6 +7,7 @@ import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kubai_icons/line.dart';
 
 class CarContentHeader extends StatelessWidget {
   const CarContentHeader({
@@ -37,7 +38,7 @@ class CarContentHeader extends StatelessWidget {
                   context.go(backLocation!);
                 }
               },
-              icon: const Icon(Icons.arrow_back_rounded),
+              icon: const KubaiLineIcon(KubaiLineIcons.arrowLeft),
             ),
             const SizedBox(width: 16),
           ],
@@ -69,7 +70,7 @@ class CarContentCard extends StatelessWidget {
 
   final String title;
   final String subtitle;
-  final IconData icon;
+  final KubaiLineIconData icon;
   final VoidCallback onTap;
   final String? coverUrl;
 
@@ -150,10 +151,7 @@ class CarSongList extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: <Widget>[
           SliverStatusView(
-            child: StatusView(
-              title: emptyTitle,
-              icon: Icons.music_note_rounded,
-            ),
+            child: StatusView(title: emptyTitle, icon: KubaiLineIcons.music),
           ),
         ],
       );
@@ -239,7 +237,10 @@ class CarSongTile extends ConsumerWidget {
                   SizedBox(
                     width: 32,
                     child: current
-                        ? Icon(Icons.equalizer_rounded, color: colors.primary)
+                        ? KubaiLineIcon(
+                            KubaiLineIcons.equalizer,
+                            color: colors.primary,
+                          )
                         : Text(
                             '${index + 1}',
                             textAlign: TextAlign.center,
@@ -252,7 +253,7 @@ class CarSongTile extends ConsumerWidget {
                     width: 56,
                     height: 56,
                     borderRadius: BorderRadius.circular(14),
-                    fallbackIcon: Icons.music_note_rounded,
+                    fallbackIcon: KubaiLineIcons.music,
                     iconColor: colors.onSurfaceVariant,
                     backgroundColor: colors.surfaceContainerHighest,
                   ),

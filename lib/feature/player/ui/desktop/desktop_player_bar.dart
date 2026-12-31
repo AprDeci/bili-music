@@ -194,9 +194,13 @@ class _TrackSection extends StatelessWidget {
                 children: <Widget>[
                   BarIconButton(
                     onPressed: onFavoritePressed,
-                    icon: isFavorite
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
+                    iconSize: 18,
+                    icon: KubaiLineIcon(
+                      KubaiLineIcons.heart,
+                      variant: isFavorite
+                          ? KubaiLineVariant.fill
+                          : KubaiLineVariant.outline,
+                    ),
                     activeColor: const Color(0xFFFF5C73),
                     isActive: isFavorite,
                   ),
@@ -268,7 +272,7 @@ class _ArtworkHoverButtonState extends State<_ArtworkHoverButton> {
                     imageUrl: widget.display.coverUrl,
                     thumbnailHeight: _coverSize,
                     fit: BoxFit.cover,
-                    fallbackIcon: Icons.music_note_rounded,
+                    fallbackIcon: KubaiLineIcons.music,
                     iconColor: colorScheme.onSurfaceVariant,
                     backgroundColor: colorScheme.surfaceContainerHigh,
                   ),
@@ -285,8 +289,8 @@ class _ArtworkHoverButtonState extends State<_ArtworkHoverButton> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Center(
-                        child: Icon(
-                          Icons.open_in_full_rounded,
+                        child: KubaiLineIcon(
+                          KubaiLineIcons.expand,
                           color: Colors.white,
                           size: 20,
                         ),
@@ -352,7 +356,7 @@ class _PlaybackSection extends StatelessWidget {
             const SizedBox(width: 8),
             BarIconButton(
               onPressed: canGoPrevious ? onPrevious : null,
-              icon: Icons.skip_previous_rounded,
+              icon: const Icon(Icons.skip_previous_rounded),
               iconSize: 24,
             ),
             const SizedBox(width: 8),
@@ -368,7 +372,7 @@ class _PlaybackSection extends StatelessWidget {
             const SizedBox(width: 8),
             BarIconButton(
               onPressed: canGoNext ? onNext : null,
-              icon: Icons.skip_next_rounded,
+              icon: const Icon(Icons.skip_next_rounded),
               iconSize: 24,
             ),
             const SizedBox(width: 8),

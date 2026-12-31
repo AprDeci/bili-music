@@ -45,9 +45,9 @@ class PlayerToolBar extends StatelessWidget {
           onTap: onPartTap,
         ),
         _PlayerToolButton(
-          icon: KubaiLineIcon(
-            KubaiLineIcons.folderPlus,
-            interactive: hasItem && onOpenCollectionSheet != null,
+          icon: IgnorePointer(
+            ignoring: !hasItem || onOpenCollectionSheet == null,
+            child: const BmIcon.folderPlus(),
           ),
           isEnabled: hasItem,
           onTap: onOpenCollectionSheet,
@@ -150,7 +150,10 @@ Future<void> _showPlayerQualitySheet({
                 ),
               ),
               trailing: isSelected
-                  ? Icon(Icons.check_rounded, color: theme.colorScheme.primary)
+                  ? KubaiLineIcon(
+                      KubaiLineIcons.check,
+                      color: theme.colorScheme.primary,
+                    )
                   : const Icon(Icons.play_arrow_rounded),
               onTap: () async {
                 Navigator.of(context).pop();

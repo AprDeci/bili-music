@@ -26,6 +26,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kubai_icons/duotone.dart';
 import 'package:kubai_icons/line.dart';
 
 class DesktopProfileSidebar extends ConsumerStatefulWidget {
@@ -115,7 +116,7 @@ class _DesktopProfileSidebarState extends ConsumerState<DesktopProfileSidebar> {
             children: <Widget>[
               Expanded(
                 child: _SidebarShortcutButton(
-                  icon: Icons.home_outlined,
+                  icon: KubaiLineIcons.home,
                   isSelected: widget.currentLocation == '/home',
                   onTap: () => context.go('/home'),
                 ),
@@ -123,7 +124,7 @@ class _DesktopProfileSidebarState extends ConsumerState<DesktopProfileSidebar> {
               const SizedBox(width: 8),
               Expanded(
                 child: _SidebarShortcutButton(
-                  icon: Icons.explore_outlined,
+                  icon: KubaiLineIcons.compass,
                   isSelected: widget.currentLocation == '/search',
                   onTap: () => context.go('/search'),
                 ),
@@ -136,8 +137,8 @@ class _DesktopProfileSidebarState extends ConsumerState<DesktopProfileSidebar> {
           // ),
           const SizedBox(height: 24),
           _SidebarListItem(
-            leading: Icon(
-              Icons.favorite_rounded,
+            leading: KubaiDuotoneIcon(
+              KubaiDuotoneIcons.heart,
               size: 22,
               color: isLikedSelected
                   ? Colors.black
@@ -172,8 +173,8 @@ class _DesktopProfileSidebarState extends ConsumerState<DesktopProfileSidebar> {
           ),
           const SizedBox(height: 8),
           _SidebarListItem(
-            leading: Icon(
-              Icons.history_rounded,
+            leading: KubaiDuotoneIcon(
+              KubaiDuotoneIcons.history,
               size: 22,
               color: isRecentSelected
                   ? Colors.black
@@ -186,8 +187,8 @@ class _DesktopProfileSidebarState extends ConsumerState<DesktopProfileSidebar> {
           ),
           const SizedBox(height: 8),
           _SidebarListItem(
-            leading: Icon(
-              Icons.library_music_rounded,
+            leading: KubaiDuotoneIcon(
+              KubaiDuotoneIcons.musicLibrary,
               size: 22,
               color: isDownloadsSelected
                   ? Colors.black
@@ -451,7 +452,7 @@ class _DesktopProfileSidebarState extends ConsumerState<DesktopProfileSidebar> {
               onPressed: () =>
                   Navigator.of(context).pop(_RemoteAddAction.import),
               child: const ListTile(
-                leading: Icon(Icons.cloud_download_outlined),
+                leading: KubaiLineIcon(KubaiLineIcons.cloudDownload),
                 title: Text('导入已有收藏夹'),
                 contentPadding: EdgeInsets.zero,
               ),
@@ -460,7 +461,7 @@ class _DesktopProfileSidebarState extends ConsumerState<DesktopProfileSidebar> {
               onPressed: () =>
                   Navigator.of(context).pop(_RemoteAddAction.create),
               child: const ListTile(
-                leading: Icon(Icons.add_rounded),
+                leading: KubaiLineIcon(KubaiLineIcons.plus),
                 title: Text('新建网络歌单'),
                 contentPadding: EdgeInsets.zero,
               ),
@@ -542,30 +543,30 @@ class _DesktopProfileSidebarState extends ConsumerState<DesktopProfileSidebar> {
                     const CommonAttachMenuItem<_CollectionAction>(
                       value: _CollectionAction.rename,
                       label: '重命名',
-                      icon: SizedBox.shrink(),
+                      icon: KubaiLineIcon(KubaiLineIcons.pencil),
                     ),
                   if (collection.isRemote)
                     const CommonAttachMenuItem<_CollectionAction>(
                       value: _CollectionAction.sync,
                       label: '同步',
-                      icon: Icons.sync_rounded,
+                      icon: KubaiLineIcon(KubaiLineIcons.sync),
                     ),
                   if (collection.isRemote)
-                    CommonAttachMenuItem<_CollectionAction>(
+                    const CommonAttachMenuItem<_CollectionAction>(
                       value: _CollectionAction.remove,
                       label: '移除',
-                      icon: Icons.remove_circle_outline_rounded,
+                      icon: KubaiLineIcon(KubaiLineIcons.circleMinus),
                     ),
                   if (!collection.isSystem)
                     const CommonAttachMenuItem<_CollectionAction>(
                       value: _CollectionAction.delete,
                       label: '删除',
-                      icon: Icons.delete_outline_rounded,
+                      icon: KubaiLineIcon(KubaiLineIcons.trash),
                     ),
                   const CommonAttachMenuItem<_CollectionAction>(
                     value: _CollectionAction.changeKind,
                     label: '修改类型',
-                    icon: Icons.category_outlined,
+                    icon: KubaiLineIcon(KubaiLineIcons.shapes),
                   ),
                 ],
                 onSelected: (_CollectionAction action) async {
@@ -830,7 +831,7 @@ class _SidebarAccountHeader extends ConsumerWidget {
                 imageUrl: isLoggedIn ? session?.face : null,
                 size: 32,
                 backgroundColor: colorScheme.primary.withValues(alpha: 0.12),
-                fallbackIcon: Icons.person_rounded,
+                fallbackIcon: KubaiLineIcons.userRound,
                 iconColor: colorScheme.primary,
                 iconSize: 18,
               ),
@@ -854,8 +855,8 @@ class _SidebarAccountHeader extends ConsumerWidget {
                     padding: EdgeInsets.zero,
                     tooltip: '退出登录',
                     onPressed: () => _handleLogoutPressed(context, ref),
-                    icon: Icon(
-                      Icons.logout_rounded,
+                    icon: KubaiLineIcon(
+                      KubaiLineIcons.logOut,
                       color: colorScheme.onSurfaceVariant,
                       size: 19,
                     ),
@@ -916,7 +917,7 @@ class _SidebarShortcutButton extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final KubaiLineIconData icon;
   final bool isSelected;
   final VoidCallback onTap;
 
@@ -933,12 +934,17 @@ class _SidebarShortcutButton extends StatelessWidget {
         onTap: onTap,
         child: SizedBox(
           height: 48,
-          child: Icon(
-            icon,
-            color: isSelected
-                ? colorScheme.onSurface
-                : colorScheme.onSurfaceVariant,
-            size: 22,
+          child: Center(
+            child: KubaiLineIcon(
+              icon,
+              variant: isSelected
+                  ? KubaiLineVariant.fill
+                  : KubaiLineVariant.outline,
+              color: isSelected
+                  ? colorScheme.onSurface
+                  : colorScheme.onSurfaceVariant,
+              size: 22,
+            ),
           ),
         ),
       ),
@@ -1067,8 +1073,8 @@ class _CollectionHeader extends StatelessWidget {
             padding: EdgeInsets.zero,
             tooltip: '新建歌单',
             onPressed: onAddPressed,
-            icon: Icon(
-              Icons.add_rounded,
+            icon: KubaiLineIcon(
+              KubaiLineIcons.plus,
               color: colorScheme.onSurfaceVariant,
               size: 18,
             ),
@@ -1156,7 +1162,14 @@ class _SidebarPlaylistPlaceholder extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
       ),
-      child: Icon(Icons.queue_music_rounded, color: primary, size: 15),
+      child: Center(
+        child: KubaiLineIcon(
+          KubaiLineIcons.playlist,
+          color: primary,
+          size: 15,
+          interactive: false,
+        ),
+      ),
     );
   }
 }

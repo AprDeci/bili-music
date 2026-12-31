@@ -9,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kubai_icons/line.dart';
 
+import '../../../../support/line_icon_finder.dart';
+
 void main() {
   for (final FavoriteListViewMode mode in FavoriteListViewMode.values) {
     testWidgets('toolbar shows the current view mode for $mode', (
@@ -153,7 +155,7 @@ void main() {
     await tester.tap(find.byType(MetadataBackfillButton));
     await tester.pumpAndSettle();
     expect(backfill.items, [item]);
-    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.tap(findLineIcon(KubaiLineIcons.x));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });

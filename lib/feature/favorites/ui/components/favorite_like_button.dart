@@ -1,5 +1,6 @@
 import 'package:bilimusic/common/components/bar_icon_button.dart';
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 
 const Color favoriteLikeColor = Color(0xFFF33939);
 
@@ -28,8 +29,9 @@ class FavoriteLikeIconButton extends StatelessWidget {
     final VoidCallback? effectiveOnPressed = isEnabled ? onPressed : null;
     final Widget button = IconButton(
       onPressed: effectiveOnPressed,
-      icon: Icon(
-        isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+      icon: KubaiLineIcon(
+        KubaiLineIcons.heart,
+        variant: isLiked ? KubaiLineVariant.fill : KubaiLineVariant.outline,
       ),
       color: isLiked ? favoriteLikeColor : foreground.withValues(alpha: 0.55),
       disabledColor: foreground.withValues(alpha: 0.28),
@@ -62,7 +64,10 @@ class FavoriteLikeBarButton extends StatelessWidget {
     return BarIconButton(
       width: size,
       height: size,
-      icon: isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+      icon: KubaiLineIcon(
+        KubaiLineIcons.heart,
+        variant: isLiked ? KubaiLineVariant.fill : KubaiLineVariant.outline,
+      ),
       tooltip: tooltip,
       isActive: isLiked,
       activeColor: favoriteLikeColor,

@@ -11,6 +11,7 @@ import 'package:bilimusic/feature/home/ui/components/chart_controls.dart';
 import 'package:bilimusic/feature/home/logic/music_ranking_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class MusicRankingSection extends ConsumerWidget {
   const MusicRankingSection({super.key});
@@ -72,7 +73,7 @@ class MusicRankingSection extends ConsumerWidget {
           ranking.when(
             data: (items) => items.isEmpty
                 ? StatusView(
-                    icon: Icons.leaderboard_outlined,
+                    icon: KubaiLineIcons.trophy,
                     title: '暂无热榜内容',
                     onRetry: retry,
                   )
@@ -454,7 +455,7 @@ class _MusicRankingDesktopPagerState extends State<_MusicRankingDesktopPager> {
                     opacity: _isHovering ? 1 : 0,
                     duration: const Duration(milliseconds: 150),
                     child: BarIconButton(
-                      icon: Icons.chevron_left_rounded,
+                      icon: const KubaiLineIcon(KubaiLineIcons.chevronLeft),
                       width: 34,
                       height: 72,
                       iconSize: 34,
@@ -475,7 +476,7 @@ class _MusicRankingDesktopPagerState extends State<_MusicRankingDesktopPager> {
                     opacity: _isHovering ? 1 : 0,
                     duration: const Duration(milliseconds: 150),
                     child: BarIconButton(
-                      icon: Icons.chevron_right_rounded,
+                      icon: const KubaiLineIcon(KubaiLineIcons.chevronRight),
                       width: 34,
                       height: 72,
                       iconSize: 34,
@@ -877,7 +878,7 @@ class _RankingCover extends StatelessWidget {
         height: size,
         thumbnailHeight: size,
         fit: BoxFit.cover,
-        fallbackIcon: Icons.music_note_rounded,
+        fallbackIcon: KubaiLineIcons.music,
         iconColor: colorScheme.onSurfaceVariant,
         backgroundColor: colorScheme.surfaceContainerHighest,
       ),

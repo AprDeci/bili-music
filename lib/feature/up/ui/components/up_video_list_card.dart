@@ -1,6 +1,7 @@
 import 'package:bilimusic/common/components/cached_image.dart';
 import 'package:bilimusic/feature/up/domain/up_video_card_data.dart';
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 
 class UpVideoListCard extends StatelessWidget {
   const UpVideoListCard({
@@ -35,7 +36,7 @@ class UpVideoListCard extends StatelessWidget {
                   width: 144,
                   height: 88,
                   borderRadius: BorderRadius.circular(12),
-                  fallbackIcon: Icons.music_video_rounded,
+                  fallbackIcon: KubaiLineIcons.squarePlay,
                 ),
                 if (data.durationText.isNotEmpty)
                   Container(

@@ -77,6 +77,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:kubai_icons/line.dart';
+
+import 'support/line_icon_finder.dart';
 
 const _item = PlayableItem(
   aid: 1,
@@ -298,7 +301,7 @@ void main() {
       );
       final row = find.byType(CarSongTile);
       expect(tester.getSize(row).height, greaterThanOrEqualTo(88));
-      expect(find.byIcon(Icons.equalizer_rounded), findsOneWidget);
+      expect(findLineIcon(KubaiLineIcons.equalizer), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -1122,9 +1125,9 @@ void main() {
       lessThan(tester.getTopLeft(find.text('推荐')).dx),
     );
     expect(find.byTooltip('退出车机 UI'), findsNothing);
-    expect(find.byIcon(Icons.exit_to_app_rounded), findsNothing);
-    expect(find.byIcon(Icons.library_music_outlined), findsNothing);
-    expect(find.byIcon(Icons.explore_outlined), findsNothing);
+    expect(findLineIcon(KubaiLineIcons.logOut), findsNothing);
+    expect(findLineIcon(KubaiLineIcons.library), findsNothing);
+    expect(findLineIcon(KubaiLineIcons.compass), findsNothing);
     final Finder myTab = find.widgetWithText(TextButton, '我的');
     final Finder recommendedTab = find.widgetWithText(TextButton, '推荐');
     final ThemeData theme = Theme.of(tester.element(myTab));
@@ -1435,7 +1438,7 @@ void main() {
     await tester.tap(find.text('倍速播放'));
     await tester.pumpAndSettle();
     expect(find.text('1.0x'), findsOneWidget);
-    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(findLineIcon(KubaiLineIcons.check), findsOneWidget);
     await tester.tap(find.text('1.5x'));
     await tester.pumpAndSettle();
     expect(container.read(playerControllerProvider).speed, 1.5);
@@ -1508,7 +1511,7 @@ void main() {
           await tester.tap(find.byTooltip('关闭歌词外观'));
         case '音质设置':
           expect(find.text('192K'), findsOneWidget);
-          expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+          expect(findLineIcon(KubaiLineIcons.check), findsOneWidget);
           await tester.tap(find.text('132K'));
           await tester.pumpAndSettle();
           expect(player.switchedQuality, 30216);
@@ -1608,8 +1611,13 @@ void main() {
     );
     final ColoredBox fallback = artwork.fallback as ColoredBox;
     expect(fallback.color, carLightTheme().colorScheme.surfaceContainerHighest);
+    final note = find.descendant(
+      of: find.byWidget(fallback),
+      matching: findLineIcon(KubaiLineIcons.music),
+    );
+    expect(tester.getSize(note), const Size.square(84));
     expect(
-      (fallback.child! as Icon).color,
+      tester.widget<KubaiLineIcon>(note).color,
       carLightTheme().colorScheme.onSurfaceVariant,
     );
     await tester.pumpWidget(
@@ -1639,7 +1647,10 @@ void main() {
     expect(slider.left, closeTo(artwork.left, 0.01));
     expect(slider.right, closeTo(artwork.right, 0.01));
     final queueButton = tester.widget<IconButton>(
-      find.widgetWithIcon(IconButton, Icons.queue_music_rounded),
+      find.ancestor(
+        of: findLineIcon(KubaiLineIcons.playlist),
+        matching: find.byType(IconButton),
+      ),
     );
     final queueIcon = tester.getRect(find.byWidget(queueButton.icon));
     final repeatButton = tester.widget<IconButton>(
@@ -1682,7 +1693,10 @@ void main() {
       ),
     );
     final queueButton = tester.widget<IconButton>(
-      find.widgetWithIcon(IconButton, Icons.queue_music_rounded),
+      find.ancestor(
+        of: findLineIcon(KubaiLineIcons.playlist),
+        matching: find.byType(IconButton),
+      ),
     );
     expect(
       tester.getRect(find.byWidget(repeatButton.icon)).left,

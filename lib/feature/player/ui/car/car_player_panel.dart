@@ -14,6 +14,7 @@ import 'package:bilimusic/feature/player/ui/components/player_controls.dart';
 import 'package:bilimusic/router/util/player_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class CarPlayerPanel extends ConsumerWidget {
   const CarPlayerPanel({super.key});
@@ -47,10 +48,13 @@ class CarPlayerPanel extends ConsumerWidget {
                     coverUrl: display.coverUrl ?? '',
                     fallback: ColoredBox(
                       color: theme.colorScheme.surfaceContainerHighest,
-                      child: Icon(
-                        Icons.music_note_rounded,
-                        size: 84,
-                        color: theme.colorScheme.onSurfaceVariant,
+                      child: Center(
+                        child: KubaiLineIcon(
+                          KubaiLineIcons.music,
+                          interactive: false,
+                          size: 84,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   ),
@@ -265,16 +269,16 @@ class CarPlayerControls extends ConsumerWidget {
                     ? '暂停'
                     : '播放',
                 primary: false,
-                iconSize: 44,
+                iconSize: state.hasError ? 34 : 44,
                 icon: state.isLoading || state.isBuffering
                     ? const SizedBox.square(
                         dimension: 28,
                         child: CircularProgressIndicator(strokeWidth: 3),
                       )
+                    : state.hasError
+                    ? const KubaiLineIcon(KubaiLineIcons.rotateCw)
                     : Icon(
-                        state.hasError
-                            ? Icons.refresh_rounded
-                            : state.isPlaying
+                        state.isPlaying
                             ? Icons.pause_rounded
                             : Icons.play_arrow_rounded,
                       ),
@@ -293,7 +297,7 @@ class CarPlayerControls extends ConsumerWidget {
               ),
               action(
                 tooltip: '播放队列（${state.queue.length} 首）',
-                icon: const Icon(Icons.queue_music_rounded),
+                icon: const KubaiLineIcon(KubaiLineIcons.playlist),
                 edge: 1,
                 onPressed: state.hasQueue
                     ? () => showCarPlayerQueuePanel(context: context)

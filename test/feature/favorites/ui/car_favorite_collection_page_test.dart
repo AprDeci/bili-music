@@ -23,6 +23,8 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kubai_icons/line.dart';
 
+import '../../../support/line_icon_finder.dart';
+
 const _items = <PlayableItem>[
   PlayableItem(aid: 1, bvid: 'BV1', title: '视频一', author: '作者一', coverUrl: ''),
   PlayableItem(aid: 2, bvid: 'BV2', title: '视频二', author: '作者二', coverUrl: ''),
@@ -40,9 +42,15 @@ void main() {
 
     final buttons = [
       find.byType(PopupMenuButton<FavoriteSort>),
-      find.widgetWithIcon(IconButton, Icons.copy_all_rounded),
+      find.ancestor(
+        of: findLineIcon(KubaiLineIcons.copy),
+        matching: find.byType(IconButton),
+      ),
       find.byType(MetadataViewModeButton),
-      find.widgetWithIcon(IconButton, Icons.sync_rounded),
+      find.ancestor(
+        of: findLineIcon(KubaiLineIcons.sync),
+        matching: find.byType(IconButton),
+      ),
     ];
     for (final button in buttons) {
       expect(tester.getSize(button), const Size(56, 56));
@@ -50,9 +58,9 @@ void main() {
     }
     final icons = [
       find.descendant(of: buttons[0], matching: find.byType(KubaiLineIcon)),
-      find.byIcon(Icons.copy_all_rounded),
+      findLineIcon(KubaiLineIcons.copy),
       find.descendant(of: buttons[2], matching: find.byType(KubaiLineIcon)),
-      find.byIcon(Icons.sync_rounded),
+      findLineIcon(KubaiLineIcons.sync),
     ];
     for (var i = 0; i < icons.length; i++) {
       expect(tester.getSize(icons[i]), const Size(32, 32));

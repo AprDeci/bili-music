@@ -16,6 +16,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kubai_icons/line.dart';
 import 'package:lottie/lottie.dart';
 
 class DownloadsPage extends ConsumerStatefulWidget {
@@ -76,7 +77,7 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
             ),
           if (state.errorMessage != null)
             ListTile(
-              leading: const Icon(Icons.error_outline_rounded),
+              leading: const KubaiLineIcon(KubaiLineIcons.circleAlert),
               title: Text(state.errorMessage!),
             ),
           if (activeCount > 0 || failedCount > 0)
@@ -96,14 +97,16 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
                           animate: !MediaQuery.disableAnimationsOf(context),
                           repeat: true,
                           errorBuilder: (context, error, stackTrace) =>
-                              const Icon(Icons.downloading_rounded),
+                              const KubaiLineIcon(
+                                KubaiLineIcons.circleArrowDown,
+                              ),
                         ),
                       ),
                     )
-                  : Icon(
+                  : KubaiLineIcon(
                       failedCount > 0
-                          ? Icons.error_outline_rounded
-                          : Icons.download_rounded,
+                          ? KubaiLineIcons.circleAlert
+                          : KubaiLineIcons.download,
                     ),
               title: Text(
                 activeCount > 0
@@ -115,7 +118,7 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
               subtitle: activeCount > 0 && failedCount > 0
                   ? Text('$failedCount 首歌曲下载失败')
                   : null,
-              trailing: const Icon(Icons.chevron_right_rounded),
+              trailing: const KubaiLineIcon(KubaiLineIcons.chevronRight),
               onTap: () =>
                   context.push('${GoRouterState.of(context).uri.path}/queue'),
             ),
@@ -196,7 +199,7 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
                 onPressed: _busy || selected.isEmpty
                     ? null
                     : () => _export(selected),
-                icon: const Icon(Icons.ios_share_rounded),
+                icon: const KubaiLineIcon(KubaiLineIcons.share),
               ),
             IconButton(
               tooltip: '删除所选下载',
@@ -204,25 +207,25 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
                   ? null
                   : () => _confirmDelete(selected),
               color: Theme.of(context).colorScheme.error,
-              icon: const Icon(Icons.delete_outline_rounded),
+              icon: const KubaiLineIcon(KubaiLineIcons.trash),
             ),
             IconButton(
               tooltip: '退出批量操作',
               onPressed: _busy ? null : () => _setSelectionMode(false),
-              icon: const Icon(Icons.close_rounded),
+              icon: const KubaiLineIcon(KubaiLineIcons.x),
             ),
           ] else ...<Widget>[
             IconButton(
               tooltip: '多选',
               onPressed: _busy ? null : () => _setSelectionMode(true),
-              icon: const Icon(Icons.checklist_rounded),
+              icon: const KubaiLineIcon(KubaiLineIcons.listChecks),
             ),
             IconButton(
               tooltip: '清空下载',
               onPressed: _busy
                   ? null
                   : () => _confirmDelete(state.tracks, clearAll: true),
-              icon: const Icon(Icons.delete_sweep_outlined),
+              icon: const KubaiLineIcon(KubaiLineIcons.listX),
             ),
           ],
         ],
@@ -402,7 +405,7 @@ class _DownloadedTrackTile extends StatelessWidget {
           height: 44,
           fit: BoxFit.cover,
           borderRadius: BorderRadius.circular(desktop ? 14 : 8),
-          fallbackIcon: Icons.music_note_rounded,
+          fallbackIcon: KubaiLineIcons.music,
           iconColor: colors.primary,
           backgroundColor: colors.primary.withValues(alpha: 0.14),
         ),

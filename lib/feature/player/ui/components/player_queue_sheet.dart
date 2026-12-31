@@ -1,4 +1,5 @@
 import 'package:bilimusic/common/components/desktop/desktop_side_panel.dart';
+import 'package:bilimusic/common/components/queue_mode_icon.dart';
 import 'package:bilimusic/feature/player/domain/player_state.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:bilimusic/feature/player/ui/components/player_queue_list.dart';
@@ -145,11 +146,7 @@ class _PlayerQueueContent extends ConsumerWidget {
                 onPressed: liveState.hasQueue
                     ? liveController.toggleQueueMode
                     : null,
-                icon: Icon(switch (liveState.queueMode) {
-                  PlayerQueueMode.sequence => Icons.repeat_rounded,
-                  PlayerQueueMode.singleRepeat => Icons.repeat_one_rounded,
-                  PlayerQueueMode.shuffle => Icons.shuffle_rounded,
-                }),
+                icon: queueModeIcon(liveState.queueMode),
               ),
             ],
           ),

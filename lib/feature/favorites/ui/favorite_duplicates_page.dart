@@ -9,6 +9,7 @@ import 'package:bilimusic/feature/favorites/logic/favorites_controller.dart';
 import 'package:bilimusic/feature/player/logic/player_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class FavoriteDuplicatesPage extends ConsumerWidget {
   const FavoriteDuplicatesPage({super.key, required this.collectionId});
@@ -24,7 +25,7 @@ class FavoriteDuplicatesPage extends ConsumerWidget {
       return Scaffold(
         appBar: AppBar(title: const Text('重复歌曲')),
         body: StatusView(
-          icon: Icons.folder_off_outlined,
+          icon: KubaiLineIcons.folderX,
           title: collection == null ? '歌单不存在' : '有声节目歌单不支持歌曲查重',
         ),
       );

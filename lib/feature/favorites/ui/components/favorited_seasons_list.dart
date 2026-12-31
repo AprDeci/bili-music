@@ -6,6 +6,7 @@ import 'package:bilimusic/feature/favorites/logic/favorited_season_controller.da
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kubai_icons/line.dart';
 
 class FavoritedSeasonsList extends ConsumerWidget {
   const FavoritedSeasonsList({super.key});
@@ -52,7 +53,7 @@ class FavoritedSeasonsList extends ConsumerWidget {
                     width: 96,
                     height: 64,
                     borderRadius: BorderRadius.circular(6),
-                    fallbackIcon: Icons.queue_music_rounded,
+                    fallbackIcon: KubaiLineIcons.playlist,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -98,7 +99,7 @@ class FavoritedSeasonsList extends ConsumerWidget {
                     onPressed: () => ref
                         .read(favoritedSeasonControllerProvider.notifier)
                         .remove(season.seasonId),
-                    icon: const Icon(Icons.bookmark_remove_outlined),
+                    icon: const KubaiLineIcon(KubaiLineIcons.bookmarkMinus),
                     color: colorScheme.primary,
                   ),
                 ],

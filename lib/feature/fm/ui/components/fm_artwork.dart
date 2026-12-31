@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 
 class FmArtwork extends StatelessWidget {
   const FmArtwork({super.key, required this.size});
@@ -19,8 +20,8 @@ class FmArtwork extends StatelessWidget {
       child: SizedBox.square(
         dimension: size,
         child: Center(
-          child: Icon(
-            Icons.radio_rounded,
+          child: KubaiLineIcon(
+            KubaiLineIcons.radio,
             size: size * .42,
             color: colors.primary.withValues(alpha: 0.55),
           ),

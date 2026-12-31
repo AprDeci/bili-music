@@ -8,6 +8,7 @@ import 'package:bilimusic/feature/favorites/ui/components/collection_kind_dialog
 import 'package:bilimusic/feature/profile/ui/components/remote_collection_import_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 Future<void> showAddCollectionDialog({
   required BuildContext context,
@@ -30,7 +31,7 @@ Future<void> showAddCollectionDialog({
           SimpleDialogOption(
             onPressed: () => Navigator.of(context).pop(true),
             child: const ListTile(
-              leading: Icon(Icons.cloud_download_outlined),
+              leading: KubaiLineIcon(KubaiLineIcons.cloudDownload),
               title: Text('导入已有收藏夹'),
               contentPadding: EdgeInsets.zero,
             ),
@@ -38,7 +39,7 @@ Future<void> showAddCollectionDialog({
           SimpleDialogOption(
             onPressed: () => Navigator.of(context).pop(false),
             child: const ListTile(
-              leading: Icon(Icons.add_rounded),
+              leading: KubaiLineIcon(KubaiLineIcons.plus),
               title: Text('新建网络歌单'),
               contentPadding: EdgeInsets.zero,
             ),

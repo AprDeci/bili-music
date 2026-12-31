@@ -11,6 +11,7 @@ import 'package:bilimusic/feature/up/ui/components/up_video_playback.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class UpPage extends ConsumerStatefulWidget {
   const UpPage({super.key, required this.mid});
@@ -66,7 +67,7 @@ class _UpPageState extends ConsumerState<UpPage>
         backgroundColor: colorScheme.surface,
         appBar: AppBar(
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
+            icon: const KubaiLineIcon(KubaiLineIcons.arrowLeft),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
         ),
@@ -95,7 +96,7 @@ class _UpPageState extends ConsumerState<UpPage>
             child: state.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (Object error, StackTrace stackTrace) => StatusView(
-                icon: Icons.error_outline_rounded,
+                icon: KubaiLineIcons.circleAlert,
                 iconColor: colorScheme.error,
                 title: 'UP 主空间加载失败',
                 onRetry: () =>

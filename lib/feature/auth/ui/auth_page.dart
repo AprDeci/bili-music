@@ -1,5 +1,7 @@
 import 'dart:io';
+
 import 'package:bilimusic/common/components/status_view.dart';
+
 import 'dart:ui' as ui;
 
 import 'package:bilimusic/common/util/toast_util.dart';
@@ -10,6 +12,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kubai_icons/line.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:saver_gallery/saver_gallery.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -104,8 +107,8 @@ class _AuthPageState extends ConsumerState<AuthPage>
         bottom: TabBar(
           controller: _tabController,
           tabs: const <Widget>[
-            Tab(icon: Icon(Icons.qr_code_2_rounded), text: '扫码登录'),
-            Tab(icon: Icon(Icons.language), text: '网页登录'),
+            Tab(icon: KubaiLineIcon(KubaiLineIcons.qrCode), text: '扫码登录'),
+            Tab(icon: KubaiLineIcon(KubaiLineIcons.globe), text: '网页登录'),
           ],
         ),
       ),
@@ -308,8 +311,8 @@ class _QrPlaceholder extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          Icon(
-            Icons.qr_code_2_rounded,
+          KubaiLineIcon(
+            KubaiLineIcons.qrCode,
             size: 72,
             color: colorScheme.onSurfaceVariant,
           ),
@@ -449,7 +452,7 @@ class _QrCard extends StatelessWidget {
               ),
               errorStateBuilder: (_, _) {
                 return StatusView(
-                  icon: Icons.error_outline_rounded,
+                  icon: KubaiLineIcons.circleAlert,
                   iconColor: Theme.of(context).colorScheme.error,
                   title: '二维码生成失败',
                 );
@@ -462,12 +465,12 @@ class _QrCard extends StatelessWidget {
             children: [
               TextButton.icon(
                 onPressed: () => _saveQrImage(context),
-                icon: const Icon(Icons.download_rounded),
+                icon: const KubaiLineIcon(KubaiLineIcons.download),
                 label: const Text('保存'),
               ),
               TextButton.icon(
                 onPressed: () => _openQrUrl(context),
-                icon: const Icon(Icons.open_in_new),
+                icon: const KubaiLineIcon(KubaiLineIcons.externalLink),
                 label: const Text('其他App打开'),
               ),
             ],

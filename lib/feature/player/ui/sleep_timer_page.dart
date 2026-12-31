@@ -4,6 +4,7 @@ import 'package:bilimusic/feature/player/logic/sleep_timer_controller.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 const List<_FixedSleepOption> _fixedSleepOptions = <_FixedSleepOption>[
   _FixedSleepOption(
@@ -336,8 +337,8 @@ class _OptionTile extends StatelessWidget {
                 ),
               ),
               child: isSelected
-                  ? const Icon(
-                      Icons.check_rounded,
+                  ? const KubaiLineIcon(
+                      KubaiLineIcons.check,
                       size: 14,
                       color: Colors.white,
                     )

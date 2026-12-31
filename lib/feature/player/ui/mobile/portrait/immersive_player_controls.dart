@@ -5,6 +5,7 @@ import 'package:bilimusic/feature/player/logic/utils/player_progress_ui_helpers.
 import 'package:bilimusic/feature/player/ui/components/player_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kubai_icons/line.dart';
 
 class ImmersivePlayerProgressHost extends ConsumerWidget {
   const ImmersivePlayerProgressHost({
@@ -131,7 +132,7 @@ class ImmersivePlayerTransportControls extends StatelessWidget {
           alignment: const AlignmentDirectional(0.8, 0),
         ),
         action(
-          const Icon(Icons.queue_music_rounded),
+          const KubaiLineIcon(KubaiLineIcons.playlist),
           '播放队列',
           state.hasQueue ? onOpenQueue : null,
           color: secondary,

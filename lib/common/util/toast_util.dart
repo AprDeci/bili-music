@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:kubai_icons/line.dart';
 
 class ToastUtil {
   ToastUtil._();
@@ -12,7 +13,7 @@ class ToastUtil {
     SmartDialog.showToast(message);
   }
 
-  static void showCenter(String message, {required IconData icon}) {
+  static void showCenter(String message, {required KubaiLineIconData icon}) {
     message = message.trim();
     if (message.isEmpty) {
       return;
@@ -36,7 +37,7 @@ class ToastUtil {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Icon(icon, size: 40, color: colors.onInverseSurface),
+                KubaiLineIcon(icon, size: 40, color: colors.onInverseSurface),
                 const SizedBox(height: 12),
                 Text(
                   message,

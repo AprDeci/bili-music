@@ -1,4 +1,5 @@
 import 'package:bilimusic/core/theme/theme_colors.dart';
+import 'package:bilimusic/feature/player/ui/mobile/player_orientation_button.dart';
 import 'package:flutter/material.dart';
 import 'package:kubai_icons/line.dart';
 
@@ -43,17 +44,14 @@ class PlayerTopBar extends StatelessWidget {
                   onPressed: onBack,
                   color: foregroundColor,
                   tooltip: '收起播放页',
-                  icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                  icon: const KubaiLineIcon(KubaiLineIcons.chevronDown),
                 ),
                 const Spacer(),
-                IconButton(
+                PlayerOrientationButton(
+                  orientation: Orientation.portrait,
                   onPressed: onToggleOrientation,
                   color: foregroundColor,
-                  tooltip: '切换到横屏',
-                  icon: const KubaiLineIcon(
-                    KubaiLineIcons.rectangleHorizontal,
-                    size: 22,
-                  ),
+                  size: 22,
                 ),
                 IconButton(
                   key: const Key('playerMenuButton'),

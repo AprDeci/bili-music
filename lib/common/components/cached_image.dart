@@ -2,6 +2,7 @@ import 'package:bilimusic/core/cache/cache_util.dart';
 import 'package:bilimusic/core/layout/app_layout.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:kubai_icons/line.dart';
 
 class CommonCachedImage extends StatelessWidget {
   const CommonCachedImage({
@@ -15,7 +16,7 @@ class CommonCachedImage extends StatelessWidget {
     this.errorWidget,
     this.backgroundColor,
     this.backgroundGradient,
-    this.fallbackIcon = Icons.image_rounded,
+    this.fallbackIcon = KubaiLineIcons.image,
     this.iconColor,
     this.iconSize,
     this.thumbnailHeight,
@@ -39,7 +40,7 @@ class CommonCachedImage extends StatelessWidget {
   final Widget? errorWidget;
   final Color? backgroundColor;
   final Gradient? backgroundGradient;
-  final IconData fallbackIcon;
+  final KubaiLineIconData fallbackIcon;
   final Color? iconColor;
   final double? iconSize;
   final double? thumbnailHeight;
@@ -125,8 +126,9 @@ class CommonCachedImage extends StatelessWidget {
         gradient: backgroundGradient,
       ),
       child: Center(
-        child: Icon(
+        child: KubaiLineIcon(
           fallbackIcon,
+          interactive: false,
           color: resolvedIconColor,
           size: resolvedIconSize,
         ),
