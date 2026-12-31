@@ -36,6 +36,7 @@ class _MobileShellScaffoldState extends ConsumerState<MobileShellScaffold> {
   static const double _bottomBarHeight = 52;
 
   bool _queueSheetOpen = false;
+  final _tabTriggers = [0, 0];
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +97,27 @@ class _MobileShellScaffoldState extends ConsumerState<MobileShellScaffold> {
                           widthFactor: 0.85,
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 64),
-                            child: _buildGlassTabBar(context),
+                            child: StatefulBuilder(
+                              builder: (context, updateTabs) => Listener(
+                                onPointerDown: (event) {
+                                  if (event.buttons != 1 ||
+                                      MediaQuery.disableAnimationsOf(context)) {
+                                    return;
+                                  }
+                                  final left =
+                                      event.localPosition.dx <
+                                      context.size!.width / 2;
+                                  final home =
+                                      left ==
+                                      (Directionality.of(context) ==
+                                          TextDirection.ltr);
+                                  updateTabs(
+                                    () => _tabTriggers[home ? 0 : 1]++,
+                                  );
+                                },
+                                child: _buildGlassTabBar(context),
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -167,13 +188,21 @@ class _MobileShellScaffoldState extends ConsumerState<MobileShellScaffold> {
       selectedIconColor: colorScheme.primary,
       indicatorColor: ColorUtil.getLight(colorScheme.primary)
           .withValues(alpha: 0.2),
-      tabs: const <GlassTab>[
+      tabs: <GlassTab>[
         GlassTab(
-          icon: KubaiLineIcon(KubaiLineIcons.home, size: 20),
+          icon: KubaiLineIcon(
+            KubaiLineIcons.home,
+            size: 20,
+            trigger: _tabTriggers[0],
+          ),
           label: '首页',
         ),
         GlassTab(
-          icon: KubaiLineIcon(KubaiLineIcons.userRound, size: 20),
+          icon: KubaiLineIcon(
+            KubaiLineIcons.userRound,
+            size: 20,
+            trigger: _tabTriggers[1],
+          ),
           label: '我的',
         ),
       ],

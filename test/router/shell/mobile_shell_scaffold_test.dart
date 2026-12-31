@@ -13,8 +13,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kubai_icons/line.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+
+import '../../support/line_icon_finder.dart';
 
 const PlayableItem _item = PlayableItem(
   aid: 1,
@@ -42,6 +45,29 @@ void main() {
       buildNumber: '1',
       buildSignature: '',
     );
+  });
+
+  testWidgets('tab press triggers only the touched icon before navigation', (
+    tester,
+  ) async {
+    final router = await _pumpShell(tester);
+    final profile = findLineIcon(KubaiLineIcons.userRound).first;
+    final home = findLineIcon(KubaiLineIcons.home).first;
+    Object? trigger(Finder icon) => tester.widget<KubaiLineIcon>(icon).trigger;
+    final before = trigger(profile);
+    final other = trigger(home);
+    final point = tester.getCenter(profile) + const Offset(25, 0);
+    final gesture = await tester.startGesture(point);
+    await tester.pump();
+    expect(trigger(profile), isNot(before));
+    expect(trigger(home), other);
+    expect(router.state.uri.path, '/home');
+    await gesture.cancel();
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, '/home');
+    await tester.tapAt(point);
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, '/profile');
   });
 
   for (final double inset in <double>[0, 34]) {
