@@ -24,7 +24,9 @@ class DownloadedAudioSourceResolver implements AudioSourceResolver {
     }
 
     final File file = File(track.filePath);
-    if (!await file.exists()) {
+    if (track.byteLength <= 0 ||
+        !await file.exists() ||
+        await file.length() != track.byteLength) {
       return null;
     }
 

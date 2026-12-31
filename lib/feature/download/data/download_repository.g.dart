@@ -55,4 +55,4 @@ final class DownloadRepositoryProvider
 }
 
 String _$downloadRepositoryHash() =>
-    r'16ae6a55d9b64633892ef532161c54253f657f10';
+    r'2d34f5865cdeec689df05c3c35cc285d112e9ff9';

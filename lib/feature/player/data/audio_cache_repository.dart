@@ -143,9 +143,8 @@ class PlayerAudioCacheRepository {
        _removeFile =
            removeFile ??
            ((String key) async {
-             final File? file = (await cacheManager!.getFileFromCache(
-               key,
-             ))?.file;
+             final File? file = (await cacheManager!.getFileFromCache(key))
+                 ?.file;
              if (file != null && await file.exists()) await file.delete();
              await cacheManager.removeFile(key);
            });
@@ -295,6 +294,16 @@ class PlayerAudioCacheRepository {
       }
     }
     return null;
+  }
+
+  Future<File?> completedOrPendingFile({
+    required PlayableItem item,
+    required AudioStreamInfo audioStream,
+  }) async {
+    final String key = buildCacheKey(item: item, audioStream: audioStream);
+    final pending = _inflightDownloads[key];
+    if (pending != null) await pending;
+    return getCachedFile(item: item, audioStream: audioStream);
   }
 
   Future<File?> getCachedFile({
