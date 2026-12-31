@@ -1670,6 +1670,8 @@ void main() {
     final queueBounds = tester.getRect(find.byWidget(queueButton));
     expect(repeatIcon.left, closeTo(artwork.left, 0.01));
     expect(queueIcon.right, closeTo(artwork.right, 0.01));
+    expect(queueIcon.size, repeatIcon.size);
+    expect(tester.getSize(find.byWidget(queueButton)), const Size.square(56));
     expect(repeatIcon.center, repeatBounds.center);
     expect(queueIcon.center, queueBounds.center);
     expect(tester.takeException(), isNull);

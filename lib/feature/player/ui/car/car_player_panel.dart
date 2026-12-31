@@ -313,6 +313,7 @@ class CarPlayerControls extends ConsumerWidget {
               action(
                 tooltip: '播放队列（${state.queue.length} 首）',
                 icon: const KubaiLineIcon(KubaiLineIcons.playlist),
+                iconSize: 22,
                 edge: 1,
                 onPressed: state.hasQueue
                     ? () => showCarPlayerQueuePanel(context: context)
